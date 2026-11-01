@@ -4,16 +4,19 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createExpressiveMouth} from './expressive-mouth.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const requestedRevision=new URLSearchParams(location.search).get('model');
 const revision=['before','r04'].includes(requestedRevision)?requestedRevision:'after';
 document.querySelector('#revision').value=revision;document.querySelector('#revision').onchange=e=>{location.search='?model='+e.target.value+'&front=1'};
 const stage=document.querySelector('#stage'),status=document.querySelector('#status');
 const scene=new T.Scene();scene.background=new T.Color('#f3eee5');
 const camera=new T.PerspectiveCamera(35,1,.1,30);
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;stage.prepend(renderer.domElement);
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;stage.prepend(renderer.domElement);
+// Bounced indoor light, so matte surfaces pick up colour instead of reading flat.
+const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=2;controls.maxDistance=10;
 function reset(){camera.position.set(3,2.5,5);controls.target.set(0,.75,0);controls.update()}reset();
-scene.add(new T.HemisphereLight(0xfff8ef,0xd5c7b5,2.1));const sun=new T.DirectionalLight(0xfff3e4,1.4);sun.position.set(0,4,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+scene.add(new T.HemisphereLight(0xfff8ef,0xd5c7b5,2.1));const sun=new T.DirectionalLight(0xfff3e4,1.4);sun.position.set(0,4,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.02;scene.add(sun);
 const faceFill=new T.DirectionalLight(0xfff5ec,.8);faceFill.position.set(0,1,5);scene.add(faceFill);
 function box(w,h,d,color,x,y,z,r=0){const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color,roughness:.9}));m.position.set(x,y,z);m.rotation.y=r;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function ball(radius,color,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(new T.SphereGeometry(radius,24,16),new T.MeshStandardMaterial({color,roughness:1}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;scene.add(m);return m}

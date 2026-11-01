@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {initial} from '../room-state.js';
+import {TRACES,leaveTrace,tidyTrace,autonomy,restoreLiving} from '../living-state.js';
+test('what she uses stays out, and tidying puts one thing back at a time',()=>{const s=initial();assert.deepEqual(s.living.traces,[]);assert.equal(leaveTrace(s,'read').id,'book');assert.equal(leaveTrace(s,'toy').id,'doll');assert.equal(leaveTrace(s,'read'),null,'หนังสือเล่มเดิมไม่ควรถูกนับซ้ำ');assert.equal(leaveTrace(s,'sweep'),null,'งานบ้านไม่ทิ้งร่องรอย');assert.deepEqual(s.living.traces,['book','doll']);assert.equal(tidyTrace(s).id,'book');assert.deepEqual(s.living.traces,['doll']);assert.equal(tidyTrace(s).id,'doll');assert.equal(tidyTrace(s),null);});
+test('she decides to tidy up once three things are lying around',()=>{const s=initial();s.living.tidiness=85;assert.equal(autonomy(s),null);for(const h of ['read','toy'])leaveTrace(s,h);assert.equal(autonomy(s),null,'สองชิ้นยังไม่ถึงขั้นต้องเก็บ');leaveTrace(s,'draw');assert.equal(autonomy(s).id,'tidy');});
+test('a tampered save cannot smuggle in unknown or duplicated traces',()=>{const v=restoreLiving({traces:['book','book','nope',7,...TRACES.map(t=>t.id)]});assert.deepEqual(v.traces,['book',...TRACES.map(t=>t.id).filter(id=>id!=='book')]);assert(v.traces.length<=6);assert.deepEqual(restoreLiving({traces:'book'}).traces,[]);});
