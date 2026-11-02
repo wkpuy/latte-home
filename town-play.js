@@ -1,4 +1,5 @@
-import {dialogue,bond,daysApart,FRIEND_PREFS} from './living-state.js?v=contact21';
+import {dialogue,bond,daysApart,seasonFor,FRIEND_PREFS} from './living-state.js?v=contact21';
+import {SNACKS,snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=contact21';
 import {INGREDIENTS,RECIPES,TOWN_PLACES,NEIGHBORS,ordersFor} from './town-data.js?v=contact21';
 import {canBake,bake,buyIngredient,sellPastries,eatPastry,fulfillOrder,chat,giftPastry} from './bakery-state.js?v=contact21';
 import {CROPS,buySeed} from './room-state.js?v=contact21';
@@ -30,6 +31,17 @@ export function setupTownPlay(s,{start,changed,say,followTrip,getPosition,getNei
    for(const i of seed?CROPS:INGREDIENTS){const row=document.createElement('div');row.className='market-row';row.innerHTML=`<span>${i.icon} ${i.name}<small>มี ${(seed?s.seeds:s.ingredients)[i.id]} ${seed?'เมล็ด':'หน่วย'}</small></span>`;const b=button(`ซื้อ ✦${seed?i.seed:i.price}`,()=>{if((seed?buySeed:buyIngredient)(s,i.id)){changed();renderDialog();}});b.dataset.marketBuy=i.id;b.disabled=s.coins<(seed?i.seed:i.price);row.append(b);root.append(row);}
   }else if(activePlace==='bakery'){$('town-title').textContent='แผงขนมของลาเต้';$('town-intro').textContent='วางขนมขายให้ชาวเมือง · ปุ่มขายจะขายชนิดนั้นทั้งหมด';for(const r of RECIPES){const row=document.createElement('div');row.className='market-row';row.innerHTML=`<span>${r.icon} ${r.name}<small>มี ${s.pastries[r.id]} ชิ้น · ชิ้นละ ${r.price} เหรียญ</small></span>`;const b=button(`ขาย ✦${s.pastries[r.id]*r.price}`,()=>{const coins=sellPastries(s,r.id);if(coins){changed();renderDialog();say(`ขาย${r.name}ได้ ${coins} เหรียญ ✦`);}});b.dataset.pastrySell=r.id;b.disabled=!s.pastries[r.id];row.append(b);root.append(row);}}
   else if(activePlace==='orders'){$('town-title').textContent=`ออเดอร์วันที่ ${s.day}`;$('town-intro').textContent='ทำขนมให้เพื่อนบ้าน รับค่าขนมพร้อมโบนัสและเพิ่มความสนิท';orderRows(root);}
+ else if(activePlace==='teahouse'){const snack=snackFor(s.day),open=teahouseOpen(s);
+  $('town-title').textContent='ร้านน้ำชาป้านิ่ม';
+  $('town-intro').textContent=open?`${seasonFor(s.day)}นี้ป้านิ่มทำ${snack.name}ไว้ · เปิด 08:00–20:00`:'ป้านิ่มปิดร้านแล้ว แวะใหม่ระหว่าง 08:00–20:00 นะ';
+  const row=document.createElement('div');row.className='market-row';
+  row.innerHTML=`<span>${snack.icon} ${snack.name}<small>อิ่ม +${snack.food} · สบายใจ +${snack.joy} · เมนูเปลี่ยนทุกฤดู</small></span>`;
+  const b=button(`ซื้อ ✦${snack.price}`,()=>{close();const place=TOWN_PLACES.find(p=>p.id==='teahouse');
+   start({id:'snack',name:'ร้านน้ำชาป้านิ่ม',action:'นั่งกิน'+snack.name,anchor:place.anchor,look:{x:place.x,z:place.z},mode:'Idle',emotion:'Happy',duration:9,
+    complete:()=>{const got=buySnack(s);if(got)say(`${got.icon} ${got.name}อุ่นกำลังดี นั่งกินหมดแล้วค่อยเดินกลับ`);else say('ร้านปิดไปแล้ว หรือเหรียญยังไม่พอ');return !!got;}});});
+  b.dataset.snack=snack.id;b.disabled=!open||s.coins<snack.price;b.title=!open?'ร้านยังไม่เปิด':s.coins<snack.price?'เหรียญยังไม่พอ':'นั่งกินที่ร้าน';
+  row.append(b);root.append(row);
+  const note=document.createElement('p');note.className='panel-note';note.textContent='ที่นี่ไม่ได้ขายวัตถุดิบ มานั่งพักเฉย ๆ ก็ได้ · เมนูทั้งปี: '+SNACKS.map(x=>`${x.icon} ${x.name}`).join(' · ');root.append(note);}
  else{const n=NEIGHBORS.find(n=>n.id===activePlace),tier=friendshipTier(s.friendship[n.id]),routine=npcRoutine(n.id,s.minute);$('town-title').textContent=`${n.name} · ${tier.name}`;$('town-intro').textContent=`${dialogue(s,n.id)} · ตอนนี้${routine.label}`;
   // His own book, open on the table between them: what he remembers of the two of them, kept long after Latte's week has rolled over.
   const book=bond(s,n.id),apart=daysApart(s,n.id),note=document.createElement('p');note.className='panel-note';note.dataset.book=n.id;

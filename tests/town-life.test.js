@@ -1,0 +1,65 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {initial,restore} from '../room-state.js';
+import {autonomy,remember,restoreLiving} from '../living-state.js';
+import {TOWNSFOLK,folkRoutine,folkOut,folkLine,overhear,CART,cartAt,SNACKS,snackFor,teahouseOpen,buySnack} from '../town-life-state.js';
+import {TOWN_PLACES} from '../town-data.js';
+import {walkable,findPath} from '../house-layout.js';
+test('townsfolk have somewhere of their own to be all day, and it is reachable on foot',()=>{
+ for(const f of TOWNSFOLK){const seen=new Set();
+  for(let h=0;h<24;h++){const p=folkRoutine(f.id,h*60);assert.ok(p,`${f.id} ไม่มีที่อยู่ตอน ${h} นาฬิกา`);
+   assert.ok(walkable(p),`${f.id} ยืนอยู่ในที่ที่เดินไม่ได้ตอน ${h} นาฬิกา`);seen.add(`${p.x},${p.z}`);}
+  assert.ok(seen.size>=3,`${f.id} ยืนอยู่ที่เดิมทั้งวัน ไม่ได้มีตารางของตัวเอง`);}
+ assert.equal(folkRoutine('nobody',480),null);
+ const teahouse=TOWN_PLACES.find(p=>p.id==='teahouse');
+ assert.ok(walkable(teahouse.anchor)&&findPath({x:0,z:5},teahouse.anchor),'ร้านน้ำชาเดินไปถึงจากบ้าน');});
+test('the square empties when the light goes or the rain comes',()=>{const s=initial();
+ s.day=1;s.minute=12*60;assert.ok(folkOut(s,'nim'),'เที่ยงวันแดดดีทุกคนอยู่ข้างนอก');
+ s.minute=22*60;assert.equal(folkOut(s,'nim'),false,'สี่ทุ่มกลับบ้านกันหมด');
+ s.minute=4*60;assert.equal(folkOut(s,'nim'),false,'ตีสี่ยังไม่มีใครออกมา');
+ s.day=5;s.minute=18*60;assert.equal(folkOut(s,'bram'),false,'ฝนตกตอนเย็นก็กลับกันหมด');
+ s.day=1;s.minute=18*60;assert.ok(folkOut(s,'bram'),'วันฟ้าใสเวลาเดียวกันยังอยู่');
+ assert.equal(folkOut(s,'nobody'),false);});
+test('a passer-by says something different each time instead of repeating one line',()=>{const s=initial();
+ const nim=TOWNSFOLK.find(f=>f.id==='nim');const said=[];
+ for(let i=0;i<nim.lines.length;i++)said.push(overhear(s,'nim'));
+ assert.equal(new Set(said).size,nim.lines.length,'วนครบทุกประโยคก่อนจะซ้ำ');
+ assert.equal(s.living.heard.nim,nim.lines.length);
+ assert.equal(overhear(s,'nim'),said[0],'ครบรอบแล้วค่อยกลับมาประโยคแรก');
+ assert.ok(s.social>80,'ทักทายคนในเมืองแล้วหายเหงาขึ้น');
+ assert.equal(s.living.memories.filter(e=>e.ref==='nim').length,1,'ทักกี่ครั้งในวันเดียวก็จดบรรทัดเดียว ไม่ถมสมุด');
+ s.day+=1;overhear(s,'nim');assert.equal(s.living.memories.filter(e=>e.ref==='nim').length,2,'วันใหม่จดใหม่ได้');s.day-=1;
+ s.day=5;s.living.heard.nim=0;assert.match(folkLine(s,'nim'),/ฝน/,'วันฝนตกมีประโยคของวันฝนเพิ่มเข้ามาเป็นประโยคแรก');
+ assert.equal(overhear(s,'nobody'),'');
+ assert.equal(restoreLiving({heard:{nim:4,'':9,bad:'x'}}).heard.nim,4,'ตัวนับรอดการ reload');
+ assert.equal(restoreLiving({heard:{bad:'x'}}).heard.bad,undefined,'ค่าที่ไม่ใช่ตัวเลขถูกตัดทิ้ง');});
+test('the cart keeps its own lane and its own timetable',()=>{
+ assert.deepEqual(cartAt(0),{x:CART.from,z:CART.z,heading:1});
+ assert.equal(cartAt(.5).x,0,'ครึ่งทางอยู่กลางถนนพอดี');
+ assert.equal(cartAt(1),null,'ข้ามเสร็จแล้วก็หายไปจนกว่าจะถึงรอบหน้า');
+ const back=cartAt(3.4);assert.equal(back.heading,-1,'รอบถัดไปวิ่งสวนทาง');assert.ok(back.x>6);
+ let onscreen=0;for(let m=0;m<60;m+=.1)if(cartAt(m))onscreen++;
+ assert.ok(onscreen/600>.2&&onscreen/600<.4,'เห็นเกวียนเป็นระยะ ไม่ใช่ทั้งวันและไม่ใช่ไม่เคยเห็น');
+ assert.ok(!walkable({x:0,z:13.35}),'เลนเกวียนไม่ทับน้ำพุกลางลาน');});
+test('the tea house pours by the season and still takes her coins',()=>{
+ assert.equal(new Set(SNACKS.map(x=>x.id)).size,4);
+ assert.equal(new Set([1,8,15,22].map(d=>snackFor(d).id)).size,4,'ครบสี่ฤดู สี่เมนู');
+ const s=initial();s.minute=12*60;assert.ok(teahouseOpen(s));
+ const snack=snackFor(s.day),coins=s.coins,food=s.food;
+ const got=buySnack(s);assert.equal(got.id,snack.id);
+ assert.equal(s.coins,coins-snack.price);assert.equal(s.food,food+snack.food);
+ assert.ok(s.living.memories.some(e=>e.ref===snack.id));
+ s.minute=22*60;assert.equal(teahouseOpen(s),false);assert.equal(buySnack(s),null,'ร้านปิดแล้วซื้อไม่ได้');
+ s.minute=12*60;s.coins=0;assert.equal(buySnack(s),null,'เหรียญไม่พอก็ซื้อไม่ได้');
+ assert.equal(s.coins,0,'และไม่ตัดเหรียญติดลบ');});
+test('she walks into town for no errand at all, but not twice in a row and not in the rain',()=>{const s=initial();
+ s.minute=12*60;s.social=70;
+ const walk=autonomy(s);assert.equal(walk.kind,'stroll');assert.match(walk.reason,/เดินเล่น/);
+ remember(s,'town','ออกไปเดินเล่นดูเมือง','stroll');
+ assert.equal(autonomy(s),null,'เพิ่งไปมา ยังไม่ไปอีกรอบ');
+ const rainy=initial();rainy.day=5;rainy.minute=12*60;rainy.social=70;
+ remember(rainy,'hobby','ดูฝน','watchrain');
+ assert.equal(autonomy(rainy),null,'ฝนตกก็ไม่ออกไปเดินเล่น');
+ const night=initial();night.minute=21*60;night.social=70;
+ assert.notEqual(autonomy(night)?.kind,'stroll','มืดแล้วไม่ออกไปเดินเล่น');
+ const r=restore(JSON.stringify(s),s.last);assert.equal(r.living.heard.nim,undefined);});

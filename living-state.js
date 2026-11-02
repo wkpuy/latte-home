@@ -40,7 +40,7 @@ export function recall(s,id){const b=bond(s,id);if(!b?.moments.length)return '';
  return `จำได้ไหม ${ago<=0?'วันนี้':ago===1?'เมื่อวาน':`${ago} วันก่อน`}${m.text}`;}
 export function metAgain(s,id){const b=bond(s,id);if(!b)return;b.told++;b.seen=s.day;}
 export function daysApart(s,id){const b=bond(s,id);return b?.seen?Math.max(0,s.day-b.seen):0;}
-export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:false,music:.18,effects:.45},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
+export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:false,music:.18,effects:.45},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],heard:{},bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
 export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='object')return a;
  a.memories=Array.isArray(v.memories)?v.memories.filter(e=>Number.isFinite(e.day)&&Number.isFinite(e.minute)&&typeof e.text==='string'&&typeof e.kind==='string').slice(-80).map(e=>({day:Math.max(1,count(e.day)),minute:Math.min(1439,count(e.minute)),kind:e.kind.slice(0,30),text:e.text.slice(0,160),ref:typeof e.ref==='string'?e.ref.slice(0,40):''})):[];
  for(const id of ['tilapia','carp','catfish','perch']){a.caught[id]=count(v.caught?.[id]);a.aquarium[id]=Math.min(1,count(v.aquarium?.[id]));}
@@ -49,6 +49,8 @@ export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='obje
  if(v.audio){a.audio.enabled=v.audio.enabled===true;for(const k of ['music','effects'])if(Number.isFinite(v.audio[k]))a.audio[k]=Math.max(0,Math.min(1,v.audio[k]));}
  a.lastVisitDay=count(v.lastVisitDay);for(const id of Object.keys(FRIEND_PREFS))a.sharedDay[id]=count(v.sharedDay?.[id]);a.tidiness=Number.isFinite(v.tidiness)?Math.max(0,Math.min(100,v.tidiness)):85;
  a.traces=Array.isArray(v.traces)?[...new Set(v.traces.filter(id=>TRACES.some(t=>t.id===id)))].slice(0,6):[];
+ // Kept generic on purpose: the town roster lives downstream of this module, so it must not be imported back here.
+ if(v.heard&&typeof v.heard==='object')for(const [id,n] of Object.entries(v.heard).slice(0,20))if(typeof id==='string'&&id.length<40&&Number.isFinite(n))a.heard[id.slice(0,40)]=count(n);
  for(const id of Object.keys(FRIEND_PREFS)){const raw=v.bonds?.[id],b=emptyBond();b.met=count(raw?.met);b.seen=count(raw?.seen);b.told=count(raw?.told);
   b.moments=Array.isArray(raw?.moments)?raw.moments.filter(m=>m&&Number.isFinite(m.day)&&typeof m.text==='string'&&m.text).slice(-BOND_LIMIT).map(m=>({day:Math.max(1,count(m.day)),kind:typeof m.kind==='string'?m.kind.slice(0,20):'together',text:m.text.slice(0,120)})):[];
   a.bonds[id]=b;}
@@ -78,6 +80,8 @@ export function autonomy(s){
  if(weatherFor(s.day).rain&&h>=7&&h<19&&!didRecently(s,'watchrain'))return {kind:'hobby',id:'watchrain',reason:'ฝนกำลังตก อยากนั่งฟังเสียงฝนริมหน้าต่าง'};
  if(sun.daylight<=0&&!didRecently(s,'stargaze'))return {kind:'hobby',id:'stargaze',reason:`ฤดูนี้ฟ้ามืดตั้งแต่ ${clockText(sun.set)} ออกไปดูดาวก่อนเข้าบ้าน`};
  if(h>=sun.rise+1&&h<sun.rise+4&&s.energy<75)return {kind:'hobby',id:'sunbathe',reason:'แสงเช้าอุ่นดี ขอออกไปรับแดด'};
+ // Going into town for no errand at all: the town is worth walking through, not only worth shopping at.
+ if(sun.daylight>0&&s.energy>45&&s.social<78&&!weatherFor(s.day).rain&&!didRecently(s,'stroll',200))return {kind:'stroll',reason:'อากาศกำลังดี อยากเดินเล่นดูเมืองสักหน่อย'};
  return null;
 }
 // He greets her out of his own book, not out of hers, so what comes up is something they were both there for.

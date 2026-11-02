@@ -2,6 +2,7 @@ import * as T from 'three';
 import {TOWN_PLACES,NEIGHBORS} from './town-data.js?v=contact21';
 import {findPath,walkable} from './house-layout.js?v=contact21';
 import {npcRoutine} from './npc-state.js?v=contact21';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=contact21';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.9}));return mats.get(c);};
@@ -29,18 +30,36 @@ export function createTown(house){
  }
  // Town square fountain, park trees and flower borders.
  const base=new T.Mesh(new T.CylinderGeometry(.8,.9,.25,40),mat('#c8b69b'));base.position.set(0,.08,13.35);world.add(base);const water=new T.Mesh(new T.CylinderGeometry(.68,.68,.035,40),new T.MeshStandardMaterial({color:'#9bc9cd',roughness:.3}));water.position.set(0,.23,13.35);world.add(water);ball(.26,.56,.26,'#d9c7aa',0,.45,13.35);const spray=new T.Group();world.add(spray);for(let i=0;i<8;i++)ball(.04,.16,.04,'#d6eff0',0,0,0,spray);
- for(const [x,z] of [[-7.5,8.1],[7.4,8],[7.7,14.8],[2,17.4],[-7.5,17.4]]){box(.2,1.4,.2,'#b19573',x,.58,z);ball(1.3,1.8,1.3,'#8fa780',x,1.55,z);ball(.9,1,.9,'#afc095',x+.3,1.9,z);}
+ for(const [x,z] of [[-7.5,8.1],[7.4,8],[7.7,14.8],[1.9,13],[-7.5,17.4]]){box(.2,1.4,.2,'#b19573',x,.58,z);ball(1.3,1.8,1.3,'#8fa780',x,1.55,z);ball(.9,1,.9,'#afc095',x+.3,1.9,z);}
  for(let i=0;i<7;i++){ball(.18,.19,.18,i%2?'#dda6a0':'#f3d59d',1.7+i*.55,.16,17.5);}
  const board=new T.Group();world.add(board);board.position.set(0,0,17.6);board.userData.town='orders';targets.push(board);box(1.8,1.2,.15,'#a68b6b',0,1,0,board);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,board);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,board);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,board);label('ออเดอร์วันนี้',0,1.9,17.6,2.6);
  for(const n of NEIGHBORS){const g=new T.Group();g.position.set(n.x,0,n.z);g.userData.town=n.id;g.name=`neighbor-${n.id}`;world.add(g);targets.push(g);ball(.65,.78,.45,n.color,0,.48,0,g);const head=ball(.8,.68,.56,n.color,0,1.05,0,g);for(const side of [-1,1]){ball(n.id==='poppy'?.18:.23,n.id==='poppy'?.58:.25,.18,n.color,side*.27,n.id==='poppy'?1.58:1.4,0,g);ball(.07,.1,.05,'#5d4536',side*.17,1.12,.275,g);ball(.2,.16,.27,n.color,side*.19,.09,.1,g);}ball(.065,.055,.05,'#8f6351',0,1,.3,g);box(.59,.25,.46,n.id==='milo'?'#96aa8f':'#d7a6a0',0,.53,0,g);const arm=ball(.18,.42,.19,n.color,-.4,.64,0,g);const otherArm=ball(.18,.42,.19,n.color,.4,.64,0,g);const mouth=ball(.12,.035,.035,'#70483d',0,.94,.305,g);const tag=label(n.name,0,1.96,0,1.5);tag.userData.overviewLabel=true;g.add(tag);neighbors.push({g,arm,otherArm,head,mouth,phase:neighbors.length*2,n,path:[],destination:null});}
  for(const v of neighbors){const book=new T.Group();book.name='SharedBook';v.g.add(book);box(.42,.045,.27,'#9cae9b',0,.68,.33,book);box(.38,.04,.23,'#fff0d2',0,.71,.33,book);book.visible=false;v.sharedBook=book;const pad=new T.Group();pad.name='SharedDrawingPad';v.g.add(pad);box(.38,.035,.28,'#e9d8bd',0,.67,.33,pad);box(.025,.24,.025,'#ba9571',.15,.80,.33,pad);pad.visible=false;v.sharedPad=pad;}
  const pet=new T.Group();pet.name='TownCat';pet.position.set(2.4,0,15.5);world.add(pet);ball(.4,.27,.6,'#bdac97',0,.20,0,pet);ball(.32,.3,.30,'#d2bea5',0,.37,.23,pet);for(const x of [-.10,.10]){const ear=box(.11,.14,.1,'#bdac97',x,.56,.23,pet);ear.rotation.z=x<0?.3:-.3;ball(.025,.045,.02,'#5d4937',x,.4,.38,pet);}const tail=box(.045,.05,.42,'#bdac97',0,.29,-.38,pet);const hearts=neighbors.map(v=>{const o=ball(.12,.12,.05,'#dba4a6',0,1.6,.1,v.g);o.visible=false;return o;});
- let lastEvent='',pendingEvent=null;
+ // Three more people with somewhere of their own to be. They are not quest givers: she can walk the whole town and never speak to one.
+ const folk=TOWNSFOLK.map((f,i)=>{const g=new T.Group();g.name='folk-'+f.id;const home=folkRoutine(f.id,0);g.position.set(home.x,0,home.z);world.add(g);
+  ball(.5,.62,.37,f.color,0,.39,0,g);const head=ball(.62,.54,.44,f.color,0,.85,0,g);
+  for(const side of [-1,1]){ball(f.id==='juno'?.14:.2,f.id==='juno'?.2:.22,.14,f.color,side*.21,f.id==='juno'?1.16:1.1,0,g);ball(.055,.08,.04,'#5d4536',side*.13,.9,.215,g);}
+  ball(.17,.12,.12,'#e8d7bd',0,.78,.235,g);
+  const arm=ball(.15,.4,.15,f.color,-.29,.45,0,g),otherArm=ball(.15,.4,.15,f.color,.29,.45,0,g);
+  for(const x of [-.13,.13]){const foot=ball(.2,.1,.27,'#8d7a63',x,.09,.1,g);foot.userData.folkFoot=true;}
+  const scarf=box(.46,.09,.34,['#b47f84','#7f9099','#c0a36a'][i%3],0,.62,0,g);scarf.castShadow=false;
+  return {f,g,head,arm,otherArm,phase:i*2.1,path:[],destination:null};});
+ // A delivery cart on a fixed lane. It is the one thing in town that will stop for her.
+ const cart=new T.Group();cart.name='DeliveryCart';world.add(cart);cart.visible=false;
+ box(1.9,.55,.95,'#b08f6c',0,.62,0,cart);box(2,.09,1.05,'#8d7154',0,.92,0,cart);
+ for(let i=0;i<3;i++)box(.42,.3,.5,['#d9c69f','#c2cdae','#e0cdb0'][i],-.5+i*.5,1.1,0,cart);
+ const shaft=box(.12,.1,1.1,'#a08462',0,.6,.95,cart);shaft.rotation.x=.12;
+ const puller=new T.Group();puller.position.set(0,0,1.75);cart.add(puller);ball(.46,.56,.9,'#a89377',0,.5,0,puller);const pullerHead=ball(.5,.44,.4,'#a89377',0,.92,.4,puller);ball(.14,.1,.1,'#e8d7bd',0,.86,.6,puller);
+ for(const side of [-1,1])for(const front of [-.3,.3]){const leg=ball(.16,.42,.16,'#8e7a62',side*.16,.22,front,puller);leg.userData.pullerLeg=front;}
+ for(const side of [-1,1])ball(.16,.2,.12,'#a89377',side*.14,1.18,.34,puller);
+ const wheels=[-.72,.72].map(x=>{const w=new T.Mesh(new T.CylinderGeometry(.33,.33,.1,18),mat('#7d6750'));w.position.set(x,.34,-.1);w.rotation.z=Math.PI/2;w.castShadow=true;cart.add(w);return w;});
+ let lastEvent='',pendingEvent=null,pendingFolk=null,folkCooldown=0,cartX=null;
  let lastTime=null,heldNeighbor=null;
  function hold(id){heldNeighbor=id;}
  function invite(id,point,seconds=120){const v=neighbors.find(v=>v.n.id===id);if(!v)return false;const path=findPath({x:v.g.position.x,z:v.g.position.z},point);if(!path)return false;v.invitation={point:{...point},until:(lastTime??0)+seconds};v.path=path;v.destination={...point};return true;}
  function dismiss(id){const v=neighbors.find(v=>v.n.id===id);if(v)v.invitation=null;}
- function update(time,minute=480,friendship={},task=null,actor=null){
+ function update(time,minute=480,friendship={},task=null,actor=null,state=null){
   const dt=lastTime===null?0:Math.min(.1,Math.max(0,time-lastTime));lastTime=time;
   neighbors.forEach(v=>{const {g,arm,otherArm,head,mouth,phase,n}=v,routine=npcRoutine(n.id,minute);if(v.invitation&&time>v.invitation.until)v.invitation=null;const destination=v.invitation?.point??routine.place;
    const engaged=heldNeighbor===n.id||(task?.neighborId===n.id&&task.phase==='doing');
@@ -72,6 +91,38 @@ export function createTown(house){
    if(event==='pet'){pet.position.y=Math.max(0,Math.sin(time*3))*.05;tail.rotation.y=Math.sin(time*7)*.5;}else pet.position.y=0;
   }
   spray.children.forEach((o,i)=>o.position.set(Math.sin(i)*.15,.35+(time*.6+i*.1)%.6,13.35+Math.cos(i)*.15));
+  // Townsfolk keep their own hours whether or not she is looking, and go home when it rains or the light goes.
+  folk.forEach(v=>{const out=state?folkOut(state,v.f.id):true;v.g.visible=out;if(!out){v.path=[];v.destination=null;return;}
+   const dest=folkRoutine(v.f.id,minute);
+   if(!v.destination){v.g.position.set(dest.x,0,dest.z);v.destination={...dest};}
+   else if(v.destination.x!==dest.x||v.destination.z!==dest.z){v.path=findPath({x:v.g.position.x,z:v.g.position.z},dest)??[];v.destination={...dest};}
+   let walking=false;
+   if(v.path.length){let travel=dt*.7;walking=true;while(travel>0&&v.path.length){const p=v.path[0],dx=p.x-v.g.position.x,dz=p.z-v.g.position.z,dist=Math.hypot(dx,dz);v.g.rotation.y=Math.atan2(dx,dz);if(dist<=travel){v.g.position.x=p.x;v.g.position.z=p.z;v.path.shift();travel-=dist;}else{v.g.position.x+=dx/dist*travel;v.g.position.z+=dz/dist*travel;travel=0;}}}
+   const near=!!actor&&Math.hypot(actor.position.x-v.g.position.x,actor.position.z-v.g.position.z)<2.1;
+   if(near&&!walking)v.g.rotation.y=Math.atan2(actor.position.x-v.g.position.x,actor.position.z-v.g.position.z);
+   v.g.position.y=Math.sin(time*(walking?8:1.5)+v.phase)*(walking?.03:.008);
+   v.head.rotation.x=near?Math.sin(time*3.5+v.phase)*.09:Math.sin(time*.7+v.phase)*.03;
+   v.head.rotation.y=near?0:Math.sin(time*.4+v.phase)*.1;
+   v.arm.rotation.x=walking?Math.sin(time*8+v.phase)*.45:0;v.otherArm.rotation.x=-v.arm.rotation.x;
+   v.arm.rotation.z=near?-.7+Math.sin(time*4.5+v.phase)*.3:-.12;v.otherArm.rotation.z=near?.35:.12;
+   v.g.children.filter(o=>o.userData.folkFoot).forEach((foot,i)=>{foot.position.y=.09+(walking?Math.max(0,Math.sin(time*8+i*Math.PI))*.07:0);});
+   if(near&&!walking&&folkCooldown<=0&&!pendingFolk){pendingFolk=v.f.id;folkCooldown=20;}
+  });
+  folkCooldown=Math.max(0,folkCooldown-dt);
+  // The cart runs its lane on the clock and is the one thing in town that gives way to her.
+  const run=cartAt(minute);
+  cart.visible=!!run;
+  if(run){
+   const blocked=!!actor&&Math.abs(actor.position.z-CART.z)<1.4&&Math.abs(actor.position.x-run.x)<2.8;
+   if(cartX===null||Math.abs(run.x-cartX)>6)cartX=run.x;
+   else if(!blocked)cartX+=(run.x-cartX)*Math.min(1,dt*1.6);
+   const moved=run.heading*Math.abs(cartX-cart.position.x);
+   cart.position.set(cartX,0,CART.z);cart.rotation.y=run.heading>0?Math.PI/2:-Math.PI/2;
+   wheels.forEach(w=>{w.rotation.x-=moved*3;});
+   puller.rotation.y=blocked?Math.sin(time*1.4)*.25:0;pullerHead.rotation.x=blocked?.18:Math.sin(time*5)*.07;
+   puller.children.filter(o=>o.userData.pullerLeg!==undefined).forEach((leg,i)=>{leg.rotation.x=blocked?0:Math.sin(time*7+i*1.6)*.5;});
+   cart.position.y=blocked?0:Math.abs(Math.sin(time*7))*.015;
+  }
  }
- return {world,targets,floors,update,hold,invite,dismiss,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
+ return {world,targets,floors,update,hold,invite,dismiss,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
 }

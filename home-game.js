@@ -9,6 +9,7 @@ import {OUTFITS} from './outfits.js?v=contact21';
 import {setupFurniture} from './furniture-play.js?v=contact21';
 import {moodlets,scheduledNeed,scheduleFor} from './life-state.js?v=contact21';
 import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=contact21';
+import {overhear} from './town-life-state.js?v=contact21';
 import {setupFarm} from './farm-play.js?v=contact21';
 import './main.js?v=contact21';
 import * as T from 'three';
@@ -162,7 +163,7 @@ d.setWorldFrame((dt,time)=>{if(document.hidden)return;syncClock(s);if(dt>0){adva
  if(task?.phase==='walking'){const walkingPace=s.energy<35?.62:s.joy<30?.82:1;d.clips.Walk_Test?.setEffectiveTimeScale(walkingPace);let travel=dt*1.7*walkingPace;while(travel>0&&task?.path.length){const p=task.path[0],dx=p.x-actor.position.x,dz=p.z-actor.position.z,dist=Math.hypot(dx,dz);actor.rotation.set(0,Math.atan2(dx,dz),0);if(dist<=travel){actor.position.set(p.x,0,p.z);task.path.shift();travel-=dist;}else{actor.position.x+=dx/dist*travel;actor.position.z+=dz/dist*travel;travel=0;}}syncPosition();if(dt>0&&task&&!task.path.length)begin();}
  else if(task?.phase==='doing'){task.remaining-=dt;if(task.remaining<=0)leaveActivity(complete);}
  if(follow){const target=new T.Vector3(actor.position.x,.5,actor.position.z),delta=target.clone().sub(d.controls.target).multiplyScalar(1-Math.exp(-dt*5));d.controls.target.add(delta);d.camera.position.add(delta);}
- house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});town.update(time,s.minute,s.friendship,task,actor);const townEvent=town.consumeEvent();if(townEvent)remember(s,'town',townEvent.text,townEvent.event);farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
+ house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});town.update(time,s.minute,s.friendship,task,actor,s);const townEvent=town.consumeEvent();if(townEvent&&!s.living.memories.some(e=>e.day===s.day&&e.ref===townEvent.event))remember(s,'town',townEvent.text,townEvent.event);const heardFrom=town.consumeFolk();if(heardFrom)say(overhear(s,heardFrom));farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
 });
 d.setPoseFrame((dt,time)=>{if(dt<=0)return;
  if(exitMotion){
