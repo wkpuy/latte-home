@@ -1,4 +1,4 @@
-import {reward} from './room-state.js?v=contact21';
+import {reward} from './room-state.js?v=look24';
 export function setupCookieGame(s,{pause,resume,changed,say}){
  const $=id=>document.getElementById(id),canvas=$('cookie-canvas'),ctx=canvas.getContext('2d');let running=false,raf=0,basket=300,score=0,spawn=0,falling=[],prev=0,deadline=0;const keys=new Set();
  function draw(){ctx.clearRect(0,0,600,380);ctx.fillStyle='#e7ebd9';ctx.fillRect(0,0,600,380);ctx.fillStyle='#d9e0c9';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(i*130,400,95,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#a27850';ctx.beginPath();ctx.roundRect(basket-44,322,88,34,[3,3,14,14]);ctx.fill();ctx.strokeStyle='#e0bb80';ctx.lineWidth=3;for(let x=-30;x<=30;x+=15){ctx.beginPath();ctx.moveTo(basket+x,327);ctx.lineTo(basket+x,350);ctx.stroke();}ctx.fillStyle='#c7a06c';ctx.fillRect(basket-48,319,96,8);for(const c of falling){ctx.fillStyle='#edc487';ctx.beginPath();ctx.arc(c.x,c.y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#795236';for(let j=0;j<5;j++){ctx.beginPath();ctx.arc(c.x+Math.cos(j*2.3)*9,c.y+Math.sin(j*2.3)*9,2.5,0,Math.PI*2);ctx.fill();}}}

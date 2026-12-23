@@ -1,8 +1,8 @@
-import {HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer,takeStored} from './home-life-state.js?v=contact21';
-import {MEALS,feel} from './daily-life-state.js?v=contact21';
-import {FIXTURES,roomAt} from './house-layout.js?v=contact21';
-import {remember,HOBBIES} from './living-state.js?v=contact21';
-import {createHomeLifeScene} from './home-life-scene.js?v=contact21';
+import {HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer,takeStored} from './home-life-state.js?v=look24';
+import {MEALS,feel} from './daily-life-state.js?v=look24';
+import {FIXTURES,roomAt} from './house-layout.js?v=look24';
+import {remember,HOBBIES} from './living-state.js?v=look24';
+import {createHomeLifeScene} from './home-life-scene.js?v=look24';
 export function setupHomeLife(s,d,house,actor,{start,say,save,getTask,dine}){
  const scene=createHomeLifeScene(d,house,actor),$=id=>document.getElementById(id);
  const panel=document.createElement('details');panel.id='home-life-panel';panel.className='panel';panel.innerHTML='<summary>🧺 ชีวิตในบ้าน</summary><p id="home-condition" class="panel-note"></p><div id="home-life-actions" class="leisure-actions"></div><p id="home-letter" class="panel-note"></p><p id="latte-preferences" class="panel-note"></p>';document.querySelector('.wellbeing').after(panel);

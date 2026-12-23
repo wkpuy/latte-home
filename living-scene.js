@@ -1,6 +1,7 @@
-import {propExit} from './character-contact.js?v=contact21';
+import {propExit,reachHand,before} from './character-contact.js?v=look24';
 import * as T from 'three';
-import {FISH} from './daily-life-state.js?v=contact21';
+import {SEAT} from './daily-life-scene.js?v=look24';
+import {FISH} from './daily-life-state.js?v=look24';
 export function createLivingScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='HobbyProps';world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -37,9 +38,9 @@ export function createLivingScene(d,house,actor){
  let active=null,time=0;const startPos=new T.Vector3(),workPos=new T.Vector3();let startYaw=0;const movable=[book,brush,canvas,toy,basket,broom,sponge,can,crumbs];movable.forEach(o=>o.visible=false);
  const exit=propExit(movable,actor);
  function reset(){exit.reset();active=null;movable.forEach(o=>o.visible=false);}
- function local(x,y,z){return actor.localToWorld(new T.Vector3(x,y,z));}
+ function local(x,y,z){return before(d,actor,x,y,z);}
  function place(o,x,y,z){o.visible=true;o.position.copy(local(x,y,z));o.quaternion.copy(actor.quaternion);}
- function reach(side,target){const a=d.bones['Arm_'+side],b=d.bones['Forearm_'+side],h=d.bones['Hand_'+side];d.model.updateWorldMatrix(true,true);const origin=a.getWorldPosition(new T.Vector3()),elbow=b.getWorldPosition(new T.Vector3()),wrist=h.getWorldPosition(new T.Vector3()),l1=origin.distanceTo(elbow),l2=elbow.distanceTo(wrist),dir=target.clone().sub(origin),dist=Math.min(dir.length(),l1+l2-.005);dir.normalize();const end=origin.clone().addScaledVector(dir,dist),along=(l1*l1-l2*l2+dist*dist)/(2*dist),bend=new T.Vector3(side==='R'?-1:1,0,0).applyQuaternion(actor.quaternion);bend.addScaledVector(dir,-bend.dot(dir)).normalize();const mid=origin.clone().addScaledVector(dir,along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along)));for(const [bone,child,p]of [[a,b,mid],[b,h,end]]){d.model.updateWorldMatrix(true,true);const origin=bone.getWorldPosition(new T.Vector3()),from=child.getWorldPosition(new T.Vector3()).sub(origin).normalize(),to=p.clone().sub(origin).normalize();const q=new T.Quaternion().setFromUnitVectors(from,to).multiply(bone.getWorldQuaternion(new T.Quaternion()));bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));}}
+ const reach=(side,target)=>reachHand(d,actor,side,target);
  function update(s,task,dt){time+=dt;aquariumFish.forEach(({id,g},i)=>{g.visible=!!s.living.aquarium[id];g.position.set(Math.sin(time*.5+i)*.25,.79+Math.sin(time+i)*.065,Math.cos(time*.5+i)*.12);g.rotation.y=Math.cos(time*.5+i)>0?0:Math.PI;});
   const traces=s.living.traces??[];for(const id of Object.keys(traceProps))traceProps[id].visible=traces.includes(id);
   clutter.forEach((g,i)=>{g.visible=s.living.tidiness<75-i*8;});
@@ -48,10 +49,10 @@ export function createLivingScene(d,house,actor){
   const seated=['read','listen','draw','toy','sunbathe','stargaze'].includes(id);d.samplePose('Idle',.2);if(seated&&!shared)standingBones.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,seatedBones[i][1],hold);b.quaternion.slerpQuaternions(q,seatedBones[i][2],hold);});d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=Math.sin(t*1.3)>.994?1:0;});
   // Leisure has a visible settle-in and stand-up instead of teleporting Latte to a seat.
   if(!shared&&['read','listen'].includes(id)){const g=house.fixtureGroups.sofa;workPos.copy(g.localToWorld(new T.Vector3(0,.49,.11)));actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(g.rotation.y-startYaw),Math.cos(g.rotation.y-startYaw))*hold;}
-  else if(!shared&&id==='draw'){workPos.set(1.25,.22,.85);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}
+  else if(!shared&&id==='draw'){if(d.look)workPos.set(1.25,SEAT.y+.02,SEAT.z);else workPos.set(1.25,.22,.85);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}
   movable.forEach(o=>o.scale.setScalar(Math.max(.04,hold)));const arm=d.bones.Arm_R,fore=d.bones.Forearm_R,head=d.bones.Head;
   if(id==='read'){place(book,0,shared?.59:.42,.43);book.rotateX(.12);book.scale.y=.25+.75*Math.min(1,task.remaining/1.2);reach('R',local(-.18,shared?.59:.42,.43));reach('L',local(.18,shared?.59:.42,.43));head.rotation.x+=.07+Math.sin(t*.8)*.025;}
-  if(id==='draw'){canvas.visible=true;if(shared)canvas.position.copy(local(0,.69,.35));else canvas.position.set(1.25,.77,1.36);canvas.quaternion.identity();arm.rotation.z-=.65;fore.rotation.x-=.65;reach('R',shared?local(-.08,.72,.40):new T.Vector3(1.17+Math.sin(t*4)*.07,.82,1.35));d.model.updateMatrixWorld(true);brush.visible=true;brush.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));brush.rotation.x=Math.PI+Math.sin(t*4)*.15;head.rotation.x+=.16;canvas.children.forEach((o,i)=>o.visible=i===0||t>i*.8);}
+  if(id==='draw'){canvas.visible=true;if(shared)canvas.position.copy(local(0,.69,.35));else canvas.position.set(1.25,.77,d.look?1.42:1.36);canvas.quaternion.identity();arm.rotation.z-=.65;fore.rotation.x-=.65;reach('R',shared?local(-.08,.72,.40):new T.Vector3(1.17+Math.sin(t*4)*.07,d.look?.87:.82,d.look?1.42:1.35));d.model.updateMatrixWorld(true);brush.visible=true;brush.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));if(d.look)brush.position.add(new T.Vector3(.05,.01,.075));brush.rotation.x=Math.PI+Math.sin(t*4)*.15;head.rotation.x+=d.look?.08:.16;canvas.children.forEach((o,i)=>o.visible=i===0||t>i*.8);}
   if(id==='listen'){head.rotation.z+=Math.sin(t*2)*.1;d.bones.Arm_L.rotation.z+=Math.sin(t*2)*.08;}
   if(id==='toy'){place(toy,Math.sin(t*2)*.22,.16,.5);toy.rotation.z=t*2;arm.rotation.z-=.3+Math.sin(t*2)*.1;}
   if(id==='tidy'){place(basket,-.1,.25,.4);head.rotation.x+=.18;arm.rotation.z-=.3+Math.sin(t*3)*.18;}

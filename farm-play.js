@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=contact21';
+import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=look24';
 export function setupFarm(s,house,{start,changed,say}){
  const panel=document.createElement('details');panel.open=false;panel.id='rice-panel';panel.className='panel';panel.innerHTML='<summary><span>🌾 นาข้าวหลังบ้าน</span><small>ปลูกข้าว → ทำขนม → ส่งออเดอร์</small></summary><p class="panel-note">แปลงแรกพร้อมปลูกแล้ว ข้าวโต 3 นาทีเมื่อมีน้ำ เติมน้ำครั้งละ 90 วินาที · เก็บได้ 3 หน่วย</p><div id="rice-plots"></div><button id="expand-farm">ขยายนาแปลงที่ 2 · ✦60</button><button id="auto-farm" aria-pressed="false">ดูแลนาเอง · ปิด</button><p class="panel-note" id="rice-summary"></p><p class="panel-note">ดูแลนาเองต้องเปิด “ใช้ชีวิตเอง” ด้วย น้องจะปลูก เติมน้ำ และเก็บเกี่ยวหลังดูแลความต้องการของตัวเอง ไม่ซื้อเมล็ดหรือใช้เงินเอง</p>';
  document.getElementById('garden-panel').before(panel);

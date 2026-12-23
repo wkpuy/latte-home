@@ -1,10 +1,10 @@
-import {dialogue,bond,daysApart,seasonFor,FRIEND_PREFS} from './living-state.js?v=contact21';
-import {SNACKS,snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=contact21';
-import {INGREDIENTS,RECIPES,TOWN_PLACES,NEIGHBORS,ordersFor} from './town-data.js?v=contact21';
-import {canBake,bake,buyIngredient,sellPastries,eatPastry,fulfillOrder,chat,giftPastry} from './bakery-state.js?v=contact21';
-import {CROPS,buySeed} from './room-state.js?v=contact21';
-import {FIXTURES,walkable,findPath} from './house-layout.js?v=contact21';
-import {npcRoutine,friendshipTier} from './npc-state.js?v=contact21';
+import {dialogue,bond,daysApart,seasonFor,FRIEND_PREFS} from './living-state.js?v=look24';
+import {SNACKS,snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=look24';
+import {INGREDIENTS,RECIPES,TOWN_PLACES,NEIGHBORS,ordersFor} from './town-data.js?v=look24';
+import {canBake,bake,buyIngredient,sellPastries,eatPastry,fulfillOrder,chat,giftPastry} from './bakery-state.js?v=look24';
+import {CROPS,buySeed} from './room-state.js?v=look24';
+import {FIXTURES,walkable,findPath} from './house-layout.js?v=look24';
+import {npcRoutine,friendshipTier} from './npc-state.js?v=look24';
 export function setupTownPlay(s,{start,changed,say,followTrip,getPosition,getNeighborPosition,holdNeighbor}){
  const $=id=>document.getElementById(id);let activePlace='';
  const panel=document.createElement('details');panel.open=false;panel.className='panel town-panel';panel.id='town-panel';panel.innerHTML='<summary><span>🏘 เมืองใบชา</span><small>ร้านค้า · แผงขนม · เพื่อนบ้าน</small></summary><div id="town-destinations"></div><div id="friendships"></div><p class="panel-note">เดินออกประตูสวนไปเมือง หรือแตะจุดหมายได้เลย</p>';

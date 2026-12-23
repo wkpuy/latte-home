@@ -2,9 +2,9 @@ import * as T from 'three';
 
 // Small layered mouth surfaces, attached rigidly to Head just like the nose.
 // Coordinates are in the neutral model's world space before bone attachment.
-export function createExpressiveMouth(scene, head) {
+export function createExpressiveMouth(scene, head, at) {
   const root = new T.Group(); root.name = 'Expression_Mouth';
-  root.position.set(.031,.949,.334);
+  root.position.set(.031,.949,.334);if(at)root.position.copy(at);
   const material = color => new T.MeshBasicMaterial({color,side:T.DoubleSide});
   function surface(shape,color,z=0) {
     const mesh=new T.Mesh(new T.ShapeGeometry(shape,40),material(color));

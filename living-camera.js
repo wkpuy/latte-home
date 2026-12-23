@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {ROOMS,FIXTURES} from './house-layout.js?v=contact21';
-import {FISHING_POND} from './pond-layout.js?v=contact21';
+import {ROOMS,FIXTURES} from './house-layout.js?v=look24';
+import {FISHING_POND} from './pond-layout.js?v=look24';
 export function setupLivingCamera(d,targets,focus,releaseFollow=()=>{}){
  const bar=document.querySelector('.camera-tools'),stage=document.getElementById('stage');let previous=null,dragging=false,lastHover=0;
  const snapshot=()=>({position:d.camera.position.clone(),target:d.controls.target.clone(),fov:d.camera.fov});

@@ -14,6 +14,7 @@ for(const item of await readdir(root,{withFileTypes:true})){
 }
 await mkdir(path.join(dist,'assets'),{recursive:true});
 for(const name of ['latte-r03.glb','latte-r04.glb','latte-r13.glb'])await cp(path.join(root,'assets',name),path.join(dist,'assets',name));
+await cp(path.join(root,'assets/latte-world'),path.join(dist,'assets/latte-world'),{recursive:true});
 for(const name of ['build','examples/jsm','LICENSE'])await cp(path.join(root,'node_modules/three',name),path.join(dist,'vendor/three',name),{recursive:true});
 await writeFile(path.join(dist,'.nojekyll'),'');
 await cp(path.join(root,'manifest.webmanifest'),path.join(dist,'manifest.webmanifest'));

@@ -1,5 +1,5 @@
-import {prefer} from './home-life-state.js?v=contact21';
-import {remember,fishingConditions} from './living-state.js?v=contact21';
+import {prefer} from './home-life-state.js?v=look24';
+import {remember,fishingConditions} from './living-state.js?v=look24';
 export const FISH=[{id:'tilapia',name:'ปลานิล',color:'#829c9c',weight:55},{id:'carp',name:'ปลาตะเพียน',color:'#d2b978',weight:30},{id:'catfish',name:'ปลาดุก',color:'#7b8582',weight:12},{id:'perch',name:'ปลากะพง',color:'#b6ccd1',weight:3}];
 export const MEALS=[
  {id:'porridge',name:'โจ๊กไข่นุ่ม',slot:0,color:'#ecddbc',food:32},

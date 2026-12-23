@@ -1,10 +1,10 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=contact21';
-import {initialLiving,restoreLiving} from './living-state.js?v=contact21';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=contact21';
-import {OUTFITS} from './outfits.js?v=contact21';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=contact21';
-import {START,walkable} from './house-layout.js?v=contact21';
-import {INGREDIENTS,RECIPES,NEIGHBORS,ordersFor} from './town-data.js?v=contact21';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look24';
+import {initialLiving,restoreLiving} from './living-state.js?v=look24';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look24';
+import {OUTFITS} from './outfits.js?v=look24';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look24';
+import {START,walkable} from './house-layout.js?v=look24';
+import {INGREDIENTS,RECIPES,NEIGHBORS,ordersFor} from './town-data.js?v=look24';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seed:3,price:5,seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seed:5,price:7,seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seed:8,price:12,seconds:150,yield:2,color:'#d99751'}];
@@ -24,14 +24,14 @@ export function syncClock(s,now=Date.now()){
  if(day!==s.day){s.day=day;s.ordersDone=[];}
  s.minute=elapsed-days*1440;
 }
-export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'sage',rotations:{},furniture:{},farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,coins:25,owned:[],hat:'none',rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0,salesTotal:0};}
+export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',rotations:{},furniture:{},farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,coins:25,owned:[],hat:'none',rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0,salesTotal:0};}
 export function restore(raw,now=Date.now(),{realTime=false}={}){
  let v;try{v=JSON.parse(raw);}catch{return initial(now);}if(!v||![1,2,3,4,5].includes(v.version))return initial(now);
  const s=initial(now);s.home=restoreHome(v.home);s.daily=restoreDaily(v.daily);s.living=restoreLiving(v.living);for(const k of NEEDS)if(Number.isFinite(v[k]))s[k]=clamp(v[k]);
  for(const k of ['coins','best','visits'])if(Number.isFinite(v[k]))s[k]=Math.max(0,Math.min(1000000,Math.floor(v[k])));
  s.owned=Array.isArray(v.owned)?[...new Set(v.owned.filter(id=>ITEMS.some(i=>i.id===id)))]:[];
  s.hat=s.owned.includes(v.hat)&&['sage','rose'].includes(v.hat)?v.hat:'none';s.rug=v.rug==='peach'&&s.owned.includes('peach')?'peach':'sage';s.lamp=!!v.lamp&&s.owned.includes('lamp');s.sleeping=v.sleeping===true;
- s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=OUTFITS.some(([id])=>id===v.clothes)?v.clothes:'sage';if(v.hat==='cap')s.hat='cap';
+ s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=OUTFITS.some(([id])=>id===v.clothes)?v.clothes:'wonder';if(v.hat==='cap')s.hat='cap';
  if(v.version>=2){
   s.minute=Number.isFinite(v.minute)?clamp(v.minute,1439.999):480;s.day=Math.max(1,count(v.day,1));
   // Carrying the anchor across reloads is what lets her days keep passing while the tab is closed.

@@ -24,7 +24,10 @@ export function plantFoot(d,actor,side,target,orientation){
  if(orientation)foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(actor.quaternion.clone().multiply(orientation)));
  return error;
 }
+// A place given in Latte's own frame. Whatever she holds stays in front of her cheeks, never inside them.
+export function before(d,actor,x,y,z,gap=.05){const p=actor.localToWorld(new T.Vector3(x,y,z));return d.look?d.look.clear(p,gap):p;}
 export function reachHand(d,actor,side,target){
+ if(d.look){target=d.look.clear(target.clone(),.075);d.look.stretch(side,target);}
  const a=d.bones['Arm_'+side],b=d.bones['Forearm_'+side],h=d.bones['Hand_'+side];d.model.updateWorldMatrix(true,true);
  const origin=a.getWorldPosition(new T.Vector3()),elbow=b.getWorldPosition(new T.Vector3()),wrist=h.getWorldPosition(new T.Vector3()),l1=origin.distanceTo(elbow),l2=elbow.distanceTo(wrist),dir=target.clone().sub(origin),dist=Math.max(.005,Math.min(dir.length(),l1+l2-.005));dir.normalize();
  const along=(l1*l1-l2*l2+dist*dist)/(2*dist),bend=new T.Vector3(side==='R'?-1:1,0,0).applyQuaternion(actor.quaternion);bend.addScaledVector(dir,-bend.dot(dir)).normalize();

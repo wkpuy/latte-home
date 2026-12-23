@@ -1,5 +1,5 @@
-import {propExit,reachHand,plantFoot} from './character-contact.js?v=contact21';
-import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=contact21';
+import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look24';
+import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look24';
 import * as T from 'three';
 
 // Furniture interactions own a sampled pose, props and contact points. The
@@ -22,7 +22,8 @@ export function createActivityMotion(d,house,actor){
  const lid=new T.Group();lid.position.set(0,.61,-.23);toilet.add(lid);ell(.64,.07,.76,cream,lid,0,0,.3);lid.rotation.x=-1.5;
  // Soft quilt is a raised surface over the torso; face remains above the fold.
  const blanketGeo=new T.PlaneGeometry(1.56,.95,24,20);const points=blanketGeo.attributes.position;
- const quiltHeight=(x,z)=>.66+.5*Math.exp(-x*x*5)+.009*Math.cos(x*25+z*12);
+ // over her short round body the quilt is a soft hill that comes down past her feet; the taller model keeps the long one
+ const quiltHeight=d.look?(x,z)=>.545+.62*Math.exp(-Math.pow(Math.abs(x)/.515,2.6))*(1-T.MathUtils.smoothstep(z,.02,.58))+.006*Math.cos(x*25+z*12):(x,z)=>.66+.5*Math.exp(-x*x*5)+.009*Math.cos(x*25+z*12);
  for(let i=0;i<points.count;i++){const x=points.getX(i),z=points.getY(i);points.setXYZ(i,x,quiltHeight(x,z),z);}
  blanketGeo.computeVertexNormals();const blanket=mesh(blanketGeo,new T.MeshStandardMaterial({color:'#bda0ab',roughness:1,side:T.DoubleSide}),groups.bed,[0,0,.61]);blanket.visible=false;blanket.userData.decorKey='bed';
  const foldGeo=new T.PlaneGeometry(1.56,.12,24,2),fp=foldGeo.attributes.position;for(let i=0;i<fp.count;i++){const x=fp.getX(i),z=fp.getY(i);fp.setXYZ(i,x,quiltHeight(x,z)+.014,z);}foldGeo.computeVertexNormals();const fold=mesh(foldGeo,new T.MeshStandardMaterial({color:'#e1c5cd',roughness:1,side:T.DoubleSide}),groups.bed,[0,0,.19]);fold.visible=false;fold.userData.decorKey='bed';
@@ -54,9 +55,8 @@ export function createActivityMotion(d,house,actor){
  function enter(task){active=task;start.copy(actor.position);startYaw=actor.rotation.y;baseVisible=[];d.model.traverse(o=>{if(o.name.startsWith('Outfit_'))baseVisible.push([o,o.visible]);});sample('Idle',.2);standingBones=baseBones;const seated=['sofa','toilet','plant','water','harvest'].includes(task.id);if(seated)sample('Sit_Test',.65);}
  const exit=propExit([knife,spoon,can,trowel,produce],actor);
  function reset(){leaveDoor=null;exit.reset();undoProps();active=null;const forward=new T.Vector3(0,0,1).applyQuaternion(actor.quaternion);actor.rotation.set(0,Math.atan2(forward.x,forward.z),0);d.root.rotation.set(0,0,0);for(const [o,v] of baseVisible)o.visible=v;baseVisible=[];door.rotation.y=0;foodTray.visible=true;lid.rotation.x=-1.5;step.visible=blanket.visible=fold.visible=streams.visible=foam.visible=faucet.visible=steam.visible=knife.visible=spoon.visible=can.visible=trowel.visible=produce.visible=false;groups.bed.children[2].visible=true;d.setCookie(false);}
- function aim(bone,child,target){d.model.updateWorldMatrix(true,true);const origin=bone.getWorldPosition(new T.Vector3()),from=child.getWorldPosition(new T.Vector3()).sub(origin).normalize(),to=target.clone().sub(origin).normalize();const q=new T.Quaternion().setFromUnitVectors(from,to).multiply(bone.getWorldQuaternion(new T.Quaternion()));bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));}
- function reach(side,target){const a=d.bones['Arm_'+side],b=d.bones['Forearm_'+side],h=d.bones['Hand_'+side];d.model.updateWorldMatrix(true,true);const origin=a.getWorldPosition(new T.Vector3()),elbow=b.getWorldPosition(new T.Vector3()),wrist=h.getWorldPosition(new T.Vector3()),l1=origin.distanceTo(elbow),l2=elbow.distanceTo(wrist),dir=target.clone().sub(origin),dist=Math.min(dir.length(),l1+l2-.005);dir.normalize();const end=origin.clone().addScaledVector(dir,dist),along=(l1*l1-l2*l2+dist*dist)/(2*dist),bend=new T.Vector3(side==='R'?-1:1,0,0).applyQuaternion(actor.quaternion);bend.addScaledVector(dir,-bend.dot(dir)).normalize();aim(a,b,origin.clone().addScaledVector(dir,along).addScaledVector(bend,Math.sqrt(Math.max(0,l1*l1-along*along))));aim(b,h,end);return h.getWorldPosition(new T.Vector3());}
- const local=(x,y,z)=>actor.localToWorld(new T.Vector3(x,y,z));
+ const reach=(side,target)=>reachHand(d,actor,side,target);
+ const local=(x,y,z)=>before(d,actor,x,y,z);
  const shiftFor=id=>{const f=FIXTURES.find(x=>x.id===id),b=BASE_FIXTURES.find(x=>x.id===id);return f&&b?{x:f.x-b.x,z:f.z-b.z}:{x:0,z:0};};
  const world=(p,shift)=>new T.Vector3(p.x+shift.x,p.y,p.z+shift.z);
  function held(o,side,offset=new T.Vector3()){d.model.updateWorldMatrix(true,true);o.visible=true;o.position.copy(d.bones['Hand_'+side].getWorldPosition(new T.Vector3())).add(offset);o.quaternion.copy(actor.quaternion);}
@@ -71,7 +71,7 @@ export function createActivityMotion(d,house,actor){
   let dest=start.clone(),yaw=actor.rotation.y;
   if(id==='bed'){dest.set(-3.75,.82,-1.85);yaw=0;d.root.rotation.x=-Math.PI/2*hold;blanket.visible=fold.visible=t>.7&&outT<.2;groups.bed.children[2].visible=!blanket.visible;task.detail=outT>0?'ลุกจากเตียง':inT<1?'เอนตัวบนหมอน':'นอนหงายใต้ผ้าห่ม';}
   if(id==='sofa'){dest.set(-3.7,.49,.36);yaw=0;task.detail=outT>0?'ลุกจากโซฟา':'นั่งพักบนเบาะ';}
-  if(id==='toilet'){dest.set(1,.48,-1.2);yaw=0;task.detail=t<7?'เข้าห้องน้ำ':'กดชักโครก';lid.rotation.x=-1.5;}
+  if(id==='toilet'){dest.set(1,d.look?.63:.48,d.look?-1.16:-1.2);yaw=0;task.detail=t<7?'เข้าห้องน้ำ':'กดชักโครก';lid.rotation.x=-1.5;}
   if(id==='shower'){dest.set(4,.1,-2.83);yaw=0;task.detail=t<1?'เข้าฝักบัว':t>task.duration-2?'ล้างฟองออก':'สระผมและถูตัว';baseVisible.forEach(([o,v])=>o.visible=hold>.8?false:v);}
   if(id==='sink'){dest.set(1.35,0,-2.93);yaw=Math.PI;task.detail='เปิดน้ำ ล้างมือและล้างหน้า';}
   if(id==='fridge'){dest.set(3.87,0,1.13);yaw=Math.PI;task.detail=t<2?'เปิดตู้เย็น':t<3.8?'หยิบขนมจากชั้น':'ปิดตู้เย็น แล้วกินขนม';}
@@ -111,7 +111,7 @@ export function createActivityMotion(d,house,actor){
   const blend=smooth(t/.9)*(1-smooth((t-(task.duration-1))/.9));
   if(id==='sofa'||['toilet','shower'].includes(task.id)){
    for(const side of ['L','R']){
-    const point=id==='shower'?new T.Vector3(side==='L'?.143:-.143,.20,.07):new T.Vector3(side==='L'?.143:-.143,id==='sofa'?.48:.47,.30);
+    const point=id==='shower'?new T.Vector3(side==='L'?.143:-.143,.20,.07):new T.Vector3(side==='L'?.143:-.143,id==='sofa'?.48:d.look?.70:.47,d.look&&id==='toilet'?.44:.30);
     const current=d.bones['Foot_'+side].getWorldPosition(new T.Vector3()),target=current.lerp(f.localToWorld(point),blend);
     plantFoot(d,actor,side,target,footOrientation[side]);
    }
@@ -126,7 +126,7 @@ export function createActivityMotion(d,house,actor){
    actor.rotation.set(0,fixtureAngle('fridge')+Math.PI/2,0);d.model.updateWorldMatrix(true,true);
    const weight=smooth((t-.65)/.35)*(1-smooth((t-4)/.25));
    const hand=d.bones.Hand_R.getWorldPosition(new T.Vector3());reachHand(d,actor,'R',hand.lerp(grip,weight));
-   const pickup=f.localToWorld(new T.Vector3(-.18,.91,.23)),carry=actor.localToWorld(new T.Vector3(.18,.65,.30));
+   const pickup=f.localToWorld(new T.Vector3(-.18,.91,.23)),carry=local(.18,.65,.30);
    const take=smooth((t-2.15)/.6);if(t>1.9)reachHand(d,actor,'L',pickup.lerp(carry,take));
    foodTray.visible=t<2.4;
    task.detail=t<1?'เอื้อมจับมือเปิดตู้เย็น':t<1.9?'จับมือเปิดและดึงประตู':t<2.8?'หยิบอาหารออกจากชั้น':t<4.1?'ถืออาหารแล้วปิดประตู':'ถืออาหารไปที่โต๊ะ';

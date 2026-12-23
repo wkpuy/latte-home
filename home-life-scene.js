@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {reachHand,propExit} from './character-contact.js?v=contact21';
+import {reachHand,propExit,before} from './character-contact.js?v=look24';
 export function createHomeLifeScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='EverydayProps';world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -26,7 +26,7 @@ export function createHomeLifeScene(d,house,actor){
  const movable=[brush,cloth,letter,mop,folded,basket];let active=null,start=new T.Vector3(),startYaw=0,stand=[],sit=[];
  const exit=propExit(movable,actor);
  function reset(){exit.reset();active=null;movable.forEach(o=>o.visible=false);quilt.visible=false;}
- reset();const local=(x,y,z)=>actor.localToWorld(new T.Vector3(x,y,z));
+ reset();const local=(x,y,z)=>before(d,actor,x,y,z);
  function place(o,p){o.visible=true;o.position.copy(p);o.quaternion.copy(actor.quaternion);}
  function hold(o,side,p){reachHand(d,actor,side,p);d.model.updateWorldMatrix(true,true);place(o,d.bones['Hand_'+side].getWorldPosition(new T.Vector3()));}
  function applyDecor(s){for(const [kind,g]of Object.entries(pictures))g.visible=kind===(s.home.decor.artStyle??'flower');world.traverse(o=>{if(o.userData.decorKey)o.material.color.set(s.home.decor[o.userData.decorKey]);});}
@@ -44,7 +44,7 @@ export function createHomeLifeScene(d,house,actor){
   if(id==='mail'){place(letter,local(0,.56,.38));reachHand(d,actor,'R',local(-.13,.55,.38));reachHand(d,actor,'L',local(.13,.55,.38));d.bones.Head.rotation.x+=.12*a;}
   if(id==='nap'){d.root.rotation.z=.16*a;d.bones.Head.rotation.x+=.14*a;quilt.visible=a>.6;d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=a;});}
   if(id==='window'){reachHand(d,actor,'R',local(-.12,1.0,.4));windows.forEach(o=>o.rotation.y=(s.home.windowOpen?-.85:0)+(s.home.windowOpen?.85:-.85)*T.MathUtils.smoothstep(t,1,3));}
-  if(id==='laundry'||id==='collect'){const washing=id==='laundry'&&t<5,height=washing?.34+Math.sin(t*7)*.04:.68+Math.sin((t-5)*.6)*.34;place(basket,local(.1,.17,.32));hold(folded,'R',local(-.14,height,.4));reachHand(d,actor,'L',local(.13,height,.38));washWater.scale.y=washing?1+Math.sin(t*8)*.25:1;if(!washing&&id==='laundry')hanging.visible=true;task.detail=washing?'ขยี้ผ้าในอ่างน้ำ':id==='collect'?'พับผ้าแห้งใส่ตะกร้า':'ยกผ้าขึ้นตากบนราว';}
+  if(id==='laundry'||id==='collect'){const washing=id==='laundry'&&t<5,height=washing?.34+Math.sin(t*7)*.04:.68+Math.sin((t-5)*.6)*.34;place(basket,d.look?local(.40,.17,.42):local(.1,.17,.32));hold(folded,'R',local(-.14,height,.4));reachHand(d,actor,'L',local(.13,height,.38));washWater.scale.y=washing?1+Math.sin(t*8)*.25:1;if(!washing&&id==='laundry')hanging.visible=true;task.detail=washing?'ขยี้ผ้าในอ่างน้ำ':id==='collect'?'พับผ้าแห้งใส่ตะกร้า':'ยกผ้าขึ้นตากบนราว';}
   if(id==='makebed'){const bed=house.fixtureGroups.bed;actor.position.lerpVectors(start,bed.localToWorld(new T.Vector3(.98,0,.25)),a);reachHand(d,actor,'R',bed.localToWorld(new T.Vector3(.62,.68,Math.sin(t*2)*.35)));reachHand(d,actor,'L',bed.localToWorld(new T.Vector3(.60,.69,.32)));wrinkles.scale.y=1-T.MathUtils.smoothstep(t,0,task.duration)*.8;}
   if(id==='mop'){actor.position.lerpVectors(start,house.fixtureGroups.shower.localToWorld(new T.Vector3(-.70,0,.6)),a);hold(mop,'R',local(-.1,.48,.4+Math.sin(t*4)*.14));mop.rotation.x=.4;reachHand(d,actor,'L',local(.04,.54,.35));}
   if(id==='store'||id==='restock'){hold(basket,'R',local(-.12,.59,.35));reachHand(d,actor,'L',local(.13,.6,.35));}

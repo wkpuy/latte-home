@@ -1,13 +1,13 @@
-import {favorite} from './home-life-state.js?v=contact21';
-import {HOBBIES,FRIEND_PREFS,RODS,TRACES,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,memoryLine,didRecently,favoriteHobby,dialogue,bond,recordBond,metAgain,daysApart,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,skillLevel,seasonFor,specialMenu,sellSpecial} from './living-state.js?v=contact21';
-import {FISH,MEALS,feel,feeling} from './daily-life-state.js?v=contact21';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=contact21';
-import {snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=contact21';
-import {TOWN_PLACES} from './town-data.js?v=contact21';
-import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=contact21';
-import {FISHING_POND} from './pond-layout.js?v=contact21';
-import {createLivingScene} from './living-scene.js?v=contact21';
-import {createLivingAudio} from './living-audio.js?v=contact21';
+import {favorite} from './home-life-state.js?v=look24';
+import {HOBBIES,FRIEND_PREFS,RODS,TRACES,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,memoryLine,didRecently,favoriteHobby,dialogue,bond,recordBond,metAgain,daysApart,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,skillLevel,seasonFor,specialMenu,sellSpecial} from './living-state.js?v=look24';
+import {FISH,MEALS,feel,feeling} from './daily-life-state.js?v=look24';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look24';
+import {snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=look24';
+import {TOWN_PLACES} from './town-data.js?v=look24';
+import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=look24';
+import {FISHING_POND} from './pond-layout.js?v=look24';
+import {createLivingScene} from './living-scene.js?v=look24';
+import {createLivingAudio} from './living-audio.js?v=look24';
 
 export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixture,meal,chat,say,save,focus}){
  const $=id=>document.getElementById(id),scene=createLivingScene(d,house,actor),audio=createLivingAudio(s.living.audio);let friendId='milo',visit=null,lastVisitCheck=-1;

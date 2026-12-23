@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {TOWN_PLACES,NEIGHBORS} from './town-data.js?v=contact21';
-import {findPath,walkable} from './house-layout.js?v=contact21';
-import {npcRoutine} from './npc-state.js?v=contact21';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=contact21';
+import {TOWN_PLACES,NEIGHBORS} from './town-data.js?v=look24';
+import {findPath,walkable} from './house-layout.js?v=look24';
+import {npcRoutine} from './npc-state.js?v=look24';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look24';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.9}));return mats.get(c);};
