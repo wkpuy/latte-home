@@ -62,11 +62,14 @@ const FEELINGS={
  Angry:{eye:'cross',brow:-.38,mouth:'pout',puff:true,blush:1.15,droop:.1},
  Furious:{eye:'glare',brow:-.6,near:6,mouth:'grit',flush:true,blush:1.3,droop:.12},
  Laugh:{eye:'glad',blush:1.25},
+ Cheer:{eye:'glad',blush:1.25,ears:1},
+ Wide:{ears:1},
+ Perk:{ears:1,blush:1.1},
  Sulk:{eye:'shut',brow:-.2,mouth:'humph',puff:true,blush:1.4,droop:-.05},
  Peek:{eye:'side',brow:-.2,mouth:'humph',puff:true,blush:1.4,droop:-.05},
  Love:{eye:'glad',blush:1.35},
  Fascinated:{eye:'star',size:1.06,blush:1.15},
- Greed:{eye:'star',size:1.16,blush:1.15}
+ Greed:{eye:'star',size:1.16,blush:1.15,ears:.9}
 };
 
 export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-world'}){
@@ -78,7 +81,8 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  const shoulder=her.joints.arm_left[1],low=shoulder/figures.moon.joints.arm_left[1];
  for(const [set,f]of [['her',her],...Object.entries(figures)])for(const [name,part]of Object.entries(f)){if(!part?.g)continue;
   if(set==='moon'){if(/^arm|sleeve/.test(name))part.g.translate(0,shoulder-f.joints.arm_left[1],0);else{part.g.scale(name.startsWith('leg')?.92:1,low,1);part.g.computeVertexNormals();}}
-  part.g.scale(M,M,M);if(name==='head'||name.startsWith('ear'))part.g.translate(0,0,-HEAD_BACK);}
+  part.g.scale(M,M,M);if(name==='head'||name.startsWith('ear'))part.g.translate(0,0,-HEAD_BACK);
+  if(part.ups){for(const g of part.ups){g.scale(M,M,M);g.translate(0,0,-HEAD_BACK);}for(const k of ['position','normal'])part.g.morphAttributes[k]=part.ups.map(g=>g.attributes[k]);}}
  // where her own shoulders, elbows and paws are
  const to={};for(const [n,s]of [['arm_left','R'],['arm_right','L']]){
   const p=her[n].g.attributes.position,a=new T.Vector3(her.joints[n][0]*M,her.joints[n][1]*M,.02),paw=new T.Vector3();let k=0,min=Infinity;for(let i=0;i<p.count;i++)min=Math.min(min,p.getY(i));
@@ -93,7 +97,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  for(const o of old){o.castShadow=false;o.layers.set(31);if(/^(Outfit_|Overall|Body$|RoundedArm_)/.test(o.name))o.name='Old_'+o.name;}
  model.traverse(o=>{if(o.name.startsWith('Outfit_'))o.name='Old_'+o.name;});
 
- const dress=(g,material,ink,name)=>{const m=new T.SkinnedMesh(g,material);m.name=name;m.castShadow=true;m.frustumCulled=false;model.add(m);m.bind(skeleton,new T.Matrix4());const line=new T.SkinnedMesh(grown(g,INK_LINE),g.attributes.cut?clothInk(ink):name.includes('_ear_')?inkShell(ink,undefined,her.near,'r'):name==='Latte_head'?inkShell(ink,undefined,her.near,'g'):inkShell(ink));line.name=name+'_ink';line.frustumCulled=false;m.add(line);line.bind(skeleton,new T.Matrix4());return m;};
+ const dress=(g,material,ink,name)=>{const m=new T.SkinnedMesh(g,material);m.name=name;m.castShadow=true;m.frustumCulled=false;model.add(m);m.bind(skeleton,new T.Matrix4());const line=new T.SkinnedMesh(grown(g,INK_LINE),g.attributes.cut?clothInk(ink):name.includes('_ear_')?inkShell(ink,undefined,her.near,'r'):name==='Latte_head'?inkShell(ink,undefined,her.near,'g'):inkShell(ink));line.name=name+'_ink';line.frustumCulled=false;m.add(line);line.bind(skeleton,new T.Matrix4());if(m.morphTargetInfluences)line.morphTargetInfluences=m.morphTargetInfluences;return m;};
  const build=f=>{const out={};for(const [name,part]of Object.entries(f))if(part?.g){skin(part.g,carry(name),index);out[name]=dress(part.g,part.material,part.ink,'Latte_'+name);}return out;};
  const body=build(her),sets={};for(const [k,f]of Object.entries(figures))sets[k]=build(f);
  body.arm_left.name='RoundedArm_R';body.arm_right.name='RoundedArm_L';
@@ -131,7 +135,10 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
 
  const value=(o,k)=>o?.morphTargetInfluences[o.morphTargetDictionary[k]]??0;
  let drooped=0;const earRest=new Map(),sway=new T.Quaternion(),ahead=new T.Vector3(0,0,1);
- function look(kind='',dt=0){
+ let upNow=0,upFor=0,nextPerk=8,since=0;
+ // Both ears stand up at once and shiver; `level` 0 hangs, 1 stands.
+ function raise(level){for(const n of ['ear_left','ear_right']){const to=body[n].morphTargetInfluences,at=T.MathUtils.clamp(level,0,1)*to.length;for(let i=0;i<to.length;i++)to[i]=Math.max(0,1-Math.abs(at-i-1));}}
+ function look(kind='',dt=0,awake=true){
   const f=FEELINGS[kind]??{},open=oldMouth&&!oldMouth.visible,down=!open&&!f.mouth&&value(oldMouth,'Sad')>.3;
   for(const [n,side]of [['eye_left','R'],['eye_right','L']]){
    const o=oldEyes[side],blink=Math.max(value(o,'Blink'),Math.min(1,value(o,'Sleepy')*1.6)),happy=f.eye?0:value(o,'Happy'),inner=n==='eye_left'?1:-1;
@@ -146,6 +153,10 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
   face.flush.visible=face.vein.visible=!!f.flush;face.puff_left.visible=face.puff_right.visible=!!f.puff;
   for(const n of ['pout','humph','grit','wobble'])face[n].visible=!open&&f.mouth===n;
   face.frown.visible=!open&&f.mouth==='frown'||down;face.smile.visible=!open&&!f.mouth&&!down;
+  // Now and then something catches her ear when nothing is wrong. Never under a hood, nor asleep.
+  nextPerk-=dt;if(nextPerk<0){nextPerk=16+Math.random()*18;upFor=1.8;}upFor=Math.max(0,upFor-dt);
+  const want=!awake||hooded?0:f.ears??(['','Happy','Love','Fascinated'].includes(kind)&&upFor>0?1:0);
+  since=want&&upNow<.2?0:since+dt;upNow=T.MathUtils.damp(upNow,want,want?11:6,dt);raise(upNow-(want?.09*Math.abs(Math.sin(since*13))*Math.exp(-Math.pow(since%4,2)*.8):0));
   // Her ears say it too. Put back by relax(), so it is never added twice.
   drooped=T.MathUtils.damp(drooped,f.droop??0,5,dt);
   if(Math.abs(drooped)>1e-3)for(const [side,out]of [['L',1],['R',-1]]){const b=bones['Ear_'+side];if(!b)continue;if(!earRest.has(b))earRest.set(b,b.quaternion.clone());b.quaternion.multiply(sway.setFromAxisAngle(ahead,out*drooped));}
@@ -167,7 +178,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  // of just those three (and how far off they are) that the line between them is found on.
  const px=1/(M*her.headScale),toPixels=new T.Matrix4().makeScale(px,px,px).multiply(new T.Matrix4().makeTranslation(-middleOfHead.x,-middleOfHead.y,-middleOfHead.z)).multiply(toRest),size=new T.Vector2(),near=her.near;
  const flat=new T.Scene(),picture=new T.WebGLRenderTarget(1,1,{samples:4,type:T.HalfFloatType}),was=new T.Color();let drawn=-1;near.ids.value=picture.texture;
- for(const n of ['head','ear_left','ear_right']){const paint=new T.MeshBasicMaterial({toneMapped:false,fog:false}),m=new T.SkinnedMesh(her[n].g,paint);paint.onBeforeCompile=s=>{s.fragmentShader='void main(){gl_FragColor=vec4('+(n==='head'?'1.,0.':'0.,1.')+',1./gl_FragCoord.w,1.);}';};paint.customProgramCacheKey=()=>'ids'+(n==='head');m.frustumCulled=false;flat.add(m);m.bind(skeleton,new T.Matrix4());}
+ for(const n of ['head','ear_left','ear_right']){const paint=new T.MeshBasicMaterial({toneMapped:false,fog:false}),m=new T.SkinnedMesh(her[n].g,paint);paint.onBeforeCompile=s=>{s.fragmentShader='void main(){gl_FragColor=vec4('+(n==='head'?'1.,0.':'0.,1.')+',1./gl_FragCoord.w,1.);}';};paint.customProgramCacheKey=()=>'ids'+(n==='head');m.frustumCulled=false;flat.add(m);m.bind(skeleton,new T.Matrix4());if(m.morphTargetInfluences)m.morphTargetInfluences=body[n].morphTargetInfluences;}
  function prepare(renderer,scene,camera){
   if(renderer.info.render.frame===drawn)return;
   const target=renderer.getRenderTarget();if(target)size.set(target.width,target.height);else renderer.getDrawingBufferSize(size);
@@ -182,7 +193,9 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  // ---- what she wears ----
  const dyedCloth={},overalls=body.overalls,brown=overalls.material;
  function dye(id){if(!DYES[id])return brown;return dyedCloth[id]??=her.overalls.dye(DYES[id]);}
+ let hooded=false;
  function wear(id){
+  hooded=id==='raincoat';
   const painted=id==='moon';for(const [k,s]of Object.entries(sets))for(const m of Object.values(s))m.visible=k===id;
   for(const n of ['torso','leg_left','leg_right','arm_left','arm_right'])body[n].visible=!painted;
   overalls.visible=id==='wonder'||id in DYES;if(overalls.visible){overalls.material=dye(id);overalls.children[0].material.color.copy(DYES[id]?her.overalls.dye.ink(DYES[id]):her.overalls.ink);}

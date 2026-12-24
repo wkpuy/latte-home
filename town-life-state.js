@@ -3,11 +3,11 @@ import {remember} from './living-state.js?v=look27';
 // The town is not scenery waiting to be clicked: people keep their own hours, a cart keeps its own route,
 // and the tea house changes what it pours when the weather does.
 export const TOWNSFOLK=[
- {id:'nim',name:'ป้านิ่ม',species:'แมว',color:'#cbb6a4',route:[[0,8,3.9,14.9],[8,12,-4.5,12.4],[12,17,3.9,14.9],[17,20,3.9,14.9],[20,24,-7.6,16.8]],
+ {id:'nim',name:'ป้านิ่ม',species:'แมว',color:'#cbb6a4',route:[[0,8,-27.4,10.3],[8,12,-17.2,7],[12,20,-27.2,9.6],[20,24,-27.4,11.4]],
   lines:['ชาวันนี้ชงแก่ไปหน่อย แต่ยังพอดื่มได้นะ','แวะมากินของอร่อยได้ทุกวัน ป้าเปิดถึงสองทุ่ม','เห็นเธอเดินผ่านทุกเช้าเลย สบายดีไหม']},
- {id:'bram',name:'ลุงบรัม',species:'หมาป่า',color:'#9a8d7a',route:[[0,6,-1.6,16.4],[6,10,-4.5,12.4],[10,14,1.9,12.9],[14,18,4.5,12.4],[18,24,-1.6,16.4]],
+ {id:'bram',name:'ลุงบรัม',species:'หมาป่า',color:'#9a8d7a',route:[[0,6,-26,6.3],[6,10,-15,6.9],[10,14,-19.7,13.4],[14,18,-23.2,6.9],[18,24,-26,6.3]],
   lines:['เกวียนมาส่งของสายอีกแล้ว รอกันทั้งเช้า','ถนนช่วงนี้คนเยอะขึ้นนะ ดีเหมือนกัน','ของที่ร้านของชำวันนี้เข้าใหม่หมดเลย']},
- {id:'juno',name:'จูโน่',species:'นกกระจอก',color:'#d3c0a0',route:[[0,8,-7.6,12.6],[8,12,-2.2,13.9],[12,17,-0.6,17.2],[17,21,-4.5,13.6],[21,24,-7.6,12.6]],
+ {id:'juno',name:'จูโน่',species:'นกกระจอก',color:'#d3c0a0',route:[[0,8,-27.4,15.6],[8,12,-21.2,10.4],[12,17,-14.6,12.8],[17,21,-17.7,13.6],[21,24,-27.4,15.6]],
   lines:['เมื่อกี้เห็นแมวนอนอยู่กลางลานเลย ไม่ยอมลุก','วันนี้มีคนเขียนบนกระดานว่าอยากกินขนมด้วยนะ','เดินเล่นเฉย ๆ ก็ดีเหมือนกันเนอะ']}
 ];
 export const folkRoutine=(id,minute=480)=>{const f=TOWNSFOLK.find(f=>f.id===id);if(!f)return null;const h=(minute/60)%24;
@@ -24,7 +24,7 @@ export function overhear(s,id){const f=TOWNSFOLK.find(f=>f.id===id);if(!f||!s.li
  s.living.heard[id]=(s.living.heard[id]??0)+1;s.social=Math.min(100,s.social+6);
  if(!s.living.memories.some(e=>e.day===s.day&&e.ref===id))remember(s,'town',`ทักทาย${f.name}ระหว่างเดินในเมือง`,id);return line;}
 // A cart that only exists when you look at it is a prop; this one is somewhere definite at every minute of her day.
-export const CART={from:-8.6,to:8.6,z:12,period:60,gap:140};
+export const CART={from:-26,to:-10.6,z:8.9,period:60,gap:140};
 export function cartAt(minute){const cycle=CART.period+CART.gap,t=((minute*60)%cycle+cycle)%cycle;
  if(t>=CART.period)return null;const run=t/CART.period,back=Math.floor(((minute*60)/cycle))%2===1;
  const span=CART.to-CART.from,x=back?CART.to-run*span:CART.from+run*span;return {x,z:CART.z,heading:back?-1:1};}

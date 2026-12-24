@@ -1,0 +1,69 @@
+import * as T from 'three';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look27';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look27';
+// Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
+// are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
+export function createPlayMoves(d,house,actor){
+ const props=new T.Group();props.name='PlayProps';house.world.add(props);
+ const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
+ const hoop=new T.Group();props.add(hoop);
+ const COLORS=['#d9a79c','#f3e1c0','#a9bfa0','#f3e1c0','#b9cfd6','#f3e1c0','#e6c56f','#f3e1c0'];
+ COLORS.forEach((c,i)=>{const o=new T.Mesh(new T.TorusGeometry(.56,.026,10,12,Math.PI*2/COLORS.length),mat(c));o.rotation.set(Math.PI/2,0,i*Math.PI*2/COLORS.length);o.castShadow=true;hoop.add(o);});
+ const ball=new T.Group();props.add(ball);{const o=new T.Mesh(new T.SphereGeometry(.135,28,20),mat('#fbf3e0'));o.castShadow=true;ball.add(o);for(let i=0;i<8;i++){const a=i*2.399,y=1-2*(i+.5)/8,r=Math.sqrt(1-y*y),dot=new T.Mesh(new T.SphereGeometry(.05,14,10),mat(['#d98f6f','#a9bfa0','#b9cfd6','#e6c56f'][i%4]));dot.position.set(Math.cos(a)*r,y,Math.sin(a)*r).multiplyScalar(.103);ball.add(dot);}}
+ const STEPS=30,rope=new T.InstancedMesh(new T.CylinderGeometry(.014,.014,1,7),mat('#c98f86'),STEPS);rope.castShadow=true;rope.frustumCulled=false;props.add(rope);
+ const grips=[-1,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.027,.027,.16,12),mat('#e6c56f'));o.castShadow=true;props.add(o);return o;});
+ const movable=[hoop,ball,rope,...grips],exit=propExit(movable,actor),up=new T.Vector3(0,1,0),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
+ let active=null,feet=null,startYaw=0;
+ function reset(){exit.reset();active=null;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
+ const wave=(t,hz)=>Math.sin(t*hz*Math.PI*2),beat=(t,hz)=>.5-.5*Math.cos(t*hz*Math.PI*2);
+ function update(task,cheerful=true){
+  if(!task||task.phase!=='doing'||!task.id.startsWith('move-')){if(active)reset();return;}
+  const id=task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
+  d.samplePose('Idle',.2);
+  if(active!==task){reset();active=task;startYaw=actor.rotation.y;d.model.updateWorldMatrix(true,true);feet={};for(const s of ['L','R'])feet[s]={at:actor.worldToLocal(b['Foot_'+s].getWorldPosition(new T.Vector3())),turn:actor.quaternion.clone().invert().multiply(b['Foot_'+s].getWorldQuaternion(new T.Quaternion()))};}
+  const side=s=>s==='L'?1:-1;
+  // move her body: `y` up from standing; the feet stay behind unless they are told otherwise
+  const body=(x,y,z,tilt=0,nod=0)=>{root.position.set(x*on,y*on,z*on);root.rotation.set(nod*on,0,tilt*on);d.model.updateWorldMatrix(true,true);};
+  const foot=(s,x=0,y=0,z=0)=>plantFoot(d,actor,s,actor.localToWorld(feet[s].at.clone().add(v.set(x*on,y*on,z*on))),feet[s].turn);
+  const from={};d.model.updateWorldMatrix(true,true);for(const s of ['L','R'])from[s]=actor.worldToLocal(b['Hand_'+s].getWorldPosition(new T.Vector3()));
+  // `x` is outwards, whichever hand it is; it moves with her body
+  const hand=(s,x,y,z)=>{const to=v.set(side(s)*x,y,z).applyQuaternion(root.quaternion).add(root.position),p=from[s].clone().lerp(to,on);reachHand(d,actor,s,actor.localToWorld(p));d.model.updateWorldMatrix(true,true);return b['Hand_'+s].getWorldPosition(new T.Vector3());};
+  const face=k=>{if(cheerful)d.setExpression(k);};
+  if(id==='clap'){
+   const k=Math.abs(wave(t,1.25));body(0,-.012+.02*k,0,wave(t,.62)*.05);for(const s of ['L','R']){foot(s,0,s===(wave(t,.62)>0?'L':'R')?.03*k:0);hand(s,.045+.2*k,.52+.04*k,.44-.05*k);}
+   b.Head.rotation.z+=wave(t,.62)*.07*on;face(t%3<2?'Laugh':'Happy');task.detail='แปะ ๆ ๆ';}
+  if(id==='handsup'){
+   const hop=Math.max(0,wave(t,1.1));body(0,.11*hop-.03*(1-hop),0);for(const s of ['L','R']){foot(s,.05,.11*hop);hand(s,.5+.05*wave(t,2.2),1.02+.07*hop,.26);}
+   b.Head.rotation.x-=.09*on;face('Cheer');task.detail='ไชโย!';}
+  if(id==='spin'){
+   const k=T.MathUtils.smoothstep(t,.5,4.9),dizzy=T.MathUtils.smoothstep(t,4.7,5.1)*(1-T.MathUtils.smoothstep(t,6.1,6.8)),step=k>0&&k<1?Math.abs(wave(t,1.6)):0;
+   body(.05*dizzy*wave(t,.9),.03*step,.03*dizzy*wave(t,.9),.09*dizzy*wave(t,.9));for(const s of ['L','R']){foot(s,.03,(s==='L')===(wave(t,1.6)>0)?.06*step:0);hand(s,.55-.1*dizzy,.62+.05*wave(t,.8),.2);}
+   b.Head.rotation.z+=.14*dizzy*wave(t,.9);actor.rotation.y=startYaw+k*Math.PI*6;face(dizzy>.3?'Wide':k>0&&k<1?'Cheer':'Happy');task.detail=dizzy>.3?'หมุนจนมึนเลย':'หมุน ๆ ๆ';}
+  if(id==='exercise'){
+   const drill=drillAt(t,task.duration);task.detail=DRILL_NAMES[drill];
+   if(drill==='march'){const w=wave(t,1);body(0,.02*Math.abs(w),0,w*.03);for(const s of ['L','R']){const lift=Math.max(0,side(s)*w);foot(s,0,.15*lift,.13*lift);hand(s,.36,.42+.16*Math.max(0,-side(s)*w),.16+.24*-side(s)*w);}face('Happy');}
+   if(drill==='bend'){const w=wave(t,.45);body(.05*w,-.01,0,-.26*w);for(const s of ['L','R']){foot(s,.07);if(side(s)*w<0)hand(s,.5,.62+.46*Math.abs(w),.16);else hand(s,.44,.36,.22);}face('Perk');}
+   if(drill==='squat'){const k=beat(t,.62);body(0,-.11*k,-.03*k,0,.06*k);for(const s of ['L','R']){foot(s,.05);hand(s,.2+.06*(1-k),.4+.18*k,.26+.24*k);}face(k>.7?'Wide':'Happy');}
+   if(drill==='star'){const k=beat(t,1.15),hop=Math.pow(Math.abs(wave(t,1.15)),.8);body(0,.1*hop,0);for(const s of ['L','R']){foot(s,.15*k,.1*hop);hand(s,.36+.2*k,.36+.68*k,.24);}face('Cheer');}}
+  if(id==='hula'){
+   const a=t*Math.PI*2*1.15,x=Math.cos(a),z=Math.sin(a);body(.055*x,-.02+.012*z,.045*z,-.05*x,.04*z);for(const s of ['L','R']){foot(s,.05);hand(s,.56,.76+.05*Math.sin(a*.5+side(s)),.24);}
+   const drop=T.MathUtils.smoothstep(t,task.duration-1.2,task.duration-.6);hoop.visible=true;hoop.position.copy(actor.localToWorld(v.set(-.17*x,.36+.025*Math.sin(a*.33)-.3*drop,-.17*z+.02)));hoop.quaternion.copy(actor.quaternion).multiply(q.setFromEuler(new T.Euler(.13*z,-a*.35,-.13*x)));hoop.scale.setScalar(Math.max(.05,T.MathUtils.smoothstep(t,0,.5)));
+   b.Head.rotation.z+=.05*x*on;face(t%5<3.4?'Cheer':'Perk');task.detail='ฮูลาฮูปอยู่ที่เอว หมุนไม่ตกเลย';}
+  if(id==='rope'){
+   const turn=t*Math.PI*2*1.2,under=Math.cos(turn),hop=Math.max(0,under)*Math.max(0,under);body(0,.15*hop-.035*Math.max(0,-under)*.6,0,0,.03);const at=[];
+   for(const s of ['L','R']){foot(s,.0,.15*hop,-.02*hop);at.push(hand(s,.56,.44+.03*Math.sin(turn),.2+.03*Math.cos(turn)));}
+   rope.visible=true;const right=at[0].clone().sub(at[1]).multiplyScalar(.5),mid=at[0].clone().add(at[1]).multiplyScalar(.5),ahead=new T.Vector3(0,0,1).applyQuaternion(actor.quaternion),low=mid.y-actor.position.y-.02,high=1.28,reachOf=under>0?high+(low-high)*Math.pow(under,.6):high,point=(i,to)=>{const u=i/STEPS*2-1,belly=Math.pow(1-u*u,.62);return to.copy(mid).addScaledVector(right,u*(1+.26*(1-u*u))).addScaledVector(up,-under*reachOf*belly).addScaledVector(ahead,-Math.sin(turn)*.95*belly);};
+   const p0=new T.Vector3(),p1=new T.Vector3(),dir=new T.Vector3();for(let i=0;i<STEPS;i++){point(i,p0);point(i+1,p1);dir.copy(p1).sub(p0);const l=dir.length();m.compose(p0.add(p1).multiplyScalar(.5),q.setFromUnitVectors(up,dir.normalize()),v.set(1,l*1.06,1));rope.setMatrixAt(i,m);}rope.instanceMatrix.needsUpdate=true;
+   grips.forEach((o,i)=>{o.visible=true;o.position.copy(at[i]);o.quaternion.setFromUnitVectors(up,right.clone().normalize());});
+   face(t%4<2.6?'Laugh':'Happy');task.detail='กระโดด! กระโดด! นับได้ '+Math.floor(t*1.2+.5)+' ครั้ง';}
+  if(id==='ball'){
+   const {from:a,to:c,k}=ballAt(t),near=s=>s===a?1-Math.min(1,k/.35):s===c?Math.max(0,(k-.65)/.35):0,nod=near('head');
+   body(.025*(near('L')-near('R'))*-1,-.02-.03*nod+.05*(a==='head'&&k<.25?Math.sin(k*4*Math.PI):0),0,.05*(near('R')-near('L')));
+   const spot={};for(const s of ['L','R']){const l=near(s),lift=l*l*(3-2*l);foot(s,-.02*lift,.13*lift,.2*lift);hand(s,.52,.56+.05*wave(t,1/TOUCH/2+0)*side(s),.2);spot[s]=v.set(feet[s].at.x-side(s)*.02,feet[s].at.y+.13+.15,feet[s].at.z+.3).clone();}
+   spot.head=new T.Vector3(0,1.36+.1,.2);b.Head.rotation.x+=(-.2*nod)*on;
+   const high=a==='head'||c==='head'?.32:.42,at=spot[a].clone().lerp(spot[c],k);at.y+=high*4*k*(1-k);at.z+=(a==='head'||c==='head'?.34:.1)*Math.sin(Math.PI*k);
+   ball.visible=true;ball.position.copy(actor.localToWorld(at));ball.quaternion.copy(actor.quaternion).multiply(q.setFromEuler(new T.Euler(-t*5,0,t*1.3)));ball.scale.setScalar(Math.max(.05,on));
+   face(c==='head'&&k>.4?'Wide':t%5<3?'Laugh':'Happy');task.detail='เดาะบอล ไม่ให้ตกพื้น';}
+ }
+ return {update,reset,leave:exit.leave};
+}

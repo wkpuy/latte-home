@@ -92,13 +92,22 @@ class Sweep extends T.Curve{constructor(points){super();this.axes=[0,1,2].map(k=
 // again, the line between them kinks at her temple. (Its back edge may lie closer, or one sees between them.)
 const CLEAR=1;
 function besideHead(rho,x,y,z,k){const r=Math.hypot(x,y),l=Math.hypot(r,z),full=rho(x/r,y/r,0),there=Math.min(full,rho(x/l,y/l,z/l)*r/l),edge=full+(there-full)*.55+CLEAR,h=Math.max(0,24-Math.abs(r-edge))/24,out=Math.max(r,edge)+h*h*6;return 1+(out/r-1)*smooth(.0,.08,k)*(1-smooth(30,170,y));}
-function earShape(side,rho,rows=96,N=72){
- const c=new Sweep(EAR.spine.map(([x,y,z])=>[-side*x,y,z])),along=[];let ring;
+// The same ear standing up, leaning out like the rim of a cup: every stretch of its middle keeps its length
+// and turns towards `UP.lean` (degrees out from straight up), and it shows its inside to the front.
+const UP={lean:[36,44,48,50,52,55],wide:[16,34,62,82,90,88,74],turn:[.5,1.1,1.35,1.4,1.4,1.4,1.4],cup:[0,.04,.14,.2,.22,.2,.14],back:[0,-4,-8,-10,-10,-8,-4]};
+export const EAR_STEPS=[.25,.5,.75,1];      // drawn in between too, so a rising ear swings instead of shrinking
+function earAt(up){
+ const mix=(a,b)=>a.map((v,i)=>v+(b[i]-v)*up),spine=[[EAR.spine[0][0]+16*up,EAR.spine[0][1]+42*up,EAR.spine[0][2]]];   // standing, its root is well inside her head
+ for(let i=1;i<EAR.spine.length;i++){const a=EAR.spine[i-1],b=EAR.spine[i],out=a[0]-b[0],high=a[1]-b[1],l=Math.hypot(out,high),hang=Math.atan2(out,high),lean=hang+(UP.lean[i-1]*Math.PI/180-hang)*up,q=spine[i-1];spine.push([q[0]-Math.sin(lean)*l,q[1]-Math.cos(lean)*l,EAR.spine[i][2]+(UP.back[i]-EAR.spine[i][2])*up]);}
+ return {spine,wide:mix(EAR.wide,UP.wide),fat:EAR.fat,turn:mix(EAR.turn,UP.turn),cup:mix(EAR.cup,UP.cup)};
+}
+function earShape(side,rho,up=0,rows=96,N=72){
+ const EAR=earAt(up),c=new Sweep(EAR.spine.map(([x,y,z])=>[-side*x,y,z])),along=[];let ring;
  const g=grid(rows,N,(v,a,i)=>{
   if(i===0){const k=.5-.5*Math.cos(v*Math.PI),u=c.getUtoTmapping(k),tan=c.getTangent(u),turn=sweep(EAR.turn,u),wide=new T.Vector3(-Math.sin(turn),0,-side*Math.cos(turn)),out=new T.Vector3();wide.addScaledVector(tan,-wide.dot(tan)).normalize();out.crossVectors(wide,tan).normalize();
    const end=k>.7?Math.pow(Math.max(0,1-Math.pow((k-.7)/.3,2.8)),.5):k<.05?Math.sqrt(1-Math.pow(1-k/.05,2)):1;ring={k,q:c.getPoint(u),wide,out,w:sweep(EAR.wide,u)*end,f:sweep(EAR.fat,u)*end,cup:sweep(EAR.cup,u)};}
   const C=Math.cos(a),r=ring.q.clone().addScaledVector(ring.wide,C*ring.w).addScaledVector(ring.out,Math.sin(a)*ring.f-ring.cup*ring.w*(C*C-.4));
-  along.push(ring.k);const f=besideHead(rho,r.x,r.y,r.z,ring.k);return [r.x*f,-r.y*f,r.z];});
+  along.push(ring.k);const f=1+(besideHead(rho,r.x,r.y,r.z,ring.k)-1)*(1-up);return [r.x*f,-r.y*f,r.z];});
  g.setAttribute('along',new T.Float32BufferAttribute(along,1));
  const a=c.getTangentAt(0),b=c.getTangentAt(1);return poles(g,N,[-a.x,a.y,-a.z],[b.x,-b.y,b.z]);
 }
@@ -140,7 +149,7 @@ export const inkShell=(color,deeper=.019,near=null,over='')=>patch(new T.MeshBas
  s.fragmentShader='uniform sampler2D ids;uniform vec2 idDot;uniform float dotsPerMetre;'+(ear?'varying float vAlong;':'')+'\n'+s.fragmentShader.replace('#include <map_fragment>',(ear?`if(texture2D(ids,gl_FragCoord.xy*idDot).r>.5){float w=${LINE_WIDTH.toFixed(5)}*dotsPerMetre*gl_FragCoord.w*${OUTER},by=0.;for(int i=0;i<24;i++){float a=float(i)*.2617994;by=max(by,texture2D(ids,(gl_FragCoord.xy+w*vec2(cos(a),sin(a)))*idDot).g);}if(by<.5)discard;}`:'if(texture2D(ids,gl_FragCoord.xy*idDot).g>.5)discard;')+'\n#include <map_fragment>');}s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 deep=projectionMatrix*(mvPosition-vec4(0.,0.,'+deeper.toFixed(4)+',0.));gl_Position.z=deep.z/deep.w*gl_Position.w;');},deeper+over);
 // the outline of a cloth stops where the cloth is cut away
 export const clothInk=color=>{const m=inkShell(color),shape=m.onBeforeCompile;return patch(m,s=>{shape(s);s.vertexShader='attribute float cut;varying float vCut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=cut;');s.fragmentShader='varying float vCut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vCut<8.)discard;\n#include <map_fragment>');},'cloth');};
-export function grown(g,by){const h=g.clone(),p=h.attributes.position,n=h.attributes.normal;h.clearGroups();for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*by,p.getY(i)+n.getY(i)*by,p.getZ(i)+n.getZ(i)*by);return h;}
+export function grown(g,by){const h=g.clone(),{position,normal}=h.morphAttributes;h.clearGroups();for(const [p,n]of [[h.attributes.position,h.attributes.normal],...(position??[]).map((p,i)=>[p,normal[i]])])for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*by,p.getY(i)+n.getY(i)*by,p.getZ(i)+n.getZ(i)*by);return h;}
 export const clothMaterial=c=>new T.MeshStandardMaterial({map:texture(c),roughness:.92,alphaTest:.5});
 // a cloth cut to shape: filled to its edges and inked along the cut
 const backMaterial=(c,ink)=>patch(new T.MeshStandardMaterial({map:texture(c),roughness:.92}),s=>{s.uniforms.ink={value:ink};s.vertexShader='attribute float cut;varying float vCut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=cut;');
@@ -223,7 +232,7 @@ export function figure(parts,images,{on,bare,chin:ownChin}={}){
  if(parts.head){
   const [hx,hy,hz]=out.headAt,place=(g,x,y,z)=>{const [a,b]=at(x,y);g.translate(a,b,z);return toHead(g);};
   const near=out.near={headRho:{value:radiusMap(out.rho)},toHead:{value:new T.Matrix4()},ids:{value:null},idDot:{value:new T.Vector2()},dotsPerMetre:{value:1}};
-  for(const [n,side]of [['ear_left',-1],['ear_right',1]]){const ink=out.head.ink;out[n]={g:place(earShape(side,out.rho),hx,hy,hz),material:seamed(new T.MeshStandardMaterial({color:FUR,roughness:.92}),ink,near),ink};}
+  for(const [n,side]of [['ear_left',-1],['ear_right',1]]){const ink=out.head.ink;out[n]={g:place(earShape(side,out.rho),hx,hy,hz),ups:EAR_STEPS.map(u=>place(earShape(side,out.rho,u),hx,hy,hz)),material:seamed(new T.MeshStandardMaterial({color:FUR,roughness:.92}),ink,near),ink};}
   const surface=(x,y)=>{let lo=0,hi=260;const dx=x-hx,dy=y-hy;for(let k=0;k<22;k++){const m=(lo+hi)/2,l=Math.hypot(dx,dy,m);if(l<out.rho(dx/l,dy/l,m/l))lo=m;else hi=m;}return hz+lo;};
   // a piece of her face lying on the curve of her head, around its own middle
   out.onFace=(x,y,w,h,lift)=>{const g=new T.PlaneGeometry(w,h,14,14),p=g.attributes.position,z=surface(x,y);for(let i=0;i<p.count;i++)p.setZ(i,(surface(x+p.getX(i),y-p.getY(i))-z+lift));g.computeVertexNormals();g.scale(HEAD,HEAD,HEAD);const [a,b]=at(x,y);return {g,at:[(a-headAt[0])*HEAD+headAt[0],(b-headAt[1])*HEAD+headAt[1]-HEAD_DOWN,z*HEAD]};};

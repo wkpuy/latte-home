@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {ROOMS,FIXTURES} from './house-layout.js?v=look27';
+import {TOWN} from './town-data.js?v=look27';
 import {FISHING_POND} from './pond-layout.js?v=look27';
 export function setupLivingCamera(d,targets,focus,releaseFollow=()=>{}){
  const bar=document.querySelector('.camera-tools'),stage=document.getElementById('stage');let previous=null,dragging=false,lastHover=0;
@@ -8,7 +9,7 @@ export function setupLivingCamera(d,targets,focus,releaseFollow=()=>{}){
  const save=()=>{previous=snapshot();back.disabled=false;};
  document.getElementById('room-nav').addEventListener('click',save,true);for(const id of ['camera-home','camera-focus','camera-follow','view-pond','view-aquarium'])document.getElementById(id)?.addEventListener('click',save,true);
  back.onclick=()=>{if(!previous)return;const next=snapshot();releaseFollow();d.camera.position.copy(previous.position);d.controls.target.copy(previous.target);d.camera.fov=previous.fov;d.camera.updateProjectionMatrix();d.controls.update();previous=next;};
- const select=document.createElement('select');select.id='quick-view';select.setAttribute('aria-label','ไปมุมห้อง');select.add(new Option('⌂ ไปมุม…',''));const views=[...ROOMS,{id:'garden',name:'สวน',x:0,z:5},{id:'pond',name:'บ่อตกปลา',x:FISHING_POND.x,z:FISHING_POND.z}];for(const v of views)select.add(new Option(v.name,v.id));select.onchange=()=>{const v=views.find(v=>v.id===select.value);if(v){save();focus(v.x,v.z);}select.value='';};bar.append(select);
+ const select=document.createElement('select');select.id='quick-view';select.setAttribute('aria-label','ไปมุมห้อง');select.add(new Option('⌂ ไปมุม…',''));const views=[...ROOMS,{id:'garden',name:'สวน',x:0,z:5},{id:'pond',name:'บ่อตกปลา',x:FISHING_POND.x,z:FISHING_POND.z},{id:'town',name:'เมืองใบชา',x:TOWN.middle.x,z:TOWN.middle.z+1.5}];for(const v of views)select.add(new Option(v.name,v.id));select.onchange=()=>{const v=views.find(v=>v.id===select.value);if(v){save();focus(v.x,v.z);}select.value='';};bar.append(select);
  const hide=document.createElement('button');hide.id='hide-ui';hide.textContent='⛶ ดูเต็มจอ';bar.append(hide);const exit=document.createElement('button');exit.id='exit-immersive';exit.textContent='×';exit.setAttribute('aria-label','ออกจากเต็มจอและแสดงเมนู');exit.title='แสดงเมนู';exit.hidden=true;document.querySelector('.room').append(exit);
  const leaving=[];function immersive(on){if(!on&&document.body.classList.contains('immersive'))for(const f of leaving)f();document.body.classList.toggle('immersive',on);exit.hidden=!on;hide.setAttribute('aria-pressed',String(on));}
  async function fill(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch{/* Embedded browsers may deny fullscreen; the in-page immersive view still works. */}}

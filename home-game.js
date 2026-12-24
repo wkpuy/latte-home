@@ -6,7 +6,7 @@ import {setupLivingCamera} from './living-camera.js?v=look27';
 import {setupShowMode} from './show-mode.js?v=look27';
 import {setupDailyLife} from './daily-life-play.js?v=look27';
 import {feel,feeling} from './daily-life-state.js?v=look27';
-import {faceFor} from './face-state.js?v=look27';
+import {faceFor,UNHAPPY} from './face-state.js?v=look27';
 import {OUTFITS} from './outfits.js?v=look27';
 import {setupFurniture} from './furniture-play.js?v=look27';
 import {moodlets,scheduledNeed,scheduleFor} from './life-state.js?v=look27';
@@ -16,6 +16,9 @@ import {setupFarm} from './farm-play.js?v=look27';
 import './main.js?v=look27';
 import * as T from 'three';
 import {initial,restore,advance,syncClock,chooseItem,CLOCK_RATE,ITEMS,SAVE_KEY,NEEDS,CROPS,applyEffects,takeSeed,plant,water,harvest,plotStatus} from './room-state.js?v=look27';
+import {TOWN,inTown} from './town-data.js?v=look27';
+import {MOVES,moveSpot} from './moves-state.js?v=look27';
+import {createPlayMoves} from './play-moves.js?v=look27';
 import {ROOMS,FIXTURES,BASE_FIXTURES,PLOTS,setFurnitureAngles,setFurnitureLayout,walkable,findPath,roomAt} from './house-layout.js?v=look27';
 import {createHouse} from './house-scene.js?v=look27';
 import {setupCookieGame} from './cookie-game.js?v=look27';
@@ -32,7 +35,7 @@ const motion=createActivityMotion(d,house,actor);
 const town=createTown(house);let townPlay,farm,furniture,daily,living,homeLife,show;
 let task=null,manualUntil=Date.now()+18000,nextAuto=Date.now()+18000,bubbleTimer,uiElapsed=0,saveElapsed=0,follow=false,lastTick=Date.now();
 let selectedCrop='carrot',chaining=false,exitMotion=null;
-const actionQueue=[];
+const actionQueue=[];let moves;
 const queuePanel=document.createElement('details');queuePanel.className='panel';queuePanel.id='action-queue';queuePanel.open=true;
 queuePanel.innerHTML='<summary>กิจกรรมถัดไป <span id="queue-count">0</span></summary><p class="panel-note">เลือกกิจกรรมเพิ่มเพื่อทำต่อกัน · กด × เพื่อลบออกจากคิว</p><div id="queue-items"></div>';
 document.querySelector('.wellbeing').after(queuePanel);
@@ -50,7 +53,7 @@ function say(text){clearTimeout(bubbleTimer);$('bubble').textContent=text;$('bub
 function pose(mode,emotion=''){d.play(mode);document.querySelector(`[data-expression="${emotion}"]`)?.click();const e=$('ears');if((e.getAttribute('aria-pressed')==='true')!==(mode!=='Sleep'))e.click();}
 function equip(){const bathing=task?.id==='shower'&&task.phase==='doing';d.setClothes(bathing?'none':s.clothes);d.setHat(bathing?'none':s.hat);}
 function syncPosition(){s.position={x:actor.position.x,z:actor.position.z};}
-function cancel(manual=true){const old=task;exitMotion=null;town.hold(null);if(manual)manualUntil=Date.now()+18000;if(old&&['doing','exiting'].includes(old.phase)){const returnTo=old.anchor;actor.position.set(returnTo.x,0,returnTo.z);}motion.reset();daily?.reset();living?.reset();homeLife?.reset();task=null;equip();s.sleeping=false;d.root.position.set(0,0,0);actor.position.y=0;house.marker.visible=false;pose('Idle');syncPosition();render();save();}
+function cancel(manual=true){const old=task;exitMotion=null;town.hold(null);if(manual)manualUntil=Date.now()+18000;if(old&&['doing','exiting'].includes(old.phase)){const returnTo=old.anchor;actor.position.set(returnTo.x,0,returnTo.z);}motion.reset();daily?.reset();living?.reset();homeLife?.reset();moves?.reset();task=null;equip();s.sleeping=false;d.root.position.set(0,0,0);d.root.rotation.set(0,0,0);actor.position.y=0;house.marker.visible=false;pose('Idle');syncPosition();render();save();}
 function start(spec,manual=true){
  if(game.open||townPlay?.open||furniture?.open||document.querySelector('#closet-dialog')?.open)return false;
  if(task&&!chaining&&manual){if(actionQueue.length>=8){say('คิวเต็มแล้ว รอให้น้องทำเสร็จสักอย่างก่อนนะ');return false;}actionQueue.push({...spec,anchor:{...spec.anchor}});say('เพิ่มในคิว: '+spec.action);render();return true;}
@@ -103,15 +106,16 @@ function runAuto(){if(!s.autoLife&&!show?.on||task||game.open||townPlay?.open||f
  const thirsty=s.plots.findIndex(p=>p&&!p.watered);if(thirsty>=0){plotAction(thirsty,false);return;}
  const ready=s.plots.findIndex(p=>p&&p.growth>=CROPS.find(c=>c.id===p.crop).seconds);if(ready>=0){plotAction(ready,false);return;}
  const night=s.minute<360||s.minute>1260;if(night&&s.energy<90){useFixture('bed',false);return;}
- const choices=[()=>daily.fish(false),()=>moment('stretch',false),()=>moment('lookaround',false),()=>moment('hum',false),()=>moment('cheer',false),()=>useFixture('sofa',false),()=>start({id:'dance',name:'มุมโปรด',action:'เต้นเล่น',anchor:{x:-1.1,z:1.55},mode:'Dance',duration:6,effects:{joy:9,energy:-2}},false),()=>start({id:'stroll',name:'สวน',action:'เดินชมสวน',anchor:{x:-1.4,z:5},mode:'Idle',duration:5,effects:{joy:7}},false)];choices[Math.floor(Math.random()*choices.length)]();
+ const choices=[...MOVES.filter(m=>s.energy>40||!m.energy).map(m=>()=>play(m.id,false)),()=>daily.fish(false),()=>moment('perk',false),()=>moment('stretch',false),()=>moment('lookaround',false),()=>moment('hum',false),()=>moment('cheer',false),()=>useFixture('sofa',false),()=>start({id:'dance',name:'มุมโปรด',action:'เต้นเล่น',anchor:{x:-1.1,z:1.55},mode:'Dance',duration:6,effects:{joy:9,energy:-2}},false),()=>start({id:'stroll',name:'สวน',action:'เดินชมสวน',anchor:{x:-1.4,z:5},mode:'Idle',duration:5,effects:{joy:7}},false)];choices[Math.floor(Math.random()*choices.length)]();
 }
-function home(){follow=false;$('camera-follow').setAttribute('aria-pressed','false');const center=s.position.z>7.3?13:1.15;d.controls.target.set(0,0,center);const narrow=$('stage').clientWidth/$('stage').clientHeight<1;d.camera.fov=narrow?48:35;d.camera.updateProjectionMatrix();d.camera.position.set(narrow?10:9,narrow?24:15,(narrow?26:18)+center-1.15);d.controls.update();}
+const viewCentre=()=>inTown(actor.position)?{...TOWN.middle}:{x:0,z:1.15};
+function home(){follow=false;$('camera-follow').setAttribute('aria-pressed','false');const middle=viewCentre();d.controls.target.set(middle.x,0,middle.z);const narrow=$('stage').clientWidth/$('stage').clientHeight<1;d.camera.fov=narrow?48:35;d.camera.updateProjectionMatrix();d.camera.position.set(middle.x+(narrow?10:9),narrow?24:15,middle.z+(narrow?24.85:16.85));d.controls.update();}
 function focus(x,z){follow=false;$('camera-follow').setAttribute('aria-pressed','false');d.controls.target.set(x,.2,z);d.camera.position.set(x+3,8,z+8);d.controls.update();if(innerWidth<=720)$('stage').scrollIntoView({block:'start',behavior:'smooth'});}
 function followTrip(){follow=true;$('camera-follow').setAttribute('aria-pressed','true');d.controls.target.set(actor.position.x,.5,actor.position.z);d.camera.position.set(actor.position.x+4,9,actor.position.z+10);d.controls.update();}
 d.controls.zoomToCursor=true;d.controls.screenSpacePanning=true;d.controls.minDistance=2.5;d.controls.maxDistance=38;d.controls.minPolarAngle=.3;d.controls.maxPolarAngle=1.35;home();$('view-navigation').append($('room-nav'));$('camera-focus').onclick=()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');const p=actor.position,n=['milo','poppy'].map(id=>town.neighborPosition(id)).find(n=>n&&Math.hypot(n.x-p.x,n.z-p.z)<2.2);if(n){const dx=n.x-p.x,dz=n.z-p.z,length=Math.hypot(dx,dz)||1,mx=(p.x+n.x)/2,mz=(p.z+n.z)/2;d.controls.target.set(mx,.8,mz);d.camera.position.set(mx+dz/length*4.5,3,mz-dx/length*4.5+1);}else{d.controls.target.set(p.x,.8,p.z);d.camera.position.set(p.x+1.1,2.5,p.z+4.2);}d.controls.update();};$('camera-home').onclick=home;$('camera-follow').onclick=()=>{follow=!follow;$('camera-follow').setAttribute('aria-pressed',String(follow));if(follow){const {x,z}=s.position;d.controls.target.set(x,.5,z);d.camera.position.set(x+2.5,5,z+6);}};
 matchMedia('(max-width:720px)').addEventListener('change',home);
 for(const r of [...ROOMS,{id:'garden',name:'สวน',x:1.5,z:4.8},{id:'rice',name:'นาข้าว',x:-2.6,z:5.1}]){const b=document.createElement('button');b.textContent=r.name;b.onclick=()=>{focus(r.x,r.z);if(r.id==='garden')$('garden-panel').open=true;if(r.id==='rice'){$('rice-panel').open=true;$('rice-panel').scrollIntoView({block:'nearest',behavior:'smooth'});}};$('room-nav').append(b);}
-for(const [label,anchor] of [['🏘 ไปเมือง',{x:0,z:8.1}],['🏠 กลับบ้าน',{x:-1.1,z:1.55}]]){const b=document.createElement('button');b.textContent=label;b.dataset.travel=anchor.z>7?'town':'home';b.onclick=()=>{if(start({id:'walk',name:anchor.z>7?'เมืองใบชา':'บ้านเรา',action:'เดิน',anchor,duration:0}))followTrip();};$('room-nav').append(b);}
+for(const [label,anchor] of [['🏘 ไปเมือง',{...TOWN.entrance}],['🏠 กลับบ้าน',{x:-1.1,z:1.55}]]){const b=document.createElement('button');b.textContent=label;b.dataset.travel=anchor.z>7?'town':'home';b.onclick=()=>{if(start({id:'walk',name:anchor.z>7?'เมืองใบชา':'บ้านเรา',action:'เดิน',anchor,duration:0}))followTrip();};$('room-nav').append(b);}
 for(const f of FIXTURES){const b=document.createElement('button');b.dataset.fixture=f.id;b.innerHTML=`<span>${f.icon}</span><span><strong>${f.action}</strong><small>${ROOMS.find(r=>r.id===f.room).name}</small></span><span>↗</span>`;b.onclick=()=>useFixture(f.id);$('fixture-actions').append(b);}
 const washDishesButton=document.createElement('button');washDishesButton.id='wash-dishes';washDishesButton.innerHTML='<span>🍽️</span><span><strong>ล้างจาน</strong><small>จานที่ใช้แล้ว</small></span><span>↗</span>';washDishesButton.onclick=()=>{const f=FIXTURES.find(f=>f.id==='sink');start({...f,action:'ล้างจาน',carry:'plate',duration:8,validate:()=>s.daily.dirtyDishes>0,complete:()=>daily.clean()});};$('fixture-actions').append(washDishesButton);
 const careToggle=$('care-toggle'),careDock=$('care-dock');function closeCare(){careDock.hidden=true;careToggle.setAttribute('aria-expanded','false');}careToggle.onclick=()=>{careDock.hidden=!careDock.hidden;careToggle.setAttribute('aria-expanded',String(!careDock.hidden));};careDock.addEventListener('click',e=>{if(e.target.closest('button'))closeCare();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCare();$('object-menu').hidden=true;}});$('stage').addEventListener('pointerdown',()=>{closeCare();$('object-menu').hidden=true;});
@@ -148,13 +152,15 @@ daily=setupDailyLife(s,d,house,actor,{start,say,changed:()=>{render();save();},g
 living=setupLiving(s,d,house,actor,town,{start,cancel,getTask:()=>task,useFixture,meal:(manual,reason)=>daily.cook(undefined,manual,reason),chat:(id,manual,reason)=>townPlay.talkTo(id,manual,reason),say,save,focus});
 homeLife=setupHomeLife(s,d,house,actor,{start,say,save,getTask:()=>task,dine:(id)=>daily.dine(id,true,true)});
 const cameraView=setupLivingCamera(d,()=>[...house.targets,...town.targets,...daily.targets],focus,()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');});
-show=setupShowMode(d,actor,cameraView,{started:()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');$('object-menu').hidden=true;closeCare();manualUntil=0;nextAuto=Math.min(nextAuto,Date.now()+3000);},center:()=>({x:0,z:actor.position.z>7.3?13:1.15})});
+show=setupShowMode(d,actor,cameraView,{started:()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');$('object-menu').hidden=true;closeCare();manualUntil=0;nextAuto=Math.min(nextAuto,Date.now()+3000);},center:viewCentre});
 const closet=document.createElement('dialog');closet.id='closet-dialog';closet.setAttribute('aria-label','ตู้เสื้อผ้าของลาเต้');closet.innerHTML='<h2>ตู้เสื้อผ้าของลาเต้</h2><p>เลือกชุดและหมวกได้เลย · บันทึกให้ทันที</p><label>ชุด <select id="clothes-choice"><option value="sage">เอี๊ยมใบชา</option><option value="rose">เอี๊ยมชมพู</option><option value="denim">เอี๊ยมยีนส์</option><option value="cream">เอี๊ยมครีม</option><option value="none">ไม่ใส่เอี๊ยม</option></select></label><label>หมวก <select id="hat-choice"></select></label><button id="close-closet">แต่งตัวเสร็จแล้ว</button>';document.body.append(closet);$('clothes-choice').replaceChildren(...OUTFITS.map(([id,name])=>new Option(name,id)));
 function openWardrobe(){$('clothes-choice').value=s.clothes;const hats=[['none','ไม่ใส่หมวก'],['cap','หมวกแก๊ปสีฟ้า'],...['sage','rose'].map(id=>[id,id==='sage'?'หมวกใบชา':'หมวกชมพู'])];$('hat-choice').replaceChildren(...hats.map(([value,name])=>new Option(name,value)));$('hat-choice').value=s.hat;closet.showModal();}
 $('close-closet').onclick=()=>closet.close();$('clothes-choice').onchange=e=>{if(s.clothes!==e.target.value)s.home.laundry=Math.min(6,s.home.laundry+1);s.clothes=e.target.value;equip();save();};$('hat-choice').onchange=e=>{s.hat=e.target.value;equip();render();save();};
 const leisure=document.createElement('details');leisure.className='panel';leisure.open=false;leisure.innerHTML='<summary><span>☕ เวลาของลาเต้</span><small>ผ่อนคลาย · แสดงอารมณ์ · แต่งตัว</small></summary><div class="leisure-actions"></div>';document.querySelector('.mood-panel').after(leisure);
-const moments=[['stretch','บิดขี้เกียจ','Idle','Happy'],['lookaround','มองรอบบ้าน','Idle','Wide'],['hum','ฮัมเพลง','Sing','Happy'],['cheer','เต้นดีใจ','Dance','Laugh']];
+const moments=[['perk','หูตั้งฟังเสียง','Idle','Perk'],['stretch','บิดขี้เกียจ','Idle','Happy'],['lookaround','มองรอบบ้าน','Idle','Wide'],['hum','ฮัมเพลง','Sing','Happy'],['cheer','เต้นดีใจ','Dance','Laugh']];
 function moment(id,manual=true){const m=moments.find(m=>m[0]===id);return start({id:m[0],name:m[1],action:m[1],anchor:{...s.position},mode:m[2],emotion:m[3],duration:7,effects:{joy:5},message:'ได้พักสักหน่อยแล้ว ♡'},manual);}
+function play(id,manual=true){const m=MOVES.find(m=>m.id===id),anchor=moveSpot(s,m);return start({id:'move-'+id,name:m.name,action:m.name,anchor,look:{x:anchor.x+1.5,z:anchor.z+6},mode:'Idle',emotion:'Happy',duration:m.duration,effects:{joy:7,energy:m.energy},message:`${m.name}แล้วสดชื่นจัง ♡`},manual);}
+for(const m of MOVES){const b=document.createElement('button');b.textContent=m.icon+' '+m.name;b.dataset.move=m.id;b.onclick=()=>play(m.id);leisure.lastChild.append(b);}
 for(const [id,name] of moments){const b=document.createElement('button');b.textContent=name;b.onclick=()=>moment(id);leisure.lastChild.append(b);}const dress=document.createElement('button');dress.textContent='👕 เปิดตู้เสื้อผ้า';dress.onclick=openWardrobe;leisure.lastChild.append(dress);
 
 const ray=new T.Raycaster();let down=null;const canvas=d.renderer.domElement;
@@ -170,6 +176,7 @@ d.setWorldFrame((dt,time)=>{if(document.hidden)return;syncClock(s);if(dt>0){adva
  show.update(dt);
  house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});town.update(time,s.minute,s.friendship,task,actor,s);const townEvent=town.consumeEvent();if(townEvent&&!s.living.memories.some(e=>e.day===s.day&&e.ref===townEvent.event))remember(s,'town',townEvent.text,townEvent.event);const heardFrom=town.consumeFolk();if(heardFrom)say(overhear(s,heardFrom));farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
 });
+moves=createPlayMoves(d,house,actor);
 d.setPoseFrame((dt,time)=>{if(dt<=0)return;
  const face=faceFor(feeling(s),task,time);d.setExpression(face);   // the scenes below may still ask for another
  daily?.express(face,dt);
@@ -179,11 +186,11 @@ d.setPoseFrame((dt,time)=>{if(dt<=0)return;
   for(const [b,p,q]of exit.bones){b.position.lerpVectors(p,b.position.clone(),a);b.quaternion.slerpQuaternions(q,b.quaternion.clone(),a);}
   actor.position.lerpVectors(exit.position,new T.Vector3(task.anchor.x,0,task.anchor.z),task.id==='fridge'?T.MathUtils.smoothstep(a,.45,1):a);
   d.root.quaternion.slerpQuaternions(exit.root,new T.Quaternion(),a);
-  motion.leave(a);daily?.leave(a,exit.finished);living?.leave(a);homeLife?.leave(a);
+  moves.leave(a);motion.leave(a);daily?.leave(a,exit.finished);living?.leave(a);homeLife?.leave(a);
   if(a===1){exitMotion=null;exit.callback();}
   return;
  }
- motion.update(task);daily?.update(s,task,dt);living?.update(task,dt,time);homeLife?.update(s,task,dt,time);motion.contacts(task,true);
+ moves.update(task,!UNHAPPY.includes(feeling(s).id));motion.update(task);daily?.update(s,task,dt);living?.update(task,dt,time);homeLife?.update(s,task,dt,time);motion.contacts(task,true);
 });
 function tick(){lastTick=Date.now();if(!document.hidden){syncClock(s);render();}}
 setInterval(tick,1000);

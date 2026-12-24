@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initial,restore} from '../room-state.js';
 import {autonomy,remember,restoreLiving} from '../living-state.js';
 import {TOWNSFOLK,folkRoutine,folkOut,folkLine,overhear,CART,cartAt,SNACKS,snackFor,teahouseOpen,haveSnack} from '../town-life-state.js';
-import {TOWN_PLACES} from '../town-data.js';
+import {TOWN_PLACES,FOUNTAIN} from '../town-data.js';
 import {walkable,findPath} from '../house-layout.js';
 test('townsfolk have somewhere of their own to be all day, and it is reachable on foot',()=>{
  for(const f of TOWNSFOLK){const seen=new Set();
@@ -35,12 +35,12 @@ test('a passer-by says something different each time instead of repeating one li
  assert.equal(restoreLiving({heard:{bad:'x'}}).heard.bad,undefined,'ค่าที่ไม่ใช่ตัวเลขถูกตัดทิ้ง');});
 test('the cart keeps its own lane and its own timetable',()=>{
  assert.deepEqual(cartAt(0),{x:CART.from,z:CART.z,heading:1});
- assert.equal(cartAt(.5).x,0,'ครึ่งทางอยู่กลางถนนพอดี');
+ assert.ok(Math.abs(cartAt(.5).x-(CART.from+CART.to)/2)<1e-9,'ครึ่งทางอยู่กลางถนนพอดี');
  assert.equal(cartAt(1),null,'ข้ามเสร็จแล้วก็หายไปจนกว่าจะถึงรอบหน้า');
- const back=cartAt(3.4);assert.equal(back.heading,-1,'รอบถัดไปวิ่งสวนทาง');assert.ok(back.x>6);
+ const back=cartAt(3.4);assert.equal(back.heading,-1,'รอบถัดไปวิ่งสวนทาง');assert.ok(back.x>CART.to-4);
  let onscreen=0;for(let m=0;m<60;m+=.1)if(cartAt(m))onscreen++;
  assert.ok(onscreen/600>.2&&onscreen/600<.4,'เห็นเกวียนเป็นระยะ ไม่ใช่ทั้งวันและไม่ใช่ไม่เคยเห็น');
- assert.ok(!walkable({x:0,z:13.35}),'เลนเกวียนไม่ทับน้ำพุกลางลาน');});
+ assert.ok(!walkable(FOUNTAIN)&&walkable({x:FOUNTAIN.x,z:CART.z}),'เลนเกวียนไม่ทับน้ำพุกลางลาน');});
 test('the tea house pours by the season and only while it is open',()=>{
  assert.equal(new Set(SNACKS.map(x=>x.id)).size,4);
  assert.equal(new Set([1,8,15,22].map(d=>snackFor(d).id)).size,4,'ครบสี่ฤดู สี่เมนู');

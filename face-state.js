@@ -1,6 +1,6 @@
 // Which face she makes right now. The feelings last a good while (90 minutes of her clock), so a pleasant
 // one comes and goes instead of being held like a mask; an unhappy one stays until something helps.
-const UNHAPPY=['angry','furious','regret','crying','sad','sulk'];
+export const UNHAPPY=['angry','furious','regret','crying','sad','sulk'];
 const LIVELY=['Talk','Wide','Shy','Eat','Sing'];   // short, moving faces: never interrupted. A laugh is not one: held for long it looks stuck
 const BUSY_MOUTH=['dining','catch-celebrate'];             // these scenes work her mouth themselves
 export const SMILE_EVERY=9,SMILE_FOR=3.2,CHAT_LAUGH=2.4;   // a chat with a friend ends in a laugh

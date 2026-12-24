@@ -3,7 +3,7 @@ import {HOBBIES,FRIEND_PREFS,RODS,TRACES,leaveTrace,tidyTrace,recentCount,pickFr
 import {FISH,MEALS,feel,feeling} from './daily-life-state.js?v=look27';
 import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look27';
 import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look27';
-import {TOWN_PLACES} from './town-data.js?v=look27';
+import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look27';
 import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=look27';
 import {FISHING_POND} from './pond-layout.js?v=look27';
 import {createLivingScene} from './living-scene.js?v=look27';
@@ -38,11 +38,11 @@ export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixtur
  function shared(id,manual=true){const anchor=approach(id);if(!anchor)return false;const p=FRIEND_PREFS[id];return start({id:'shared-'+p.hobby,neighborId:id,name:p.name,action:p.hobbyName+'ด้วยกัน',anchor,look:town.neighborPosition(id),mode:'Idle',emotion:'Happy',duration:15,reason:'อยากใช้เวลากับ'+p.name,complete:()=>shareFriend(s,id),message:dialogue(s,id)},manual);}
  function trade(id){if(!Object.values(s.daily.fish).some(n=>n>0)){say('ยังไม่มีปลาในกระเป๋าสำหรับแลก');return;}const anchor=approach(id);if(!anchor)return;start({id:'fish-trade',neighborId:id,name:FRIEND_PREFS[id].name,action:'แลกปลาเป็นแป้ง 2 และไข่ 1',anchor,look:town.neighborPosition(id),mode:'Wave_Test',duration:4,complete:()=>!!exchangeFish(s,id),message:'แลกปลาแล้ว ได้วัตถุดิบกลับไปทำอาหาร'});}
  // An errand she gave herself: a loop through town, and a snack at the tea house if she is hungry.
- const STROLL_SPOTS=[{x:0,z:14.9},{x:-4.5,z:12.4},{x:1.9,z:12.9},{x:6.9,z:14.6},{x:-4.5,z:14.6}];
+ const STROLL_SPOTS=[{x:-21.2,z:13.9},{x:-16.4,z:12.9},{x:-20,z:10.3},{x:-25.4,z:12.4},{x:-14.6,z:10.2}];
  function stroll(reason){const snack=snackFor(s.day),treat=s.food<72&&teahouseOpen(s);
   const teahouse=TOWN_PLACES.find(p=>p.id==='teahouse');
   const spot=treat?teahouse.anchor:STROLL_SPOTS[Math.floor(Math.random()*STROLL_SPOTS.length)];
-  return start({id:'stroll',name:treat?'ร้านน้ำชาป้านิ่ม':'เดินเล่นในเมือง',action:treat?'แวะกิน'+snack.name:'เดินเล่นดูเมือง',anchor:spot,look:treat?{x:teahouse.x,z:teahouse.z}:{x:0,z:13.35},mode:'Idle',emotion:'Happy',duration:treat?10:12,
+  return start({id:'stroll',name:treat?'ร้านน้ำชาป้านิ่ม':'เดินเล่นในเมือง',action:treat?'แวะกิน'+snack.name:'เดินเล่นดูเมือง',anchor:spot,look:treat?{x:teahouse.x,z:teahouse.z}:{...FOUNTAIN},mode:'Idle',emotion:'Happy',duration:treat?10:12,
    reason:treat?`หิวนิด ๆ อยากแวะกิน${snack.name}ที่ร้านป้านิ่ม`:reason,effects:treat?null:{joy:6,social:8,energy:-3},
    complete:()=>{if(treat){const got=haveSnack(s);if(got)say(`${got.icon} กิน${got.name}หมดแล้ว อิ่มกำลังดี`);return !!got;}remember(s,'town','ออกไปเดินเล่นดูเมือง','stroll');return true;}},false);}
  function auto(){const choice=autonomy(s);if(choice){if(choice.kind==='stroll')return stroll(choice.reason);if(choice.kind==='fixture'&&choice.id==='bed'&&s.energy<35)return start({id:'hobby-yawn',name:'พักสักหน่อย',action:'หาว',anchor:{...s.position},mode:'Idle',emotion:'Wide',duration:3,reason:choice.reason,next:()=>useFixture('bed',false,choice.reason)},false);if(choice.kind==='fixture')return useFixture(choice.id,false,choice.reason);if(choice.kind==='meal')return meal(false,choice.reason);if(choice.kind==='friend'){if(visit?.arrived)return shared(visit.id,false);return chat(favorite(s,'friend')||friendId,false,choice.reason);}if(choice.kind==='hobby')return hobby(choice.id,false,choice.reason);}
