@@ -1,10 +1,10 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look27';
-import {initialLiving,restoreLiving} from './living-state.js?v=look27';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look27';
-import {OUTFITS} from './outfits.js?v=look27';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look27';
-import {START,walkable} from './house-layout.js?v=look27';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look27';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look28';
+import {initialLiving,restoreLiving} from './living-state.js?v=look28';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look28';
+import {OUTFITS} from './outfits.js?v=look28';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look28';
+import {START,walkable} from './house-layout.js?v=look28';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look28';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];
@@ -16,6 +16,8 @@ export const CLOCK_RATE=4;
 const anchorClock=(s,now)=>{s.clockEpoch=now-(Number.isFinite(s.minute)?s.minute:480)*60000/CLOCK_RATE;s.clockDay=Math.max(1,count(s.day,1));};
 export function syncClock(s,now=Date.now()){
  if(!Number.isFinite(now))return;
+ // While the owner has stopped time the anchor moves along with the real clock, so nothing passes, tab open or closed.
+ const seen=s.clockSeen;s.clockSeen=now;if(s.timeScale===0&&Number.isFinite(seen)&&now>seen&&Number.isFinite(s.clockEpoch))s.clockEpoch+=now-seen;
  if(!Number.isFinite(s.clockEpoch)||!Number.isFinite(s.clockDay))anchorClock(s,now);
  const elapsed=(now-s.clockEpoch)/60000*CLOCK_RATE;
  // A device clock that moved backwards re-anchors rather than running her days backwards.
@@ -34,7 +36,7 @@ export function restore(raw,now=Date.now(),{realTime=false}={}){
  if(v.version>=2){
   s.minute=Number.isFinite(v.minute)?clamp(v.minute,1439.999):480;s.day=Math.max(1,count(v.day,1));
   // Carrying the anchor across reloads is what lets her days keep passing while the tab is closed.
-  if(Number.isFinite(v.clockEpoch)&&Number.isFinite(v.clockDay)){s.clockEpoch=v.clockEpoch;s.clockDay=Math.max(1,count(v.clockDay,1));}
+  if(Number.isFinite(v.clockEpoch)&&Number.isFinite(v.clockDay)){s.clockEpoch=v.clockEpoch;s.clockDay=Math.max(1,count(v.clockDay,1));s.clockSeen=Number.isFinite(v.clockSeen)?v.clockSeen:Number.isFinite(v.last)?v.last:now;}
   if(walkable(v.position))s.position={x:v.position.x,z:v.position.z};
   for(const crop of CROPS){s.seeds[crop.id]=count(v.seeds?.[crop.id],s.seeds[crop.id]);s.produce[crop.id]=count(v.produce?.[crop.id]);}
   s.plots=s.plots.map((_,i)=>{const p=v.plots?.[i],c=CROPS.find(c=>c.id===p?.crop);return c&&!c.paddy?{crop:c.id,watered:p.watered===true,growth:Number.isFinite(p.growth)?clamp(p.growth,c.seconds):0}:null;});
@@ -49,10 +51,10 @@ export function restore(raw,now=Date.now(),{realTime=false}={}){
  const seconds=Math.min(8*3600,Math.max(0,(now-(Number.isFinite(v.last)?v.last:now))/1000));
  advance(s,seconds,realTime?{clock:false,rate:CLOCK_RATE/60}:undefined);s.last=now;s.visits++;if(realTime)syncClock(s,now);return s;
 }
-export function advance(s,seconds,{clock=true,rate=1}={}){if(!Number.isFinite(seconds)||seconds<=0)return;seconds*=s.timeScale??1;seconds*=rate;advanceFarm(s,seconds);advanceHome(s,seconds);s.living.tidiness=Math.max(0,s.living.tidiness-seconds*.008);for(const [key,rate] of Object.entries({food:.025,joy:.015,energy:.018,hygiene:.02,social:.018}))s[key]=Math.max(15,s[key]-seconds*rate*.5);if(s.sleeping)s.energy=clamp(s.energy+seconds*1.6);if(clock){const total=s.minute+seconds;if(total>=1440)s.ordersDone=[];s.day+=Math.floor(total/1440);s.minute=total%1440;}for(const p of s.plots){if(!p?.watered)continue;const c=CROPS.find(c=>c.id===p.crop);p.growth=Math.min(c.seconds,p.growth+seconds);}}
+// `wear` is how much harder a day is on her while she is up and doing things than while nobody is home.
+export function advance(s,seconds,{clock=true,rate=1,wear=1}={}){if(!Number.isFinite(seconds)||seconds<=0)return;seconds*=s.timeScale??1;seconds*=rate;advanceFarm(s,seconds);advanceHome(s,seconds);s.living.tidiness=Math.max(0,s.living.tidiness-seconds*.008);for(const [key,rate] of Object.entries({food:.025,joy:.015,energy:.018,hygiene:.02,social:.018}))s[key]=Math.max(15,s[key]-seconds*rate*.5*(s.sleeping?1:wear));if(s.sleeping)s.energy=clamp(s.energy+seconds*1.6);if(clock){const total=s.minute+seconds;if(total>=1440)s.ordersDone=[];s.day+=Math.floor(total/1440);s.minute=total%1440;}for(const p of s.plots){if(!p?.watered)continue;const c=CROPS.find(c=>c.id===p.crop);p.growth=Math.min(c.seconds,p.growth+seconds);}}
 export function applyEffects(s,effects){for(const key of NEEDS)if(Number.isFinite(effects[key]))s[key]=clamp(s[key]+effects[key]);}
 export function chooseItem(s,id){const item=ITEMS.find(i=>i.id===id);if(!item)return false;if(item.kind==='hat')s.hat=id;if(item.kind==='rug')s.rug=id;if(item.kind==='lamp')s.lamp=!s.lamp;return true;}
-export function finishCookies(s,score){score=count(score);const record=score>s.best;s.best=Math.max(s.best,score);applyEffects(s,{joy:12+score,energy:-6,social:8});return record;}
 export function takeSeed(s,id){const c=CROPS.find(c=>c.id===id);if(!c||s.seeds[id]>=1000000)return false;s.seeds[id]++;return true;}
 export function plant(s,index,id){const c=CROPS.find(c=>c.id===id);if(!Number.isInteger(index)||index<0||index>=s.plots.length||!c||c.paddy||s.plots[index]||s.seeds[id]<1)return false;s.seeds[id]--;s.plots[index]={crop:id,watered:false,growth:0};applyEffects(s,{energy:-2,hygiene:-2,joy:2});return true;}
 export function water(s,index){const p=s.plots[index];if(!p||p.watered)return false;p.watered=true;applyEffects(s,{energy:-1,joy:2});return true;}

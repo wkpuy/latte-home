@@ -1,10 +1,11 @@
-import {OUTFITS} from './outfits.js?v=look27';
-import {createWardrobe} from './clothing.js?v=look27';
+import {OUTFITS} from './outfits.js?v=look28';
+import {createWardrobe} from './clothing.js?v=look28';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look27';
-import {reachHand} from './character-contact.js?v=look27';
-import {wearHerOwnLook} from './latte-world-look.js?v=look27';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look28';
+import {reachHand} from './character-contact.js?v=look28';
+import {createGovernor,stepsFrom} from './quality.js?v=look28';
+import {wearHerOwnLook} from './latte-world-look.js?v=look28';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.
@@ -14,7 +15,7 @@ document.querySelector('#revision').value=revision;document.querySelector('#revi
 const stage=document.querySelector('#stage'),status=document.querySelector('#status');
 const scene=new T.Scene();scene.background=new T.Color('#f3eee5');
 const camera=new T.PerspectiveCamera(35,1,.1,30);
-const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;stage.prepend(renderer.domElement);
+const renderer=new T.WebGLRenderer({antialias:true});const governor=createGovernor(stepsFrom(devicePixelRatio));renderer.setPixelRatio(governor.ratio);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;stage.prepend(renderer.domElement);
 // Bounced indoor light, so matte surfaces pick up colour instead of reading flat.
 const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=2;controls.maxDistance=10;
@@ -49,7 +50,7 @@ function moveEars(dt){
 const labels={Idle:'ยืนเล่น',Walk_Test:'เดิน',Sit_Test:'นั่ง',Eat:'กินคุกกี้',Wave_Test:'โบกมือ',Dance:'เต้น',Sleep:'นอน',Sing:'ร้องเพลง'};
 function play(name){if(!mixer)return;clearEarMotion();mode=name;elapsed=0;root.position.set(0,0,0);root.rotation.set(0,0,0);const next=clips[name==='Eat'?'Idle':name];if(current!==next){next.reset().fadeIn(.25).play();if(current){const old=current;old.fadeOut(.25);setTimeout(()=>{if(current!==old)old.stop()},300)}current=next}cookie.visible=name==='Eat';document.querySelectorAll('#actions button').forEach(b=>b.classList.toggle('active',b.dataset.mode===name));}
 for(const [name,label] of Object.entries(labels)){const b=document.createElement('button');b.textContent=label;b.dataset.mode=name;b.onclick=()=>play(name);document.querySelector('#actions').append(b)}
-for(const [name,label] of [['','ปกติ'],['Talk','พูด'],['Laugh','หัวเราะ'],['Cheer','ไชโย'],['Happy','ยิ้ม'],['Wide','ตกใจ'],['Perk','หูตั้ง'],['Shy','เขิน'],['Sad','เศร้า'],['Regret','เสียใจ'],['Cry','ร้องไห้'],['Sulk','งอน'],['Peek','งอน แอบมอง'],['Angry','โกรธ'],['Furious','โมโห'],['Love','รัก'],['Fascinated','หลงใหล'],['Greed','อยากได้อีก']]){const b=document.createElement('button');b.textContent=label;b.dataset.expression=name;b.onclick=()=>{expression=name;document.querySelectorAll('#faces button').forEach(x=>x.classList.toggle('active',x===b))};document.querySelector('#faces').append(b)}
+for(const [name,label] of [['','ปกติ'],['Talk','พูด'],['Laugh','หัวเราะ'],['Cheer','ไชโย'],['Happy','ยิ้ม'],['Wide','ตกใจ'],['Perk','หูตั้ง'],['Shy','เขิน'],['Sad','เศร้า'],['Regret','เสียใจ'],['Cry','ร้องไห้'],['Sulk','งอน'],['Peek','งอน แอบมอง'],['Angry','โกรธ'],['Furious','โมโห'],['Love','รัก'],['Fascinated','หลงใหล'],['Greed','อยากได้อีก'],['Sleepy','ง่วง'],['Bored','เบื่อ']]){const b=document.createElement('button');b.textContent=label;b.dataset.expression=name;b.onclick=()=>{expression=name;document.querySelectorAll('#faces button').forEach(x=>x.classList.toggle('active',x===b))};document.querySelector('#faces').append(b)}
 document.querySelector('#reset').onclick=reset;
 function front(){if(!mixer)return;clearEarMotion();setEars(false);earBlend=0;document.querySelectorAll('#actions button').forEach(b=>b.classList.remove('active'));mixer.stopAllAction();current=null;mode='Idle';cookie.visible=false;root.position.set(0,0,0);root.rotation.set(0,0,0);camera.position.set(0,.76,4.5);controls.target.set(0,.76,0);controls.update()}
 document.querySelector('#front').onclick=front;
@@ -83,9 +84,9 @@ if(window.latteDemo){
 function eatPose(t){const facing=root.getWorldQuaternion(new T.Quaternion());reachHand({bones,model,look:worldLook},{quaternion:facing},'R',root.localToWorld(new T.Vector3(-.12,.86+Math.sin(t*3)*.012,.22)));const snackPosition=hand.getWorldPosition(new T.Vector3()).add(new T.Vector3(.035,.035,.09).applyQuaternion(facing));cookie.position.copy(hand.worldToLocal(snackPosition));cookie.quaternion.copy(hand.getWorldQuaternion(new T.Quaternion()).invert().multiply(facing));}
 document.querySelector('#shading').onchange=e=>{for(const m of meshes)m.material=(e.target.value==='soft'?litMaterials:originalMaterials).get(m)};
 let simulationTime=0,prev=performance.now(),frames=0,measure=0,fps=0;
-function frame(now){requestAnimationFrame(frame);const realDt=(now-prev)/1000;const dt=Math.min(realDt,.05)*(window.latteDemo?.worldTimeScale?.()??1);simulationTime+=dt;prev=now;worldFrame?.(dt,simulationTime);const speed=+document.querySelector('#speed').value;elapsed+=dt*speed;if(mixer&&(!worldMode||dt>0)){clearEarMotion();worldLook?.relax();mixer.update(dt*speed);if(mode==='Walk_Test'&&!worldMode){root.position.x=Math.sin(elapsed*.65)*.8;root.rotation.y=Math.cos(elapsed*.65)>=0?Math.PI/2:-Math.PI/2}if(mode==='Eat')eatPose(elapsed);
+function frame(now){requestAnimationFrame(frame);const softer=governor.feed(now);if(softer)renderer.setPixelRatio(softer);const realDt=(now-prev)/1000;const dt=Math.min(realDt,.05)*(window.latteDemo?.worldTimeScale?.()??1);simulationTime+=dt;prev=now;worldFrame?.(dt,simulationTime);const speed=+document.querySelector('#speed').value;elapsed+=dt*speed;if(mixer&&(!worldMode||dt>0)){clearEarMotion();worldLook?.relax();mixer.update(dt*speed);if(mode==='Walk_Test'&&!worldMode){root.position.x=Math.sin(elapsed*.65)*.8;root.rotation.y=Math.cos(elapsed*.65)>=0?Math.PI/2:-Math.PI/2}if(mode==='Eat')eatPose(elapsed);
 // Blinks and words keep their own clock: posed scenes start `elapsed` again on every frame.
-for(const m of meshes){if(!m.morphTargetDictionary)continue;if(mode==='Sleep'||mode==='Sing')continue;const eye=m.name.startsWith('Eye');const eyeExpression={Talk:'',Laugh:'Happy',Cheer:'Happy',Perk:'',Shy:'Happy',Love:'Happy',Fascinated:'Wide',Greed:'Wide',Regret:'Sad',Cry:'Sad',Furious:'Angry',Sulk:'Angry',Peek:'Angry'}[expression]??expression;const blink=Math.pow(Math.max(0,Math.cos(simulationTime*1.4)),40)>.75?1:0;if(eye)morph(m,blink?{Blink:1}:eyeExpression?{[eyeExpression]:expression==='Shy'?.35:.8}:{});else morph(m,mode==='Eat'?{Mouth_Open:(.5+.5*Math.sin(simulationTime*8))*.65}:['Happy','Love','Fascinated'].includes(expression)?{Smile:.8}:expression==='Shy'?{Smile:.35}:['Sad','Regret','Cry','Angry','Furious','Sulk','Peek'].includes(expression)?{Sad:.7}:{})}
+for(const m of meshes){if(!m.morphTargetDictionary)continue;if(mode==='Sleep'||mode==='Sing')continue;const eye=m.name.startsWith('Eye');const eyeExpression={Talk:'',Laugh:'Happy',Cheer:'Happy',Perk:'',Shy:'Happy',Love:'Happy',Fascinated:'Wide',Greed:'Wide',Regret:'Sad',Cry:'Sad',Furious:'Angry',Sulk:'Angry',Peek:'Angry',Sleepy:'',Bored:''}[expression]??expression;const blink=Math.pow(Math.max(0,Math.cos(simulationTime*1.4)),40)>.75?1:0;if(eye)morph(m,blink?{Blink:1}:eyeExpression?{[eyeExpression]:expression==='Shy'?.35:.8}:{});else morph(m,mode==='Eat'?{Mouth_Open:(.5+.5*Math.sin(simulationTime*8))*.65}:['Happy','Love','Fascinated'].includes(expression)?{Smile:.8}:expression==='Shy'?{Smile:.35}:['Sad','Regret','Cry','Angry','Furious','Sulk','Peek'].includes(expression)?{Sad:.7}:{})}
 const mouthKind=['Eat','Sing'].includes(mode)?mode:mode==='Sleep'?'':expression;
 const openMouth=expressiveMouth.update(mouthKind,simulationTime);
 for(const m of meshes)if(m.name.startsWith('Face_Mouth'))m.visible=!openMouth;

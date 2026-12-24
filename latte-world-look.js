@@ -1,7 +1,7 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {figure,loadImage,canvasOf,texture,inkShell,grown,clothInk} from './latte-world-shape.js?v=look27';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look28';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -69,6 +69,8 @@ const FEELINGS={
  Peek:{eye:'side',brow:-.2,mouth:'humph',puff:true,blush:1.4,droop:-.05},
  Love:{eye:'glad',blush:1.35},
  Fascinated:{eye:'star',size:1.06,blush:1.15},
+ Sleepy:{eye:'low',droop:-.04},
+ Bored:{eye:'side',mouth:'humph',droop:-.03},
  Greed:{eye:'star',size:1.16,blush:1.15,ears:.9}
 };
 
@@ -202,7 +204,9 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  }
  // an ink line round the clothes the game cuts from her skin, so they are drawn like the rest
  const trim=cloth=>{const line=new T.SkinnedMesh(grown(cloth.geometry,INK_LINE*.8),inkShell(cloth.material.color.clone().set('#7d5a45')));line.name='ClothingLayer_ink';line.frustumCulled=false;cloth.add(line);line.bind(skeleton,new T.Matrix4());};
- const api={trim,wear,look,clear,relax,stretch,byEye,mouthAt,old};
+ // How dark it is where she stands, 0 to 1: her ink and her blush go down with the light.
+ const dim=night=>{inkLight.value=1-.58*night;for(const n of ['blush_left','blush_right'])face[n].material.opacity=1-.6*night;};
+ const api={dim,trim,wear,look,clear,relax,stretch,byEye,mouthAt,old};
  wear('wonder');look();
  return api;
 }

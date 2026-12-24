@@ -1,4 +1,4 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look27';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look28';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[
@@ -40,14 +40,16 @@ export function recall(s,id){const b=bond(s,id);if(!b?.moments.length)return '';
  return `จำได้ไหม ${ago<=0?'วันนี้':ago===1?'เมื่อวาน':`${ago} วันก่อน`}${m.text}`;}
 export function metAgain(s,id){const b=bond(s,id);if(!b)return;b.told++;b.seen=s.day;}
 export function daysApart(s,id){const b=bond(s,id);return b?.seen?Math.max(0,s.day-b.seen):0;}
-export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:false,music:.18,effects:.45},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],heard:{},bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
+export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:false,music:.18,effects:.45},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],heard:{},practice:{},firsts:[],bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
 export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='object')return a;
- a.memories=Array.isArray(v.memories)?v.memories.filter(e=>Number.isFinite(e.day)&&Number.isFinite(e.minute)&&typeof e.text==='string'&&typeof e.kind==='string').slice(-80).map(e=>({day:Math.max(1,count(e.day)),minute:Math.min(1439,count(e.minute)),kind:e.kind.slice(0,30),text:e.text.slice(0,160),ref:typeof e.ref==='string'?e.ref.slice(0,40):''})):[];
+ a.memories=Array.isArray(v.memories)?v.memories.filter(e=>Number.isFinite(e.day)&&Number.isFinite(e.minute)&&typeof e.text==='string'&&typeof e.kind==='string').slice(-DIARY).map(e=>({day:Math.max(1,count(e.day)),minute:Math.min(1439,count(e.minute)),kind:e.kind.slice(0,30),text:e.text.slice(0,160),ref:typeof e.ref==='string'?e.ref.slice(0,40):''})):[];
  for(const id of ['tilapia','carp','catfish','perch']){a.caught[id]=count(v.caught?.[id]);a.aquarium[id]=Math.min(1,count(v.aquarium?.[id]));}
  a.recipes=Array.isArray(v.recipes)?[...new Set(v.recipes.filter(x=>typeof x==='string'&&x.length<50))].slice(0,30):[];
  if(RODS.some(r=>r.id===v.rod))a.rod=v.rod;
  if(v.audio){a.audio.enabled=v.audio.enabled===true;for(const k of ['music','effects'])if(Number.isFinite(v.audio[k]))a.audio[k]=Math.max(0,Math.min(1,v.audio[k]));}
  a.lastVisitDay=count(v.lastVisitDay);for(const id of Object.keys(FRIEND_PREFS))a.sharedDay[id]=count(v.sharedDay?.[id]);a.tidiness=Number.isFinite(v.tidiness)?Math.max(0,Math.min(100,v.tidiness)):85;
+ for(const [id,n]of Object.entries(v.practice??{}))if(/^[a-z]{1,20}$/.test(id))a.practice[id]=count(n);
+ a.firsts=Array.isArray(v.firsts)?v.firsts.filter(e=>e&&Number.isFinite(e.day)&&typeof e.id==='string'&&typeof e.text==='string').slice(-60).map(e=>({day:Math.max(1,count(e.day)),id:e.id.slice(0,40),text:e.text.slice(0,120)})):[];
  a.traces=Array.isArray(v.traces)?[...new Set(v.traces.filter(id=>TRACES.some(t=>t.id===id)))].slice(0,6):[];
  // Kept generic on purpose: the town roster lives downstream of this module, so it must not be imported back here.
  if(v.heard&&typeof v.heard==='object')for(const [id,n] of Object.entries(v.heard).slice(0,20))if(typeof id==='string'&&id.length<40&&Number.isFinite(n))a.heard[id.slice(0,40)]=count(n);
@@ -56,7 +58,9 @@ export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='obje
   a.bonds[id]=b;}
  return a;
 }
-export function remember(s,kind,text,ref=''){if(!s.living)return;const list=s.living.memories,last=list.at(-1);if(last&&last.day===s.day&&last.kind===kind&&last.ref===ref&&s.minute-last.minute<2)return;list.push({day:s.day,minute:Math.floor(s.minute),kind,text,ref});s.living.memories=list.filter(e=>e.day>=s.day-6).slice(-80);}
+// Enough for the week she looks back over; a full day is over a hundred entries.
+const DIARY=600;
+export function remember(s,kind,text,ref=''){if(!s.living)return;const list=s.living.memories,last=list.at(-1);if(last&&last.day===s.day&&last.kind===kind&&last.ref===ref&&s.minute-last.minute<2)return;list.push({day:s.day,minute:Math.floor(s.minute),kind,text,ref});s.living.memories=list.filter(e=>e.day>=s.day-6).slice(-DIARY);}
 export function leaveTrace(s,hobbyId){const t=TRACES.find(t=>t.hobby===hobbyId);if(!t||!s.living?.traces||s.living.traces.includes(t.id))return null;s.living.traces.push(t.id);if(s.living.traces.length>6)s.living.traces.shift();return t;}
 // Tidying puts one thing away at a time, so a long lazy afternoon takes a few rounds to clear.
 export function tidyTrace(s){const id=s.living?.traces?.shift();return TRACES.find(t=>t.id===id)??null;}
@@ -76,7 +80,7 @@ export function autonomy(s){
  if(s.living.tidiness<40)return {kind:'hobby',id:'sweep',reason:'บ้านเริ่มรก อยากเก็บให้สบายตา'};
  if((s.living.traces?.length??0)>=3)return {kind:'hobby',id:'tidy',reason:'ของที่วางค้างไว้เริ่มเต็มห้อง อยากเก็บเข้าที่'};
  // She wakes with the light rather than with the clock, so her hours drift through the year along with it.
- const h=s.minute/60,sun=sunPhase(s.minute,s.day);if(h>=22||h<sun.rise){if(s.energy<90)return {kind:'fixture',id:'bed',reason:h<sun.rise?'ฟ้ายังไม่สาง ขอนอนต่ออีกหน่อย':'ดึกแล้ว ไปพักบนเตียงดีกว่า'};return {kind:'hobby',id:'stargaze',reason:'ยังไม่ง่วง ขอออกไปดูดาวสักครู่'};}
+ const h=s.minute/60,sun=sunPhase(s.minute,s.day);if(h>=22||h<sun.rise){if(s.energy<90||h<22||didRecently(s,'stargaze',240))return {kind:'fixture',id:'bed',reason:h<sun.rise?'ฟ้ายังไม่สาง ขอนอนต่ออีกหน่อย':'ดึกแล้ว ไปพักบนเตียงดีกว่า'};return {kind:'hobby',id:'stargaze',reason:'ยังไม่ง่วง ขอออกไปดูดาวสักครู่'};}
  if(weatherFor(s.day).rain&&h>=7&&h<19&&!didRecently(s,'watchrain'))return {kind:'hobby',id:'watchrain',reason:'ฝนกำลังตก อยากนั่งฟังเสียงฝนริมหน้าต่าง'};
  if(sun.daylight<=0&&!didRecently(s,'stargaze'))return {kind:'hobby',id:'stargaze',reason:`ฤดูนี้ฟ้ามืดตั้งแต่ ${clockText(sun.set)} ออกไปดูดาวก่อนเข้าบ้าน`};
  if(h>=sun.rise+1&&h<sun.rise+4&&s.energy<75)return {kind:'hobby',id:'sunbathe',reason:'แสงเช้าอุ่นดี ขอออกไปรับแดด'};

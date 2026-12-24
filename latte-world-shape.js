@@ -15,6 +15,8 @@ export function canvasOf(img){const c=document.createElement('canvas');c.width=i
 export function texture(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
 function repaint(source,change){const c=canvasOf(source),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height);change(d.data);g.putImageData(d,0,0);return c;}
 
+// Ink has no light of its own: in a dark room the line round her goes dark with the rest of her.
+export const inkLight={value:1};
 // The outline of a part as a radius per direction, and the ink it is drawn in.
 function outline(img,soft,N=112){
  const c=canvasOf(img),{data}=c.getContext('2d').getImageData(0,0,c.width,c.height),w=c.width,h=c.height;let sx=0,sy=0,n=0,R=[];
@@ -115,7 +117,7 @@ function earShape(side,rho,up=0,rows=96,N=72){
 // ---- how she is drawn ----
 const patch=(m,change,kind='')=>{m.onBeforeCompile=change;m.customProgramCacheKey=()=>String(change)+kind;return m;};
 // her ink line on the skin itself, for an edge with more of her behind it (her chin over her chest)
-const inked=(m,ink)=>patch(m,s=>{s.uniforms.ink={value:ink};s.fragmentShader='uniform vec3 ink;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(ink,outgoingLight,smoothstep(.2,.29,abs(dot(normalize(vNormal),normalize(vViewPosition)))+smoothstep(-.62,-.3,normalize(vNormal).y)));\n#include <opaque_fragment>');});
+const inked=(m,ink)=>patch(m,s=>{s.uniforms.ink={value:ink};s.uniforms.inkLight=inkLight;s.fragmentShader='uniform vec3 ink;uniform float inkLight;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(ink*inkLight,outgoingLight,smoothstep(.2,.29,abs(dot(normalize(vNormal),normalize(vViewPosition)))+smoothstep(-.62,-.3,normalize(vNormal).y)));\n#include <opaque_fragment>');});
 // Her ears are shaded into her head at the root. The line between an ear and her head is found on the
 // screen: `ids` is a small picture of just those parts (red her head, green her ears), and an ear is ink
 // wherever that picture shows her head within a line's width. One line, however she turns or they move.
@@ -129,9 +131,9 @@ function radiusMap(rho){
  const t=new T.DataTexture(data,RHO_W,RHO_H,T.RedFormat,T.HalfFloatType);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;
 }
 const seamed=(m,ink,near)=>patch(m,s=>{
- s.uniforms.ink={value:ink};Object.assign(s.uniforms,near);
+ s.uniforms.ink={value:ink};s.uniforms.inkLight=inkLight;Object.assign(s.uniforms,near);
  s.vertexShader='attribute float along;varying float vAlong;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAlong=along;');
- s.fragmentShader=`uniform vec3 ink;uniform sampler2D headRho;uniform mat4 toHead;uniform sampler2D ids;uniform vec2 idDot;uniform float dotsPerMetre;varying float vAlong;
+ s.fragmentShader=`uniform vec3 ink;uniform float inkLight;uniform sampler2D headRho;uniform mat4 toHead;uniform sampler2D ids;uniform vec2 idDot;uniform float dotsPerMetre;varying float vAlong;
 float headGap(vec3 q){float l=length(q)+1e-4;vec3 e=q/l;return l-texture2D(headRho,vec2(atan(e.y,e.x)/6.2831853+.5,acos(clamp(e.z,-1.,1.))/3.1415927)).r*64.-190.;}
 vec3 headNormal(vec3 q){vec2 e=vec2(3.,0.);return normalize(vec3(headGap(q+e.xyy)-headGap(q-e.xyy),headGap(q+e.yxy)-headGap(q-e.yxy),headGap(q+e.yyx)-headGap(q-e.yyx)));}
 `+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -140,20 +142,20 @@ vec3 headNormal(vec3 q){vec2 e=vec2(3.,0.);return normalize(vec3(headGap(q+e.xyy
  .replace('#include <opaque_fragment>',`{
  float w=${LINE_WIDTH.toFixed(5)}*dotsPerMetre/vViewPosition.z,near=0.,inside=1.-${OUTER};
  for(int i=0;i<24;i++){float a=float(i)*.2617994;vec2 e=vec2(cos(a),sin(a));for(int k=1;k<4;k++){float f=float(k)/3.;vec4 q=texture2D(ids,(gl_FragCoord.xy+e*w*f)*idDot),p=texture2D(ids,(gl_FragCoord.xy+e*w*f*inside)*idDot);near=max(near,max(q.r*step(q.b/max(q.r+q.g,.01),vViewPosition.z-.004),p.r));}}
- outgoingLight=mix(outgoingLight,ink,smoothstep(.15,.85,near));
+ outgoingLight=mix(outgoingLight,ink*inkLight,smoothstep(.15,.85,near));
 }
 #include <opaque_fragment>`);});
 // the outline shell sits a little deeper than it is, so it never pokes through what it touches
 // (`over`: which of `ids` it leaves alone, because the line there is drawn on the ear)
-export const inkShell=(color,deeper=.019,near=null,over='')=>patch(new T.MeshBasicMaterial({color,side:T.BackSide}),s=>{if(near){Object.assign(s.uniforms,{ids:near.ids,idDot:near.idDot});s.uniforms.dotsPerMetre=near.dotsPerMetre;const ear=over==='r';if(ear)s.vertexShader='attribute float along;varying float vAlong;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAlong=along;');
+export const inkShell=(color,deeper=.019,near=null,over='')=>patch(new T.MeshBasicMaterial({color,side:T.BackSide}),s=>{s.uniforms.inkLight=inkLight;s.fragmentShader='uniform float inkLight;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=inkLight;\n#include <opaque_fragment>');if(near){Object.assign(s.uniforms,{ids:near.ids,idDot:near.idDot});s.uniforms.dotsPerMetre=near.dotsPerMetre;const ear=over==='r';if(ear)s.vertexShader='attribute float along;varying float vAlong;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAlong=along;');
  s.fragmentShader='uniform sampler2D ids;uniform vec2 idDot;uniform float dotsPerMetre;'+(ear?'varying float vAlong;':'')+'\n'+s.fragmentShader.replace('#include <map_fragment>',(ear?`if(texture2D(ids,gl_FragCoord.xy*idDot).r>.5){float w=${LINE_WIDTH.toFixed(5)}*dotsPerMetre*gl_FragCoord.w*${OUTER},by=0.;for(int i=0;i<24;i++){float a=float(i)*.2617994;by=max(by,texture2D(ids,(gl_FragCoord.xy+w*vec2(cos(a),sin(a)))*idDot).g);}if(by<.5)discard;}`:'if(texture2D(ids,gl_FragCoord.xy*idDot).g>.5)discard;')+'\n#include <map_fragment>');}s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 deep=projectionMatrix*(mvPosition-vec4(0.,0.,'+deeper.toFixed(4)+',0.));gl_Position.z=deep.z/deep.w*gl_Position.w;');},deeper+over);
 // the outline of a cloth stops where the cloth is cut away
 export const clothInk=color=>{const m=inkShell(color),shape=m.onBeforeCompile;return patch(m,s=>{shape(s);s.vertexShader='attribute float cut;varying float vCut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=cut;');s.fragmentShader='varying float vCut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vCut<8.)discard;\n#include <map_fragment>');},'cloth');};
 export function grown(g,by){const h=g.clone(),{position,normal}=h.morphAttributes;h.clearGroups();for(const [p,n]of [[h.attributes.position,h.attributes.normal],...(position??[]).map((p,i)=>[p,normal[i]])])for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*by,p.getY(i)+n.getY(i)*by,p.getZ(i)+n.getZ(i)*by);return h;}
 export const clothMaterial=c=>new T.MeshStandardMaterial({map:texture(c),roughness:.92,alphaTest:.5});
 // a cloth cut to shape: filled to its edges and inked along the cut
-const backMaterial=(c,ink)=>patch(new T.MeshStandardMaterial({map:texture(c),roughness:.92}),s=>{s.uniforms.ink={value:ink};s.vertexShader='attribute float cut;varying float vCut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=cut;');
- s.fragmentShader='uniform vec3 ink;varying float vCut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vCut<0.)discard;\n#include <map_fragment>').replace('#include <opaque_fragment>','outgoingLight=mix(ink,outgoingLight,smoothstep(4.5,6.,vCut));\n#include <opaque_fragment>');});
+const backMaterial=(c,ink)=>patch(new T.MeshStandardMaterial({map:texture(c),roughness:.92}),s=>{s.uniforms.ink={value:ink};s.uniforms.inkLight=inkLight;s.vertexShader='attribute float cut;varying float vCut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCut=cut;');
+ s.fragmentShader='uniform vec3 ink;uniform float inkLight;varying float vCut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vCut<0.)discard;\n#include <map_fragment>').replace('#include <opaque_fragment>','outgoingLight=mix(ink*inkLight,outgoingLight,smoothstep(4.5,6.,vCut));\n#include <opaque_fragment>');});
 // fill what is dropped (openings, collars, buckles, lettering, the empty edge) from the cloth around it
 function filled(img,drop,wider=2){
  let c=canvasOf(img),w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;let level={w,h,v:new Float32Array(w*h*4)};

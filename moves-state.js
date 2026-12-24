@@ -1,5 +1,5 @@
-import {inTown} from './town-data.js?v=look27';
-import {weatherFor,sunPhase} from './weather-state.js?v=look27';
+import {inTown} from './town-data.js?v=look28';
+import {weatherFor,sunPhase} from './weather-state.js?v=look28';
 // Things she does with her whole body, for the fun of it. `room`: needs space around her, so she goes and finds some.
 export const MOVES=[
  {id:'clap',name:'ตบมือ',icon:'👏',duration:6,energy:0},

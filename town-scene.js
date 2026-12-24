@@ -1,34 +1,46 @@
 import * as T from 'three';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look27';
-import {sunPhase} from './weather-state.js?v=look27';
-import {findPath,walkable} from './house-layout.js?v=look27';
-import {npcRoutine} from './npc-state.js?v=look27';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look27';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {flagstone} from './furniture.js?v=look28';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look28';
+import {sunPhase} from './weather-state.js?v=look28';
+import {findPath,walkable} from './house-layout.js?v=look28';
+import {npcRoutine} from './npc-state.js?v=look28';
+import {surface,water as waterSurface} from './surfaces.js?v=look28';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look28';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
- const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.9}));return mats.get(c);};
+ // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
+ const MADE_OF={};const madeOf=(kind,colours,more)=>{for(const [from,to]of Object.entries(colours))MADE_OF[from]=[kind,to,more];};
+ madeOf('plaster',{'#f3e8cf':'#eadfc8','#e7d9c4':'#dccbb0','#f3dfd6':'#ead2c4'});madeOf('stone',{'#efe2ca':'#d8cbb4','#cbb69a':'#a99c88','#d5c0a2':'#c3b59d','#c8b69b':'#b9ad9a','#d9c7aa':'#c6baa6','#c1a385':'#a2968a'},{scale:1.3});madeOf('brick',{'#c79b84':'#a8654c'},{scale:1.4});
+ madeOf('wood',{'#d4bd98':'#b9966a','#b98f62':'#a3764b','#d3ae7e':'#c09361','#b29a7f':'#7d5f45','#b59879':'#9b7653','#b59170':'#8f6b4b','#cdb591':'#a88559','#a68b6b':'#87674a','#b08f6c':'#96704c','#8d7154':'#6f5238'});madeOf('wood',{'#a08462':'#7f6043','#8f7a63':'#6a5140'},{axis:'y'});madeOf('metal',{'#7d7468':'#3d4245'},{roughness:.5,metalness:.55});
+ const mats=new Map(),mat=c=>{if(!mats.has(c)){const [kind,to,more]=MADE_OF[c]??[];mats.set(c,kind?surface(kind,to,more):new T.MeshStandardMaterial({color:c,roughness:.8}));}return mats.get(c);};
+ const ROOFS={market:'#6f7f78',seedShop:'#b0693f',teahouse:'#7a5148',milo:'#7c6048',poppy:'#a4553f'},awningCloth=new Map(),awningOf=c=>{if(!awningCloth.has(c))awningCloth.set(c,surface('cloth',c,{bump:.6}));return awningCloth.get(c);};
+ const garden=house.garden;garden.trees.push(...TREES.map(([x,z,size],i)=>({x,z,size:size*1.32,seed:20+i})));
+ const flower=(x,y,z,color,size,g=world)=>{g.updateWorldMatrix(true,false);const p=g.localToWorld(new T.Vector3(x,y,z));garden.flowers.push({x:p.x,y:p.y-.2*size,z:p.z,color,size});};
  function box(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
  function ball(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.SphereGeometry(1,20,12),mat(c));o.position.set(x,y,z);o.scale.set(w/2,h/2,d/2);o.castShadow=true;g.add(o);return o;}
  function label(text,x,y,z,width=3,color='#65513e'){const canvas=document.createElement('canvas');canvas.width=768;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font='500 46px Thonburi, sans-serif';c.fillText(text,384,64);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true}));s.position.set(x,y,z);s.scale.set(width,width/6,1);s.userData.overviewLabel=true;world.add(s);return s;}
  // ---- the green in front of her house. Nothing on it is taller than a flower, so nothing ever hides the house ----
- floors.push(box(17,.22,11.3,'#b5c39a',0,-.17,12.8));
- for(const x of [-.95,.95]){box(.17,1.35,.17,'#d4bd98',x,.62,7.2);ball(.25,.25,.25,'#faf0d8',x,1.35,7.2);}
- for(let i=0;i<4;i++)box(.8-.05*(i%2),.03,.5,'#e0cfb3',(i%2-.5)*.08,-.04,7.55+i*.55);
- for(let i=0;i<13;i++){const k=i/12;box(.62,.03,.44,i%2?'#e0cfb3':'#d8c8ad',.55+k*7.1,-.04,9.55+k*5.55+Math.sin(k*Math.PI)*.9).rotation.y=-.6+Math.sin(i)*.2;}
+ floors.push(house.unseen(box(17,.22,11.3,'#b5c39a',0,-.17,12.8)));
+ for(const x of [-.95,.95]){box(.17,1.35,.17,'#d4bd98',x,.62,7.2);box(.24,.05,.24,'#b98f62',x,1.31,7.2);const top=ball(.17,.17,.17,'#d4bd98',x,1.40,7.2);top.castShadow=true;}
+ {const stone=surface('stone','#b9ae9d',{scale:1.3,bump:1.6}),stones=[];const lay=(x,z,turn,n)=>{const g=flagstone(.37+.05*Math.sin(n*2.1),.25,n);g.rotateY(turn);g.translate(x,-.062,z);stones.push(g);garden.bare.push((a,b)=>Math.hypot(a-x,b-z)<.34);};
+  for(let i=0;i<4;i++)lay((i%2-.5)*.08,7.55+i*.55,.1*Math.sin(i*2),40+i);for(let i=0;i<13;i++){const k=i/12;lay(.55+k*7.1,9.55+k*5.55+Math.sin(k*Math.PI)*.9,-.6+Math.sin(i)*.2,50+i);}
+  const path=new T.Mesh(mergeGeometries(stones),stone);path.receiveShadow=true;world.add(path);}
  const picnic=new T.Group();picnic.name='PicnicLawn';picnic.position.set(-4.3,0,13.6);world.add(picnic);for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(.36,.02,.36,(i+j)%2?'#f6ead3':'#dba9a0',-.9+i*.36,-.02,-.54+j*.36,picnic);box(.46,.24,.32,'#b98f62',.62,.1,.3,picnic);box(.5,.05,.36,'#d3ae7e',.62,.24,.3,picnic);
- for(let i=0;i<46;i++){const a=i*2.399,r=1.2+Math.sqrt(i/46)*7.2,x=Math.cos(a)*r,z=13+Math.sin(a)*r*.62;if(Math.abs(x)>8.1||z<8.2||z>18||x<-6&&z<10.4||Math.hypot(x+4.3,z-13.6)<1.5)continue;ball(.15,.15,.15,['#dda6a0','#f3d59d','#f7eee0','#c9b5d3'][i%4],x,.0,z);ball(.09,.06,.22,'#92a877',x+.1,-.04,z+.05);}
+ for(let i=0;i<46;i++){const a=i*2.399,r=1.2+Math.sqrt(i/46)*7.2,x=Math.cos(a)*r,z=13+Math.sin(a)*r*.62;if(Math.abs(x)>8.1||z<8.2||z>18||x<-6&&z<10.4||Math.hypot(x+4.3,z-13.6)<1.5)continue;for(let k=0;k<3;k++)garden.flowers.push({x:x+Math.sin(i+k*2.1)*.16*k,z:z+Math.cos(i*1.3+k*2.1)*.16*k,color:['#e79aa2','#f2c65f','#fbf6ee','#b99fd6'][i%4],size:.95});}
+ garden.bare.push((x,z)=>Math.abs(x+4.25)<1.25&&Math.abs(z-13.65)<.9,(x,z)=>x<-7.4&&x>-32.4&&z>7.45&&z<10.05,(x,z)=>x<-9.5&&x>-30.4&&z>5.9&&z<7.6,(x,z)=>x<-27.1&&x>-28.6&&z>7&&z<15.6,(x,z)=>x<-14.9&&x>-26.3&&z>9.7&&z<14.3,(x,z)=>[...TOWN_PLACES,...TOWN_HOUSES,TOWER].some(p=>Math.hypot(x-p.x,z-p.z)<1.9));
 
+ const paved=(o,kind,color)=>{o.material=surface(kind,color,{scale:kind==='cobble'?1.35:1});return o;};
  // ---- the town: west of her house, one street of houses round a square, open towards the camera ----
  const glass=new T.MeshStandardMaterial({color:'#b9d4c8',roughness:.45,emissive:'#ffce7a',emissiveIntensity:0}),bulb=new T.MeshStandardMaterial({color:'#fff3cf',roughness:.6,emissive:'#ffd58a',emissiveIntensity:0});
- floors.push(box(23.9,.22,15.8,'#b9c69e',-20.45,-.17,9.5));
- floors.push(box(23.6,.03,2.3,'#cfc0a8',-19.4,-.045,8.75));                     // the street
- floors.push(box(20.6,.05,1.15,'#efe5d3',-19.9,-.035,6.62));                    // the pavement along the shops
- floors.push(box(1.15,.05,8.2,'#efe5d3',-27.85,-.035,11.3));
- floors.push(box(11.2,.03,4.4,'#e3d6bf',-20.6,-.045,12));                       // the square
- {const tile=new T.InstancedMesh(new T.BoxGeometry(1,.012,1),new T.MeshStandardMaterial({roughness:.95}),420),m=new T.Matrix4(),c=new T.Color();let n=0;
+ floors.push(house.unseen(box(23.9,.22,15.8,'#b9c69e',-20.45,-.17,9.5)));
+ floors.push(paved(box(23.6,.03,2.3,'#cfc0a8',-19.4,-.045,8.75),'cobble','#a89c8b'));                     // the street
+ floors.push(paved(box(20.6,.05,1.15,'#efe5d3',-19.9,-.035,6.62),'stone','#c8bfb0'));                    // the pavement along the shops
+ floors.push(paved(box(1.15,.05,8.2,'#efe5d3',-27.85,-.035,11.3),'stone','#c8bfb0'));
+ floors.push(paved(box(11.2,.03,4.4,'#e3d6bf',-20.6,-.045,12),'stone','#b3a794'));                       // the square
+ {const tile=new T.InstancedMesh(new T.BoxGeometry(1,.012,1),surface('stone','#ffffff',{scale:1.4,bump:1.2}),420),m=new T.Matrix4(),c=new T.Color();let n=0;
   const lay=(x,z,w,d,tone)=>{if(n<420){m.makeScale(w,1,d).setPosition(x,-.017,z);tile.setMatrixAt(n,m);tile.setColorAt(n++,c.set(tone));}};
-  for(let i=0;i<30;i++)for(let j=0;j<4;j++)lay(-30.4+i*.76+(j%2)*.2,7.95+j*.54,.68,.47,['#dccdb4','#d5c6ad','#e2d5bf'][(i*2+j)%3]);
-  for(let i=0;i<20;i++)for(let j=0;j<7;j++)lay(-25.7+i*.54,10.25+j*.58,.48,.52,(i+j)%2?'#efe4d0':'#e6d9c3');
+   for(let i=0;i<20;i++)for(let j=0;j<7;j++)lay(-25.7+i*.54,10.25+j*.58,.505,.545,['#c9bca8','#bcae99','#d0c5b3','#b5a896'][(i*3+j*5+(i*j)%3)%4]);
   tile.count=n;tile.receiveShadow=true;world.add(tile);}
  // One mesh for each colour of a thing that never moves: a street of small boxes would be a thousand of them.
  function settle(g){
@@ -44,19 +56,19 @@ export function createTown(house){
  function board(text,w,h,x,y,z,g,back='#fff6e2',ink='#6b523c'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=Math.round(512*h/w);const c=canvas.getContext('2d');c.fillStyle=back;c.fillRect(0,0,512,canvas.height);c.strokeStyle=ink;c.lineWidth=5;c.strokeRect(9,9,494,canvas.height-18);c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';let size=canvas.height*.56;do{c.font=`600 ${size}px Thonburi, sans-serif`;size-=2;}while(c.measureText(text).width>460&&size>12);c.fillText(text,256,canvas.height*.53);
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.9}));o.position.set(x,y,z);o.userData.keep=true;g.add(o);return o;}
  const pane=(w,h,x,y,z,g)=>{box(w+.14,h+.14,.05,'#fbf3e0',x,y,z,g);const o=box(w,h,.06,'#fff',x,y,z+.012,g);o.material=glass;box(.04,h,.07,'#fbf3e0',x,y,z+.02,g);box(w,.04,.07,'#fbf3e0',x,y,z+.02,g);};
- function gable(w,d,h,wall,roof,y,g){const s=new T.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.closePath();const e=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});e.rotateY(Math.PI/2);e.translate(-w/2,0,0);const inside=new T.Mesh(e,[mat(wall),mat(roof)]);inside.position.y=y;inside.castShadow=true;g.add(inside);
-  const slope=Math.hypot(d/2,h)+.28;for(const side of [-1,1]){const o=box(w+.44,.11,slope,roof,0,y+h/2-.02,side*(d/4+.06),g);o.rotation.x=side*Math.atan2(h,d/2);}box(w+.46,.12,.16,'#fbf3e0',0,y+h+.03,0,g);}
+ function gable(w,d,h,wall,roofing,y,g){const roof='#fbf3e0';const s=new T.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.closePath();const e=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});e.rotateY(Math.PI/2);e.translate(-w/2,0,0);const inside=new T.Mesh(e,[mat(wall),mat(wall)]);inside.position.y=y;inside.castShadow=true;g.add(inside);
+  const slope=Math.hypot(d/2,h)+.28;for(const side of [-1,1]){const o=box(w+.44,.11,slope,roof,0,y+h/2-.02,side*(d/4+.06),g);o.rotation.x=side*Math.atan2(h,d/2);o.material=roofing;const eave=box(w+.40,.09,.05,'#fbf3e0',0,y+.0,side*(d/2+.14),g);eave.castShadow=false;}const cap=box(w+.46,.09,.2,roof,0,y+h+.045,0,g);cap.material=roofing;}
  // A house on the street: rooms over whatever is below, flowers under the windows, a gable on top.
  function townHouse(p,name){const g=new T.Group();g.position.set(p.x,0,p.z);g.rotation.y=p.turn??0;g.name=name;world.add(g);const front=p.d/2,low=1.95,up=p.floors===1?0:1.8,top=low+up,wall=p.wall;
   box(p.w+.1,.2,p.d+.1,'#c1a385',0,.05,0,g);box(p.w,low,p.d,wall,0,low/2+.05,0,g);if(up){box(p.w+.1,.1,p.d+.1,'#fbf3e0',0,low+.05,0,g);box(p.w,up,p.d,wall,0,low+up/2,0,g);}
   for(const x of [-1,1])box(.12,top,.12,'#fbf3e0',x*(p.w/2-.02),top/2,front-.02,g);
-  gable(p.w,p.d,p.d*.42,wall,p.roof,top,g);box(.34,.9,.34,'#c79b84',p.w*.28,top+p.d*.42-.05,-p.d*.16,g);box(.42,.1,.42,'#fbf3e0',p.w*.28,top+p.d*.42+.42,-p.d*.16,g);
-  if(up){const n=p.w>3.6?3:2;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*(p.w/n);pane(.62,.72,x,low+1.14,front+.01,g);for(const s of [-1,1])box(.17,.78,.05,p.roof,x+s*.46,low+1.14,front+.02,g);box(.86,.13,.2,'#b59170',x,low+.66,front+.1,g);for(let k=0;k<4;k++)ball(.17,.17,.17,['#dda6a0','#f3d59d','#f7eee0','#c9b5d3'][(k+i)%4],x-.3+k*.2,low+.78,front+.12,g);}}
+  gable(p.w,p.d,p.d*.42,wall,surface('roof',ROOFS[p.id]??'#8a5a44'),top,g);box(.34,.9,.34,'#c79b84',p.w*.28,top+p.d*.42-.05,-p.d*.16,g);box(.42,.1,.42,'#fbf3e0',p.w*.28,top+p.d*.42+.42,-p.d*.16,g);
+  if(up){const n=p.w>3.6?3:2;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*(p.w/n);pane(.62,.72,x,low+1.14,front+.01,g);for(const s of [-1,1])box(.17,.78,.05,p.roof,x+s*.46,low+1.14,front+.02,g);box(.86,.13,.2,'#b59170',x,low+.66,front+.1,g);for(let k=0;k<9;k++)flower(x-.36+k*.09,low+.80+.05*Math.sin(k*2.3),front+.1+.05*Math.sin(k*4.1),['#e58f9a','#f2c65f','#fbf6ee','#b99fd6'][(k+i)%4],.95,g);{const p=g.localToWorld(new T.Vector3(x,low+.70,front+.1));for(const s of [-.22,0,.22]){const q=g.localToWorld(new T.Vector3(x+s,low+.68,front+.1));garden.bushes.push({x:q.x,y:q.y,z:q.z,r:.15,h:.13});}}}}
   return g;}
  for(const place of TOWN_PLACES){const g=townHouse({...place,wall:'#f3e8cf',roof:place.color},`shop-${place.id}`),front=place.d/2,k=place.w/4.5;g.userData.town=place.id;targets.push(g);
   box(.8,1.45,.06,'#b29a7f',.95*k+.12,.85,front+.02,g);{const o=box(.58,.62,.07,'#fff',.95*k+.12,1.2,front+.05,g);o.material=glass;}ball(.06,.06,.06,'#f7edd4',1.2*k+.16,.86,front+.1,g);
   pane(1.8*k,.9,-.85*k,1.12,front+.02,g);
-  for(let i=0;i<9;i++){const aw=box(place.w/9,.08,1.05,i%2?'#fff1dc':place.color,-place.w/2+(i+.5)*place.w/9,1.76,front+.36,g);aw.rotation.x=.2;box(place.w/9,.2,.06,i%2?'#fff1dc':place.color,aw.position.x,1.56,front+.88,g);}
+  for(let i=0;i<9;i++){const aw=box(place.w/9,.08,1.05,i%2?'#fff1dc':place.color,-place.w/2+(i+.5)*place.w/9,1.76,front+.36,g);aw.rotation.x=.2;aw.material=awningOf(i%2?'#f1e6d2':place.color);box(place.w/9,.2,.06,i%2?'#fff1dc':place.color,aw.position.x,1.56,front+.88,g);}
   box(2.1*k,.6,.42,'#b59879',-.85*k,.32,front+.24,g);box(2.25*k,.07,.5,'#f3e1c0',-.85*k,.65,front+.24,g);
   for(let i=0;i<5;i++){const x=(-1.62+i*.385)*k;if(place.id==='market')ball(.27,.24,.27,['#d98f6f','#a9bd83','#e6c56f'][i%3],x,.79,front+.26,g);else if(place.id==='seedShop'){box(.24,.31,.08,'#e5d7b5',x,.85,front+.26,g);ball(.11,.16,.03,'#86a274',x,.88,front+.31,g);}else{ball(.25,.2,.25,i%2?'#c98f86':'#e3c390',x,.78,front+.26,g);}}
   board(place.name,place.w*.74,.42,0,2.24,front+.075,g);
@@ -66,7 +78,7 @@ export function createTown(house){
  // The clock tower: seen from anywhere, and it tells her time.
  const tower=new T.Group();tower.name='ClockTower';tower.position.set(TOWER.x,0,TOWER.z);world.add(tower);const body=new T.Group();tower.add(body);
  box(TOWER.w+.3,.3,TOWER.d+.3,'#cbb69a',0,.1,0,body);box(TOWER.w,5.1,TOWER.d,'#efe2ca',0,2.6,0,body);for(const y of [2,3.75])box(TOWER.w+.16,.12,TOWER.d+.16,'#d5c0a2',0,y,0,body);box(1,1.6,.08,'#8f7a63',0,.85,TOWER.d/2+.02,body);pane(.5,.8,0,2.9,TOWER.d/2+.01,body);
- box(TOWER.w+.4,.18,TOWER.d+.4,'#d5c0a2',0,5.2,0,body);{const o=new T.Mesh(new T.ConeGeometry(1.95,1.9,4),mat('#8fa9a4'));o.rotation.y=Math.PI/4;o.position.y=6.2;o.castShadow=true;body.add(o);}ball(.2,.2,.2,'#e6c56f',0,7.2,0,body);
+ box(TOWER.w+.4,.18,TOWER.d+.4,'#d5c0a2',0,5.2,0,body);{const o=new T.Mesh((()=>{const g=new T.ConeGeometry(1.95,1.9,4).toNonIndexed();g.computeVertexNormals();return g;})(),surface('roof','#5f747a'));o.rotation.y=Math.PI/4;o.position.y=6.2;o.castShadow=true;body.add(o);}ball(.2,.2,.2,'#e6c56f',0,7.2,0,body);
  for(const [x,z,a]of [[0,TOWER.d/2,0],[TOWER.w/2,0,Math.PI/2]]){const o=new T.Mesh(new T.CylinderGeometry(.72,.72,.1,36),mat('#a08462'));o.rotation.set(Math.PI/2,0,-a,'YXZ');o.rotation.set(Math.PI/2,0,0);const f=new T.Group();f.position.set(x,4.5,z);f.rotation.y=a;body.add(f);f.add(o);const w=new T.Mesh(new T.CylinderGeometry(.62,.62,.12,36),mat('#fffaf0'));w.rotation.x=Math.PI/2;f.add(w);for(let i=0;i<12;i++){const q=i*Math.PI/6;box(.05,i%3?.08:.15,.02,'#6b523c',Math.sin(q)*.5,Math.cos(q)*.5,.07,f).rotation.z=-q;}}
  settle(body);
  const hands=[];for(const [x,z,a]of [[0,TOWER.d/2,0],[TOWER.w/2,0,Math.PI/2]]){const f=new T.Group();f.position.set(x,4.5,z);f.rotation.y=a;tower.add(f);const pair=[[.07,.3],[.045,.45]].map(([w,l],i)=>{const o=new T.Group();o.position.z=.085+i*.02;box(w,l,.02,'#5d4937',0,l/2-.04,0,o);f.add(o);return o;});hands.push(pair);}
@@ -74,15 +86,14 @@ export function createTown(house){
  const street=new T.Group();street.name='TownStreet';world.add(street);
  for(const [x,z]of LAMPS){box(.2,.12,.2,'#7d7468',x,.02,z,street);box(.07,2.15,.07,'#7d7468',x,1.08,z,street);box(.34,.05,.34,'#7d7468',x,2.46,z,street);const o=ball(.25,.3,.25,'#fff',x,2.27,z,street);o.material=bulb;}
  for(const [x,z,turn]of BENCHES){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;street.add(g);box(1.15,.07,.4,'#b98f62',0,.36,0,g);box(1.15,.3,.06,'#b98f62',0,.6,-.19,g);for(const s of [-.45,.45])box(.07,.36,.34,'#7d7468',s,.17,0,g);}
- for(const [x,z,s]of TREES){box(.2,1.3*s,.2,'#b19573',x,.55*s,z,street);ball(1.4*s,1.7*s,1.4*s,'#8fa780',x,1.75*s,z,street);ball(.95*s,1*s,.95*s,'#afc095',x+.3*s,2.15*s,z+.1,street);}
- STALLS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);street.add(g);const color=['#d9a79c','#a9bfa0'][i%2];box(2,.65,.7,'#b59879',0,.33,0,g);box(2.15,.07,.85,'#f3e1c0',0,.69,0,g);for(const a of [-1,1])for(const b of [-1,1])box(.06,1.75,.06,'#a08462',a*1,.88,b*.45,g);for(let k=0;k<7;k++)for(const b of [-1,1]){const o=box(2.3/7,.06,.72,k%2?'#fff1dc':color,-1.15+(k+.5)*2.3/7,1.86,b*.3,g);o.rotation.x=b*.38;}for(let k=0;k<8;k++)ball(.25,.23,.25,i?['#f3d59d','#dda6a0','#c9b5d3','#f7eee0'][k%4]:['#d98f6f','#a9bd83','#e6c56f','#c7746a'][k%4],-.84+k*.24,.82,(k%2-.5)*.26,g);});
+ STALLS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);street.add(g);const color=['#d9a79c','#a9bfa0'][i%2];box(2,.65,.7,'#b59879',0,.33,0,g);box(2.15,.07,.85,'#f3e1c0',0,.69,0,g);for(const a of [-1,1])for(const b of [-1,1])box(.06,1.75,.06,'#a08462',a*1,.88,b*.45,g);for(let k=0;k<7;k++)for(const b of [-1,1]){const o=box(2.3/7,.06,.72,k%2?'#fff1dc':color,-1.15+(k+.5)*2.3/7,1.86,b*.3,g);o.rotation.x=b*.38;o.material=awningOf(k%2?'#f1e6d2':color);}for(let k=0;k<8;k++)ball(.25,.23,.25,i?['#f3d59d','#dda6a0','#c9b5d3','#f7eee0'][k%4]:['#d98f6f','#a9bd83','#e6c56f','#c7746a'][k%4],-.84+k*.24,.82,(k%2-.5)*.26,g);});
  for(const [a,b]of [[LAMPS[0],LAMPS[1]],[LAMPS[1],LAMPS[2]]])for(let i=1;i<13;i++){const k=i/13,o=new T.Mesh(new T.ConeGeometry(.12,.26,3),mat(['#dda6a0','#f3d59d','#a9bfa0','#b9cfd6','#c9b5d3'][i%5]));o.position.set(a[0]+(b[0]-a[0])*k,2.25-Math.sin(k*Math.PI)*.42,a[1]+(b[1]-a[1])*k);o.rotation.x=Math.PI;o.scale.z=.12;street.add(o);}
- for(let i=0;i<30;i++){const x=-31.4+i*.73;if(TREES.some(t=>Math.hypot(t[0]-x,t[1]-16.7)<.5))continue;ball(.62,.5,.5,i%3?'#9db387':'#a9bd90',x,.12,16.85,street);if(i%2)ball(.15,.15,.15,i%4===1?'#dda6a0':'#f3d59d',x+.1,.36,16.95,street);}
+ for(let i=0;i<30;i++){const x=-31.4+i*.73;if(TREES.some(t=>Math.hypot(t[0]-x,t[1]-16.7)<.5))continue;garden.bushes.push({x,y:-.06,z:16.85+.05*Math.sin(i*2.7),r:.36+.05*Math.sin(i*1.9),h:.42});if(i%2)garden.flowers.push({x:x+.1,z:16.4,color:i%4===1?'#e58f9a':'#f2c65f',size:1.1});}
  for(const [x,z]of [[-9.6,7.35],[-9.6,10.15]]){box(.3,2.5,.3,'#cdb591',x,1.2,z,street);ball(.34,.34,.34,'#faf0d8',x,2.6,z,street);}box(.16,.2,2.9,'#cdb591',-9.6,2.4,8.75,street);
  settle(street);
  for(const side of [-1,1]){const o=board('เมืองใบชา',1.9,.48,-9.6+side*.1,2.72,8.75,world,'#fff6e2','#6b7f5c');o.rotation.y=side*Math.PI/2;}label('เมืองใบชา',-9.6,3.6,8.75,2.6);
- const base=new T.Mesh(new T.CylinderGeometry(.98,1.08,.3,40),mat('#c8b69b'));base.position.set(FOUNTAIN.x,.1,FOUNTAIN.z);base.castShadow=base.receiveShadow=true;world.add(base);const water=new T.Mesh(new T.CylinderGeometry(.84,.84,.035,40),new T.MeshStandardMaterial({color:'#9bc9cd',roughness:.3}));water.position.set(FOUNTAIN.x,.26,FOUNTAIN.z);world.add(water);ball(.28,.7,.28,'#d9c7aa',FOUNTAIN.x,.5,FOUNTAIN.z);ball(.7,.1,.7,'#d9c7aa',FOUNTAIN.x,.82,FOUNTAIN.z);const spray=new T.Group();world.add(spray);for(let i=0;i<8;i++)ball(.04,.16,.04,'#d6eff0',0,0,0,spray);
- const wishes=new T.Group();world.add(wishes);wishes.position.set(WISHES.x,0,WISHES.z);wishes.userData.town='wishes';targets.push(wishes);box(1.8,1.2,.15,'#a68b6b',0,1,0,wishes);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,wishes);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,wishes);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,wishes);box(2.1,.1,.4,'#c98f86',0,1.68,.03,wishes);label('วันนี้อยากกิน…',WISHES.x,2.1,WISHES.z,2.6);
+ const base=new T.Mesh(new T.CylinderGeometry(.98,1.08,.3,40),mat('#c8b69b'));base.position.set(FOUNTAIN.x,.1,FOUNTAIN.z);base.castShadow=base.receiveShadow=true;world.add(base);const water=new T.Mesh(new T.CylinderGeometry(.84,.84,.035,40),waterSurface('#5f8f93',{scale:2.2,opacity:.9}));water.position.set(FOUNTAIN.x,.26,FOUNTAIN.z);world.add(water);ball(.28,.7,.28,'#d9c7aa',FOUNTAIN.x,.5,FOUNTAIN.z);ball(.7,.1,.7,'#d9c7aa',FOUNTAIN.x,.82,FOUNTAIN.z);const spray=new T.Group();world.add(spray);for(let i=0;i<8;i++)ball(.04,.16,.04,'#d6eff0',0,0,0,spray);
+ const wishes=new T.Group();world.add(wishes);wishes.position.set(WISHES.x,0,WISHES.z);wishes.userData.town='wishes';targets.push(wishes);box(1.8,1.2,.15,'#a68b6b',0,1,0,wishes);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,wishes);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,wishes);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,wishes);box(2.1,.1,.4,'#c98f86',0,1.68,.03,wishes);label('กระดานข่าว',WISHES.x,2.1,WISHES.z,2.6);
  for(const n of NEIGHBORS){const g=new T.Group();g.position.set(n.x,0,n.z);g.userData.town=n.id;g.name=`neighbor-${n.id}`;world.add(g);targets.push(g);ball(.65,.78,.45,n.color,0,.48,0,g);const head=ball(.8,.68,.56,n.color,0,1.05,0,g);for(const side of [-1,1]){ball(n.id==='poppy'?.18:.23,n.id==='poppy'?.58:.25,.18,n.color,side*.27,n.id==='poppy'?1.58:1.4,0,g);ball(.07,.1,.05,'#5d4536',side*.17,1.12,.275,g);ball(.2,.16,.27,n.color,side*.19,.09,.1,g);}ball(.065,.055,.05,'#8f6351',0,1,.3,g);box(.59,.25,.46,n.id==='milo'?'#96aa8f':'#d7a6a0',0,.53,0,g);const arm=ball(.18,.42,.19,n.color,-.4,.64,0,g);const otherArm=ball(.18,.42,.19,n.color,.4,.64,0,g);const mouth=ball(.12,.035,.035,'#70483d',0,.94,.305,g);const tag=label(n.name,0,1.96,0,1.5);tag.userData.overviewLabel=true;g.add(tag);neighbors.push({g,arm,otherArm,head,mouth,phase:neighbors.length*2,n,path:[],destination:null});}
  for(const v of neighbors){const book=new T.Group();book.name='SharedBook';v.g.add(book);box(.42,.045,.27,'#9cae9b',0,.68,.33,book);box(.38,.04,.23,'#fff0d2',0,.71,.33,book);book.visible=false;v.sharedBook=book;const pad=new T.Group();pad.name='SharedDrawingPad';v.g.add(pad);box(.38,.035,.28,'#e9d8bd',0,.67,.33,pad);box(.025,.24,.025,'#ba9571',.15,.80,.33,pad);pad.visible=false;v.sharedPad=pad;}
  const pet=new T.Group();pet.name='TownCat';pet.position.set(-18.7,0,12.1);world.add(pet);ball(.4,.27,.6,'#bdac97',0,.20,0,pet);ball(.32,.3,.30,'#d2bea5',0,.37,.23,pet);for(const x of [-.10,.10]){const ear=box(.11,.14,.1,'#bdac97',x,.56,.23,pet);ear.rotation.z=x<0?.3:-.3;ball(.025,.045,.02,'#5d4937',x,.4,.38,pet);}const tail=box(.045,.05,.42,'#bdac97',0,.29,-.38,pet);const hearts=neighbors.map(v=>{const o=ball(.12,.12,.05,'#dba4a6',0,1.6,.1,v.g);o.visible=false;return o;});

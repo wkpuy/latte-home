@@ -6,7 +6,7 @@ export const HOME_ACTIONS=[
  {id:'window',name:'เปิด / ปิดหน้าต่าง',icon:'🪟',where:'window',duration:4,effect:{joy:3}},
  {id:'laundry',name:'ซักและตากผ้า',icon:'👕',where:'garden',duration:12,effect:{hygiene:3}},
  {id:'collect',name:'เก็บผ้าที่แห้งแล้ว',icon:'🧺',where:'garden',duration:6,effect:{joy:3}},
- {id:'nap',name:'งีบสั้นบนโซฟา',icon:'💤',where:'sofa',duration:10,effect:{energy:15}},
+ {id:'nap',name:'งีบสั้นบนโซฟา',icon:'💤',where:'sofa',duration:32,effect:{energy:15}},
  {id:'makebed',name:'จัดเตียง',icon:'🛏️',where:'bed',duration:7,effect:{joy:4}},
  {id:'mop',name:'เช็ดพื้นเปียก',icon:'🧽',where:'shower',duration:7,effect:{hygiene:3}},
  {id:'restock',name:'เติมของเข้าครัว 6 มื้อ',icon:'🛒',where:'market',duration:5},

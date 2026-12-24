@@ -1,31 +1,41 @@
-import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look27';
-import {FISHING_POND,pondEdge} from './pond-layout.js?v=look27';
+import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look28';
+import {FISHING_POND,pondEdge} from './pond-layout.js?v=look28';
 import * as T from 'three';
-import {feeling,MEALS} from './daily-life-state.js?v=look27';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look28';
+import {surface as made,water as waterSurface,roll} from './surfaces.js?v=look28';
+import {blades,swaying} from './scenery.js?v=look28';
+import {leg,glaze,cushion} from './furniture.js?v=look28';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {feeling,MEALS} from './daily-life-state.js?v=look28';
 export const DINING={x:1.25,z:.85},SEAT={y:.45,z:.77,plate:-.20},POND=FISHING_POND.anchor;
 export function createDailyScene(d,house,actor){
  const world=house.world,targets=[];const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});
- const wood=mat('#b49171'),cream=mat('#fff4db'),water=mat('#82bfcb'),pink=mat('#e4a4b6');
+ const wood=woodMat('#b08259'),cream=glaze('#f4eee0'),water=mat('#82bfcb'),pink=mat('#e4a4b6');
  function mesh(g,m,parent,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
- const box=(w,h,l,m,p,x=0,y=0,z=0)=>mesh(new T.BoxGeometry(w,h,l),m,p,x,y,z);
+ const box=(w,h,l,m,p,x=0,y=0,z=0)=>mesh(slab(w,h,l,Math.min(.022,Math.min(w,h,l)*.3),2),m,p,x,y,z);
  const ball=(x,y,z,m,p,a=0,b=0,c=0)=>{const o=mesh(new T.SphereGeometry(1,20,12),m,p,a,b,c);o.scale.set(x,y,z);return o;};
  const dining=new T.Group();dining.name='DiningTable';dining.userData.daily='dining';world.add(dining);targets.push(dining);dining.position.set(1.25,0,1.65);
- box(1,.08,1.1,wood,dining,0,.70,0);for(const x of [-.4,.4])for(const z of [-.25,.25])box(.065,.68,.065,wood,dining,x,.34,z);
+ box(1,.05,1.1,wood,dining,0,.715,0);for(const z of [-.42,.42])box(.78,.075,.025,wood,dining,0,.655,z);for(const x of [-.40,.40]){box(.025,.075,.82,wood,dining,x,.655,0);for(const z of [-.43,.43])mesh(leg(.69,.034,.021),wood,dining,x,.345,z);}{const top=contactShade(dining,1.35,1.45,0,0,.42);}
  // Latte from her own world is short with a big head: her chair stands back and she sits up on it, chin above the plate.
- const chairStart=dining.children.length;box(.52,.08,.5,wood,dining,0,.36,-.8);box(.52,.5,.065,wood,dining,0,.62,-1.03);ball(.25,.045,.23,mat('#b7c6a4'),dining,0,.42,-.8);for(const x of [-.21,.21])for(const z of [-1,-.61])box(.055,.35,.055,wood,dining,x,.175,z);
+ const chairStart=dining.children.length;box(.52,.045,.5,wood,dining,0,.372,-.8);for(const [y,h]of [[.86,.09],[.70,.05]])box(.50,h,.028,wood,dining,0,y,-1.035);for(const x of [-.235,.235])box(.036,.56,.036,wood,dining,x,.63,-1.035);for(const x of [-.12,0,.12])box(.024,.33,.018,wood,dining,x,.55,-1.035);mesh(cushion(.46,.09,.44,{puff:.5,seed:41}),new T.MeshStandardMaterial({color:'#93a483',roughness:1}),dining,0,.425,-.8);for(const x of [-.215,.215])for(const z of [-1.01,-.6])mesh(leg(.36,.025,.018),wood,dining,x,.18,z);
  const footrest=box(.62,.055,.26,wood,dining,0,.3125,-.50);footrest.name='DiningFootrest';if(d.look){footrest.visible=false;for(const o of dining.children.slice(chairStart))o.position.z-=.25;}
  const plate=mesh(new T.CylinderGeometry(.23,.20,.035,32),cream,dining,0,.758,-.06);plate.name='MealPlate';plate.position.z=-.31;const food=ball(.17,.055,.15,mat('#e4b674'),dining,0,.80,-.06);food.position.z=-.31;food.visible=plate.visible=false;
  const garnish=new T.Group();dining.add(garnish);garnish.visible=false;garnish.position.z=-.25;if(d.look){plate.position.z=food.position.z=SEAT.plate;garnish.position.z=SEAT.plate+.06;}for(const x of [-.12,.09])ball(.03,.018,.035,mat('#88a075'),garnish,x,.83,-.05);const lemon=mesh(new T.CylinderGeometry(.055,.055,.018,20),mat('#f0d57b'),garnish,.11,.81,.07);const fishTail=mesh(new T.ConeGeometry(.065,.12,3),mat('#c29b64'),garnish,-.18,.81,-.06);fishTail.rotation.z=Math.PI/2;fishTail.scale.z=.4;
  const pond=new T.Group();pond.name='FishingPond';pond.userData.daily='fish';world.add(pond);targets.push(pond);pond.position.set(FISHING_POND.x,0,FISHING_POND.z);
  // Continue the town lawn eastward without overlapping its existing ground.
- box(7.4,.22,6.4,mat('#aab990'),world,12.2,-.17,15.1);
+ house.unseen(box(7.4,.22,6.4,wood,world,12.2,-.17,15.1));house.garden.bare.push((x,z)=>Math.hypot((x-FISHING_POND.x)/3.3,(z-FISHING_POND.z)/2.35)<1,(x,z)=>x>8&&x<9.5&&Math.abs(z-15.3)<.5);
  const count=96,edgePoints=[];for(let i=0;i<count;i++){const a=i/count*Math.PI*2,r=pondEdge(a);edgePoints.push(new T.Vector2(Math.cos(a)*FISHING_POND.rx*r,-Math.sin(a)*FISHING_POND.rz*r));}
- const shape=new T.Shape(edgePoints),waterMat=new T.MeshStandardMaterial({color:'#648f80',roughness:.27,metalness:.12,transparent:true,opacity:.92,depthWrite:false,side:T.DoubleSide});const surface=mesh(new T.ShapeGeometry(shape),waterMat,pond,0,-.015,0);surface.rotation.x=-Math.PI/2;surface.name='PondWater';surface.castShadow=false;
- function bankRing(inner,outer,low,high,color){const positions=[],indices=[];for(let i=0;i<count;i++){const p=edgePoints[i];positions.push(p.x*inner,low,-p.y*inner,p.x*outer,high,-p.y*outer);}for(let i=0;i<count;i++){const a=i*2,b=((i+1)%count)*2;indices.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();const m=mat(color);m.side=T.DoubleSide;mesh(g,m,pond);}
- bankRing(.995,1.10,-.025,.11,'#a48b62');bankRing(1.10,1.22,.11,-.01,'#99ac7b');
+ const shape=new T.Shape(edgePoints),waterMat=waterSurface('#3f5f50',{opacity:.9});const surface=mesh(new T.ShapeGeometry(shape),waterMat,pond,0,-.015,0);surface.rotation.x=-Math.PI/2;surface.name='PondWater';surface.castShadow=false;
+ function bankRing(inner,outer,low,high,color){const positions=[],indices=[];for(let i=0;i<count;i++){const p=edgePoints[i];positions.push(p.x*inner,low,-p.y*inner,p.x*outer,high,-p.y*outer);}for(let i=0;i<count;i++){const a=i*2,b=((i+1)%count)*2;indices.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();color.side=T.DoubleSide;mesh(g,color,pond).castShadow=false;}
+ bankRing(.985,1.09,-.045,.07,made('soil','#7d6a4e',{share:false,axis:'x'}));bankRing(1.09,1.27,.07,-.06,house.garden.verge=made('grass','#7c9d48',{share:false,ground:true,axis:'x'}));
  // Untrimmed reed patches and occasional rocks, leaving the west fishing bank clear.
- for(let i=0;i<32;i++){const a=i*.71;if(Math.cos(a)<-.72)continue;const r=pondEdge(a),x=Math.cos(a)*FISHING_POND.rx*r*1.13,z=Math.sin(a)*FISHING_POND.rz*r*1.13;for(let j=0;j<4;j++){const reed=box(.024,.26+(i%4)*.08,.025,mat(j%2?'#738e5a':'#859a61'),pond,x+j*.055,.19,z+(j%2)*.05);reed.rotation.z=(j-1.5)*.12;}if(i%5===0)ball(.16,.09,.12,mat('#aaa58c'),pond,x,.08,z);}
- for(const [x,z]of [[9.1,12.6],[14.8,13.3],[14.7,17.6]]){box(.15,1.15,.15,wood,world,x,.45,z);ball(.65,.95,.65,mat('#8da375'),world,x,1.35,z);ball(.5,.6,.5,mat('#a8b88b'),world,x+.28,1.6,z);}
+ {const r=roll(211),reeds=[],heads=[],rocks=[];for(let i=0;i<54;i++){const a=i*.71+r()*.3;if(Math.cos(a)<-.72)continue;const e=pondEdge(a),k=1.03+r()*.12,x=Math.cos(a)*FISHING_POND.rx*e*k,z=Math.sin(a)*FISHING_POND.rz*e*k,h=.34+r()*.4,g=blades(7,h,.017,300+i,{lean:.32,spread:.06,dark:.5});g.translate(x,-.02,z);reeds.push(g);
+   if(i%4===0){const s=new T.CapsuleGeometry(.017,.085,4,8);s.translate(x,h*1.12,z);heads.push(s);const t=new T.CylinderGeometry(.004,.005,h*1.12,5);t.translate(x,h*.56,z);heads.push(t);}
+   if(i%3===0){const g=new T.IcosahedronGeometry(.09+r()*.11,3),p=g.attributes.position,s=i*1.7;for(let k=0;k<p.count;k++){const n=1+.16*Math.sin(p.getX(k)*23+s)*Math.cos(p.getZ(k)*19+s)+.09*Math.sin(p.getY(k)*37+s);p.setXYZ(k,p.getX(k)*n*1.25,p.getY(k)*n*.68,p.getZ(k)*n);}g.computeVertexNormals();g.rotateY(r()*6);g.translate(x*.97+.1*r(),.03,z*.97);rocks.push(g);}}
+  const reed=mesh(mergeGeometries(reeds),swaying('#7f9a4d',.6),pond);reed.name='Reeds';reed.castShadow=true;mesh(mergeGeometries(heads.map(g=>g.toNonIndexed())),mat('#6b4a2e'),pond);mesh(mergeGeometries(rocks),made('stone','#8f8b82',{scale:1.6,bump:1.5}),pond);
+  // lily pads, each with the notch it folds from
+  const pads=[];for(const [x,z,s]of [[1.5,.6,.2],[1.85,.35,.15],[1.7,.95,.13],[-.4,-1.15,.17],[-.05,-1.3,.13]]){const g=new T.CircleGeometry(s,28,.25,Math.PI*2-.5);g.rotateX(-Math.PI/2);g.rotateY(x*3);g.translate(x,-.004,z);pads.push(g);}const pad=mesh(mergeGeometries(pads),new T.MeshStandardMaterial({color:'#5f8745',roughness:.45,side:T.DoubleSide}),pond);pad.castShadow=false;pad.renderOrder=2;}
+ house.garden.trees.push({x:9.1,z:12.6,size:1.15,seed:61},{x:15,z:13,size:1.4,seed:62},{x:15.1,z:17.8,size:1.25,seed:63});
  // A short timber fishing platform on the near bank.
  for(let i=0;i<6;i++)box(.19,.08,.85,wood,world,8.22+i*.20,.025,15.3);for(const z of [14.96,15.64])box(.09,.35,.09,wood,world,9.20,-.09,z);
  const fishes=[];for(let i=0;i<4;i++){const f=new T.Group();pond.add(f);const fm=new T.MeshBasicMaterial({color:'#415f53',transparent:true,opacity:.26});ball(.14,.013,.045,fm,f);const tail=mesh(new T.ConeGeometry(.04,.07,3),fm,f,-.15,0,0);tail.rotation.z=Math.PI/2;fishes.push(f);}
@@ -114,7 +124,7 @@ export function createDailyScene(d,house,actor){
  }
  if(task.id==='fishing'){
  d.samplePose('Idle',.2);
- rod.visible=line.visible=float.visible=true;const target=before(d,actor,-.12,.68,.34);reach('R',target);d.model.updateMatrixWorld(true);rod.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));rod.quaternion.copy(actor.quaternion);rod.rotation.x+=.45+Math.sin(t)*.035;rod.updateMatrixWorld(true);const tip=rod.localToWorld(new T.Vector3(.47,1.16,.05)),end=float.getWorldPosition(new T.Vector3());line.geometry.attributes.position.setXYZ(0,...tip);line.geometry.attributes.position.setXYZ(1,...end);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();float.position.y=.025+Math.sin(t*(t>task.duration-3?15:2))*.025;ripples.forEach((o,i)=>{o.visible=true;o.scale.setScalar(1+((t+i*.7)%2)*2);});task.detail=t<2?'เหวี่ยงเบ็ดลงน้ำ':task.remaining<3?'ทุ่นขยับแล้ว… ค่อย ๆ ดึงเบ็ด':'ถือคันเบ็ด รอปลามากินเหยื่อ';}
+ rod.visible=line.visible=float.visible=true;const target=before(d,actor,-.12,.68,.34);reach('R',target);d.model.updateMatrixWorld(true);rod.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));rod.quaternion.copy(actor.quaternion);rod.rotation.x+=.45+Math.sin(t)*.035;rod.updateMatrixWorld(true);const tip=rod.localToWorld(new T.Vector3(.243,1.176,.05)),end=float.getWorldPosition(new T.Vector3());line.geometry.attributes.position.setXYZ(0,...tip);line.geometry.attributes.position.setXYZ(1,...end);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();float.position.y=.025+Math.sin(t*(t>task.duration-3?15:2))*.025;ripples.forEach((o,i)=>{o.visible=true;o.scale.setScalar(1+((t+i*.7)%2)*2);});task.detail=t<2?'เหวี่ยงเบ็ดลงน้ำ':task.remaining<3?'ทุ่นขยับแล้ว… ค่อย ๆ ดึงเบ็ด':'ถือคันเบ็ด รอปลามากินเหยื่อ';}
  }
  return {targets,update,express,reset,leave:(a,finished=false)=>{
   line.visible=false;

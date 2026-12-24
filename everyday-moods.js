@@ -1,0 +1,80 @@
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look28';
+import {weatherFor} from './weather-state.js?v=look28';
+import {practised} from './growth-state.js?v=look28';
+import {UNHAPPY} from './face-state.js?v=look28';
+// Where her feelings come from: what she has just done, how it went, and what kind of day it is.
+// Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
+// A line without a feeling is an ordinary time, and those are the most common.
+const PLENTY=8,STEADY=90;
+const AFTER={
+ 'hobby-read':[[4],[2,'fascinated','เรื่องในหนังสือกำลังสนุก วางไม่ลงเลย'],[2,'laugh','อ่านเจอตอนตลก ขำจนท้องแข็ง'],[1,'sad','ตอนจบเศร้ากว่าที่คิดไว้'],[.4,'crying','ตัวเอกในเรื่องต้องบอกลากัน น้ำตาไหลเลย']],
+ 'hobby-draw':[[4],[2,'happy','รูปที่วาดวันนี้ออกมาสวย'],[1.5,'regret','วาดหูเบี้ยวไปข้างหนึ่ง',s=>practised(s,'draw')<PLENTY],[1,'laugh','วาดไมโลออกมาเหมือนมันฝรั่ง']],
+ 'hobby-listen':[[4],[2,'happy','เพลงนี้ฟังแล้วอารมณ์ดี'],[1,'sad','เพลงนี้ทำให้คิดถึงเพื่อน',s=>s.social<65]],
+ 'hobby-watchrain':[[4],[1.5,'sad','ฝนตกแล้วใจหวิว ๆ คิดถึงเพื่อน',s=>s.social<70],[1.5,'sleepy','เสียงฝนกล่อมจนง่วง']],
+ 'hobby-toy':[[3],[2,'laugh','เล่นกับตุ๊กตาแล้วขำอยู่คนเดียว'],[2,'love','กอดตุ๊กตาแล้วอุ่นใจ']],
+ 'hobby-feedfish':[[3],[2,'laugh','ปลาแย่งกันกินจนน้ำกระเด็น'],[1,'fascinated','ปลาว่ายมาใกล้จนเห็นเกล็ดเลย']],
+ aquarium:[[4],[1.5,'fascinated','ปลาว่ายวนไปมา ดูเพลินจนลืมเวลา'],[1,'happy','น้องปลาว่ายมาทักด้วย']],
+ 'hobby-stargaze':[[3],[2,'fascinated','เห็นดาวตกพอดีเลย'],[1,'sleepy','นอนดูดาวเพลินจนง่วง'],[.7,'sad','ดาวเยอะ แต่คืนนี้ดูอยู่คนเดียว',s=>s.social<55]],
+ 'hobby-sunbathe':[[3],[2,'happy','แดดอุ่นกำลังดี'],[1.5,'sleepy','แดดอุ่นจนตาจะปิด']],
+ 'hobby-sweep':[[4],[2,'happy','บ้านสะอาดแล้ว สบายตา'],[.8,'angry','เพิ่งกวาดไปเอง ฝุ่นมาอีกแล้ว']],
+ 'hobby-tidy':[[4],[1,'happy','ของเข้าที่หมดแล้ว'],[.6,'angry','หาของไม่เจอ ทั้งที่เพิ่งวางเมื่อกี้']],
+ 'home-laundry':[[4],[1,'happy','ผ้าหอมฟุ้งเลย']],
+ 'home-mail':[[2],[3,'love','เพื่อนส่งจดหมายมาหา'],[1,'laugh','ในจดหมายมีรูปวาดตลก ๆ ด้วย']],
+ 'home-brush':[[2],[3,'happy','ขนนุ่มฟู สบายตัวจัง'],[.5,'angry','ขนพันกันเป็นปม ดึงแล้วเจ็บ']],
+ 'home-ears':[[2],[2,'happy','หูสะอาดแล้ว ฟังอะไรก็ชัด'],[1,'laugh','เช็ดหูแล้วจั๊กจี้']],
+ 'home-nap':[[3],[1,'happy','งีบแป๊บเดียวก็สดชื่น'],[.7,'sleepy','ตื่นมายังงัวเงียอยู่เลย']],
+ bed:[[2],[3,'happy','หลับเต็มอิ่ม ตื่นมาสดใส',s=>s.energy>70],[1.5,'sleepy','ยังนอนไม่พอเลย',s=>s.energy<=70],[1,'laugh','ฝันเห็นตัวเองขี่ปลาตัวใหญ่'],[.6,'crying','ฝันร้าย ตกใจตื่นขึ้นมา']],
+ shower:[[1],[3,'happy','อาบน้ำสะอาด สดชื่นแล้ว'],[.5,'angry','สบู่เข้าตา แสบเลย']],
+ dining:[[3],[1,'greed','อร่อยจนอยากได้อีกจาน'],[.8,'sleepy','อิ่มจนหนังท้องตึง หนังตาหย่อน']],
+ stroll:[[3],[2,'happy','เดินเล่นแล้วโล่งใจ'],[1,'fascinated','เจอของน่ารักในหน้าต่างร้าน']],
+ snack:[[2],[2,'happy','ขนมร้านป้านิ่มอร่อยเหมือนเดิม']],
+ chat:[[2],[3,'laugh','คุยกับเพื่อนแล้วขำไม่หยุด'],[2,'love','ได้ใช้เวลาดี ๆ กับเพื่อน'],[.8,'sulk','เพื่อนลืมว่านัดกันไว้'],[.4,'sad','เพื่อนบอกว่าต้องรีบกลับแล้ว']],
+ shared:[[2],[2,'laugh','ทำด้วยกันแล้วสนุกกว่าทำคนเดียวเยอะ'],[2,'love','ได้ใช้เวลาดี ๆ กับเพื่อน']],
+ 'bring-treat':[[1],[3,'love','เพื่อนกินขนมที่ทำให้จนหมดเลย']],
+ gift:[[1],[3,'love','เพื่อนยิ้มกว้างตอนได้ของฝาก']],
+ harvest:[[2],[2,'happy','ได้กินผักที่ปลูกเองแล้ว']]
+};
+// When it goes wrong, how she takes it depends on how the day has been so far.
+const SLIP={cook:'ทำไหม้ไปนิดหนึ่ง',bake:'ขนมไม่ค่อยฟูเลย',rope:'สะดุดเชือกอีกแล้ว',ball:'บอลกลิ้งหนีไปแล้ว',hula:'ห่วงหล่นลงพื้น'};
+export function pickLine(s,lines,random=Math.random){const open=lines.filter(l=>!l[3]||l[3](s)),all=open.reduce((n,l)=>n+l[0],0);let at=random()*all;for(const l of open)if((at-=l[0])<0)return l;return open.at(-1);}
+// How she feels once `task` is over; returns the feeling if there is a new one.
+export function afterwards(s,task,random=Math.random){
+ const now=s.day*1440+s.minute;
+ if(task.id==='pet'){
+  // Once is comforting, again and again is ticklish.
+  s.living.pats=(s.living.pats??[]).filter(t=>now-t<25&&t<=now).concat(now).slice(-6);
+  return set(s,...(s.living.pats.length>3?['laugh','ลูบหลายทีจนจั๊กจี้']:['love','ได้รับการลูบหัว รู้สึกอบอุ่นและเป็นที่รัก']));
+ }
+ if(task.slip)return set(s,...(s.joy<50||random()<.25?['angry',SLIP[task.slip]+' หงุดหงิดจัง']:random()<.6?['laugh',SLIP[task.slip]+' ขำตัวเอง']:['regret',SLIP[task.slip]+' ไว้ลองใหม่']));
+ if(task.id==='fishing'&&s.daily.emotion?.id==='regret'){const missed=s.living.memories.filter(e=>e.kind==='fish-miss'&&e.day===s.day&&s.minute-e.minute<240).length;if(missed>1)return set(s,missed>2?'furious':'angry',missed>2?'ปลาหลุดไปสามตัวแล้วนะ':'ปลาหลุดอีกแล้ว');return feeling(s);}
+ if(task.id.startsWith('move-'))return random()<.5?set(s,'happy','ได้ขยับตัวแล้วสดชื่น'):null;
+ const lines=AFTER[task.id.startsWith('shared-')?'shared':task.id];if(!lines)return null;
+ // One thing at a time: while something is still on her mind, the next small thing seldom moves her.
+ const e=s.daily.emotion,sore=UNHAPPY.includes(feeling(s).id);if(!sore&&e&&now-(e.until-LASTS[e.id])<STEADY&&random()<.75)return null;
+ const [,id,why]=pickLine(s,lines,random);if(!id)return null;
+ // A nice bath does not undo a good cry. Small pleasures only shorten a bad mood; it takes a friend or a cuddle to end one.
+ if(sore&&id==='happy'){if(s.daily.emotion)s.daily.emotion.until-=20;return null;}
+ return set(s,id,why);
+}
+function set(s,id,why){feel(s,id,why);return feeling(s);}
+// What a feeling makes her want to do about it, by herself. `kind` is which part of the game carries it out.
+const WANTS={
+ furious:[{kind:'moment',id:'stretch',reason:'ขอหายใจลึก ๆ ก่อน'}],
+ angry:[{kind:'moment',id:'stretch',reason:'หงุดหงิดอยู่ ขอยืดตัวก่อน'},{kind:'move',id:'ball',dry:true,reason:'ไปเตะบอลระบายดีกว่า'}],
+ crying:[{kind:'hobby',id:'toy',reason:'อยากกอดตุ๊กตา'}],
+ sad:[{kind:'hobby',id:'toy',reason:'ขอกอดตุ๊กตาสักพัก'},{kind:'hobby',id:'listen',reason:'อยากฟังเพลงเงียบ ๆ'},{kind:'friend',day:true,reason:'อยากไปหาเพื่อน'}],
+ regret:[{kind:'moment',id:'stretch',reason:'ไม่เป็นไร ไว้เอาใหม่'},{kind:'hobby',id:'listen',reason:'ฟังเพลงให้หายเซ็ง'}],
+ sulk:[{kind:'hello',reason:'ไม่มีใครสนใจเลยเหรอ'},{kind:'friend',day:true,reason:'ไปหาเพื่อนก็ได้'}],
+ bored:[{kind:'move',id:'hula',reason:'เบื่อแล้ว เล่นฮูลาฮูปดีกว่า'},{kind:'move',id:'rope',dry:true,reason:'เบื่อแล้ว ไปกระโดดเชือกดีกว่า'},{kind:'move',id:'ball',dry:true,reason:'เบื่อแล้ว ไปเดาะบอลดีกว่า'},{kind:'stroll',day:true,dry:true,reason:'อยู่บ้านแล้วเบื่อ ออกไปเดินเล่นดีกว่า'}],
+ sleepy:[{kind:'home',id:'nap',day:true,reason:'ขอนอนเล่นบนโซฟาแป๊บหนึ่ง'}],
+ love:[{kind:'moment',id:'hum',reason:''},{kind:'move',id:'clap',reason:''}],
+ laugh:[{kind:'move',id:'clap',reason:''}],
+ happy:[{kind:'move',id:'spin',reason:''},{kind:'move',id:'handsup',reason:''},{kind:'moment',id:'hum',reason:''},{kind:'dance',reason:''}]
+};
+export function wants(s){const h=s.minute/60,rain=weatherFor(s.day).rain,mood=feeling(s);return (WANTS[mood.id]??[]).filter(w=>(!w.dry||!rain)&&(!w.day||h>=8&&h<19)&&(w.kind!=='move'||s.energy>40));}
+// Exercise belongs to the morning, games to the afternoon and hoops to the evening, as they do for most people.
+export function hourMove(s,random=Math.random){const h=s.minute/60,rain=weatherFor(s.day).rain,done=id=>s.living.memories.some(e=>e.ref===id&&e.day===s.day);if(s.energy<50||UNHAPPY.includes(feeling(s).id))return null;
+ if(h>=6.5&&h<10&&!done('exercise')&&random()<.5)return {id:'exercise',reason:'ออกกำลังกายตอนเช้ากัน'};
+ if(h>=15&&h<18&&!rain){const id=random()<.5?'ball':'rope';if(!done(id)&&random()<.4)return {id,reason:id==='ball'?'อากาศดี ไปเดาะบอลเล่น':'อยากกระโดดเชือก'};}
+ if(h>=18&&h<20.5&&!done('hula')&&random()<.4)return {id:'hula',reason:'เล่นฮูลาฮูปย่อยอาหารกัน'};
+ return null;}

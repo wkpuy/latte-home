@@ -1,7 +1,11 @@
 import * as T from 'three';
-import {ROOMS,WALLS,FIXTURES,PLOTS} from './house-layout.js?v=look27';
-import {CROPS} from './room-state.js?v=look27';
-import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=look27';
+import {ROOMS,WALLS,FIXTURES,PLOTS} from './house-layout.js?v=look28';
+import {CROPS} from './room-state.js?v=look28';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look28';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look28';
+import {surface} from './surfaces.js?v=look28';
+import {createScenery} from './scenery.js?v=look28';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look28';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -15,76 +19,80 @@ export function createHouse(d){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d');c.fillStyle=color;c.font='500 40px Thonburi, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,48);
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
  }
+ // What is planted round the place. The town and the pond add their own before anything is grown.
+ const garden={trees:[[-5.75,-3.6,1.12],[-5.75,5.8,1],[5.75,-3.9,1.08]].map(([x,z,size],i)=>({x,z,size,seed:i+1})),bushes:[],flowers:[],bare:[(x,z)=>Math.abs(x+.15)<.5&&z>3&&z<7.6,(x,z)=>PLOTS.some(p=>Math.abs(x-p.x)<.55&&Math.abs(z-p.z)<.55),(x,z)=>Math.abs(x+3.15)<1.15&&(Math.abs(z-4.25)<.8||Math.abs(z-6.15)<.8)]};let scenery=null;
+ const unseen=o=>{o.material=new T.MeshBasicMaterial({visible:false});o.castShadow=o.receiveShadow=false;return o;};
  const paint=(o,key)=>{o.userData.decorKey=key;o.material=o.material.clone();return o;};
- const land=box(12,.28,13,'#acbd98',0,-.26,1.5);land.material=land.material.clone();floors.push(land);
- box(10.25,.22,7.25,'#b39575',0,-.17,-.5);
- for(const r of ROOMS){const floor=paint(box(5,.09,3.5,r.color,r.x,-.025,r.z),'floor');floors.push(floor);label(r.name,r.x,.09,r.z+1.18,.29);}
+ const land=box(12,.28,13,'#acbd98',0,-.26,1.5);unseen(land);floors.push(land);
+
+ // The footing the house stands on, a hand's breadth proud of the walls.
+ add(world,slab(10.5,.2,7.45,.03),surface('stone','#a99d8c'),0,-.088,-.5);
+ contactShade(world,11.3,8.2,0,-.5,.5,-.052);
+ const roomFloor={};for(const r of ROOMS){const floor=roomFloor[r.id]=paint(box(5,.09,3.5,r.color,r.x,-.025,r.z),'floor');floors.push(floor);label(r.name,r.x,.09,r.z+1.18,.29);}
  // Fine floorboards and bathroom tiles give each room a distinct surface.
- for(let x=-4.75;x<0;x+=.5)box(.013,.012,6.8,'#d4bea6',x,.025,-.5);
- for(let x=.3;x<5;x+=.6)for(let z=-3.7;z<-.5;z+=.6)paint(box(.55,.013,.55,'#e2eee8',x,.03,z),'floor');
- WALLS.forEach(([a,b,c,e],i)=>{const h=i===2?1.65:i===0?.8:i===1?.35:i>=9?.16:.35;paint(box(b-a,h,e-c,i===2?'#e8decb':'#c7b9a0',(a+b)/2,h/2,(c+e)/2),'wall');box(b-a+.04,.055,e-c+.035,'#f9f1dd',(a+b)/2,h+.015,(c+e)/2);});
+ boardFloor(roomFloor.living);boardFloor(roomFloor.kitchen);roomFloor.bathroom.material=surface('tile',roomFloor.bathroom.material.color,{share:false,scale:1.25});
+ const walls=WALLS.map(([a,b,c,e],i)=>{const h=i===2?1.65:i===0?.8:i===1?.35:i>=9?.16:.35;const wall=paint(box(b-a,h,e-c,i===2?'#e8decb':'#c7b9a0',(a+b)/2,h/2,(c+e)/2),'wall');const cap=new T.Mesh(slab(b-a+.05,.07,e-c+.05,.028),material('#f9f1dd'));cap.position.set((a+b)/2,h+.012,(c+e)/2);cap.castShadow=cap.receiveShadow=true;world.add(cap);return wall;});
+ const bedroom=dressBedroom(world,{floor:roomFloor.bedroom,walls});
  // Windows, artwork and two small bedside plants.
- for(const x of [-2.1,2.1]){box(1.6,.8,.07,'#a68e70',x,1.1,-3.9);box(1.44,.66,.08,'#bdd9d7',x,1.1,-3.85);box(.04,.66,.09,'#fff4dd',x,1.1,-3.8);box(1.44,.04,.09,'#fff4dd',x,1.1,-3.8);}
- function plantPot(x,z){box(.35,.35,.35,'#c99779',x,.18,z);for(let i=0;i<5;i++)round(.5,.45,.3,'#7e9871',x+Math.sin(i*2)*.15,.5+(i%2)*.2,z+Math.cos(i*2)*.12);}
- plantPot(-4.6,2.5);plantPot(.55,-3.5);
- const wardrobe=new T.Group();wardrobe.name='wardrobe';wardrobe.userData.wardrobe=true;world.add(wardrobe);targets.push(wardrobe);wardrobe.position.set(-.8,0,-3.7);box(1.1,1.45,.45,'#b89b7a',0,.725,0,wardrobe);for(const x of [-.27,.27]){box(.51,1.35,.035,'#e4ceac',x,.725,.245,wardrobe);round(.065,.065,.05,'#8b7257',x*.3,.72,.28,wardrobe);}
+ const panes=[bedroom.glass,makeWindow(world,2.1)];
+ pottedPlant(world,-4.6,2.5,{seed:3,tall:.72});pottedPlant(world,.42,-3.55,{seed:5,clay:'#d8cfc0',leaf:'#5c8450',tall:.5});
+ for(const [w,h,x,z]of [[4.85,.13,2.5,-3.875],[.05,.13,4.875,-2.25],[.05,.13,4.875,1.25],[.05,.13,-4.875,1.25]]){const wide=w>1;add(world,slab(wide?w:.05,h,wide?.05:3.35,.02),material('#f6ecd9'),x,.08,z);}
+ const wardrobe=new T.Group();wardrobe.name='wardrobe';wardrobe.userData.wardrobe=true;world.add(wardrobe);targets.push(wardrobe);wardrobe.position.set(-.8,0,-3.7);makeWardrobe(wardrobe);
  const fixtureGroups={};
  for(const f of FIXTURES){const g=new T.Group();g.position.set(f.x,0,f.z);world.add(g);g.userData.fixture=f.id;fixtureGroups[f.id]=g;targets.push(g);
   if(f.id==='bed'){
-   box(1.65,.25,2,'#b99579',0,.2,0,g);box(1.61,.2,1.98,'#fcf4de',0,.42,0,g);paint(box(1.62,.18,1.3,'#bca5ac',0,.55,.32,g),'bed');round(1.28,.22,.47,'#fffbec',0,.59,-.65,g);box(1.7,.9,.13,'#b99579',0,.45,-1,g);
+   makeBed(g);
   }else if(f.id==='sofa'){
-   box(2.1,.28,.85,'#7f9a88',0,.28,0,g);round(1.8,.24,.82,'#a0b49b',0,.49,.04,g);box(2.1,.65,.18,'#829a88',0,.64,-.36,g);for(const x of [-.96,.96])round(.3,.65,.95,'#9aad94',x,.5,0,g);round(.42,.46,.23,'#e3b394',.45,.76,-.16,g);
+   makeSofa(g);contactShade(g,2.5,1.25,0,0,.6);
   }else if(f.id==='fridge'){
-   box(.95,1.55,.9,'#f4eedf',0,.78,0,g);box(.83,.018,.016,'#c4c7b6',0,1.05,.46,g);box(.05,.32,.06,'#b39c7e',-.3,1.28,.5,g);box(.05,.4,.06,'#b39c7e',-.3,.73,.5,g);box(.18,.2,.02,'#e2b795',.15,1.25,.47,g);
+   contactShade(g,1.3,1.3,0,0,.6);   // the cabinet and its door are hung in activity-motion.js
   }else if(f.id==='counter'){
-   box(1.9,.8,.85,'#a9b7a2',0,.4,0,g);box(2,.1,.94,'#f5ead1',0,.84,0,g);for(const x of [-.45,.45])box(.65,.04,.03,'#e4dac4',x,.66,.45,g);round(.45,.17,.4,'#d1a27d',.35,.97,0,g);round(.3,.12,.28,'#fbebbd',.35,1.02,0,g);
+   makeCounter(g);contactShade(g,2.2,1.2,0,0,.6);
   }else if(f.id==='sink'){
-   box(1.25,.7,.7,'#b3c6bc',0,.35,0,g);box(1.32,.12,.78,'#faf7e9',0,.76,0,g);round(.8,.06,.5,'#afd5d5',0,.83,.04,g);box(.055,.33,.055,'#a69d84',0,.95,-.23,g);box(.055,.05,.23,'#a69d84',0,1.1,-.14,g);
-  }else{
-   box(1.3,.12,1.4,'#f7f6e8',0,.06,0,g);box(1.3,1.5,.08,'#a8c5ba',0,.8,-.65,g);box(.05,1.2,.05,'#bda785',0,1,-.5,g);box(.05,.05,.5,'#bda785',0,1.6,-.27,g);round(.4,.05,.4,'#c8b794',0,1.57,-.02,g);
+   makeVanity(g);contactShade(g,1.5,.95,0,.03,.55);
+  }else if(f.id==='shower'){
+   makeShower(g);contactShade(g,1.6,1.7,0,0,.45);
   }
  }
- const rug=new T.Mesh(new T.CylinderGeometry(1.13,1.13,.02,48),new T.MeshStandardMaterial({color:'#c5cfb0'}));rug.position.set(-2.6,.043,1.7);rug.scale.z=.7;rug.receiveShadow=true;world.add(rug);rug.userData.decorKey='rug';
+ const rug=roundRug();rug.position.set(-2.6,.036,1.7);rug.scale.z=.7;world.add(rug);rug.userData.decorKey='rug';
  // A winding garden path and raised beds, kept clear for walking.
- for(let z=3.3;z<6.8;z+=.6)box(.75,.018,.42,'#dfd6ba',-.15,.002,z);
- for(const p of PLOTS){const g=new T.Group();g.position.set(p.x,0,p.z);g.userData.plot=p.id;world.add(g);targets.push(g);box(.91,.17,.91,'#b58d67',0,.03,0,g);const soil=box(.8,.04,.8,'#80654d',0,.13,0,g);const crops=new T.Group();g.add(crops);cropGroups.push({crops,soil,signature:''});label(String(p.id+1),p.x,.24,p.z+.35,.18,'#fff5df');}
- for(let x=-5.5;x<=5.5;x+=.55){if(Math.abs(x)<.85)continue;box(.12,.55,.1,'#eee5cf',x,.1,7.2);}
- for(const x of [-3.2,3.2]){box(4.6,.07,.1,'#eee5cf',x,.2,7.2);box(4.6,.07,.1,'#eee5cf',x,-.01,7.2);}
+ {const stone=surface('stone','#b9ae9d',{scale:1.3,bump:1.6});let i=0;for(let z=3.36;z<6.9;z+=.56){const o=add(world,flagstone(.36+.04*Math.sin(i*2.3),.23,i),stone,-.15+.07*Math.sin(i*1.9),-.062,z);o.rotation.y=.12*Math.sin(i*3.1);i++;}}
+ for(const p of PLOTS){const g=new T.Group();g.position.set(p.x,0,p.z);g.userData.plot=p.id;world.add(g);targets.push(g);const soil=raisedBed(g);const crops=new T.Group();g.add(crops);cropGroups.push({crops,soil,signature:''});label(String(p.id+1),p.x,.24,p.z+.35,.18,'#fff5df');}
+ {const n=[];for(let x=-5.5;x<=5.5;x+=.19)if(Math.abs(x)>.95)n.push(x);const white=surface('paint','#efe9dc',{axis:'y'}),row=new T.InstancedMesh(picket(),white,n.length),m=new T.Matrix4(),q=new T.Quaternion();n.forEach((x,i)=>row.setMatrixAt(i,m.compose(new T.Vector3(x,.0,7.2),q.setFromEuler(new T.Euler(0,0,.016*Math.sin(i*5.3))),new T.Vector3(1,1+.03*Math.sin(i*3.7),1))));row.castShadow=row.receiveShadow=true;row.raycast=()=>{};world.add(row);
+  const rail=surface('paint','#e9e2d4',{axis:'x'});for(const x of [-3.22,3.22])for(const y of [.12,.36])add(world,slab(4.62,.06,.035,.01),rail,x,y,7.17);for(const x of [-5.52,-3.2,3.2,5.52])add(world,slab(.09,.66,.09,.018),white,x,.2,7.13);}
+ for(const [x,z,c]of [[-1.05,6.75,'#e8b9c4'],[-1.2,6.85,'#fff6ef'],[-.95,6.95,'#e8b9c4'],[.8,6.85,'#f0cf7c'],[.95,6.95,'#fff6ef'],[1.1,6.8,'#f0cf7c'],[-5.2,6.7,'#cbb7e0'],[-5.05,6.85,'#fff6ef'],[5.1,6.8,'#e8b9c4'],[5.25,6.6,'#fff6ef']])garden.flowers.push({x,z,color:c,size:1.15});
+ for(const [x,z,r]of [[-5.5,2.2,.42],[-5.62,1.2,.34],[-5.55,.2,.40],[5.62,2.4,.38],[5.6,1.3,.44],[5.68,.2,.33],[-3.4,-4.7,.42],[-2.3,-4.65,.34],[.3,-4.7,.44],[1.4,-4.72,.36],[3.6,-4.7,.42]])garden.bushes.push({x,y:-.06,z,r});
  label('L A T T E ’ S  G A R D E N',2.8,.2,3.35,.25);
- // The three garden trees carry the year: blossom in spring, full green in summer, rust in autumn, bare branches under snow in winter.
- const trees=[];
- for(const [x,z] of [[-5.6,-3.5],[-5.65,5.8],[5.6,-3.8]]){box(.2,1.2,.2,'#ad9172',x,.35,z);
-  const crown=round(1.35,1.65,1.4,'#91a781',x,1.2,z),tip=round(1,.95,1,'#b0be91',x+.25,1.6,z);
-  for(const o of [crown,tip]){o.material=o.material.clone();o.userData.base=o.scale.clone();}
-  const buds=new T.Group();buds.position.set(x,1.25,z);world.add(buds);
-  for(let i=0;i<9;i++){const b=round(.19,.19,.19,'#f3c3d1',Math.sin(i*2.1)*.68,(i%3-1)*.42,Math.cos(i*2.1)*.6,buds);b.material=b.material.clone();b.castShadow=false;}
-  trees.push({crown,tip,buds});}
- const lamp=new T.Group();world.add(lamp);lamp.position.set(-4.7,0,-.95);box(.3,.06,.3,'#b99f76',0,.03,0,lamp);box(.04,1.25,.04,'#b99f76',0,.65,0,lamp);round(.47,.47,.47,'#fff1bf',0,1.3,0,lamp);const glow=new T.PointLight('#ffd996',1,7,2);glow.position.y=1.3;lamp.add(glow);
- const warmLights=[],lightFixtures=[];for(const r of ROOMS){const bulb=round(.2,.18,.15,'#fff5cf',r.x,1.4,r.z<0?-3.78:-.35);bulb.material=bulb.material.clone();lightFixtures.push(bulb);const l=new T.PointLight('#ffdcb2',0,7,2);l.name='room-light-'+r.id;l.position.set(r.x,1.9,r.z);world.add(l);warmLights.push(l);}
- const sky=new T.Group();world.add(sky);const sunOrb=new T.Mesh(new T.SphereGeometry(.42,20,12),new T.MeshBasicMaterial({color:'#ffe29a'}));const moonOrb=new T.Mesh(new T.SphereGeometry(.35,20,12),new T.MeshBasicMaterial({color:'#e8edf1'}));sky.add(sunOrb,moonOrb);
- const clouds=new T.Group();sky.add(clouds);for(const x of [-4,0,4]){const cloud=new T.Group();cloud.position.set(x,5.7,(x%2)*.8);round(2.1,.45,.8,'#d5d9d3',0,0,0,cloud);round(1.15,.5,.7,'#e0e3dc',-.7,.1,.02,cloud);round(1.35,.5,.75,'#e0e3dc',.65,.12,-.02,cloud);clouds.add(cloud);}
- const rain=new T.Group();sky.add(rain);for(let i=0;i<70;i++){const drop=box(.018,.34,.018,'#a9d5dc',(i%14-7)*.95,.5+(i%10)*.48,i%2?-4.7-(i%3)*.35:3.6+(i%7)*.6,rain);drop.userData.seed=i*.73;drop.castShadow=false;}rain.visible=false;
+ const lamp=new T.Group();world.add(lamp);lamp.position.set(-4.7,0,-.95);const lightShade=makeLamp(lamp);const glow=new T.PointLight('#ffc27a',0,6.5,1.8);glow.position.y=1.32;lamp.add(glow);
+ const warmLights=[],lightFixtures=[];for(const r of ROOMS){const bulb=round(.2,.18,.15,'#fff5cf',r.x,1.4,r.z<0?-3.78:-.35);bulb.material=bulb.material.clone();bulb.visible=false;lightFixtures.push(bulb);const l=new T.PointLight('#ffdcb2',0,7,2);l.name='room-light-'+r.id;l.position.set(r.x,1.9,r.z);world.add(l);warmLights.push(l);}
  // Petals, leaves and snow drift past the window, so the season reaches her even when she stays indoors.
- const drift=new T.Group();sky.add(drift);
- for(let i=0;i<54;i++){const p=round(.13,.045,.13,'#f7d6df',(i%16-7.5)*.82,.6+(i%12)*.5,i%2?-4.3-(i%4)*.55:3.3+(i%6)*.7,drift);p.material=p.material.clone();p.userData.seed=i*.57;p.userData.x0=p.position.x;p.castShadow=false;}
- drift.visible=false;
+ const centred=g=>g.translate(0,-.03,0),FALLING={'🌸':centred(leafBlade(.055,.05,{curl:.5,fold:.3})),'🍂':centred(leafBlade(.115,.062,{curl:.45,fold:.25})),'❄️':new T.IcosahedronGeometry(.017,1)};
+ const drift=new T.InstancedMesh(FALLING['🍂'],new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.9}),90),flake=new T.Matrix4(),flakeTurn=new T.Quaternion(),flakeAt=new T.Vector3(),flakeSize=new T.Vector3(1,1,1),flakeEuler=new T.Euler();{const c=new T.Color();for(let i=0;i<drift.count;i++)drift.setColorAt(i,c.setScalar(.78+(i*29%50)/50*.4));}
+ drift.name='Drift';drift.raycast=()=>{};drift.frustumCulled=false;drift.visible=false;world.add(drift);
+ const cropLeaf={lettuce:leafMat('#8fbf52'),carrot:leafMat('#6b9a3f'),pumpkin:leafMat('#5d8a3e'),stem:new T.MeshStandardMaterial({color:'#86a254',roughness:.7}),gourd:new T.MeshStandardMaterial({color:'#d9822f',roughness:.45}),root:new T.MeshStandardMaterial({color:'#e0772c',roughness:.6})};
  const marker=new T.Mesh(new T.RingGeometry(.2,.26,40),new T.MeshBasicMaterial({color:'#fff7d1',side:T.DoubleSide}));marker.rotation.x=-Math.PI/2;marker.position.y=.08;marker.visible=false;world.add(marker);
  const bubbles=new T.Group();world.add(bubbles);for(let i=0;i<10;i++){const b=round(.1,.1,.1,'#dbf4ed',0,0,0,bubbles);b.userData.phase=i*2.3;}bubbles.visible=false;
- const hemi=d.scene.children.find(o=>o.isHemisphereLight),sun=d.scene.children.find(o=>o.isDirectionalLight);
+ const hemi=d.scene.children.find(o=>o.isHemisphereLight),[sun,faceFill]=d.scene.children.filter(o=>o.isDirectionalLight);
+ const NOON=new T.Color('#fff3e4'),GOLD=new T.Color('#ffbe85'),MOON=new T.Color('#8fa9d6'),EVENING=new T.Color('#ffd3ad'),SKYLIGHT=hemi.color.clone(),DUSK=new T.Color('#a9b6d6'),OVERCAST=new T.Color('#dbe3ea'),sunWay=new T.Vector3(),moonWay=new T.Vector3();
  sun.position.set(-3,9,7);sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;d.scene.add(sun.target);sun.shadow.camera.far=30;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;
- d.camera.far=100;d.camera.updateProjectionMatrix();
+ d.camera.far=600;d.camera.updateProjectionMatrix();
  function update(s,time,activity){
   // Shadows fall wherever one is looking, in whole metres so they do not swim as the camera drifts.
-  const look0=d.controls.target,sx=Math.round(look0.x),sz=Math.round(look0.z);sun.target.position.set(sx,0,sz);sun.position.set(sx-3,9,sz+7);
+  const look0=d.controls.target,sx=Math.round(look0.x),sz=Math.round(look0.z);sun.target.position.set(sx,0,sz);
   const overview=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;world.children.forEach(o=>{if(o.userData.overviewLabel)o.visible=overview;});
   // Tone mapping is on, so the sun does the shaping and ambient stays low; lifting both only flattens the scene again.
-  const weather=weatherFor(s.day),look=seasonLook(s.day),phase=sunPhase(s.minute,s.day),daylight=phase.daylight;const orbit=phase.angle;sunOrb.position.set(Math.sin(orbit)*7,2+Math.max(0,Math.cos(orbit))*6,1);moonOrb.position.set(-sunOrb.position.x,2+Math.max(0,-Math.cos(orbit))*5,1);sunOrb.visible=daylight>.04;moonOrb.visible=daylight<.18;clouds.visible=weather.cloud>0;rain.visible=weather.rain>0;hemi.intensity=(weather.id==='rain'?.45:weather.id==='cloudy'?.55:.06)+daylight*(weather.id==='clear'?.8:.5);sun.intensity=(weather.id==='rain'?.12:weather.id==='cloudy'?.5:.2)+daylight*(weather.id==='clear'?2.4:1.1);d.scene.background.set(weather.sky).lerp(new T.Color(look.sky),.4).lerp(new T.Color('#283344'),1-daylight);d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;warmLights.forEach((l,i)=>{const r=ROOMS[i],occupied=s.position.x>=r.x-2.5&&s.position.x<=r.x+2.5&&s.position.z>=r.z-1.75&&s.position.z<=r.z+1.75;l.intensity=occupied?night*5:0;lightFixtures[i].material.emissive.set('#ffd995');lightFixtures[i].material.emissiveIntensity=occupied?night*2:0;});glow.intensity=.8+(1-daylight);lamp.visible=s.lamp;rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));rain.children.forEach((o,i)=>{o.position.y=5.4-((time*2.3+i*.17)%5.7);o.rotation.z=.08;});
-  land.material.color.set(look.ground);
-  for(const t of trees){t.crown.material.color.set(look.leaf);t.tip.material.color.set(look.tip);for(const o of [t.crown,t.tip])o.scale.copy(o.userData.base).multiplyScalar(look.crown);t.buds.visible=!!look.bud;t.buds.scale.setScalar(look.crown);if(look.bud)for(const b of t.buds.children)b.material.color.set(look.bud);}
+  const weather=weatherFor(s.day),look=seasonLook(s.day),phase=sunPhase(s.minute,s.day),daylight=phase.daylight;const orbit=phase.angle;
+  // Low and golden from the left in the morning, high at noon, low again from the right; after dark the same lamp is the moon.
+  const height=Math.max(0,Math.cos(orbit)),low=1-T.MathUtils.smoothstep(height,.12,.72);sun.position.set(sx+Math.sin(orbit)*(daylight>0?8.5:-4),4.2+height*6,sz+6.5);sun.color.copy(NOON).lerp(GOLD,low).lerp(MOON,1-daylight);hemi.color.copy(SKYLIGHT).lerp(DUSK,1-daylight);
+  scenery??=createScenery(d.scene,world,{trees:garden.trees,bushes:garden.bushes,flowers:garden.flowers,bare:(x,z)=>garden.bare.some(f=>f(x,z)),floors});
+  const mood=skyMood(s.minute,s.day),index=seasonIndex(s.day);scenery.season(index);garden.verge?.color.copy(scenery.ground.material.color);
+  // Under cloud the light comes from everywhere and the shadows lose their edges; rain takes more of it away.
+  const dull=scenery.update({camera:d.camera,focus:look0,time,night:1-daylight,low,mood,sun:sunWay.set(Math.sin(orbit)*8.5,-.4+height*9,6.5),moon:moonWay.set(-Math.sin(orbit)*4,3+Math.max(0,-Math.cos(orbit))*5,6.5)});
+  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;warmLights.forEach((l,i)=>{const r=ROOMS[i],occupied=s.position.x>=r.x-2.5&&s.position.x<=r.x+2.5&&s.position.z>=r.z-1.75&&s.position.z<=r.z+1.75;l.intensity=occupied&&!s.sleeping?night*5:0;lightFixtures[i].material.emissive.set('#ffd995');lightFixtures[i].material.emissiveIntensity=occupied&&!s.sleeping?night*2:0;});{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
   drift.visible=!!look.drift&&!weather.rain;
-  if(drift.visible)drift.children.forEach(o=>{const seed=o.userData.seed;o.material.color.set(look.drift);o.position.y=6.1-((time*look.fall+seed)%6.6);o.position.x=o.userData.x0+Math.sin(time*.55+seed)*.55;o.rotation.y=time*.6+seed;o.rotation.z=Math.sin(time*.7+seed)*.5;});
-  PLOTS.forEach((p,i)=>{const state=s.plots[i],v=cropGroups[i],c=CROPS.find(c=>c.id===state?.crop),stage=!state?0:state.growth>=c.seconds?3:state.growth>c.seconds*.45?2:1;const sig=`${state?.crop}:${stage}:${state?.watered}`;if(sig===v.signature)return;v.signature=sig;for(const child of [...v.crops.children]){v.crops.remove(child);child.geometry.dispose();}v.soil.material=material(state?.watered?'#665643':'#80654d');if(!c)return;for(const [x,z] of [[-.2,-.2],[.2,.16],[-.17,.2]]){const h=.12+stage*.1;if(stage===3&&c.id!=='lettuce')round(.29,.27,.27,c.color,x,.23,z,v.crops);for(let n=0;n<3;n++){const leaf=round(.12,h,.09,c.id==='lettuce'?'#9cbf70':'#7f9d61',x+Math.sin(n*2)*.065,.2+h/2,z+Math.cos(n*2)*.06,v.crops);leaf.rotation.z=Math.sin(n*2)*.6;}}});
+  if(drift.visible){drift.geometry=FALLING[look.icon]??FALLING['🍂'];drift.material.color.set(look.drift);for(let i=0;i<drift.count;i++){const seed=i*.57,x=((i*37%90)/90-.5)*15,z=i%2?-4.6-(i%5)*.6:3.4+(i%9)*.62;flakeAt.set(x+Math.sin(time*.55+seed)*.55,6.1-((time*look.fall+seed*1.9)%6.1),z);flakeEuler.set(time*1.1+seed,time*.6+seed,Math.sin(time*.7+seed));drift.setMatrixAt(i,flake.compose(flakeAt,flakeTurn.setFromEuler(flakeEuler),flakeSize));}drift.instanceMatrix.needsUpdate=true;}
+  PLOTS.forEach((p,i)=>{const state=s.plots[i],v=cropGroups[i],c=CROPS.find(c=>c.id===state?.crop),stage=!state?0:state.growth>=c.seconds?3:state.growth>c.seconds*.45?2:1;const sig=`${state?.crop}:${stage}:${state?.watered}`;if(sig===v.signature)return;v.signature=sig;for(const child of [...v.crops.children]){v.crops.remove(child);child.geometry.dispose();}v.soil.material.color.set(state?.watered?'#54402f':'#7a5d45');v.soil.material.roughness=state?.watered?.62:1;if(!c||!stage)return;const kind=c.id==='lettuce'||c.id==='pumpkin'?c.id:'carrot',g=cropGeometry(kind,stage,p.id+1);add(v.crops,g.leaves,cropLeaf[kind]);if(g.stems)add(v.crops,g.stems,cropLeaf.stem);if(g.fruit)add(v.crops,g.fruit,kind==='pumpkin'?cropLeaf.gourd:cropLeaf.root);});
   bubbles.visible=false; // Interaction-local water and foam live in activity-motion.js.
  }
- return {world,targets,floors,fixtureGroups,marker,update};
+ return {world,targets,floors,fixtureGroups,marker,garden,unseen,update};
 }

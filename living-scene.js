@@ -1,7 +1,8 @@
-import {propExit,reachHand,before} from './character-contact.js?v=look27';
+import {propExit,reachHand,before} from './character-contact.js?v=look28';
 import * as T from 'three';
-import {SEAT} from './daily-life-scene.js?v=look27';
-import {FISH} from './daily-life-state.js?v=look27';
+import {makeAquarium} from './bedroom.js?v=look28';
+import {SEAT} from './daily-life-scene.js?v=look28';
+import {FISH} from './daily-life-state.js?v=look28';
 export function createLivingScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='HobbyProps';world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -16,7 +17,7 @@ export function createLivingScene(d,house,actor){
  const sponge=box(.15,.055,.11,'#d3c58b',props);
  const can=new T.Group();props.add(can);mesh(new T.CylinderGeometry(.11,.13,.2,20),mat('#a4b995'),can);const spout=box(.06,.06,.26,'#a4b995',can,0,.04,.19);spout.rotation.x=-.4;
  const crumbs=new T.Group();props.add(crumbs);for(let i=0;i<8;i++)ball(.018,'#d0b684',crumbs);
- const aquarium=new T.Group();aquarium.name='HomeAquarium';aquarium.position.set(-.8,0,-2.65);world.add(aquarium);box(.8,.55,.5,'#b59877',aquarium,0,.275);const glass=new T.MeshStandardMaterial({color:'#bddfdf',transparent:true,opacity:.20,roughness:.1,depthWrite:false});mesh(new T.BoxGeometry(.8,.46,.5),glass,aquarium,0,.82);box(.78,.04,.48,'#d6c7a4',aquarium,0,.605);box(.84,.035,.54,'#8b9c8e',aquarium,0,1.065);for(const x of [-.25,.22])for(let i=0;i<3;i++){const reed=box(.02,.18+i*.035,.02,'#799b6d',aquarium,x+i*.025,.70);reed.rotation.z=i*.15;}
+ const aquarium=new T.Group();aquarium.name='HomeAquarium';aquarium.position.set(-.8,0,-2.65);world.add(aquarium);makeAquarium(aquarium);
  const aquariumFish=FISH.map(f=>{const g=new T.Group();aquarium.add(g);const body=ball(.065,f.color,g);body.scale.set(1,.5,.45);const tail=mesh(new T.ConeGeometry(.038,.05,3),mat(f.color),g,-.085);tail.rotation.z=Math.PI/2;return {id:f.id,g};});
  // Her day stays in the room: whatever she used last is still lying where she put it down.
  const TRACE_SPOTS={book:[-3,.075,1.2,.4],cup:[-4.25,0,1.05,0],doll:[-2.05,.05,2.25,-.6],canvas:[.85,.02,1.5,.25],can:[-1.45,0,2.55,1.1]};
