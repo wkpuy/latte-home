@@ -1,30 +1,31 @@
-import {NEEDS} from './room-state.js?v=look28';
-import {feeling,MEALS} from './daily-life-state.js?v=look28';
-import {HOBBIES} from './living-state.js?v=look28';
-import {favorite} from './home-life-state.js?v=look28';
-import {NEIGHBORS} from './town-data.js?v=look28';
-import {friendshipTier} from './npc-state.js?v=look28';
-import {skills,STAGES} from './growth-state.js?v=look28';
+import {NEEDS} from './room-state.js?v=look29';
+import {feeling,MEALS} from './daily-life-state.js?v=look29';
+import {HOBBIES} from './living-state.js?v=look29';
+import {favorite} from './home-life-state.js?v=look29';
+import {NEIGHBORS} from './town-data.js?v=look29';
+import {friendshipTier} from './npc-state.js?v=look29';
+import {skills,STAGES} from './growth-state.js?v=look29';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
-const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน'};
+const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
 const clock=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 const el=(tag,cls,text)=>{const o=document.createElement(tag);if(cls)o.className=cls;if(text!==undefined)o.textContent=text;return o;};
-export function setupLifeUI(s,{furniture,audio,save,openWardrobe,togglePause}){
- const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','furniture','decor','sound'];let page='',drawn='';
- const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',sound:'เสียง'};
+export function setupLifeUI(s,{furniture,audio,save,dress,togglePause}){
+ const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','furniture','decor','sound','dress'];let page='',drawn='';
+ const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',dress:'แต่งตัว',sound:'เสียง'};
  for(const [id,[icon,name]]of Object.entries(NEED)){const row=el('label','need');row.append(el('span','',`${icon} ${name}`));const bar=document.createElement('progress');bar.max=100;bar.id=id+'-bar';row.append(bar);$('needs').append(row);}
  function open(id){
   if(page==='furniture'&&id!=='furniture')furniture.edit(false);
+  if(page==='dress'&&id!=='dress')dress(false);const dressing=id==='dress'&&page!=='dress';
   page=id;drawn='';sheet.hidden=!id;for(const p of pages)$(p+'-page').hidden=p!==id;
-  $('sheet-back').hidden=!['furniture','decor','sound'].includes(id);$('sheet-title').textContent=TITLE[id]??'';sheet.scrollTop=0;
+  $('sheet-back').hidden=!['furniture','decor','sound','dress'].includes(id);$('sheet-title').textContent=TITLE[id]??'';sheet.scrollTop=0;
   $('life-button').setAttribute('aria-expanded',String(id==='life'));$('home-button').setAttribute('aria-expanded',String(!!id&&id!=='life'));document.body.classList.toggle('sheet-open',!!id);
-  if(id==='furniture')furniture.edit(true);render();
+  if(id==='furniture')furniture.edit(true);if(dressing)dress(true);render();
  }
  const toggle=id=>open(page&&(id==='life')===(page==='life')?'':id);
  $('life-button').onclick=()=>toggle('life');$('home-button').onclick=()=>toggle('home');$('sheet-close').onclick=()=>open('');$('sheet-back').onclick=()=>open('home');
  for(const id of ['furniture','decor','sound'])$('go-'+id).onclick=()=>open(id);
- $('go-wardrobe').onclick=()=>{open('');openWardrobe();};$('go-pause').onclick=()=>{togglePause();render();};
+ $('go-wardrobe').onclick=()=>open('dress');$('go-pause').onclick=()=>{togglePause();render();};
  $('sound-toggle').onclick=async()=>{await audio.enable();render();save();};
  for(const [id,key]of [['music-volume','music'],['effects-volume','effects']]){$(id).value=s.living.audio[key];$(id).oninput=e=>{s.living.audio[key]=Number(e.target.value);audio.apply();save();};}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&page)open('');});

@@ -1,20 +1,24 @@
-import {inTown} from './town-data.js?v=look28';
-import {weatherFor,sunPhase} from './weather-state.js?v=look28';
+import {inTown} from './town-data.js?v=look29';
+import {weatherFor,sunPhase} from './weather-state.js?v=look29';
 // Things she does with her whole body, for the fun of it. `room`: needs space around her, so she goes and finds some.
 export const MOVES=[
  {id:'clap',name:'ตบมือ',icon:'👏',duration:6,energy:0},
  {id:'handsup',name:'ชูมือไชโย',icon:'🙌',duration:6,energy:-1},
  {id:'spin',name:'หมุนตัว',icon:'🌀',duration:7,energy:-1},
- {id:'exercise',name:'ออกกำลังกาย',icon:'🤸',duration:16,energy:-4,room:true},
+ {id:'exercise',name:'ออกกำลังกาย',icon:'🤸',duration:16,energy:-4,room:true,gym:true},
+ {id:'run',name:'วิ่งบนลู่',icon:'🏃',duration:22,energy:-5,room:true,gym:true},
  {id:'hula',name:'เล่นฮูลาฮูป',icon:'⭕',duration:13,energy:-3,room:true},
  {id:'rope',name:'กระโดดเชือก',icon:'🪢',duration:13,energy:-4,room:true},
  {id:'ball',name:'เดาะบอล',icon:'⚽',duration:14,energy:-3,room:true}
 ];
-export const RUG={x:-1.1,z:1.55},GREEN={x:.6,z:10.6},SQUARE={x:-23.5,z:12.2};
-// Out on the grass on a dry day, on the square if she is in town, on the rug when it is wet or dark.
+import {SPOTS} from './house-layout.js?v=look29';
+export const GYM={...SPOTS.mat.anchor},TREADMILL={...SPOTS.treadmill.anchor},GREEN={x:.6,z:10.6},SQUARE={x:-23.5,z:12.2};
+// Exercise is done in the exercise room. Play is out on the grass on a dry day, on the square if she is in town,
+// and on the mat when it is wet or dark.
 export function moveSpot(s,m){
  if(!m.room)return {...s.position};
- if(weatherFor(s.day).rain||sunPhase(s.minute,s.day).daylight<.15)return {...RUG};
+ if(m.id==='run')return {...TREADMILL};
+ if(m.gym&&!inTown(s.position)||weatherFor(s.day).rain||sunPhase(s.minute,s.day).daylight<.15)return {...GYM};
  return {...(inTown(s.position)?SQUARE:GREEN)};
 }
 // What she is up to in each stretch of her exercises, counted out loud.

@@ -45,7 +45,7 @@ const HEAD=`uniform sampler2D sTex,sNoise;uniform vec2 sScale;uniform float sBum
 vec2 sUv;float sPud,sWet;
 float sHeight(vec2 uv){return dot(texture2D(sTex,uv).rgb,vec3(.333));}
 // The house has no roof to look at, but it has one: nothing inside its walls gets wet.
-float sOpen(){vec2 a=smoothstep(vec2(5.12,3.06),vec2(5.4,3.3),vec2(abs(vWp.x),vWp.z));return max(max(a.x,a.y),smoothstep(4.12,4.35,-vWp.z));}
+float sOpen(){vec2 a=smoothstep(vec2(8.62,3.06),vec2(8.9,3.3),vec2(abs(vWp.x),vWp.z));return max(max(max(a.x,a.y),smoothstep(4.12,4.35,-vWp.z)),step(2.24,vWp.y));}
 `;
 const COLOUR=`{vec3 sn=normalize(vWn),sv=sAxis,st;
  if(dot(sv,sv)<.5){st=abs(sn.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),sn));sv=cross(sn,st);}else{st=cross(sv,sn);st=length(st)<.15?vec3(.7,.1,.7):normalize(st);}

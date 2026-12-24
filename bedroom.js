@@ -95,13 +95,14 @@ export function makeWindow(world,x,y=1.1){const white=new T.MeshStandardMaterial
  add(world,new T.BoxGeometry(1.4,.66,.03),glass,x,y,-3.83).castShadow=false;
  for(const side of [-1,1])add(world,slab(.085,.84,.13,.025),white,x+side*.74,y,-3.81);for(const side of [-1,1])add(world,slab(1.56,.085,.13,.025),white,x,y+side*.38,-3.81);
  add(world,slab(.04,.7,.07,.015),white,x,y,-3.80);add(world,slab(1.42,.035,.07,.015),white,x,y+.04,-3.80);add(world,slab(1.74,.05,.24,.022),white,x,y-.44,-3.77);return glass;}
+export const plasterOn=m=>{m.bumpMap=plaster();m.bumpScale=1.6;m.roughness=.96;m.needsUpdate=true;};
 export const boardFloor=floor=>{Object.assign(floor.material,{map:boards(false),bumpMap:boards(true),bumpScale:1.4,roughness:.5});floor.material.needsUpdate=true;};
 export function dressBedroom(world,{floor,walls}){
  boardFloor(floor);
- for(const w of walls){w.material.bumpMap=plaster();w.material.bumpScale=1.6;w.material.roughness=.96;w.material.needsUpdate=true;}
+ for(const w of walls)plasterOn(w.material);
  const white=new T.MeshStandardMaterial({color:'#fff5e2',roughness:.55});
  // Skirting along the back and the outer wall.
- add(world,slab(4.9,.13,.05,.02),white,-2.5,.08,-3.875);add(world,slab(.05,.13,3.35,.02),white,-4.875,.08,-2.25);
+ add(world,slab(4.9,.13,.05,.02),white,-2.5,.08,-3.875);
  const glass=makeWindow(world,-2.1);
  add(world,slab(.58,.5,.04,.018),woodMat('#cba27b'),-3.75,1.4,-3.885);
  // A woven rug to step out of bed onto.
@@ -109,7 +110,7 @@ export function dressBedroom(world,{floor,walls}){
  const band=clothMat('#fbf0da',[10,2],2);for(const z of [-.62,.62]){const b=add(rug,slab(.92,.008,.07,.003),band,0,.013,z);b.castShadow=false;}
  fringe(rug,new T.CylinderGeometry(.006,.009,.07,5),band,[-1,1].flatMap(z=>Array.from({length:21},(_,i)=>[-.47+i*.047,-.003,z*.782,Math.PI/2+(i%3-1)*.05]))).castShadow=false;
  const shade=(w,d,px,pz,opacity)=>contactShade(world,w,d,px,pz,opacity);
- shade(1.65,.85,-.8,-3.62,.55);shade(.62,.62,-4.7,-.95,.5);shade(1.3,.95,-.8,-2.62,.5);
+ shade(.62,.62,-.62,-3.55,.5);
  shade(5.3,.62,-2.5,-3.84,.34);shade(.55,3.9,-4.86,-2.25,.3);
  return {glass,underBed:shade(2.25,2.65,-3.75,-2.6,.62)};
 }

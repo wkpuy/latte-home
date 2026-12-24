@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look28';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look28';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look29';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look29';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
 export function createPlayMoves(d,house,actor){
@@ -13,10 +13,10 @@ export function createPlayMoves(d,house,actor){
  const STEPS=30,rope=new T.InstancedMesh(new T.CylinderGeometry(.014,.014,1,7),mat('#c98f86'),STEPS);rope.castShadow=true;rope.frustumCulled=false;props.add(rope);
  const grips=[-1,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.027,.027,.16,12),mat('#e6c56f'));o.castShadow=true;props.add(o);return o;});
  const movable=[hoop,ball,rope,...grips],exit=propExit(movable,actor),up=new T.Vector3(0,1,0),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
- let active=null,feet=null,startYaw=0;
+ let active=null,feet=null,startYaw=0,strides=0;
  function reset(){exit.reset();active=null;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
  const wave=(t,hz)=>Math.sin(t*hz*Math.PI*2),beat=(t,hz)=>.5-.5*Math.cos(t*hz*Math.PI*2);
- function update(task,cheerful=true){
+ function update(task,cheerful=true,dt=0){
   if(!task||task.phase!=='doing'||!task.id.startsWith('move-')){if(active)reset();return;}
   const id=task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
   d.samplePose('Idle',.2);
@@ -45,6 +45,15 @@ export function createPlayMoves(d,house,actor){
    if(drill==='bend'){const w=wave(t,.45);body(.05*w,-.01,0,-.26*w);for(const s of ['L','R']){foot(s,.07);if(side(s)*w<0)hand(s,.5,.62+.46*Math.abs(w),.16);else hand(s,.44,.36,.22);}face('Perk');}
    if(drill==='squat'){const k=beat(t,.62);body(0,-.11*k,-.03*k,0,.06*k);for(const s of ['L','R']){foot(s,.05);hand(s,.2+.06*(1-k),.4+.18*k,.26+.24*k);}face(k>.7?'Wide':'Happy');}
    if(drill==='star'){const k=beat(t,1.15),hop=Math.pow(Math.abs(wave(t,1.15)),.8);body(0,.1*hop,0);for(const s of ['L','R']){foot(s,.15*k,.1*hop);hand(s,.36+.2*k,.36+.68*k,.24);}face('Cheer');}}
+  if(id==='run'){
+   // On to the belt, a run that never gets anywhere, and off again on the side she came from.
+   const g=house.wings.run,at=T.MathUtils.smoothstep(t,.2,1.2)*T.MathUtils.smoothstep(task.remaining,.3,1.2),go=T.MathUtils.smoothstep(t,1.2,2.4)*T.MathUtils.smoothstep(task.remaining,1.2,2.2),L=d.clips.Walk_Test.getClip().duration,yaw=g.rotation.y;
+   if(!active.phase0)active.phase0={x:actor.position.x,z:actor.position.z};strides+=dt*(.5+1.5*go);d.samplePose(at>.02?'Walk_Test':'Idle',at>.02?strides%L:.2);
+   actor.position.set(T.MathUtils.lerp(active.phase0.x,g.position.x,at),.155*T.MathUtils.smoothstep(at,.25,.7),T.MathUtils.lerp(active.phase0.z,g.position.z,at));
+   actor.rotation.y=startYaw+Math.atan2(Math.sin(yaw-startYaw),Math.cos(yaw-startYaw))*T.MathUtils.smoothstep(at,.3,1);
+   const w=Math.sin(strides/L*Math.PI*2);root.position.y=.022*Math.abs(w)*go;root.rotation.x=.07*go;d.model.updateWorldMatrix(true,true);
+   for(const s of ['L','R']){const swing=side(s)*w,p=new T.Vector3(side(s)*.33,.50+.05*swing,.18+.17*swing);reachHand(d,actor,s,actor.localToWorld(p.lerp(actor.worldToLocal(b['Hand_'+s].getWorldPosition(new T.Vector3())),1-go)));}
+   face(t%7<4.6?'Happy':'Cheer');task.detail=go<.5&&t>task.duration/2?'พักหายใจ ฟู่ว':'วิ่ง ๆ ได้ '+Math.floor(t*2.1)+' ก้าวแล้ว';}
   if(id==='hula'){
    const a=t*Math.PI*2*1.15,x=Math.cos(a),z=Math.sin(a);body(.055*x,-.02+.012*z,.045*z,-.05*x,.04*z);for(const s of ['L','R']){foot(s,.05);hand(s,.56,.76+.05*Math.sin(a*.5+side(s)),.24);}
    const drop=T.MathUtils.smoothstep(t,task.duration-1.2,task.duration-.6);hoop.visible=true;hoop.position.copy(actor.localToWorld(v.set(-.17*x,.36+.025*Math.sin(a*.33)-.3*drop,-.17*z+.02)));hoop.quaternion.copy(actor.quaternion).multiply(q.setFromEuler(new T.Euler(.13*z,-a*.35,-.13*x)));hoop.scale.setScalar(Math.max(.05,T.MathUtils.smoothstep(t,0,.5)));

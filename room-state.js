@@ -1,10 +1,10 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look28';
-import {initialLiving,restoreLiving} from './living-state.js?v=look28';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look28';
-import {OUTFITS} from './outfits.js?v=look28';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look28';
-import {START,walkable} from './house-layout.js?v=look28';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look28';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look29';
+import {initialLiving,restoreLiving} from './living-state.js?v=look29';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look29';
+import {OUTFITS,wearable} from './outfits.js?v=look29';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look29';
+import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look29';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look29';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];
@@ -26,13 +26,13 @@ export function syncClock(s,now=Date.now()){
  if(day!==s.day){s.day=day;s.ordersDone=[];}
  s.minute=elapsed-days*1440;
 }
-export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',rotations:{},furniture:{},farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
+export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:1,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none'},rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
 export function restore(raw,now=Date.now(),{realTime=false}={}){
  let v;try{v=JSON.parse(raw);}catch{return initial(now);}if(!v||![1,2,3,4,5].includes(v.version))return initial(now);
  const s=initial(now);s.home=restoreHome(v.home);s.daily=restoreDaily(v.daily);s.living=restoreLiving(v.living);for(const k of NEEDS)if(Number.isFinite(v[k]))s[k]=clamp(v[k]);
  for(const k of ['best','visits'])if(Number.isFinite(v[k]))s[k]=Math.max(0,Math.min(1000000,Math.floor(v[k])));
- s.hat=['cap','sage','rose'].includes(v.hat)?v.hat:'none';s.rug=v.rug==='peach'?'peach':'sage';s.lamp=!!v.lamp;s.sleeping=v.sleeping===true;
- s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=OUTFITS.some(([id])=>id===v.clothes)?v.clothes:'wonder';
+ s.hat=wearable('hat',v.hat)?v.hat:'none';for(const slot of Object.keys(s.wear))if(wearable(slot,v.wear?.[slot]))s.wear[slot]=v.wear[slot];s.rug=v.rug==='peach'?'peach':'sage';s.lamp=!!v.lamp;s.sleeping=v.sleeping===true;
+ if(['low','full','roof'].includes(v.view))s.view=v.view;s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=OUTFITS.some(([id])=>id===v.clothes)?v.clothes:'wonder';
  if(v.version>=2){
   s.minute=Number.isFinite(v.minute)?clamp(v.minute,1439.999):480;s.day=Math.max(1,count(v.day,1));
   // Carrying the anchor across reloads is what lets her days keep passing while the tab is closed.
@@ -47,7 +47,9 @@ export function restore(raw,now=Date.now(),{realTime=false}={}){
   for(const n of NEIGHBORS){s.friendship[n.id]=clamp(count(v.friendship?.[n.id]));s.talkedDay[n.id]=Math.min(s.day,count(v.talkedDay?.[n.id]));}
   s.ordersDone=Array.isArray(v.ordersDone)?[...new Set(v.ordersDone.filter(id=>wishesFor(s.day).some(o=>o.id===id)))]:[];s.bakedTotal=count(v.bakedTotal);
  }
- if(v.version>=4){s.farm=restoreFarm(v.farm);for(const id of ['bed','sofa','shower','sink','toilet','fridge','counter']){const a=v.rotations?.[id];if(Number.isFinite(a)&&a>=0&&a<360&&a%15===0)s.rotations[id]=a;const p=v.furniture?.[id];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.angle)&&Math.abs(p.x)<=.9&&Math.abs(p.z)<=.9&&p.angle>=0&&p.angle<360&&p.angle%15===0)s.furniture[id]={x:p.x,z:p.z,angle:p.angle};}}
+ if(v.version>=4){s.farm=restoreFarm(v.farm);for(const id of ['bed','sofa','shower','sink','toilet','fridge','counter']){const a=v.rotations?.[id];if(Number.isFinite(a)&&a>=0&&a<360&&a%15===0)s.rotations[id]=a;const p=v.furniture?.[id];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.angle)&&Math.abs(p.x)<=.9&&Math.abs(p.z)<=.9&&p.angle>=0&&p.angle<360&&p.angle%15===0)s.furniture[id]={x:p.x,z:p.z,angle:p.angle};}
+  // Saves from before these two were turned round: turn them, unless somebody had already moved them.
+  if(!(v.arranged>=1))for(const id of Object.keys(HOME_LAYOUT)){const p=v.furniture?.[id];if(s.rotations[id]||p&&(p.x||p.z||p.angle))continue;s.furniture[id]={...HOME_LAYOUT[id]};delete s.rotations[id];}}
  const seconds=Math.min(8*3600,Math.max(0,(now-(Number.isFinite(v.last)?v.last:now))/1000));
  advance(s,seconds,realTime?{clock:false,rate:CLOCK_RATE/60}:undefined);s.last=now;s.visits++;if(realTime)syncClock(s,now);return s;
 }

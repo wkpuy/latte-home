@@ -47,5 +47,5 @@ export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.
   ball.theta+=shot.open?turn(ball.theta,garden(time))*ease(.55):shot.front?turn(ball.theta,actor.rotation.y+side+swing(time,shot))*ease(.55):TURN*dt;
   d.camera.position.setFromSpherical(ball).add(target);
  }
- return {start,update,get on(){return on;}};
+ return {start,update,get on(){return on;},get wide(){return on&&!!shotAt(time).wide;}};
 }

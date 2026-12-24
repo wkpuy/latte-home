@@ -1,16 +1,41 @@
-import {prefer} from './home-life-state.js?v=look28';
-import {weatherFor,sunPhase} from './weather-state.js?v=look28';
-import {remember,fishingConditions} from './living-state.js?v=look28';
+import {prefer} from './home-life-state.js?v=look29';
+import {weatherFor,sunPhase} from './weather-state.js?v=look29';
+import {remember,fishingConditions} from './living-state.js?v=look29';
 export const FISH=[{id:'tilapia',name:'ปลานิล',color:'#829c9c',weight:55},{id:'carp',name:'ปลาตะเพียน',color:'#d2b978',weight:30},{id:'catfish',name:'ปลาดุก',color:'#7b8582',weight:12},{id:'perch',name:'ปลากะพง',color:'#b6ccd1',weight:3}];
+// slot: 0 morning, 1 noon, 2 evening, 3 a bite between meals. pan: made in a pan and not a pot.
 export const MEALS=[
  {id:'porridge',name:'โจ๊กไข่นุ่ม',slot:0,color:'#ecddbc',food:32},
- {id:'toast',name:'ขนมปังไข่คน',slot:0,color:'#eac875',food:30},
- {id:'rice',name:'ข้าวผัดผัก',slot:1,color:'#e4b674',food:38},
- {id:'noodles',name:'บะหมี่ผัก',slot:1,color:'#d6b579',food:36},
- {id:'soup',name:'ซุปฟักทอง',slot:2,color:'#e2a760',food:34},
- {id:'omelet',name:'ข้าวไข่เจียว',slot:2,color:'#e8c36f',food:38},
- ...FISH.map((f,i)=>({id:'fish-'+f.id,name:['ปลานิลนึ่งขิง','ปลาตะเพียนทอด','ข้าวปลาดุกย่าง','ซุปปลากะพง'][i],fish:f.id,color:f.color,food:44+i*3}))
+ {id:'toast',name:'ขนมปังไข่คน',slot:0,color:'#eac875',food:30,pan:true},
+ {id:'pancake',name:'แพนเค้กกล้วยราดน้ำผึ้ง',slot:0,color:'#d79a4e',food:33,pan:true},
+ {id:'patongko',name:'ปาท่องโก๋กับน้ำเต้าหู้',slot:0,color:'#cf9140',food:30,pan:true},
+ {id:'eggpan',name:'ไข่กระทะ',slot:0,color:'#f4e7c4',food:34,pan:true},
+ {id:'shrimpcongee',name:'ข้าวต้มกุ้ง',slot:0,color:'#f0e6cf',food:33},
+ {id:'sandwich',name:'แซนด์วิชแฮมชีส',slot:0,color:'#e2b767',food:32,pan:true},
+ {id:'rice',name:'ข้าวผัดผัก',slot:1,color:'#e4b674',food:38,pan:true},
+ {id:'noodles',name:'บะหมี่หมูแดง',slot:1,color:'#d6a052',food:36},
+ {id:'krapow',name:'ข้าวกะเพราไข่ดาว',slot:1,color:'#8f5630',food:40,pan:true},
+ {id:'padthai',name:'ผัดไทยกุ้งสด',slot:1,color:'#d28f4b',food:39,pan:true},
+ {id:'spaghetti',name:'สปาเกตตีซอสมะเขือเทศ',slot:1,color:'#b8492a',food:38},
+ {id:'chickenrice',name:'ข้าวมันไก่',slot:1,color:'#f1e3c2',food:39},
+ {id:'curryrice',name:'ข้าวแกงกะหรี่',slot:1,color:'#93551d',food:40},
+ {id:'soup',name:'ซุปฟักทอง',slot:2,color:'#e59a35',food:34},
+ {id:'omelet',name:'ข้าวไข่เจียว',slot:2,color:'#e8b54f',food:38,pan:true},
+ {id:'greencurry',name:'แกงเขียวหวานไก่',slot:2,color:'#aebf72',food:38},
+ {id:'tomyum',name:'ต้มยำกุ้ง',slot:2,color:'#d9642a',food:37},
+ {id:'grilledchicken',name:'ไก่ย่างกับผักอบ',slot:2,color:'#a35f2a',food:40,pan:true},
+ {id:'suki',name:'สุกี้น้ำรวมมิตร',slot:2,color:'#e6c385',food:36},
+ {id:'katsu',name:'ข้าวหมูทอดทงคัตสึ',slot:2,color:'#c27c30',food:41,pan:true},
+ {id:'fruit',name:'ผลไม้รวม',slot:3,color:'#e8842a',food:16},
+ {id:'yogurt',name:'โยเกิร์ตกราโนลา',slot:3,color:'#f7f0e2',food:18},
+ {id:'onigiri',name:'ข้าวปั้นญี่ปุ่น',slot:3,color:'#f4f0e2',food:22},
+ {id:'pudding',name:'พุดดิ้งคาราเมล',slot:3,color:'#f2c768',food:17},
+ {id:'mangorice',name:'ข้าวเหนียวมะม่วง',slot:3,color:'#f9b62a',food:22},
+ {id:'watermelon',name:'แตงโมแช่เย็น',slot:3,color:'#e2453b',food:14},
+ ...FISH.map((f,i)=>({id:'fish-'+f.id,name:['ปลานิลนึ่งขิง','ปลาตะเพียนทอด','ข้าวปลาดุกย่าง','ซุปปลากะพง'][i],fish:f.id,color:['#d8d3c4','#d59a45','#a86a34','#efe3c0'][i],food:44+i*3,pan:i===1||i===2}))
 ];
+// How far down each list the next day goes: every dish of a meal comes round before one is had again.
+const STRIDE=[3,2,4,5];
+export const ofTheDay=(slot,day)=>{const list=MEALS.filter(m=>m.slot===slot);return list[(day-1)*STRIDE[slot]%list.length];};
 export const EMOTIONS={
  love:{name:'รัก',icon:'💕',face:'Love',mode:'Wave_Test',reason:'ได้รับความใส่ใจและอยากอยู่ใกล้'},
  greed:{name:'อยากได้อีก',icon:'🤩',face:'Greed',mode:'Idle',reason:'มีของที่อยากได้ กำลังคิดถึงมันอยู่'},
@@ -39,7 +64,10 @@ export function mealSlot(s){return s.minute<660?0:s.minute<960?1:2;}
 // Three meals at the hours people have them, whether or not she is starving.
 export function mealTime(s){const h=s.minute/60;return h>=6.5&&h<10||h>=11.8&&h<14||h>=17.8&&h<20;}
 export function mealKey(s){return `${s.day}-${mealSlot(s)}`;}
-export function menuFor(s){return MEALS.filter(m=>m.slot===mealSlot(s))[(s.day-1)%2];}
+export function menuFor(s){return ofTheDay(mealSlot(s),s.day);}
+export function snackFor(s){return ofTheDay(3,s.day);}
+// Fit for this hour: nobody wants pancakes for supper. Fish is good at any time.
+export const fits=(s,m)=>!!m&&(!!m.fish||m.slot===mealSlot(s));
 export function feel(s,id,reason){if(!EMOTIONS[id])return;s.daily.emotion={id,reason:reason??EMOTIONS[id].reason,until:s.day*1440+s.minute+LASTS[id]};}
 // Some hours are brighter than others for no reason at all, as they are for anyone.
 export function spirits(s){const n=Math.sin(s.day*12.9898+Math.floor(s.minute/150)*78.233)*43758.5453;return n-Math.floor(n);}

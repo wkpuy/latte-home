@@ -1,26 +1,26 @@
-import {favorite} from './home-life-state.js?v=look28';
-import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,recordBond,metAgain,shareFriend,keepFish,skillLevel} from './living-state.js?v=look28';
-import {feeling} from './daily-life-state.js?v=look28';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look28';
-import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look28';
-import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look28';
-import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=look28';
-import {FISHING_POND} from './pond-layout.js?v=look28';
-import {createLivingScene} from './living-scene.js?v=look28';
-import {createLivingAudio} from './living-audio.js?v=look28';
+import {favorite} from './home-life-state.js?v=look29';
+import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,recordBond,metAgain,shareFriend,keepFish,skillLevel} from './living-state.js?v=look29';
+import {feeling} from './daily-life-state.js?v=look29';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look29';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look29';
+import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look29';
+import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look29';
+import {FISHING_POND} from './pond-layout.js?v=look29';
+import {createLivingScene} from './living-scene.js?v=look29';
+import {createLivingAudio} from './living-audio.js?v=look29';
 
 // Quiet things take a while, the way they do for anyone; chores do not.
-const LINGER={read:48,draw:42,listen:38,watchrain:42,stargaze:44,sunbathe:36,toy:26};
+const LINGER={read:48,draw:42,diary:36,listen:38,watchrain:42,stargaze:44,sunbathe:36,toy:26};
 export function setupLiving(s,d,house,actor,town,{start,getTask,useFixture,meal,chat,say,save}){
  const scene=createLivingScene(d,house,actor),audio=createLivingAudio(s.living.audio);let visit=null,lastVisitCheck=-1;
  // Outdoor hours follow the season's own light, so the hour she names moves through the year with it.
  function available(id){const sun=sunPhase(s.minute,s.day);if(id==='watchrain'&&!weatherFor(s.day).rain)return 'วันนี้ฝนยังไม่ตก';if(id==='sunbathe'&&(sun.hour<sun.rise+1||sun.hour>=sun.rise+4||weatherFor(s.day).rain))return `แดดเช้าช่วงนี้ของปีอยู่ราว ${clockText(sun.rise+1)}–${clockText(sun.rise+4)} และต้องไม่มีฝน`;if(id==='stargaze'&&sun.daylight>0)return `ฤดูนี้ฟ้ามืดราว ${clockText(sun.set)} รออีกหน่อยนะ`;return '';}
  function hobby(id,manual=true,reason=''){const h=HOBBIES.find(h=>h.id===id);if(!h)return false;const blocked=available(id);if(blocked){if(manual)say(blocked);return false;}
   const waterPlot=id==='waterplants'?s.plots.findIndex(p=>p&&!p.watered):-1;if(id==='waterplants'&&waterPlot<0){if(manual)say('ต้นไม้วันนี้ได้รับน้ำครบแล้ว 🌿');return false;}
-  const sofa=FIXTURES.find(f=>f.id==='sofa');let anchor=h.where==='sofa'?sofa.anchor:h.where==='pond'?FISHING_POND.anchor:h.where==='table'?{x:1.25,z:.85}:h.where==='window'?{x:-2.1,z:-3.25}:h.where==='garden'?(waterPlot>=0?{x:PLOTS[waterPlot].x,z:PLOTS[waterPlot].z+.7}:{x:-1.3,z:4.5}):{x:-2.4,z:1.9};
+  const sofa=FIXTURES.find(f=>f.id==='sofa');let anchor=SPOTS[h.where]?{...SPOTS[h.where].anchor}:h.where==='sofa'?sofa.anchor:h.where==='pond'?FISHING_POND.anchor:h.where==='table'?{x:1.25,z:.85}:h.where==='window'?{x:-2.1,z:-3.25}:h.where==='garden'?(waterPlot>=0?{x:PLOTS[waterPlot].x,z:PLOTS[waterPlot].z+.7}:{x:-1.3,z:4.5}):{x:-2.4,z:1.9};
   if(!manual&&h.where==='rug'){const corners={garden:{x:-1.3,z:4.5},living:{x:-2.4,z:1.9},bedroom:{x:-2.35,z:-2.3},kitchen:{x:2.3,z:2},bathroom:{x:2.05,z:-1.25}};anchor=corners[favorite(s,'place')]??anchor;}
-  const look=waterPlot>=0?PLOTS[waterPlot]:h.where==='pond'?FISHING_POND:h.where==='window'?{x:-2.1,z:-4}:h.where==='table'?{x:1.25,z:1.65}:{x:anchor.x,z:anchor.z+1};
-  return start({id:'hobby-'+id,fixtureId:['read','listen'].includes(id)?'sofa':undefined,name:h.name,action:h.name,anchor,look,mode:'Idle',emotion:feeling(s).face,duration:LINGER[id]??16,reason:reason||'อยาก'+h.name,effects:{joy:h.joy,energy:['tidy','wipe','sweep'].includes(id)?-2:3},complete:()=>{if(['tidy','wipe','sweep'].includes(id)){s.living.tidiness=Math.min(100,s.living.tidiness+35);const put=tidyTrace(s);if(put)remember(s,'tidy',`เก็บ${put.name}เข้าที่`,put.id);}else Math.random()<.4&&leaveTrace(s,id);if(waterPlot>=0)s.plots[waterPlot].watered=true;remember(s,'hobby',waterPlot>=0?`รดน้ำ${PLOTS[waterPlot].id+1}เรียบร้อย`:`ได้${h.name}`,id);return true;}},manual);
+  const look=SPOTS[h.where]?{...SPOTS[h.where].look}:waterPlot>=0?PLOTS[waterPlot]:h.where==='pond'?FISHING_POND:h.where==='window'?{x:-2.1,z:-4}:h.where==='table'?{x:1.25,z:1.65}:{x:anchor.x,z:anchor.z+1};
+  return start({id:'hobby-'+id,fixtureId:id==='listen'?'sofa':undefined,name:h.name,action:h.name,anchor,look,mode:'Idle',emotion:feeling(s).face,duration:LINGER[id]??16,reason:reason||'อยาก'+h.name,effects:{joy:h.joy,energy:['tidy','wipe','sweep'].includes(id)?-2:3},complete:()=>{if(['tidy','wipe','sweep'].includes(id)){s.living.tidiness=Math.min(100,s.living.tidiness+35);const put=tidyTrace(s);if(put)remember(s,'tidy',`เก็บ${put.name}เข้าที่`,put.id);}else Math.random()<.4&&leaveTrace(s,id);if(waterPlot>=0)s.plots[waterPlot].watered=true;remember(s,'hobby',waterPlot>=0?`รดน้ำ${PLOTS[waterPlot].id+1}เรียบร้อย`:`ได้${h.name}`,id);return true;}},manual);
  }
  function invite(id){if(visit)return;const point={x:-.9,z:1.3};if(!town.invite(id,point,210))return;visit={id,point,arrived:false};s.living.lastVisitDay=s.day;save();}
  function approach(id){const p=town.neighborPosition(id);if(!p)return null;return [{x:p.x,z:p.z-1.1},{x:p.x-1.1,z:p.z},{x:p.x+1.1,z:p.z}].find(q=>walkable(q)&&findPath(s.position,q));}

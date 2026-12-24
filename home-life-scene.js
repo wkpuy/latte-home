@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look28';
-import {cushion,lathe} from './furniture.js?v=look28';
-import {water as waterSurface} from './surfaces.js?v=look28';
-import {reachHand,propExit,before} from './character-contact.js?v=look28';
+import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look29';
+import {cushion,lathe} from './furniture.js?v=look29';
+import {water as waterSurface} from './surfaces.js?v=look29';
+import {SPOTS} from './house-layout.js?v=look29';
+import {reachHand,propExit,before} from './character-contact.js?v=look29';
 export function createHomeLifeScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='EverydayProps';world.add(props);
  const WOODEN=['#a68d70','#b5947b','#b79971','#c4b28b'],mat=c=>WOODEN.includes(c)?woodMat(c):new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -11,17 +12,16 @@ export function createHomeLifeScene(d,house,actor){
  const box=(w,h,l,c,p,x=0,y=0,z=0)=>mesh(slab(w,h,l,Math.min(.02,Math.min(w,h,l)*.3),2),c,p,x,y,z);
  const ball=(w,h,l,c,p,x=0,y=0,z=0)=>{const o=mesh(new T.SphereGeometry(1,20,12),c,p,x,y,z);o.scale.set(w,h,l);return o;};
  const paint=(o,key)=>{o.userData.decorKey=key;return o;};
- const curtains=[],windows=[];for(const x of [-2.1,2.1]){
+ const curtains=[],windows=[];for(const x of [-2.1,2.1,7.5]){
   for(const side of [-1,1]){const g=new T.Group();world.add(g);g.position.set(x+side*.73,1.12,-3.72);curtains.push(g);const cloth=makeCurtain();cloth.position.x=side*-.06;cloth.position.y=-.03;if(x>0){cloth.scale.y=.48;cloth.position.y=.225;} /* short ones over the basin */ g.position.z=-3.60;g.add(cloth);}
   const rod=curtainRod();rod.position.set(x,1.6,-3.60);world.add(rod);
   const g=new T.Group();g.name='WindowSash';g.userData.homeAction='window';house.targets.push(g);g.position.set(x-.7,1.1,-3.73);world.add(g);windows.push(g);box(1.4,.045,.045,'#f5efdd',g,.7,.32);box(1.4,.045,.045,'#f5efdd',g,.7,-.32);for(const dx of [0,.7,1.4])box(.04,.64,.04,'#f5efdd',g,dx);const glass=box(1.36,.61,.014,'#bdd9d7',g,.7);glass.material.transparent=true;glass.material.opacity=.22;glass.material.depthWrite=false;
  }
  const art=box(.62,.52,.045,'#fff1d3',world,-3.75,1.4,-3.875);art.scale.setScalar(.8);const pictures={};for(const kind of ['flower','sun','mountains']){const g=new T.Group();g.name='WallArt-'+kind;art.add(g);pictures[kind]=g;if(kind==='sun')paint(ball(.16,.16,.018,'#d29f73',g,0,0,.03),'art');if(kind==='flower'){for(let i=0;i<6;i++)paint(ball(.075,.075,.018,'#d29f73',g,Math.sin(i*Math.PI/3)*.1,Math.cos(i*Math.PI/3)*.1,.03),'art');ball(.048,.048,.019,'#e9c67a',g,0,0,.055);}if(kind==='mountains')for(const x of [-.12,.1]){const o=paint(mesh(new T.ConeGeometry(.13,.28,3),'#d29f73',g,x,-.02,.03),'art');o.scale.z=.12;}}
  const wrinkles=new T.Group();wrinkles.name='UnmadeBed';house.fixtureGroups.bed.add(wrinkles);{const g=new T.PlaneGeometry(1.5,1.12,60,44),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),edge=Math.min(1,Math.min(.75-Math.abs(x),.56-Math.abs(y))/.16),fold=Math.pow(1-Math.abs(Math.sin(x*4.1+y*5.7+Math.sin(y*3.1)*1.1)),2.2)*.085+Math.pow(1-Math.abs(Math.sin(x*6.3-y*4.4+1.3)),3)*.05;p.setZ(i,(fold+.035)*edge-.02*(1-edge));}g.computeVertexNormals();const rumple=paint(mesh(g,'#bca5ac',wrinkles,.04,.635,.34),'bed');rumple.material=fabric('#bca5ac');rumple.rotation.set(-Math.PI/2,0,.07);rumple.receiveShadow=true;}
- const laundry=new T.Group();laundry.name='LaundryPile';laundry.userData.homeAction='laundry';house.targets.push(laundry);world.add(laundry);laundry.position.set(-.9,.05,-3.32);for(let i=0;i<6;i++){const o=mesh(cushion(.34,.10,.25,{puff:.75,dent:-.012,seed:50+i}),'#fff',laundry,Math.sin(i)*.13,i*.05,Math.cos(i)*.10);o.material=fabric(['#a9bba2','#d39a9c','#8faab8'][i%3]);o.rotation.set(Math.sin(i*2)*.2,i*1.3,Math.cos(i*3)*.16);}
+ const laundry=new T.Group();laundry.name='LaundryPile';laundry.userData.homeAction='laundry';house.targets.push(laundry);world.add(laundry);laundry.position.set(6.55,.05,.12);for(let i=0;i<6;i++){const o=mesh(cushion(.34,.10,.25,{puff:.75,dent:-.012,seed:50+i}),'#fff',laundry,Math.sin(i)*.13,i*.05,Math.cos(i)*.10);o.material=fabric(['#a9bba2','#d39a9c','#8faab8'][i%3]);o.rotation.set(Math.sin(i*2)*.2,i*1.3,Math.cos(i*3)*.16);}
  const wet=mesh((()=>{const s=new T.Shape();for(let i=0;i<64;i++){const a=i/64*Math.PI*2,r=.5+.07*Math.sin(a*3+.6)+.05*Math.sin(a*5+2);s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}return new T.ShapeGeometry(s);})(),'#9cbcbc',house.fixtureGroups.shower,0,.101,.2);wet.name='WetFloor';wet.userData.homeAction='mop';house.targets.push(wet);wet.rotation.x=-Math.PI/2;wet.material=waterSurface('#b9cdcd',{opacity:.42,scale:3,calm:.5});wet.castShadow=false;wet.material.opacity=.42;wet.material.depthWrite=false;
- const line=new T.Group();line.name='Clothesline';line.userData.homeAction='clothesline';house.targets.push(line);line.position.set(-1.3,0,5.1);world.add(line);for(const x of [-.75,.75])box(.04,1.3,.04,'#a68d70',line,x,.65);box(1.5,.025,.025,'#c5b69c',line,0,1.27);const hanging=new T.Group();line.add(hanging);{const s=new T.Shape();s.moveTo(-.17,0);s.lineTo(.17,0);s.lineTo(.165,.30);s.lineTo(.27,.23);s.lineTo(.31,.32);s.lineTo(.12,.46);s.quadraticCurveTo(0,.40,-.12,.46);s.lineTo(-.31,.32);s.lineTo(-.27,.23);s.lineTo(-.165,.30);s.closePath();for(const [x,c]of [[-.38,'#a9c0b0'],[.32,'#dcb6a4']]){const g=new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:10,steps:1}),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+.02*Math.sin(p.getX(i)*17+x*9)*(1-p.getY(i)/.5));g.computeVertexNormals();const o=mesh(g,c,hanging,x,.80,0);o.material=new T.MeshStandardMaterial({color:c,roughness:1,side:T.DoubleSide,bumpMap:weave([30,30]),bumpScale:.5});for(const k of [-.1,.1])box(.014,.06,.02,'#b5947b',hanging,x+k,1.25,.0);}}
- const washTub=mesh(lathe([[0,-.11],[.19,-.11],[.2,-.1],[.24,.1],[.255,.105],[.255,.12],[.236,.118],[.19,-.085],[0,-.085]],40),'#b9c4c4',line,-.45,.06,-.40);washTub.material=new T.MeshStandardMaterial({color:'#b4bcbd',roughness:.38,metalness:.7});const washWater=mesh(new T.CylinderGeometry(.225,.225,.015,32),'#99c3c5',line,-.45,.12,-.40);washWater.material=waterSurface('#8fb4b8',{scale:3});washWater.name='LaundryWater';
+ const {washer,line}=house.wings;const hanging=new T.Group();line.add(hanging);{const s=new T.Shape();s.moveTo(-.17,0);s.lineTo(.17,0);s.lineTo(.165,.30);s.lineTo(.27,.23);s.lineTo(.31,.32);s.lineTo(.12,.46);s.quadraticCurveTo(0,.40,-.12,.46);s.lineTo(-.31,.32);s.lineTo(-.27,.23);s.lineTo(-.165,.30);s.closePath();for(const [x,c]of [[-.62,'#a9c0b0'],[.62,'#dcb6a4']]){const g=new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:10,steps:1}),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+.02*Math.sin(p.getX(i)*17+x*9)*(1-p.getY(i)/.5));g.computeVertexNormals();const o=mesh(g,c,hanging,x,.83,0);o.material=new T.MeshStandardMaterial({color:c,roughness:1,side:T.DoubleSide,bumpMap:weave([30,30]),bumpScale:.5});for(const k of [-.1,.1])box(.014,.06,.02,'#b5947b',hanging,x+k,1.29,.0);}}
  const supplies=new T.Group();supplies.name='FridgeProvisions';house.fixtureGroups.fridge.add(supplies);for(let i=0;i<6;i++)box(.13,.14,.14,i%2?'#e1bd85':'#b7c89c',supplies,-.25+(i%3)*.24,.5+Math.floor(i/3)*.37,.22);
  const brush=new T.Group();props.add(brush);box(.05,.22,.05,'#b5947b',brush,0,-.10);ball(.08,.11,.04,'#d5bfaa',brush);for(let i=0;i<5;i++)box(.018,.12,.02,'#795f4c',brush,(i-2)*.025,0,.05);
  const cloth=box(.17,.15,.04,'#ffedd6',props),letter=box(.30,.23,.01,'#fff6df',props);letter.name='LetterInHand';box(.2,.008,.012,'#af9e8b',letter,0,.045,.012);box(.16,.008,.012,'#af9e8b',letter,0,0,.012);box(.18,.008,.012,'#af9e8b',letter,0,-.045,.012);
@@ -35,8 +35,9 @@ export function createHomeLifeScene(d,house,actor){
  function place(o,p){o.visible=true;o.position.copy(p);o.quaternion.copy(actor.quaternion);}
  function hold(o,side,p){reachHand(d,actor,side,p);d.model.updateWorldMatrix(true,true);place(o,d.bones['Hand_'+side].getWorldPosition(new T.Vector3()));}
  function applyDecor(s){for(const [kind,g]of Object.entries(pictures))g.visible=kind===(s.home.decor.artStyle??'flower');world.traverse(o=>{if(o.userData.decorKey)o.material.color.set(s.home.decor[o.userData.decorKey]);});}
- function update(s,task,dt,time){
-  applyDecor(s);
+ function update(s,task,dt,time){const washing=step(s,task,dt,time)??{},run=task?.phase==='doing'&&task.id==='move-run'?T.MathUtils.smoothstep(task.duration-task.remaining,1.2,2.4)*T.MathUtils.smoothstep(task.remaining,1.2,2.2):0;house.wings.update(dt,{...washing,belt:run*1.7,hoopInUse:task?.phase==='doing'&&task.id==='move-hula'});}
+ function step(s,task,dt,time){
+  applyDecor(s);let washing={};hanging.children.forEach(o=>o.visible=true);
   wrinkles.visible=!!s.home.bedMess&&task?.id!=='bed';laundry.visible=s.home.laundry>0;laundry.children.forEach((o,i)=>o.visible=i<s.home.laundry);wet.visible=s.home.wet>0;wet.material.opacity=.42*s.home.wet;hanging.visible=s.home.drying>0||s.home.dryClothes>0;hanging.rotation.z=Math.sin(time*1.3)*.035;supplies.children.forEach((o,i)=>o.visible=i<Math.min(6,s.home.provisions));windows.forEach(o=>o.rotation.y=s.home.windowOpen?-.85:0);curtains.forEach((o,i)=>o.rotation.z=s.home.windowOpen?Math.sin(time*1.8+i)*.07:0);
   if(task?.phase!=='doing'||!task.id.startsWith('home-')){if(active)reset();return;}
   if(active!==task){reset();active=task;start.copy(actor.position);startYaw=actor.rotation.y;d.samplePose('Idle',.2);stand=Object.values(d.bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);d.samplePose('Sit_Test',.65);sit=stand.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);}
@@ -49,11 +50,23 @@ export function createHomeLifeScene(d,house,actor){
   if(id==='mail'){place(letter,local(0,.56,.38));reachHand(d,actor,'R',local(-.13,.55,.38));reachHand(d,actor,'L',local(.13,.55,.38));d.bones.Head.rotation.x+=.12*a;}
   if(id==='nap'){d.root.rotation.z=.16*a;d.bones.Head.rotation.x+=.14*a;quilt.visible=a>.6;d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=a;});}
   if(id==='window'){reachHand(d,actor,'R',local(-.12,1.0,.4));windows.forEach(o=>o.rotation.y=(s.home.windowOpen?-.85:0)+(s.home.windowOpen?.85:-.85)*T.MathUtils.smoothstep(t,1,3));}
-  if(id==='laundry'||id==='collect'){const washing=id==='laundry'&&t<5,height=washing?.34+Math.sin(t*7)*.04:.68+Math.sin((t-5)*.6)*.34;place(basket,d.look?local(.40,.17,.42):local(.1,.17,.32));hold(folded,'R',local(-.14,height,.4));reachHand(d,actor,'L',local(.13,height,.38));washWater.scale.y=washing?1+Math.sin(t*8)*.25:1;if(!washing&&id==='laundry')hanging.visible=true;task.detail=washing?'ขยี้ผ้าในอ่างน้ำ':id==='collect'?'พับผ้าแห้งใส่ตะกร้า':'ยกผ้าขึ้นตากบนราว';}
+  if(id==='laundry'){
+   // The machine first, then across to the line with the basket: two places, so she walks from the one to the other.
+   const fill=t<4.6,wash=t>=4.6&&t<8.4,carry=t>=8.4&&t<10.2,p=SPOTS.line.anchor,k=T.MathUtils.smoothstep(t,8.4,10.2),in_=(x0,x1)=>T.MathUtils.smoothstep(t,x0,x1);
+   washing={open:in_(.4,1.1)*(1-in_(4.0,4.6))+in_(7.6,8.2),drum:wash?6.5*in_(4.6,5.4)*(1-in_(7.2,8.2)):0};
+   if(fill){d.root.rotation.x=.10*a;d.bones.Head.rotation.x+=.14*a;const reach=.5-.5*Math.cos(t*2.6);hold(folded,'R',local(-.10,.44+.06*reach,.30+.18*reach));reachHand(d,actor,'L',local(.13,.46,.34));task.detail='ใส่ผ้าลงเครื่องซักผ้า';}
+   if(wash){d.root.rotation.z=.04*Math.sin(t*3);d.bones.Head.rotation.x+=.10;task.detail='รอเครื่องปั่นผ้า ครืด ๆ ๆ';}
+   if(carry||t>=10.2){const from=new T.Vector3(start.x,0,start.z),to=new T.Vector3(p.x,0,p.z),way=Math.atan2(to.x-from.x,to.z-from.z),around=(x,y,m)=>x+Math.atan2(Math.sin(y-x),Math.cos(y-x))*m;
+    if(carry)d.samplePose('Walk_Test',(t-8.4)%d.clips.Walk_Test.getClip().duration);
+    actor.position.lerpVectors(from,to,k);actor.rotation.y=carry?around(startYaw,way,in_(8.4,8.8)):around(way,0,in_(10.2,10.7));task.anchor={...p};d.model.updateWorldMatrix(true,true);
+    if(carry){place(basket,local(0,.52,.40));for(const s of ['R','L'])reachHand(d,actor,s,local(s==='R'?-.2:.2,.52,.38));task.detail='ยกตะกร้าผ้าไปที่ราว';}
+    else{const up=T.MathUtils.smoothstep(Math.sin((t-10.2)*2.2),-.4,.5);place(basket,local(.0,.12,.40));basket.position.x-=.42;hold(folded,'R',local(-.24,.45+.55*up,.34));reachHand(d,actor,'L',local(.24,.45+.55*up,.34));d.bones.Head.rotation.x-=.10*up*a;hanging.visible=true;hanging.children.forEach((o,i)=>o.visible=t>(i<3?12.4:15));folded.scale.set(.6,.6,.6);task.detail='ตากผ้าบนราว ให้แดดช่วย';}}
+  }
+  if(id==='collect'){const height=.68+Math.sin(t*1.2)*.34;place(basket,local(.40,.17,.42));hold(folded,'R',local(-.14,height,.4));reachHand(d,actor,'L',local(.13,height,.38));task.detail='พับผ้าแห้งใส่ตะกร้า';}
   if(id==='makebed'){const bed=house.fixtureGroups.bed;actor.position.lerpVectors(start,bed.localToWorld(new T.Vector3(.98,0,.25)),a);reachHand(d,actor,'R',bed.localToWorld(new T.Vector3(.62,.68,Math.sin(t*2)*.35)));reachHand(d,actor,'L',bed.localToWorld(new T.Vector3(.60,.69,.32)));wrinkles.scale.y=1-T.MathUtils.smoothstep(t,0,task.duration)*.8;}
   if(id==='mop'){actor.position.lerpVectors(start,house.fixtureGroups.shower.localToWorld(new T.Vector3(-.70,0,.6)),a);hold(mop,'R',local(-.1,.48,.4+Math.sin(t*4)*.14));mop.rotation.x=.4;reachHand(d,actor,'L',local(.04,.54,.35));}
   if(id==='store'||id==='restock'){hold(basket,'R',local(-.12,.59,.35));reachHand(d,actor,'L',local(.13,.6,.35));}
-  if(task.remaining<.9)task.detail='เก็บของและกลับมายืน';
+  if(task.remaining<.9)task.detail='เก็บของและกลับมายืน';return washing;
  }
  return {update,reset,applyDecor,leave:exit.leave};
 }

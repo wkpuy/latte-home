@@ -1,9 +1,11 @@
-import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look28';
-import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look28';
+import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look29';
+import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look29';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {weave,slab,woodMat} from './bedroom.js?v=look28';
-import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter} from './furniture.js?v=look28';
+import {weave,slab,woodMat} from './bedroom.js?v=look29';
+import {MEALS} from './daily-life-state.js?v=look29';
+import {makeSteam} from './food.js?v=look29';
+import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter} from './furniture.js?v=look29';
 
 // Furniture interactions own a sampled pose, props and contact points. The
 // approach position stays in the navigation state; only the visible actor moves.
@@ -39,7 +41,7 @@ export function createActivityMotion(d,house,actor){
  // The carrot gets shorter as the rounds pile up beside it.
  const rounds=Array.from({length:7},(_,i)=>{const o=mesh(new T.CylinderGeometry(.026-.001*i,.026-.001*i,.012,18),mat('#ea8a3a'),counter,[-.80+.045*(i%3)+.01*i,.932+.004*(i%2),.17+.035*(i%4)]);o.rotation.set(.1*Math.sin(i*3),i,.12*Math.cos(i*5));o.visible=false;return o;});
 
- makeHob(counter);
+ const hob=makeHob(counter);hob.show();
  const step=box(1.7,.16,.38,wood,props,3.32,.08,2.64);step.visible=false;
  const ovenWindow=box(.68,.44,.025,new T.MeshStandardMaterial({color:'#2b2620',emissive:'#e78b35',emissiveIntensity:0}),counter,.3,.38,.39);
  const ovenDoor=new T.Group();ovenDoor.position.set(.3,.13,.41);counter.add(ovenDoor);box(.74,.52,.035,metal,ovenDoor,0,.26,0);box(.56,.32,.012,new T.MeshStandardMaterial({color:'#15171a',roughness:.08,transparent:true,opacity:.86}),ovenDoor,0,.24,.02);mesh(pipe([[-.29,.455,.015],[-.29,.455,.06],[.29,.455,.06],[.29,.455,.015]],.011,40),metal,ovenDoor,[0,0,0]);{const m=new T.MeshStandardMaterial({color:'#d3a48a',roughness:1,side:T.DoubleSide,bumpMap:weave([6,8]),bumpScale:1.4}),g=new T.PlaneGeometry(.2,.27,18,8),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.008*Math.sin(p.getX(i)*52)*(.6-p.getY(i)*2));g.computeVertexNormals();mesh(g,m,ovenDoor,[-.14,.325,.076]);}
@@ -55,7 +57,7 @@ export function createActivityMotion(d,house,actor){
  const THREADS=110,streams=new T.InstancedMesh(new T.CylinderGeometry(.0022,.0035,1,5),new T.MeshBasicMaterial({color:'#e9f6fa',transparent:true,opacity:.5,depthWrite:false}),THREADS);streams.frustumCulled=false;house.world.add(streams);
  const thread=new T.Object3D(),pour=place=>{for(let i=0;i<THREADS;i++){place(thread,i,(Math.sin(i*127.1)*43758.5453%1+1)%1,(Math.sin(i*311.7)*24634.6345%1+1)%1);thread.updateMatrix();streams.setMatrixAt(i,thread.matrix);}streams.instanceMatrix.needsUpdate=true;};
  const faucet=box(.025,.27,.025,waterMaterial,groups.sink,0,.97,-.04);faucet.visible=false;
- const steam=new T.Group();counter.add(steam);for(let i=0;i<6;i++){const b=ell(.08,.12,.08,new T.MeshBasicMaterial({color:'#fff9e7',transparent:true,opacity:.5,depthWrite:false}),steam);b.castShadow=false;}steam.visible=false;
+ const steam=makeSteam(8);counter.add(steam);steam.position.set(.3,1.08,.27);steam.visible=false;
  // Lather: clumps of small bubbles, never one smooth ball.
  const lather=mergeGeometries(Array.from({length:26},(_,i)=>{const a=i*2.4,y=1-2*(i+.5)/26,r=Math.sqrt(1-y*y),k=.036+.012*Math.sin(i*5.3),g=new T.IcosahedronGeometry(.012+.011*Math.abs(Math.sin(i*3.7)),2);g.translate(Math.cos(a)*r*k*1.2,y*k*.7,Math.sin(a)*r*k*1.2);return g;}));
  const suds=new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.28,clearcoat:.6,transparent:true,opacity:.9}),foam=new T.Group();house.world.add(foam);for(let i=0;i<14;i++){const o=mesh(lather,suds,foam,[0,0,0]);o.castShadow=false;o.scale.setScalar(.8+.5*Math.abs(Math.sin(i*1.9)));}foam.visible=false;
@@ -66,7 +68,7 @@ export function createActivityMotion(d,house,actor){
  function sample(name,time){d.samplePose(name,time);baseBones=new Map(Object.values(d.bones).map(b=>[b,{p:b.position.clone(),q:b.quaternion.clone()}]));}
  function enter(task){active=task;start.copy(actor.position);startYaw=actor.rotation.y;baseVisible=[];d.model.traverse(o=>{if(o.name.startsWith('Outfit_'))baseVisible.push([o,o.visible]);});sample('Idle',.2);standingBones=baseBones;const seated=['sofa','toilet','plant','water','harvest'].includes(task.id);if(seated)sample('Sit_Test',.65);}
  const exit=propExit([knife,spoon,can,trowel,produce],actor);
- function reset(){leaveDoor=null;exit.reset();undoProps();active=null;const forward=new T.Vector3(0,0,1).applyQuaternion(actor.quaternion);actor.rotation.set(0,Math.atan2(forward.x,forward.z),0);d.root.rotation.set(0,0,0);for(const [o,v] of baseVisible)o.visible=v;baseVisible=[];door.rotation.y=0;foodTray.visible=true;lid.rotation.x=-1.5;step.visible=blanket.visible=fold.visible=streams.visible=foam.visible=faucet.visible=steam.visible=knife.visible=spoon.visible=can.visible=trowel.visible=produce.visible=false;groups.bed.children[2].visible=true;d.setCookie(false);}
+ function reset(){leaveDoor=null;exit.reset();undoProps();active=null;const forward=new T.Vector3(0,0,1).applyQuaternion(actor.quaternion);actor.rotation.set(0,Math.atan2(forward.x,forward.z),0);d.root.rotation.set(0,0,0);for(const [o,v] of baseVisible)o.visible=v;baseVisible=[];door.rotation.y=0;foodTray.visible=true;lid.rotation.x=-1.5;hob.show();step.visible=blanket.visible=fold.visible=streams.visible=foam.visible=faucet.visible=steam.visible=knife.visible=spoon.visible=can.visible=trowel.visible=produce.visible=false;groups.bed.children[2].visible=true;d.setCookie(false);}
  const reach=(side,target)=>reachHand(d,actor,side,target);
  const local=(x,y,z)=>before(d,actor,x,y,z);
  const shiftFor=id=>{const f=FIXTURES.find(x=>x.id===id),b=BASE_FIXTURES.find(x=>x.id===id);return f&&b?{x:f.x-b.x,z:f.z-b.z}:{x:0,z:0};};
@@ -93,7 +95,8 @@ export function createActivityMotion(d,house,actor){
   streams.visible=id==='shower'&&hold>.9;foam.visible=id==='shower'&&hold>.9&&t<task.duration-2;faucet.visible=id==='sink'&&hold>.8;steam.visible=id==='counter'&&t>3.5&&outT<.3;
   if(streams.visible)pour((o,i,p,q)=>{const a=p*6.283,r=Math.sqrt(q)*.15,fall=(t*(2.3+p*.7)+q*5+i*.17)%1.8,spread=1+fall*.55;o.rotation.set(0,0,0);o.scale.set(1,.07+fall*.09,1);o.position.set(4+shift.x+Math.cos(a)*r*spread,1.93-fall,-2.9+shift.z+Math.sin(a)*r*spread);});
   if(foam.visible){foam.children.forEach((o,i)=>o.position.set(4+shift.x+Math.sin(i*2.4+t)*.3,.45+(i%4)*.19,-2.83+shift.z+Math.cos(i*2.4+t)*.22));}
-  steam.children.forEach((o,i)=>o.position.set(.3+Math.sin(t+i)*.1,1.2+((t*.25+i*.08)%.55),.27+Math.cos(i)*.1));
+  if(steam.visible)steam.userData.rise(t,.11,.6,.6);
+  if(id==='counter'&&!task.pickupOnly){const m=MEALS.find(m=>m.id===task.meal);hob.show(task.recipe?'bowl':m?.pan?'pan':'pot',m?.color??'#c98f48',t);}
   if(id==='shower'){reach('R',local(-.23,.85+Math.sin(t*5)*.13,.29));reach('L',local(.2,.75+Math.cos(t*5)*.12,.31));}
   if(id==='sink'){reach('R',local(-.15,t%3>1.8?.92:.69,.35));reach('L',local(.12,t%3>1.8?.92:.69,.33));}
   if(id==='toilet'&&t>7){reach('L',world(new T.Vector3(1.2,.96,-1.57),shift));streams.visible=true;pour((o,i,p,q)=>{const a=t*(6+q*3)+p*6.283,r=.07+.1*q;o.rotation.set(0,-a-Math.PI/2,Math.PI/2);o.scale.set(1,.05,1);o.position.set(1+shift.x+Math.cos(a)*r*.8,.50+.1*q,-1.24+shift.z+Math.sin(a)*r);});}

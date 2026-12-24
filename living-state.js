@@ -1,11 +1,12 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look28';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look29';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[
- {id:'read',name:'อ่านหนังสือ',icon:'📖',where:'sofa',joy:9},
+ {id:'read',name:'อ่านหนังสือ',icon:'📖',where:'armchair',joy:9},
  {id:'waterplants',name:'รดน้ำต้นไม้',icon:'💧',where:'garden',joy:7},
  {id:'feedfish',name:'ให้อาหารปลา',icon:'🐟',where:'pond',joy:8},
- {id:'draw',name:'วาดรูป',icon:'🎨',where:'table',joy:12},
+ {id:'draw',name:'วาดรูป',icon:'🎨',where:'desk',joy:12},
+ {id:'diary',name:'เขียนไดอารี่',icon:'📔',where:'desk',joy:8},
  {id:'listen',name:'ฟังเพลง',icon:'🎵',where:'sofa',joy:10},
  {id:'watchrain',name:'ดูฝนริมหน้าต่าง',icon:'🌧️',where:'window',joy:9},
  {id:'toy',name:'เล่นของเล่น',icon:'🧸',where:'rug',joy:12},
@@ -44,7 +45,7 @@ export function initialLiving(){return {memories:[],caught:{},recipes:[],aquariu
 export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='object')return a;
  a.memories=Array.isArray(v.memories)?v.memories.filter(e=>Number.isFinite(e.day)&&Number.isFinite(e.minute)&&typeof e.text==='string'&&typeof e.kind==='string').slice(-DIARY).map(e=>({day:Math.max(1,count(e.day)),minute:Math.min(1439,count(e.minute)),kind:e.kind.slice(0,30),text:e.text.slice(0,160),ref:typeof e.ref==='string'?e.ref.slice(0,40):''})):[];
  for(const id of ['tilapia','carp','catfish','perch']){a.caught[id]=count(v.caught?.[id]);a.aquarium[id]=Math.min(1,count(v.aquarium?.[id]));}
- a.recipes=Array.isArray(v.recipes)?[...new Set(v.recipes.filter(x=>typeof x==='string'&&x.length<50))].slice(0,30):[];
+ a.recipes=Array.isArray(v.recipes)?[...new Set(v.recipes.filter(x=>typeof x==='string'&&x.length<50))].slice(0,80):[];
  if(RODS.some(r=>r.id===v.rod))a.rod=v.rod;
  if(v.audio){a.audio.enabled=v.audio.enabled===true;for(const k of ['music','effects'])if(Number.isFinite(v.audio[k]))a.audio[k]=Math.max(0,Math.min(1,v.audio[k]));}
  a.lastVisitDay=count(v.lastVisitDay);for(const id of Object.keys(FRIEND_PREFS))a.sharedDay[id]=count(v.sharedDay?.[id]);a.tidiness=Number.isFinite(v.tidiness)?Math.max(0,Math.min(100,v.tidiness)):85;

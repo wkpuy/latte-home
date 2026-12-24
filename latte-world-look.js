@@ -1,7 +1,7 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look28';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look29';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -206,7 +206,10 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  const trim=cloth=>{const line=new T.SkinnedMesh(grown(cloth.geometry,INK_LINE*.8),inkShell(cloth.material.color.clone().set('#7d5a45')));line.name='ClothingLayer_ink';line.frustumCulled=false;cloth.add(line);line.bind(skeleton,new T.Matrix4());};
  // How dark it is where she stands, 0 to 1: her ink and her blush go down with the light.
  const dim=night=>{inkLight.value=1-.58*night;for(const n of ['blush_left','blush_right'])face[n].material.opacity=1-.6*night;};
- const api={dim,trim,wear,look,clear,relax,stretch,byEye,mouthAt,old};
+ // For what is made to fit her: a point on her skull in a direction from its middle, her eyes, her ears.
+ const skull=(x,y,z,off=0)=>{const l=Math.hypot(x,y,z);x/=l;y/=l;z/=l;return new T.Vector3(x,y,z).multiplyScalar(her.rho(x,-y,z)*her.headScale*M+off).add(middleOfHead);};
+ const fit={skull,eye:byEye,middle:middleOfHead,ears:{L:body.ear_right,R:body.ear_left}};
+ const api={dim,trim,wear,look,clear,relax,stretch,byEye,mouthAt,old,fit};
  wear('wonder');look();
  return api;
 }

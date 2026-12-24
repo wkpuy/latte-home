@@ -1,11 +1,12 @@
-import {OUTFITS} from './outfits.js?v=look28';
-import {createWardrobe} from './clothing.js?v=look28';
+import {OUTFITS} from './outfits.js?v=look29';
+import {createWardrobe} from './clothing.js?v=look29';
+import {createAccessories} from './accessories.js?v=look29';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look28';
-import {reachHand} from './character-contact.js?v=look28';
-import {createGovernor,stepsFrom} from './quality.js?v=look28';
-import {wearHerOwnLook} from './latte-world-look.js?v=look28';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look29';
+import {reachHand} from './character-contact.js?v=look29';
+import {createGovernor,stepsFrom} from './quality.js?v=look29';
+import {wearHerOwnLook} from './latte-world-look.js?v=look29';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.
@@ -56,8 +57,10 @@ function front(){if(!mixer)return;clearEarMotion();setEars(false);earBlend=0;doc
 document.querySelector('#front').onclick=front;
 let capVisor;
 function setHat(value){if(!hat)return;hat.visible=value!=='none';const baseball=value==='cap';hat.children.forEach(m=>m.material.color.set(baseball?'#729eae':value==='rose'?'#c98988':'#7a9278'));hat.children[1].visible=!baseball;if(capVisor)capVisor.visible=baseball;hat.children[0].scale.y=baseball?.75:.5;}
-const clothingOriginals=new Map();let wardrobeLayers;
-function setClothes(value='wonder'){wardrobeLayers?.set(value);worldLook?.wear(value);const classic=['sage','rose','denim','cream'].includes(value);model?.traverse(o=>{if(!o.name.startsWith('Outfit_'))return;o.visible=classic;if(o.isMesh&&o.name==='Outfit_Overalls'){if(!clothingOriginals.has(o)){clothingOriginals.set(o,o.material);o.material=o.material.clone();}o.material.color.set({sage:'#a6b8a0',rose:'#d6a3b2',denim:'#819cba',cream:'#ead7ad'}[value]??'#a6b8a0');}});}
+const clothingOriginals=new Map();let wardrobeLayers,accessories;
+// {hat,ears,neck,face,bag}; the first three hats are the ones made here
+function setAccessories(which={}){setHat(['cap','sage','rose'].includes(which.hat)?which.hat:'none');accessories?.wear(which);}
+function setClothes(value='wonder',how){wardrobeLayers?.set(value,how);worldLook?.wear(value);const classic=['sage','rose','denim','cream'].includes(value);model?.traverse(o=>{if(!o.name.startsWith('Outfit_'))return;o.visible=classic;if(o.isMesh&&o.name==='Outfit_Overalls'){if(!clothingOriginals.has(o)){clothingOriginals.set(o,o.material);o.material=o.material.clone();}o.material.color.set({sage:'#a6b8a0',rose:'#d6a3b2',denim:'#819cba',cream:'#ead7ad'}[value]??'#a6b8a0');}});}
 document.querySelector('#outfit').onchange=e=>setHat(e.target.value);
 document.querySelector('#wardrobe').replaceChildren(...OUTFITS.map(([id,name])=>new Option(name,id)));
 document.querySelector('#wardrobe').onchange=e=>setClothes(e.target.value);
@@ -70,8 +73,8 @@ if(['r13','world'].includes(revision))model.traverse(o=>{if(!o.isMesh||!/^Ear_[L
 model.traverse(o=>{if(o.isBone)bones[o.name]=o;});if(revision==='world')worldLook=await wearHerOwnLook({model,bones,clips:g.animations});
 model.traverse(o=>{if(worldLook&&o.isMesh&&!worldLook.old.includes(o))return;if(o.isBone){rests[o.name]=o.quaternion.clone()}if(o.isMesh){o.castShadow=!worldLook;meshes.push(o);originalMaterials.set(o,o.material);const convert=m=>new T.MeshStandardMaterial({map:m.map,color:m.color,roughness:.95,side:m.side,transparent:m.transparent,opacity:m.opacity});litMaterials.set(o,Array.isArray(o.material)?o.material.map(convert):convert(o.material));if(!o.morphTargetDictionary || !o.name.startsWith('Eye'))o.material=litMaterials.get(o)}});mixer=new T.AnimationMixer(model);for(const clip of g.animations)clips[clip.name]=mixer.clipAction(clip);head=bones.Head;arm=bones.Arm_R;forearm=bones.Forearm_R;hand=bones.Hand_R;
 // Rigid accessories attach to bones. They are independent of the body mesh.
-model.updateMatrixWorld(true);wardrobeLayers=createWardrobe(model,bones,worldLook?{trim:worldLook.trim,hood:{scale:[.56,.485,.43],at:[0,1.0,.02]}}:{});expressiveMouth=createExpressiveMouth(scene,head,worldLook?.mouthAt);hat=new T.Group();hat.name='LatteHat';const cap=new T.Mesh(new T.SphereGeometry(.27,32,16,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:'#7a9278'}));cap.scale.set(1,.5,.8);hat.add(cap);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.025,32),new T.MeshStandardMaterial({color:'#7a9278'}));brim.scale.z=.8;hat.add(brim);capVisor=new T.Mesh(new T.SphereGeometry(.27,24,12),new T.MeshStandardMaterial({color:'#729eae'}));capVisor.scale.set(1,.08,.75);capVisor.position.set(0,.015,.22);capVisor.visible=false;hat.add(capVisor);scene.add(hat);hat.position.set(0,1.39,0);head.attach(hat);hat.visible=false;
-cookie=new T.Group();const biscuit=new T.Mesh(new T.SphereGeometry(.075,18,12),new T.MeshStandardMaterial({color:'#ba8144'}));biscuit.scale.z=.4;cookie.add(biscuit);for(let i=0;i<5;i++){const chip=new T.Mesh(new T.SphereGeometry(.008,8,6),new T.MeshStandardMaterial({color:'#62402c'}));chip.position.set(Math.cos(i*2)*.045,Math.sin(i*2)*.045,.028);cookie.add(chip)}hand.add(cookie);cookie.position.set(0,.035,.015);play('Idle');if(new URLSearchParams(location.search).has('front'))front();if(new URLSearchParams(location.search).get('ears')==='1')setEars(true);window.latteDemo={look:worldLook,setClothes,setHat,scene,model,root,bones,clips,play,renderer,camera,controls,front,setWorldFrame(fn){worldMode=true;worldFrame=fn;},get mode(){return mode}};
+model.updateMatrixWorld(true);if(worldLook){let body;model.traverse(o=>{if(o.isSkinnedMesh&&o.name==='Body')body=o;});accessories=createAccessories({body,bones,model,fit:worldLook.fit});}wardrobeLayers=createWardrobe(model,bones,worldLook?{trim:worldLook.trim,hood:{scale:[.56,.485,.43],at:[0,1.0,.02]}}:{});expressiveMouth=createExpressiveMouth(scene,head,worldLook?.mouthAt);hat=new T.Group();hat.name='LatteHat';const cap=new T.Mesh(new T.SphereGeometry(.27,32,16,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:'#7a9278'}));cap.scale.set(1,.5,.8);hat.add(cap);const brim=new T.Mesh(new T.CylinderGeometry(.31,.31,.025,32),new T.MeshStandardMaterial({color:'#7a9278'}));brim.scale.z=.8;hat.add(brim);capVisor=new T.Mesh(new T.SphereGeometry(.27,24,12),new T.MeshStandardMaterial({color:'#729eae'}));capVisor.scale.set(1,.08,.75);capVisor.position.set(0,.015,.22);capVisor.visible=false;hat.add(capVisor);scene.add(hat);hat.position.set(0,1.39,0);head.attach(hat);hat.visible=false;
+cookie=new T.Group();const biscuit=new T.Mesh(new T.SphereGeometry(.075,18,12),new T.MeshStandardMaterial({color:'#ba8144'}));biscuit.scale.z=.4;cookie.add(biscuit);for(let i=0;i<5;i++){const chip=new T.Mesh(new T.SphereGeometry(.008,8,6),new T.MeshStandardMaterial({color:'#62402c'}));chip.position.set(Math.cos(i*2)*.045,Math.sin(i*2)*.045,.028);cookie.add(chip)}hand.add(cookie);cookie.position.set(0,.035,.015);play('Idle');if(new URLSearchParams(location.search).has('front'))front();if(new URLSearchParams(location.search).get('ears')==='1')setEars(true);window.latteDemo={look:worldLook,setClothes,setHat,setAccessories,scene,model,root,bones,clips,play,renderer,camera,controls,front,setWorldFrame(fn){worldMode=true;worldFrame=fn;},get mode(){return mode}};
 }catch(e){document.querySelector('#error').textContent='โหลดเดโมไม่สำเร็จ: '+e.message;status.textContent='โหลดไม่สำเร็จ';console.error(e)}
 if(window.latteDemo){
  const originalPlay=window.latteDemo.play;
@@ -91,5 +94,5 @@ const mouthKind=['Eat','Sing'].includes(mode)?mode:mode==='Sleep'?'':expression;
 const openMouth=expressiveMouth.update(mouthKind,simulationTime);
 for(const m of meshes)if(m.name.startsWith('Face_Mouth'))m.visible=!openMouth;
 frames++;measure+=realDt;if(measure>1){fps=Math.round(frames/measure);frames=0;measure=0}status.textContent=`${labels[mode]} · ${fps} FPS บนเครื่องนี้ · หมุนดูได้ 360°`;}
-poseFrame?.(dt,simulationTime);worldLook?.look(mode==='Sleep'?'':expression,dt,mode!=='Sleep');if(dt>0)moveEars(dt*speed);controls.update();renderer.render(scene,camera)}
+poseFrame?.(dt,simulationTime);worldLook?.look(mode==='Sleep'?'':expression,dt,mode!=='Sleep');if(dt>0)moveEars(dt*speed);for(const s of ['L','R'])bones['Ear_'+s]?.updateWorldMatrix(true,true);accessories?.update();controls.update();renderer.render(scene,camera)}
 new ResizeObserver(()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}).observe(stage);requestAnimationFrame(frame);

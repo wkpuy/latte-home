@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {FIXTURES,setFurnitureLayout} from './house-layout.js?v=look28';
+import {FIXTURES,HOME_LAYOUT,setFurnitureLayout} from './house-layout.js?v=look29';
 export function setupFurniture(s,house,{beforeEdit,afterEdit,changed,busy,focus}){
  let transitioning=false,wanted=false,open=false,selected='sofa',outline,history=[];
  document.getElementById('furniture-page').innerHTML='<label for="furniture-choice">แตะของในบ้าน หรือเลือกตรงนี้</label><select id="furniture-choice"></select><div class="move-buttons"><button id="rotate-left" aria-label="หมุนซ้าย">↶</button><button id="move-up" aria-label="ขยับไปข้างหลัง">↑</button><button id="rotate-right" aria-label="หมุนขวา">↷</button><button id="move-left" aria-label="ขยับไปทางซ้าย">←</button><button id="move-down" aria-label="ขยับมาข้างหน้า">↓</button><button id="move-right" aria-label="ขยับไปทางขวา">→</button></div><div class="furniture-history"><button id="undo-furniture" disabled>ย้อนกลับ</button><button id="reset-furniture">กลับที่เดิม</button></div><p id="rotation-status" class="note" role="status"></p>';
@@ -12,6 +12,6 @@ export function setupFurniture(s,house,{beforeEdit,afterEdit,changed,busy,focus}
  function rotate(angle){const p=current();apply({...p,angle:(angle+360)%360},'หมุนแล้ว');}
  function move(dx,dz){const p=current();apply({...p,x:(p.x??0)+dx,z:(p.z??0)+dz},'ขยับแล้ว');}
  async function edit(on){wanted=on;if(transitioning||on===open||on&&busy())return;transitioning=true;if(on)await beforeEdit();open=wanted;transitioning=false;if(open)select(selected);else{sync();afterEdit?.();}}
- $('furniture-choice').onchange=e=>select(e.target.value);$('rotate-left').onclick=()=>rotate((current().angle??0)-15);$('rotate-right').onclick=()=>rotate((current().angle??0)+15);$('move-up').onclick=()=>move(0,-.25);$('move-down').onclick=()=>move(0,.25);$('move-left').onclick=()=>move(-.25,0);$('move-right').onclick=()=>move(.25,0);$('reset-furniture').onclick=()=>apply({x:0,z:0,angle:0},'คืนตำแหน่งและมุมเดิมแล้ว');$('undo-furniture').onclick=()=>{const previous=history.at(-1);if(previous){selected=previous.id;if(apply(previous.value,'ย้อนกลับการเปลี่ยนแปลงแล้ว',false))history.pop();sync();}};
+ $('furniture-choice').onchange=e=>select(e.target.value);$('rotate-left').onclick=()=>rotate((current().angle??0)-15);$('rotate-right').onclick=()=>rotate((current().angle??0)+15);$('move-up').onclick=()=>move(0,-.25);$('move-down').onclick=()=>move(0,.25);$('move-left').onclick=()=>move(-.25,0);$('move-right').onclick=()=>move(.25,0);$('reset-furniture').onclick=()=>apply({x:0,z:0,angle:0,...HOME_LAYOUT[selected]},'คืนตำแหน่งและมุมเดิมแล้ว');$('undo-furniture').onclick=()=>{const previous=history.at(-1);if(previous){selected=previous.id;if(apply(previous.value,'ย้อนกลับการเปลี่ยนแปลงแล้ว',false))history.pop();sync();}};
  sync();return {get open(){return open;},select,edit};
 }
