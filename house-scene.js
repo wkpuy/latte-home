@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {ROOMS,WALLS,FIXTURES,PLOTS} from './house-layout.js?v=look24';
-import {CROPS} from './room-state.js?v=look24';
-import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=look24';
+import {ROOMS,WALLS,FIXTURES,PLOTS} from './house-layout.js?v=look27';
+import {CROPS} from './room-state.js?v=look27';
+import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=look27';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.

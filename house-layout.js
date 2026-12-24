@@ -1,5 +1,5 @@
-import {PADDIES} from './farm-state.js?v=look24';
-import {TOWN_PLACES} from './town-data.js?v=look24';
+import {PADDIES} from './farm-state.js?v=look27';
+import {TOWN_PLACES} from './town-data.js?v=look27';
 // Shared scene and navigation coordinates, in metres.
 export const ROOMS=[{id:'bedroom',name:'ห้องนอน',x:-2.5,z:-2.25,color:'#e8d9d2'},{id:'bathroom',name:'ห้องน้ำ',x:2.5,z:-2.25,color:'#d7e6df'},{id:'living',name:'ห้องนั่งเล่น',x:-2.5,z:1.25,color:'#e9dcc3'},{id:'kitchen',name:'ห้องครัว',x:2.5,z:1.25,color:'#e3e5ce'}];
 export const WALLS=[[-5.1,-5,-4.1,3.1],[5,5.1,-4.1,3.1],[-5,5,-4.1,-4],[-.07,.07,-4,-2.8],[-.07,.07,-1.2,.4],[-.07,.07,2.1,3],[-5,-3.4,-.57,-.43],[-1.7,1.7,-.57,-.43],[3.4,5,-.57,-.43],[-5,-1,2.94,3.06],[1,5,2.94,3.06]];

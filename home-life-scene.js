@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {reachHand,propExit,before} from './character-contact.js?v=look24';
+import {reachHand,propExit,before} from './character-contact.js?v=look27';
 export function createHomeLifeScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='EverydayProps';world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -36,7 +36,7 @@ export function createHomeLifeScene(d,house,actor){
   if(task?.phase!=='doing'||!task.id.startsWith('home-')){if(active)reset();return;}
   if(active!==task){reset();active=task;start.copy(actor.position);startYaw=actor.rotation.y;d.samplePose('Idle',.2);stand=Object.values(d.bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);d.samplePose('Sit_Test',.65);sit=stand.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);}
   const id=task.id.slice(5),t=task.duration-task.remaining,a=T.MathUtils.smoothstep(t,0,.9)*(1-T.MathUtils.smoothstep(t,task.duration-.9,task.duration)),seated=['brush','ears','mail','nap'].includes(id);
-  d.samplePose('Idle',.2);d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=Math.sin(time*.8)>.996?1:0;});if(seated)stand.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,sit[i][1],a);b.quaternion.slerpQuaternions(q,sit[i][2],a);});
+  d.samplePose('Idle',.2);if(seated)stand.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,sit[i][1],a);b.quaternion.slerpQuaternions(q,sit[i][2],a);});
   if(seated){const sofa=house.fixtureGroups.sofa,dest=sofa.localToWorld(new T.Vector3(0,.49,.12));actor.position.lerpVectors(start,dest,a);actor.rotation.y=startYaw+Math.atan2(Math.sin(sofa.rotation.y-startYaw),Math.cos(sofa.rotation.y-startYaw))*a;}
   movable.forEach(o=>{o.visible=false;o.scale.setScalar(Math.max(.05,a));});
   if(id==='brush'){hold(brush,'R',local(-.30,.70+Math.sin(t*4)*.08,.55));brush.rotateY(Math.PI);d.bones.Head.rotation.z+=.08*a;}

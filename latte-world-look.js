@@ -1,7 +1,7 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {figure,loadImage,canvasOf,texture,inkShell,grown,clothInk} from './latte-world-shape.js?v=look24';
+import {figure,loadImage,canvasOf,texture,inkShell,grown,clothInk} from './latte-world-shape.js?v=look27';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -47,7 +47,27 @@ function armsInFront(clips){
   for(let i=0;i<t.values.length;i+=4){q.fromArray(t.values,i);d.copy(up).applyQuaternion(q);q.premultiply(turn.setFromAxisAngle(up,-side*.8*smooth(.2,.6,side*d.x))).toArray(t.values,i);}}
 }
 
-function stroke(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap='round';x.lineWidth=11;x.strokeStyle='#5f3a2b';x.beginPath();draw(x);x.stroke();return texture(c);}
+function stroke(w,h,draw,line=11,color='#5f3a2b'){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=line;x.strokeStyle=color;x.beginPath();draw(x);x.stroke();return texture(c);}
+// Her drawn eye at three times its size, with room for a lid or a light to be painted on it.
+function eyeArt(img,paint){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=img.width*3;c.height=img.height*3;paint(x,c.width,c.height,()=>x.drawImage(img,0,0,c.width,c.height));return texture(c);}
+// A lid from (left height) to (right height), as parts of the eye's own height; the eye is only drawn below it.
+const lidded=(img,left,right,light)=>eyeArt(img,(x,w,h,eye)=>{const lid=()=>{x.moveTo(w*.03,h*left);x.quadraticCurveTo(w*.5,h*((left+right)/2-.09),w*.97,h*right);};x.save();x.beginPath();lid();x.lineTo(w,h);x.lineTo(0,h);x.clip();eye();x.restore();x.beginPath();lid();x.lineCap='round';x.lineWidth=w*.075;x.strokeStyle='#5f3a2b';x.stroke();if(light){x.fillStyle='#fff';x.beginPath();x.ellipse(w*.6,h*.62,w*.09,h*.075,0,0,7);x.fill();}});
+function star(x,cx,cy,r){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.34:r;x.lineTo(cx+Math.sin(a)*q,cy-Math.cos(a)*q);}x.closePath();x.fill();}
+const starry=img=>eyeArt(img,(x,w,h,eye)=>{eye();x.fillStyle='#fff';star(x,w*.42,h*.52,w*.25);star(x,w*.66,h*.72,w*.11);});
+// What each feeling does to her face. brow: + is worried, - is cross. droop: how far her ears move, + is out.
+const FEELINGS={
+ Sad:{brow:.45,mouth:'frown'},
+ Regret:{eye:'low',brow:.55,mouth:'frown',blush:.85,droop:-.05},
+ Cry:{eye:'shut',brow:.6,mouth:'wobble',blush:1.2,droop:-.05},
+ Angry:{eye:'cross',brow:-.38,mouth:'pout',puff:true,blush:1.15,droop:.1},
+ Furious:{eye:'glare',brow:-.6,near:6,mouth:'grit',flush:true,blush:1.3,droop:.12},
+ Laugh:{eye:'glad',blush:1.25},
+ Sulk:{eye:'shut',brow:-.2,mouth:'humph',puff:true,blush:1.4,droop:-.05},
+ Peek:{eye:'side',brow:-.2,mouth:'humph',puff:true,blush:1.4,droop:-.05},
+ Love:{eye:'glad',blush:1.35},
+ Fascinated:{eye:'star',size:1.06,blush:1.15},
+ Greed:{eye:'star',size:1.16,blush:1.15}
+};
 
 export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-world'}){
  const all=await (await fetch(folder+'/parts.json')).json(),aw=all.always_wonder;
@@ -88,23 +108,47 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  const stick=(name,x,y,w,h,map,{lift=2.6,order=2,lit=false}={})=>{const {g,at}=her.onFace(x,y,w,h,lift);g.scale(M,M,M);const o={map,transparent:true,depthWrite:false},m=new T.Mesh(g,lit?new T.MeshStandardMaterial({...o,roughness:1}):new T.MeshBasicMaterial({...o,toneMapped:false}));m.name='Latte_'+name;m.renderOrder=order;m.position.set(at[0]*M,at[1]*M,at[2]*M-HEAD_BACK);model.add(m);m.updateWorldMatrix(true,false);head.attach(m);return face[name]=m;};
  const middle=p=>[p.x+p.w/2,p.y+p.h/2,p.w,p.h];
  for(const n of ['blush_left','blush_right'])stick(n,...middle(aw[n]),texture(canvasOf(awI[n])),{lift:1.5,order:1,lit:true});
- const shut=stroke(96,64,x=>{x.moveTo(12,20);x.quadraticCurveTo(48,56,84,20);}),glad=stroke(96,64,x=>{x.moveTo(12,46);x.quadraticCurveTo(48,4,84,46);}),brow=stroke(96,40,x=>{x.moveTo(16,20);x.quadraticCurveTo(48,12,80,20);});
- for(const n of ['eye_left','eye_right']){const [x,y,w,h]=middle(aw[n]);stick(n,x,y,w,h,texture(canvasOf(awI[n])));stick(n+'_shut',x,y+8,w,w*.67,shut);stick(n+'_glad',x,y,w,w*.67,glad);stick(n+'_brow',x+(n==='eye_left'?6:-6),y-h*.72,w*.62,w*.26,brow);}
+ const shut=stroke(96,64,x=>{x.moveTo(12,20);x.quadraticCurveTo(48,56,84,20);}),glad=stroke(96,64,x=>{x.moveTo(12,46);x.quadraticCurveTo(48,4,84,46);}),brow=stroke(96,40,x=>{x.moveTo(16,20);x.quadraticCurveTo(48,12,80,20);}),scowl=stroke(96,40,x=>{x.moveTo(14,18);x.quadraticCurveTo(48,16,82,22);},15);
+ for(const n of ['eye_left','eye_right']){const [x,y,w,h]=middle(aw[n]);stick(n,x,y,w,h,texture(canvasOf(awI[n])));stick(n+'_shut',x,y+8,w,w*.67,shut);stick(n+'_glad',x,y,w,w*.67,glad);stick(n+'_brow',x+(n==='eye_left'?6:-6),y-h*.72,w*.62,w*.26,brow,{lift:4,order:4});stick(n+'_scowl',x+(n==='eye_left'?6:-6),y-h*.62,w*.86,w*.34,scowl,{lift:7,order:4});
+  const left=n==='eye_left';stick(n+'_low',x,y,w,h,lidded(awI[n],left?.52:.3,left?.3:.52,true));stick(n+'_cross',x,y,w,h,lidded(awI[n],left?.04:.3,left?.3:.04));stick(n+'_glare',x,y,w,h,lidded(awI[n],left?.18:.48,left?.48:.18));stick(n+'_star',x,y,w,h,starry(awI[n]));stick(n+'_side',x,y,w,h,lidded(awI[n],.36,.36,true));}
+ const eyesAt=['eye_left','eye_right'].map(n=>middle(aw[n]));
  // her nose and the line under it stay; the smile below them gives way to an open mouth
  const [mx,my,mw,mh]=middle(aw.mouth),cut=.56,mouthImage=canvasOf(awI.mouth),slice=(a,b)=>{const c=document.createElement('canvas');c.width=mouthImage.width;c.height=mouthImage.height;const y0=Math.round(a*c.height),y1=Math.round(b*c.height);c.getContext('2d').drawImage(mouthImage,0,y0,c.width,y1-y0,0,y0,c.width,y1-y0);return texture(c);};
  stick('nose',mx,my,mw,mh,slice(0,cut));stick('smile',mx,my,mw,mh,slice(cut,1));
  stick('frown',mx,my+12,mw*.62,mw*.4,stroke(96,64,x=>{x.moveTo(20,44);x.quadraticCurveTo(48,16,76,44);}));
+ stick('pout',mx,my+13,mw*.66,mw*.44,stroke(96,64,x=>{x.moveTo(16,46);x.quadraticCurveTo(30,14,48,30);x.quadraticCurveTo(66,14,80,46);}));
+ stick('humph',mx+7,my+15,mw*.5,mw*.36,stroke(96,68,x=>{x.moveTo(14,50);x.quadraticCurveTo(34,10,58,24);x.quadraticCurveTo(74,32,82,46);},13));
+ stick('grit',mx,my+15,mw*.9,mw*.45,stroke(128,64,x=>{x.moveTo(12,40);for(let i=0;i<4;i++)x.quadraticCurveTo(25+i*26,i%2?62:14,38+i*26,38);}));
+ stick('wobble',mx,my+16,mw*.8,mw*.48,stroke(128,76,x=>{x.moveTo(12,56);x.quadraticCurveTo(28,14,46,28);x.quadraticCurveTo(64,42,82,28);x.quadraticCurveTo(100,14,116,56);}));
+ // cheeks held full of air: a short fold at the outer side of each
+ for(const [n,at,s]of [['puff_left',eyesAt[0],-1],['puff_right',eyesAt[1],1]])stick(n,at[0]+s*6,at[1]+84,44,26,stroke(96,56,x=>{x.moveTo(12,s<0?16:34);x.quadraticCurveTo(s<0?36:60,52,84,s<0?34:16);},9,'#a8744f'));
+ const red=document.createElement('canvas');red.width=256;red.height=160;{const x=red.getContext('2d');x.scale(1,160/256);for(const [cx,r,o]of [[128,128,.24],[62,60,.34],[194,60,.34]]){const g=x.createRadialGradient(cx,cx===128?128:158,0,cx,cx===128?128:158,r);g.addColorStop(0,`rgba(226,70,58,${o})`);g.addColorStop(.6,`rgba(226,70,58,${o*.8})`);g.addColorStop(1,'rgba(226,70,58,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}}
+ stick('flush',(eyesAt[0][0]+eyesAt[1][0])/2,eyesAt[0][1]+18,390,280,texture(red),{lift:6,order:0,lit:true});Object.assign(face.flush.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
+ stick('vein',eyesAt[1][0]+22,eyesAt[1][1]-92,44,44,stroke(96,96,x=>{for(const [a,b]of [[1,1],[-1,1],[1,-1],[-1,-1]]){x.moveTo(48+a*10,48+b*34);x.quadraticCurveTo(48+a*12,48+b*12,48+a*34,48+b*10);}},11,'#d2453c'));
+ for(const n of ['pout','humph','grit','wobble','puff_left','puff_right','flush','vein'])face[n].visible=false;
+ for(const m of Object.values(face))m.userData.rest=m.position.clone();
  head.updateWorldMatrix(true,true);const mouthAt=face.nose.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,-(cut-.5)*mh*M,.004));
 
  const value=(o,k)=>o?.morphTargetInfluences[o.morphTargetDictionary[k]]??0;
- function look(){
+ let drooped=0;const earRest=new Map(),sway=new T.Quaternion(),ahead=new T.Vector3(0,0,1);
+ function look(kind='',dt=0){
+  const f=FEELINGS[kind]??{},open=oldMouth&&!oldMouth.visible,down=!open&&!f.mouth&&value(oldMouth,'Sad')>.3;
   for(const [n,side]of [['eye_left','R'],['eye_right','L']]){
-   const o=oldEyes[side],blink=Math.max(value(o,'Blink'),Math.min(1,value(o,'Sleepy')*1.6)),happy=value(o,'Happy'),sad=value(o,'Sad'),angry=value(o,'Angry'),closed=blink>.75,arched=!closed&&happy>.5;
-   face[n].visible=!closed&&!arched;face[n+'_shut'].visible=closed;face[n+'_glad'].visible=arched;
-   face[n].scale.set(1+.1*value(o,'Wide'),(1-.75*blink)*(1-.3*happy)*(1+.12*value(o,'Wide')),1);
-   const b=face[n+'_brow'];b.visible=!closed&&Math.max(sad,angry)>.2&&!api.otherBrows?.some(o=>o.visible);b.rotation.z=(n==='eye_left'?1:-1)*(sad>angry?.45:-.45);
+   const o=oldEyes[side],blink=Math.max(value(o,'Blink'),Math.min(1,value(o,'Sleepy')*1.6)),happy=f.eye?0:value(o,'Happy'),inner=n==='eye_left'?1:-1;
+   const shown=f.eye==='glad'||f.eye==='shut'?f.eye:blink>.75?'shut':f.eye??(happy>.5?'glad':'');
+   for(const e of ['','shut','glad','low','cross','glare','star','side'])face[n+(e&&'_'+e)].visible=e===shown;
+   const size=f.size??1+.1*value(o,'Wide');face[n+'_star'].scale.setScalar(size);
+   face[n].scale.set(size,(1-.75*blink)*(1-.3*happy)*(1+.12*value(o,'Wide')),1);
+   const cross=f.brow<0,b=face[n+(cross?'_scowl':'_brow')];face[n+'_brow'].visible=face[n+'_scowl'].visible=false;
+   b.visible=!!f.brow&&(cross||shown!=='shut'||f.eye==='shut');b.rotation.z=inner*(f.brow??0);b.position.copy(b.userData.rest);b.position.y-=(f.near??0)*M;
   }
-  const open=oldMouth&&!oldMouth.visible,down=!open&&value(oldMouth,'Sad')>.3;face.smile.visible=!open&&!down;face.frown.visible=down;
+  for(const n of ['blush_left','blush_right'])face[n].scale.setScalar(f.blush??1);
+  face.flush.visible=face.vein.visible=!!f.flush;face.puff_left.visible=face.puff_right.visible=!!f.puff;
+  for(const n of ['pout','humph','grit','wobble'])face[n].visible=!open&&f.mouth===n;
+  face.frown.visible=!open&&f.mouth==='frown'||down;face.smile.visible=!open&&!f.mouth&&!down;
+  // Her ears say it too. Put back by relax(), so it is never added twice.
+  drooped=T.MathUtils.damp(drooped,f.droop??0,5,dt);
+  if(Math.abs(drooped)>1e-3)for(const [side,out]of [['L',1],['R',-1]]){const b=bones['Ear_'+side];if(!b)continue;if(!earRest.has(b))earRest.set(b,b.quaternion.clone());b.quaternion.multiply(sway.setFromAxisAngle(ahead,out*drooped));}
  }
  // where a thing sits on her face, by eye (0 on the left, 1 on the right) and drawn pixels below its middle
  const byEye=(eye,down,lift=8)=>{const [x,y]=middle(aw[eye?'eye_right':'eye_left']),{at}=her.onFace(x,y+down,1,1,lift);return [at[0]*M,at[1]*M,at[2]*M-HEAD_BACK];};
@@ -117,7 +161,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
   return moved?p.copy(bones.Head.localToWorld(q.applyMatrix4(fromRest))):p;}
  // Her arms are short and her cheeks are big: an arm grows a little, only while it reaches for something.
  const LONGER=1.5,arms={};for(const s of ['L','R'])arms[s]=['Forearm_'+s,'Hand_'+s].map(n=>[bones[n],bones[n].position.clone()]);
- function relax(){for(const list of Object.values(arms))for(const [b,p]of list)b.position.copy(p);}
+ function relax(){for(const [b,q]of earRest)b.quaternion.copy(q);earRest.clear();for(const list of Object.values(arms))for(const [b,p]of list)b.position.copy(p);}
  function stretch(side,target){const k=T.MathUtils.clamp(bones['Arm_'+side].getWorldPosition(new T.Vector3()).distanceTo(target)/(arms[side][0][1].length()+arms[side][1][1].length())+.02,1,LONGER);for(const [b,p]of arms[side])b.position.copy(p).multiplyScalar(k);}
  // Before her head or an ear is drawn: where her head is, in its own drawn pixels, and the small picture
  // of just those three (and how far off they are) that the line between them is found on.
@@ -145,8 +189,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  }
  // an ink line round the clothes the game cuts from her skin, so they are drawn like the rest
  const trim=cloth=>{const line=new T.SkinnedMesh(grown(cloth.geometry,INK_LINE*.8),inkShell(cloth.material.color.clone().set('#7d5a45')));line.name='ClothingLayer_ink';line.frustumCulled=false;cloth.add(line);line.bind(skeleton,new T.Matrix4());};
- // (otherBrows: the game's own angry brows; hers step aside for them)
- const api={trim,wear,look,clear,relax,stretch,byEye,mouthAt,old,otherBrows:null};
+ const api={trim,wear,look,clear,relax,stretch,byEye,mouthAt,old};
  wear('wonder');look();
  return api;
 }

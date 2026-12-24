@@ -1,7 +1,7 @@
-import {propExit,reachHand,before} from './character-contact.js?v=look24';
+import {propExit,reachHand,before} from './character-contact.js?v=look27';
 import * as T from 'three';
-import {SEAT} from './daily-life-scene.js?v=look24';
-import {FISH} from './daily-life-state.js?v=look24';
+import {SEAT} from './daily-life-scene.js?v=look27';
+import {FISH} from './daily-life-state.js?v=look27';
 export function createLivingScene(d,house,actor){
  const world=house.world,props=new T.Group();props.name='HobbyProps';world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
@@ -46,7 +46,7 @@ export function createLivingScene(d,house,actor){
   clutter.forEach((g,i)=>{g.visible=s.living.tidiness<75-i*8;});
   if(!task||task.phase!=='doing'||!task.id.startsWith('hobby-')&&!task.id.startsWith('shared-')){if(active)reset();return;}
   if(active!==task){reset();active=task;startPos.copy(actor.position);startYaw=actor.rotation.y;d.samplePose('Idle',.2);standingBones=Object.values(d.bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);d.samplePose('Sit_Test',.65);seatedBones=standingBones.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);}const shared=task.id.startsWith('shared-'),id=task.id.slice(shared?7:6),t=task.duration-task.remaining,enter=T.MathUtils.smoothstep(t,0,.85),leave=1-T.MathUtils.smoothstep(t,Math.max(.85,task.duration-.85),task.duration),hold=enter*leave;
-  const seated=['read','listen','draw','toy','sunbathe','stargaze'].includes(id);d.samplePose('Idle',.2);if(seated&&!shared)standingBones.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,seatedBones[i][1],hold);b.quaternion.slerpQuaternions(q,seatedBones[i][2],hold);});d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=Math.sin(t*1.3)>.994?1:0;});
+  const seated=['read','listen','draw','toy','sunbathe','stargaze'].includes(id);d.samplePose('Idle',.2);if(seated&&!shared)standingBones.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,seatedBones[i][1],hold);b.quaternion.slerpQuaternions(q,seatedBones[i][2],hold);});
   // Leisure has a visible settle-in and stand-up instead of teleporting Latte to a seat.
   if(!shared&&['read','listen'].includes(id)){const g=house.fixtureGroups.sofa;workPos.copy(g.localToWorld(new T.Vector3(0,.49,.11)));actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(g.rotation.y-startYaw),Math.cos(g.rotation.y-startYaw))*hold;}
   else if(!shared&&id==='draw'){if(d.look)workPos.set(1.25,SEAT.y+.02,SEAT.z);else workPos.set(1.25,.22,.85);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}

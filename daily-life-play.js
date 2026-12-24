@@ -1,9 +1,9 @@
-import {favorite} from './home-life-state.js?v=look24';
-import {recentCount,pickFresh} from './living-state.js?v=look24';
-import {FISHING_POND} from './pond-layout.js?v=look24';
-import {FISH,MEALS,EMOTIONS,level,menuFor,mealKey,canCook,cookMeal,eatMeal,catchFish,cleanDishes,feel,feeling} from './daily-life-state.js?v=look24';
-import {FIXTURES} from './house-layout.js?v=look24';
-import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look24';
+import {favorite} from './home-life-state.js?v=look27';
+import {recentCount,pickFresh} from './living-state.js?v=look27';
+import {FISHING_POND} from './pond-layout.js?v=look27';
+import {FISH,MEALS,EMOTIONS,level,menuFor,mealKey,canCook,cookMeal,eatMeal,catchFish,cleanDishes,feel,feeling} from './daily-life-state.js?v=look27';
+import {FIXTURES} from './house-layout.js?v=look27';
+import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look27';
 export function setupDailyLife(s,d,house,actor,{start,say,changed,getPosition,focus}){
  const scene=createDailyScene(d,house,actor),panel=document.createElement('details');panel.className='panel';panel.open=false;panel.id='daily-life-panel';panel.innerHTML='<summary>🍽️ มื้ออาหารและบ่อตกปลา</summary><p id="daily-menu" class="panel-note"></p><label for="meal-choice">เลือกเมนู</label><select id="meal-choice"></select><div class="leisure-actions"><button id="cook-meal">ทำอาหารแล้วนั่งกิน</button><button id="eat-meal">กินอาหารที่ทำไว้</button><button id="go-fishing">🎣 ไปตกปลา</button><button id="view-pond">ดูบ่อตกปลา</button></div><p id="daily-skills" class="panel-note"></p><p id="fish-stock" class="panel-note"></p><p class="panel-note">เมนูพื้นฐานใช้วัตถุดิบในตู้เย็น 1 มื้อ เติมได้ที่ตู้เย็น · เมนูปลาใช้ปลาที่ตกได้ 1 ตัว · ยกเลิกแล้วอาหารที่ทำเสร็จยังอยู่</p>';document.querySelector('.wellbeing').after(panel);
  const q=id=>document.getElementById(id),select=q('meal-choice');for(const m of MEALS)select.add(new Option(m.name,m.id));select.value=menuFor(s).id;

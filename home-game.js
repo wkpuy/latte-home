@@ -1,25 +1,27 @@
-import {remember,seasonFor} from './living-state.js?v=look24';
-import {setupHomeLife} from './home-life-play.js?v=look24';
-import {radialMenu} from './radial-menu.js?v=look24';
-import {setupLiving} from './living-play.js?v=look24';
-import {setupLivingCamera} from './living-camera.js?v=look24';
-import {setupDailyLife} from './daily-life-play.js?v=look24';
-import {feel,feeling} from './daily-life-state.js?v=look24';
-import {OUTFITS} from './outfits.js?v=look24';
-import {setupFurniture} from './furniture-play.js?v=look24';
-import {moodlets,scheduledNeed,scheduleFor} from './life-state.js?v=look24';
-import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=look24';
-import {overhear} from './town-life-state.js?v=look24';
-import {setupFarm} from './farm-play.js?v=look24';
-import './main.js?v=look24';
+import {remember,seasonFor} from './living-state.js?v=look27';
+import {setupHomeLife} from './home-life-play.js?v=look27';
+import {radialMenu} from './radial-menu.js?v=look27';
+import {setupLiving} from './living-play.js?v=look27';
+import {setupLivingCamera} from './living-camera.js?v=look27';
+import {setupShowMode} from './show-mode.js?v=look27';
+import {setupDailyLife} from './daily-life-play.js?v=look27';
+import {feel,feeling} from './daily-life-state.js?v=look27';
+import {faceFor} from './face-state.js?v=look27';
+import {OUTFITS} from './outfits.js?v=look27';
+import {setupFurniture} from './furniture-play.js?v=look27';
+import {moodlets,scheduledNeed,scheduleFor} from './life-state.js?v=look27';
+import {weatherFor,sunPhase,seasonLook} from './weather-state.js?v=look27';
+import {overhear} from './town-life-state.js?v=look27';
+import {setupFarm} from './farm-play.js?v=look27';
+import './main.js?v=look27';
 import * as T from 'three';
-import {initial,restore,advance,syncClock,purchase,CLOCK_RATE,ITEMS,SAVE_KEY,NEEDS,CROPS,applyEffects,buySeed,plant,water,harvest,sellProduce,plotStatus} from './room-state.js?v=look24';
-import {ROOMS,FIXTURES,BASE_FIXTURES,PLOTS,setFurnitureAngles,setFurnitureLayout,walkable,findPath,roomAt} from './house-layout.js?v=look24';
-import {createHouse} from './house-scene.js?v=look24';
-import {setupCookieGame} from './cookie-game.js?v=look24';
-import {createActivityMotion} from './activity-motion.js?v=look24';
-import {createTown} from './town-scene.js?v=look24';
-import {setupTownPlay} from './town-play.js?v=look24';
+import {initial,restore,advance,syncClock,chooseItem,CLOCK_RATE,ITEMS,SAVE_KEY,NEEDS,CROPS,applyEffects,takeSeed,plant,water,harvest,plotStatus} from './room-state.js?v=look27';
+import {ROOMS,FIXTURES,BASE_FIXTURES,PLOTS,setFurnitureAngles,setFurnitureLayout,walkable,findPath,roomAt} from './house-layout.js?v=look27';
+import {createHouse} from './house-scene.js?v=look27';
+import {setupCookieGame} from './cookie-game.js?v=look27';
+import {createActivityMotion} from './activity-motion.js?v=look27';
+import {createTown} from './town-scene.js?v=look27';
+import {setupTownPlay} from './town-play.js?v=look27';
 const $=id=>document.getElementById(id),d=window.latteDemo;
 if(!d)throw new Error('Latte could not load');
 let s;try{s=restore(localStorage.getItem(SAVE_KEY),Date.now(),{realTime:true});}catch{s=initial();}syncClock(s);
@@ -27,7 +29,7 @@ if(!setFurnitureLayout(Object.fromEntries(FIXTURES.map(f=>[f.id,{...(s.furniture
 s.furniture=Object.fromEntries(FIXTURES.map(f=>{const b=BASE_FIXTURES.find(x=>x.id===f.id);return [f.id,{x:f.x-b.x,z:f.z-b.z,angle:(f.angle??0)*180/Math.PI}]}));
 const house=createHouse(d),actor=new T.Group();d.scene.add(actor);actor.add(d.root);actor.position.set(s.position.x,0,s.position.z);
 const motion=createActivityMotion(d,house,actor);
-const town=createTown(house);let townPlay,farm,furniture,daily,living,homeLife;
+const town=createTown(house);let townPlay,farm,furniture,daily,living,homeLife,show;
 let task=null,manualUntil=Date.now()+18000,nextAuto=Date.now()+18000,bubbleTimer,uiElapsed=0,saveElapsed=0,follow=false,lastTick=Date.now();
 let selectedCrop='carrot',chaining=false,exitMotion=null;
 const actionQueue=[];
@@ -80,17 +82,18 @@ function showActorMenu(){radialMenu('ลาเต้',[{label:'♡ ลูบห�
 function plotAction(index,manual=true){const p=s.plots[index],c=CROPS.find(c=>c.id===p?.crop),layout=PLOTS[index];if(!layout)return;
  const id=!p?'plant':!p.watered?'water':p.growth>=c.seconds?'harvest':'inspect';
  if(id==='inspect'){say(`${c.name}กำลังโต อีก ${Math.ceil(c.seconds-p.growth)} วินาทีนะ`);return;}
- const crop=selectedCrop;if(id==='plant'&&!s.seeds[crop]){say('เมล็ดหมดแล้ว ซื้อเพิ่มในร้านเมล็ดได้เลย');return;}
- start({id,name:`แปลง ${index+1}`,action:id==='plant'?'ปลูกผัก':id==='water'?'รดน้ำ':'เก็บผลผลิต',anchor:{x:layout.x,z:layout.z+.7},look:layout,mode:'Idle',duration:3,complete:()=>id==='plant'?plant(s,index,crop):id==='water'?water(s,index):harvest(s,index),message:id==='plant'?'ปลูกแล้ว! รดน้ำอีกครั้งให้น้องผักโตนะ 🌱':id==='water'?'ชุ่มฉ่ำแล้ว รอเก็บผักกันได้เลย 💧':'เก็บผักเข้ากระเป๋าแล้ว เอาไปขายได้เลย 🧺'},manual);
+ const crop=selectedCrop;if(id==='plant'&&!s.seeds[crop]){say('เมล็ดหมดแล้ว กด + เมล็ด หยิบเพิ่มได้เลย');return;}
+ start({id,name:`แปลง ${index+1}`,action:id==='plant'?'ปลูกผัก':id==='water'?'รดน้ำ':'เก็บผลผลิต',anchor:{x:layout.x,z:layout.z+.7},look:layout,mode:'Idle',duration:3,complete:()=>id==='plant'?plant(s,index,crop):id==='water'?water(s,index):harvest(s,index),message:id==='plant'?'ปลูกแล้ว! รดน้ำอีกครั้งให้น้องผักโตนะ 🌱':id==='water'?'ชุ่มฉ่ำแล้ว รอเก็บผักกันได้เลย 💧':'เก็บผักเข้ากระเป๋าแล้ว เอาไปทำขนมกัน 🧺'},manual);
 }
 function pet(){if(game.open)return;start({id:'pet',name:'อยู่ด้วยกัน',action:'รับความรัก',anchor:{...s.position},mode:'Wave_Test',emotion:'Shy',duration:3,effects:{joy:8,social:15},message:'อยู่ด้วยกันแล้วอุ่นใจจัง ♡'});}
-function runAuto(){if(!s.autoLife||task||game.open||townPlay?.open||furniture?.open||document.hidden||document.querySelector('#closet-dialog')?.open||Date.now()<manualUntil||Date.now()<nextAuto)return;nextAuto=Date.now()+14000;
+function runAuto(){if(!s.autoLife&&!show?.on||task||game.open||townPlay?.open||furniture?.open||document.hidden||document.querySelector('#closet-dialog')?.open||Date.now()<manualUntil||Date.now()<nextAuto)return;nextAuto=Date.now()+14000;
  if(homeLife?.auto())return;
  if(living?.auto())return;
  const low=[['energy',35,'bed'],['food',45,'fridge'],['hygiene',45,'shower'],['joy',45,'sofa']].filter(([k,n])=>s[k]<n).sort((a,b)=>s[a[0]]-s[b[0]]);
  if(low.length&&low[0][0]==='food'&&daily?.auto())return;
  if(low.length){useFixture(low[0][2],false);return;}
  if(daily?.auto())return;
+ if(townPlay?.auto())return;
  const emotion=feeling(s);if(['angry','furious'].includes(emotion.id)){moment('stretch',false);return;}
  const planned=scheduledNeed(s);
  if(planned==='social'&&!townPlay?.open&&s.position.z<=7.3){townPlay?.talkTo('milo',false,'อยากไปคุยกับเพื่อนช่วงบ่าย');return;}
@@ -115,9 +118,9 @@ const careToggle=$('care-toggle'),careDock=$('care-dock');function closeCare(){c
 $('cancel-action').onclick=()=>{stopCurrent();say('พักไว้ก่อน ไปทำอย่างอื่นกัน');};$('feed').onclick=()=>useFixture('fridge');$('pet').onclick=pet;$('sleep').onclick=()=>task?.id==='bed'?stopCurrent():useFixture('bed');
  $('time-controls').addEventListener('click',e=>{const b=e.target.closest('[data-speed]');if(!b)return;s.timeScale=Number(b.dataset.speed);document.querySelectorAll('#time-controls [data-speed]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.speed)===s.timeScale)));save();say(s.timeScale?'เริ่มเวลาชีวิตจริงแล้ว':'พักการจำลองไว้ก่อน');});
 $('auto-life').onclick=()=>{s.autoLife=!s.autoLife;if(!s.autoLife&&task&&!task.manual)cancel(false);nextAuto=Date.now()+3000;render();save();};
-for(const item of ITEMS){const row=document.createElement('div');row.className='item';row.innerHTML=`<span class="item-icon">${item.icon}</span><div class="item-info"><strong>${item.name}</strong><small>${item.description}</small></div><button data-buy="${item.id}"></button>`;$('shop-items').append(row);row.querySelector('button').onclick=()=>{if(purchase(s,item.id)){equip();render();save();say('ของขวัญชิ้นนี้น่ารักจัง ♡');}};}
+for(const item of ITEMS){const row=document.createElement('div');row.className='item';row.innerHTML=`<span class="item-icon">${item.icon}</span><div class="item-info"><strong>${item.name}</strong><small>${item.description}</small></div><button data-buy="${item.id}"></button>`;$('shop-items').append(row);row.querySelector('button').onclick=()=>{if(chooseItem(s,item.id)){equip();render();save();say('ของขวัญชิ้นนี้น่ารักจัง ♡');}};}
 $('remove-hat').onclick=()=>{s.hat='none';equip();render();save();};
-for(const c of CROPS){const option=document.createElement('option');option.value=c.id;option.textContent=`${c.icon} ${c.name} · ${c.seconds} วินาที`;if(!c.paddy)$('crop-choice').append(option);const row=document.createElement('div');row.className='crop-row';row.innerHTML=`<span class="crop-icon">${c.icon}</span><div><strong>${c.name}</strong><small id="stock-${c.id}"></small></div><button data-seed="${c.id}" aria-label="ซื้อเมล็ด${c.name}">+ เมล็ด ✦${c.seed}</button><button data-sell="${c.id}" aria-label="ขาย${c.name}ทั้งหมด"></button>`;row.querySelector('[data-seed]').onclick=()=>{if(buySeed(s,c.id)){render();save();say(`ได้เมล็ด${c.name}เพิ่มแล้ว 🌱`);}};row.querySelector('[data-sell]').onclick=()=>{const earned=sellProduce(s,c.id);if(earned){render();save();say(`ขาย${c.name}ได้ ${earned} เหรียญ ✦`);}};$('crop-shop').append(row);}
+for(const c of CROPS){const option=document.createElement('option');option.value=c.id;option.textContent=`${c.icon} ${c.name} · ${c.seconds} วินาที`;if(!c.paddy)$('crop-choice').append(option);const row=document.createElement('div');row.className='crop-row';row.innerHTML=`<span class="crop-icon">${c.icon}</span><div><strong>${c.name}</strong><small id="stock-${c.id}"></small></div><button data-seed="${c.id}" aria-label="หยิบเมล็ด${c.name}">+ เมล็ด</button>`;row.querySelector('[data-seed]').onclick=()=>{if(takeSeed(s,c.id)){render();save();say(`ได้เมล็ด${c.name}เพิ่มแล้ว 🌱`);}};$('crop-shop').append(row);}
 $('crop-choice').onchange=e=>selectedCrop=e.target.value;
 PLOTS.forEach(p=>{const b=document.createElement('button');b.dataset.plot=p.id;b.onclick=()=>plotAction(p.id);$('plots').append(b);});
 function render(){
@@ -127,26 +130,27 @@ function render(){
  $('queue-count').textContent=actionQueue.length;queuePanel.hidden=!actionQueue.length;
  const rows=$('queue-items');rows.replaceChildren();actionQueue.forEach((item,i)=>{const row=document.createElement('div');row.className='leisure-actions';const text=document.createElement('span');text.textContent=(i+1)+'. '+item.action;const remove=document.createElement('button');remove.textContent='×';remove.setAttribute('aria-label','ยกเลิก '+item.action);remove.onclick=()=>{actionQueue.splice(i,1);render();};row.append(text,remove);rows.append(row);});
  for(const key of NEEDS){$(key+'-bar').value=s[key];$(key+'-value').textContent=Math.round(s[key])+' / 100';}
- $('coins').textContent=s.coins;$('best').textContent=s.best;$('sleep-label').textContent=task?.id==='bed'?'ปลุกน้อง':'เข้านอน';$('location').textContent=roomAt(s.position);const moodRoot=$('moodlets');if(moodRoot){moodRoot.replaceChildren();for(const m of moodlets(s)){const row=document.createElement('div');row.className=`moodlet ${m.type}`;row.innerHTML=`<span>${m.icon}</span><div><strong>${m.name}</strong><small>${m.text}</small></div>`;moodRoot.append(row);}const plan=scheduleFor(s);$('schedule-label').textContent=plan.label;$('schedule-reason').textContent=plan.reason;}$('auto-life').setAttribute('aria-pressed',String(s.autoLife));$('auto-life').textContent=s.autoLife?'✦ ใช้ชีวิตเอง · เปิด':'✦ ใช้ชีวิตเอง · ปิด';
+ $('best').textContent=s.best;$('sleep-label').textContent=task?.id==='bed'?'ปลุกน้อง':'เข้านอน';$('location').textContent=roomAt(s.position);const moodRoot=$('moodlets');if(moodRoot){moodRoot.replaceChildren();for(const m of moodlets(s)){const row=document.createElement('div');row.className=`moodlet ${m.type}`;row.innerHTML=`<span>${m.icon}</span><div><strong>${m.name}</strong><small>${m.text}</small></div>`;moodRoot.append(row);}const plan=scheduleFor(s);$('schedule-label').textContent=plan.label;$('schedule-reason').textContent=plan.reason;}$('auto-life').setAttribute('aria-pressed',String(s.autoLife));$('auto-life').textContent=s.autoLife?'✦ ใช้ชีวิตเอง · เปิด':'✦ ใช้ชีวิตเอง · ปิด';
  const hour=Math.floor(s.minute/60),minute=Math.floor(s.minute%60);$('clock').textContent=`${sunPhase(s.minute,s.day).daylight>0?'☀':'☾'} วันที่ ${s.day} · ${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;$('weather-label').textContent=`${weatherFor(s.day).icon} ${weatherFor(s.day).name} · ${seasonLook(s.day).icon} ${seasonFor(s.day)}`;
  $('activity-title').textContent=task?`${task.manual?'':'น้องเลือกเอง · '}${task.phase==='exiting'?'กำลังเก็บของและลุกขึ้น':task.phase==='walking'?'กำลังเดินไป':task.action} ${task.phase==='walking'?task.name:''}`:'กำลังพักผ่อน';$('activity-detail').textContent=task?task.phase==='walking'?(task.reason||'เลือกกิจกรรมเพิ่มเพื่อเข้าคิวถัดไป'):`${task.reason?task.reason+' · ':''}${task.detail??task.action} · อีก ${Math.ceil(task.remaining)} วินาที`:'แตะพื้นเพื่อเดิน หรือเลือกกิจกรรม';$('cancel-action').hidden=!task;$('activity-progress').hidden=!task||task.phase==='walking';$('activity-progress').value=task?.duration?100*(1-task.remaining/task.duration):0;
  document.querySelectorAll('#time-controls [data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===s.timeScale)));
- for(const item of ITEMS){const b=document.querySelector(`[data-buy="${item.id}"]`),owned=s.owned.includes(item.id),selected=item.kind==='hat'?s.hat===item.id:item.kind==='rug'?s.rug===item.id:s.lamp;b.textContent=selected?(item.kind==='lamp'?'ปิดไฟ':'ใช้อยู่'):owned?'เลือกใช้':`✦ ${item.price}`;b.disabled=!owned&&s.coins<item.price;b.classList.toggle('equipped',selected);}
+ for(const item of ITEMS){const b=document.querySelector(`[data-buy="${item.id}"]`),selected=item.kind==='hat'?s.hat===item.id:item.kind==='rug'?s.rug===item.id:s.lamp;b.textContent=selected?(item.kind==='lamp'?'ปิดไฟ':'ใช้อยู่'):item.kind==='lamp'?'เปิดไฟ':'เลือกใช้';b.classList.toggle('equipped',selected);}
  $('remove-hat').disabled=s.hat==='none';
- for(const c of CROPS){$(`stock-${c.id}`).textContent=`เมล็ด ${s.seeds[c.id]} · ผลผลิต ${s.produce[c.id]} · ขายชิ้นละ ${c.price}`;document.querySelector(`[data-seed="${c.id}"]`).disabled=s.coins<c.seed;const b=document.querySelector(`[data-sell="${c.id}"]`);b.disabled=!s.produce[c.id];b.textContent=`ขาย ✦${s.produce[c.id]*c.price}`;}
+ for(const c of CROPS){$(`stock-${c.id}`).textContent=`เมล็ด ${s.seeds[c.id]} · ผลผลิต ${s.produce[c.id]}`;}
  PLOTS.forEach(p=>{const state=s.plots[p.id],c=CROPS.find(c=>c.id===state?.crop);const b=document.querySelector(`[data-plot="${p.id}"]`);b.innerHTML=`<span>${c?.icon??'🌱'}</span><strong>แปลง ${p.id+1} · ${c?.name??'ปลูก'}</strong><small>${plotStatus(state)}</small>`;b.classList.toggle('ready',!!state&&state.growth>=c.seconds);});
 }
 const game=setupCookieGame(s,{pause:()=>{},resume:()=>{manualUntil=Date.now()+18000;},changed:()=>{render();save();},say});
-townPlay=setupTownPlay(s,{start,changed:()=>{render();save();},say,followTrip,getPosition:()=>s.position,getNeighborPosition:id=>town.neighborPosition(id),holdNeighbor:id=>town.hold(id)});
+townPlay=setupTownPlay(s,{restock:()=>homeLife?.act('restock',false)??false,start,changed:()=>{render();save();},say,followTrip,getPosition:()=>s.position,getNeighborPosition:id=>town.neighborPosition(id),holdNeighbor:id=>town.hold(id)});
 farm=setupFarm(s,house,{start,changed:()=>{render();save();},say});
 furniture=setupFurniture(s,house,{cancel,beforeEdit:()=>new Promise(resolve=>{if((d.worldTimeScale?.()??1)===0){cancel();resolve();}else leaveActivity(()=>{cancel();resolve();});}),afterEdit:nextQueued,changed:()=>{render();save();},busy:()=>game.open||townPlay.open,focus});
 
 daily=setupDailyLife(s,d,house,actor,{start,say,changed:()=>{render();save();},getPosition:()=>s.position,focus});
 living=setupLiving(s,d,house,actor,town,{start,cancel,getTask:()=>task,useFixture,meal:(manual,reason)=>daily.cook(undefined,manual,reason),chat:(id,manual,reason)=>townPlay.talkTo(id,manual,reason),say,save,focus});
 homeLife=setupHomeLife(s,d,house,actor,{start,say,save,getTask:()=>task,dine:(id)=>daily.dine(id,true,true)});
-setupLivingCamera(d,()=>[...house.targets,...town.targets,...daily.targets],focus,()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');});
+const cameraView=setupLivingCamera(d,()=>[...house.targets,...town.targets,...daily.targets],focus,()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');});
+show=setupShowMode(d,actor,cameraView,{started:()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');$('object-menu').hidden=true;closeCare();manualUntil=0;nextAuto=Math.min(nextAuto,Date.now()+3000);},center:()=>({x:0,z:actor.position.z>7.3?13:1.15})});
 const closet=document.createElement('dialog');closet.id='closet-dialog';closet.setAttribute('aria-label','ตู้เสื้อผ้าของลาเต้');closet.innerHTML='<h2>ตู้เสื้อผ้าของลาเต้</h2><p>เลือกชุดและหมวกได้เลย · บันทึกให้ทันที</p><label>ชุด <select id="clothes-choice"><option value="sage">เอี๊ยมใบชา</option><option value="rose">เอี๊ยมชมพู</option><option value="denim">เอี๊ยมยีนส์</option><option value="cream">เอี๊ยมครีม</option><option value="none">ไม่ใส่เอี๊ยม</option></select></label><label>หมวก <select id="hat-choice"></select></label><button id="close-closet">แต่งตัวเสร็จแล้ว</button>';document.body.append(closet);$('clothes-choice').replaceChildren(...OUTFITS.map(([id,name])=>new Option(name,id)));
-function openWardrobe(){$('clothes-choice').value=s.clothes;const hats=[['none','ไม่ใส่หมวก'],['cap','หมวกแก๊ปสีฟ้า'],...['sage','rose'].filter(id=>s.owned.includes(id)).map(id=>[id,id==='sage'?'หมวกใบชา':'หมวกชมพู'])];$('hat-choice').replaceChildren(...hats.map(([value,name])=>new Option(name,value)));$('hat-choice').value=s.hat;closet.showModal();}
+function openWardrobe(){$('clothes-choice').value=s.clothes;const hats=[['none','ไม่ใส่หมวก'],['cap','หมวกแก๊ปสีฟ้า'],...['sage','rose'].map(id=>[id,id==='sage'?'หมวกใบชา':'หมวกชมพู'])];$('hat-choice').replaceChildren(...hats.map(([value,name])=>new Option(name,value)));$('hat-choice').value=s.hat;closet.showModal();}
 $('close-closet').onclick=()=>closet.close();$('clothes-choice').onchange=e=>{if(s.clothes!==e.target.value)s.home.laundry=Math.min(6,s.home.laundry+1);s.clothes=e.target.value;equip();save();};$('hat-choice').onchange=e=>{s.hat=e.target.value;equip();render();save();};
 const leisure=document.createElement('details');leisure.className='panel';leisure.open=false;leisure.innerHTML='<summary><span>☕ เวลาของลาเต้</span><small>ผ่อนคลาย · แสดงอารมณ์ · แต่งตัว</small></summary><div class="leisure-actions"></div>';document.querySelector('.mood-panel').after(leisure);
 const moments=[['stretch','บิดขี้เกียจ','Idle','Happy'],['lookaround','มองรอบบ้าน','Idle','Wide'],['hum','ฮัมเพลง','Sing','Happy'],['cheer','เต้นดีใจ','Dance','Laugh']];
@@ -157,15 +161,18 @@ const ray=new T.Raycaster();let down=null;const canvas=d.renderer.domElement;
 canvas.setAttribute('role','application');canvas.setAttribute('aria-label','ฉากบ้านของลาเต้ แตะพื้นเพื่อเดิน แตะเฟอร์นิเจอร์เพื่อทำกิจกรรม');
 const freeCamera=()=>{follow=false;$('camera-follow').setAttribute('aria-pressed','false');};canvas.addEventListener('wheel',freeCamera,{passive:true});
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary){down=null;freeCamera();return;}down={x:e.clientX,y:e.clientY};});canvas.addEventListener('pointercancel',()=>down=null);
-canvas.addEventListener('pointerup',e=>{if(e.button!==0||!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||game.open)return;const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),d.camera);const hits=ray.intersectObjects([...house.targets,...town.targets,...daily.targets,d.model,...house.floors,...town.floors],true);const hit=hits.find(h=>{for(let node=h.object;node;node=node.parent)if(!node.visible)return false;return true;});if(!hit)return;let o=hit.object;while(o){if(o.userData.homeAction){if(o.userData.homeAction==='clothesline')radialMenu('ราวตากผ้า',[{label:'👕 ซักและตาก',run:()=>homeLife.act('laundry')},{label:'🧺 เก็บผ้า',run:()=>homeLife.act('collect')}]);else radialMenu('ดูแลบ้าน',[{label:{window:'🪟 เปิด / ปิด',laundry:'👕 ซักผ้า',mop:'🧽 เช็ดพื้น'}[o.userData.homeAction],run:()=>homeLife.act(o.userData.homeAction)}]);return;}if(o.userData.daily){if(o.userData.daily==='fish')daily.fish();else {const ready=Object.entries(s.daily.dishes).find(([,n])=>n>0);if(ready)daily.dine(ready[0]);else daily.cook();}return;}if(o.userData.wardrobe){openWardrobe();return;}if(o.userData.paddy!==undefined){farm.act(o.userData.paddy);return;}if(o.userData.town){townPlay.visit(o.userData.town);return;}if(o.userData.fixture){if(furniture.open)furniture.select(o.userData.fixture);else showObjectMenu(o.userData.fixture);return;}if(o.userData.plot!==undefined){plotAction(o.userData.plot);return;}if(o===d.model){showActorMenu();return;}o=o.parent;}const p={x:hit.point.x,z:hit.point.z};if(walkable(p))start({id:'walk',name:roomAt(p),action:'เดิน',anchor:p,duration:0});else say('เลือกพื้นว่างที่เดินถึงได้เลยนะ');});
+canvas.addEventListener('pointerup',e=>{if(e.button!==0||!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||game.open||show.on)return;const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),d.camera);const hits=ray.intersectObjects([...house.targets,...town.targets,...daily.targets,d.model,...house.floors,...town.floors],true);const hit=hits.find(h=>{for(let node=h.object;node;node=node.parent)if(!node.visible)return false;return true;});if(!hit)return;let o=hit.object;while(o){if(o.userData.homeAction){if(o.userData.homeAction==='clothesline')radialMenu('ราวตากผ้า',[{label:'👕 ซักและตาก',run:()=>homeLife.act('laundry')},{label:'🧺 เก็บผ้า',run:()=>homeLife.act('collect')}]);else radialMenu('ดูแลบ้าน',[{label:{window:'🪟 เปิด / ปิด',laundry:'👕 ซักผ้า',mop:'🧽 เช็ดพื้น'}[o.userData.homeAction],run:()=>homeLife.act(o.userData.homeAction)}]);return;}if(o.userData.daily){if(o.userData.daily==='fish')daily.fish();else {const ready=Object.entries(s.daily.dishes).find(([,n])=>n>0);if(ready)daily.dine(ready[0]);else daily.cook();}return;}if(o.userData.wardrobe){openWardrobe();return;}if(o.userData.paddy!==undefined){farm.act(o.userData.paddy);return;}if(o.userData.town){townPlay.visit(o.userData.town);return;}if(o.userData.fixture){if(furniture.open)furniture.select(o.userData.fixture);else showObjectMenu(o.userData.fixture);return;}if(o.userData.plot!==undefined){plotAction(o.userData.plot);return;}if(o===d.model){showActorMenu();return;}o=o.parent;}const p={x:hit.point.x,z:hit.point.z};if(walkable(p))start({id:'walk',name:roomAt(p),action:'เดิน',anchor:p,duration:0});else say('เลือกพื้นว่างที่เดินถึงได้เลยนะ');});
 d.setWorldFrame((dt,time)=>{if(document.hidden)return;syncClock(s);if(dt>0){advance(s,dt/(s.timeScale||1),{clock:false,rate:CLOCK_RATE/60});saveElapsed+=dt;if(saveElapsed>=10){save();saveElapsed=0;}}
  if(dt>0&&task?.phase==='walking'&&task.neighborId){const p=town.neighborPosition(task.neighborId);if(p){task.look=p;if(Math.hypot(p.x-actor.position.x,p.z-actor.position.z)<1.8){task.anchor={x:actor.position.x,z:actor.position.z};task.path=[];}else if((task.repath??0)<=time){task.repath=time+.5;const candidates=[{x:p.x,z:p.z-1.2},{x:p.x-1.2,z:p.z},{x:p.x+1.2,z:p.z},{x:p.x,z:p.z+1.2}];for(const dest of candidates){const path=findPath({x:actor.position.x,z:actor.position.z},dest);if(path){task.anchor=dest;task.path=path;break;}}}}}
  if(task?.phase==='walking'){const walkingPace=s.energy<35?.62:s.joy<30?.82:1;d.clips.Walk_Test?.setEffectiveTimeScale(walkingPace);let travel=dt*1.7*walkingPace;while(travel>0&&task?.path.length){const p=task.path[0],dx=p.x-actor.position.x,dz=p.z-actor.position.z,dist=Math.hypot(dx,dz);actor.rotation.set(0,Math.atan2(dx,dz),0);if(dist<=travel){actor.position.set(p.x,0,p.z);task.path.shift();travel-=dist;}else{actor.position.x+=dx/dist*travel;actor.position.z+=dz/dist*travel;travel=0;}}syncPosition();if(dt>0&&task&&!task.path.length)begin();}
  else if(task?.phase==='doing'){task.remaining-=dt;if(task.remaining<=0)leaveActivity(complete);}
  if(follow){const target=new T.Vector3(actor.position.x,.5,actor.position.z),delta=target.clone().sub(d.controls.target).multiplyScalar(1-Math.exp(-dt*5));d.controls.target.add(delta);d.camera.position.add(delta);}
+ show.update(dt);
  house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});town.update(time,s.minute,s.friendship,task,actor,s);const townEvent=town.consumeEvent();if(townEvent&&!s.living.memories.some(e=>e.day===s.day&&e.ref===townEvent.event))remember(s,'town',townEvent.text,townEvent.event);const heardFrom=town.consumeFolk();if(heardFrom)say(overhear(s,heardFrom));farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
 });
 d.setPoseFrame((dt,time)=>{if(dt<=0)return;
+ const face=faceFor(feeling(s),task,time);d.setExpression(face);   // the scenes below may still ask for another
+ daily?.express(face,dt);
  if(exitMotion){
   const exit=exitMotion;exit.elapsed+=dt;const a=T.MathUtils.smoothstep(exit.elapsed,0,.8);
   d.samplePose('Idle',.2);
@@ -185,5 +192,7 @@ addEventListener('pagehide',save);document.addEventListener('visibilitychange',(
 window.latteHome={snapshot:()=>JSON.parse(JSON.stringify({state:s,queue:actionQueue.map(x=>x.id),task:task?{id:task.id,phase:task.phase,manual:task.manual,remaining:task.remaining}:null,actor:{x:actor.position.x,y:actor.position.y,z:actor.position.z},mode:d.mode,paused:(d.worldTimeScale?.()??1)===0,audioReady:living?.audio.ready??false}))};
 const pauseNotice=document.createElement('div');pauseNotice.id='pause-notice';pauseNotice.hidden=true;pauseNotice.innerHTML='<span></span><button>เล่นต่อในมุมนี้</button>';$('stage').after(pauseNotice);
 const closePauseLabel=document.createElement('label');closePauseLabel.innerHTML='<input type="checkbox" id="pause-closeup"> พักเวลาเมื่อซูมใกล้';document.querySelector('.view-panel').append(closePauseLabel);$('pause-closeup').checked=s.home.autoPauseClose;$('pause-closeup').onchange=e=>{s.home.autoPauseClose=e.target.checked;save();};pauseNotice.querySelector('button').onclick=()=>{s.home.autoPauseClose=false;$('pause-closeup').checked=false;save();};
-d.worldTimeScale=()=>{const close=s.home.autoPauseClose&&d.camera.position.distanceTo(d.controls.target)<3.5,menu=!!document.querySelector('dialog[open]')||furniture?.open||!$('object-menu').hidden||$('decor-panel')?.open;pauseNotice.hidden=!close&&!menu&&s.timeScale!==0;pauseNotice.querySelector('span').textContent=menu?'พักเวลา · เปิดเมนูอยู่':close?'พักเวลา · ดูน้องใกล้ ๆ':'หยุดเวลา';pauseNotice.querySelector('button').hidden=!close||menu;const scale=document.hidden||close||menu?0:s.timeScale;living?.audio.setPaused(scale===0);return scale;};
+d.worldTimeScale=()=>{if(show.on){pauseNotice.hidden=true;const scale=document.hidden?0:1;living?.audio.setPaused(scale===0);return scale;}const close=s.home.autoPauseClose&&d.camera.position.distanceTo(d.controls.target)<3.5,menu=!!document.querySelector('dialog[open]')||furniture?.open||!$('object-menu').hidden||$('decor-panel')?.open;pauseNotice.hidden=!close&&!menu&&s.timeScale!==0;pauseNotice.querySelector('span').textContent=menu?'พักเวลา · เปิดเมนูอยู่':close?'พักเวลา · ดูน้องใกล้ ๆ':'หยุดเวลา';pauseNotice.querySelector('button').hidden=!close||menu;const scale=document.hidden||close||menu?0:s.timeScale;living?.audio.setPaused(scale===0);return scale;};
 s.sleeping=false;equip();pose('Idle');render();save();$('greeting').textContent='บ้าน สวน ครัวขนม และเมืองใบชาของเรา';say('ยินดีต้อนรับกลับบ้าน 🌿 แตะพื้นให้เราเดินได้เลย');
+// index.html?show=1 opens straight into the show, for a tablet that is only there to be looked at
+if(new URLSearchParams(location.search).has('show'))show.start(false);

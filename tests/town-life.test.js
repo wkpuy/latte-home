@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {initial,restore} from '../room-state.js';
 import {autonomy,remember,restoreLiving} from '../living-state.js';
-import {TOWNSFOLK,folkRoutine,folkOut,folkLine,overhear,CART,cartAt,SNACKS,snackFor,teahouseOpen,buySnack} from '../town-life-state.js';
+import {TOWNSFOLK,folkRoutine,folkOut,folkLine,overhear,CART,cartAt,SNACKS,snackFor,teahouseOpen,haveSnack} from '../town-life-state.js';
 import {TOWN_PLACES} from '../town-data.js';
 import {walkable,findPath} from '../house-layout.js';
 test('townsfolk have somewhere of their own to be all day, and it is reachable on foot',()=>{
@@ -41,17 +41,15 @@ test('the cart keeps its own lane and its own timetable',()=>{
  let onscreen=0;for(let m=0;m<60;m+=.1)if(cartAt(m))onscreen++;
  assert.ok(onscreen/600>.2&&onscreen/600<.4,'เห็นเกวียนเป็นระยะ ไม่ใช่ทั้งวันและไม่ใช่ไม่เคยเห็น');
  assert.ok(!walkable({x:0,z:13.35}),'เลนเกวียนไม่ทับน้ำพุกลางลาน');});
-test('the tea house pours by the season and still takes her coins',()=>{
+test('the tea house pours by the season and only while it is open',()=>{
  assert.equal(new Set(SNACKS.map(x=>x.id)).size,4);
  assert.equal(new Set([1,8,15,22].map(d=>snackFor(d).id)).size,4,'ครบสี่ฤดู สี่เมนู');
  const s=initial();s.minute=12*60;assert.ok(teahouseOpen(s));
- const snack=snackFor(s.day),coins=s.coins,food=s.food;
- const got=buySnack(s);assert.equal(got.id,snack.id);
- assert.equal(s.coins,coins-snack.price);assert.equal(s.food,food+snack.food);
+ const snack=snackFor(s.day),food=s.food;
+ const got=haveSnack(s);assert.equal(got.id,snack.id);
+ assert.equal(s.food,food+snack.food);
  assert.ok(s.living.memories.some(e=>e.ref===snack.id));
- s.minute=22*60;assert.equal(teahouseOpen(s),false);assert.equal(buySnack(s),null,'ร้านปิดแล้วซื้อไม่ได้');
- s.minute=12*60;s.coins=0;assert.equal(buySnack(s),null,'เหรียญไม่พอก็ซื้อไม่ได้');
- assert.equal(s.coins,0,'และไม่ตัดเหรียญติดลบ');});
+ s.minute=22*60;assert.equal(teahouseOpen(s),false);assert.equal(haveSnack(s),null,'ร้านปิดแล้วกินไม่ได้');});
 test('she walks into town for no errand at all, but not twice in a row and not in the rain',()=>{const s=initial();
  s.minute=12*60;s.social=70;
  const walk=autonomy(s);assert.equal(walk.kind,'stroll');assert.match(walk.reason,/เดินเล่น/);

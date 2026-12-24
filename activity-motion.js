@@ -1,5 +1,5 @@
-import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look24';
-import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look24';
+import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look27';
+import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look27';
 import * as T from 'three';
 
 // Furniture interactions own a sampled pose, props and contact points. The

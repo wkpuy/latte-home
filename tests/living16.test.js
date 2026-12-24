@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {initial,restore,advance} from '../room-state.js';
-import {autonomy,remember,memoryLine,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,fishingConditions,seasonFor,sellSpecial,specialMenu,restoreLiving} from '../living-state.js';
+import {autonomy,remember,memoryLine,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,fishingConditions,seasonFor,restoreLiving} from '../living-state.js';
 import {catchFish,cookMeal,eatMeal} from '../daily-life-state.js';
 import {findPath,START} from '../house-layout.js';
 
@@ -10,6 +10,5 @@ test('memories record real meals and catches, survive reload, and include yester
 test('shared friendships have daily gain limits but still restore social needs',()=>{const s=initial();assert(shareFriend(s,'milo'));assert.equal(s.friendship.milo,8);assert(shareFriend(s,'milo'));assert.equal(s.friendship.milo,8);s.day++;shareFriend(s,'milo');assert.equal(s.friendship.milo,16);assert(!shareFriend(s,'bad'));});
 test('fish trades and aquarium moves conserve inventory and reject empty actions',()=>{const s=initial();assert.equal(exchangeFish(s,'milo'),null);s.daily.fish.tilapia=2;const flour=s.ingredients.flour;assert(exchangeFish(s,'milo'));assert.equal(s.daily.fish.tilapia,1);assert.equal(s.ingredients.flour,flour+2);assert(keepFish(s,'tilapia'));assert.equal(s.daily.fish.tilapia,0);assert(!keepFish(s,'tilapia'));assert(releaseAquarium(s,'tilapia'));assert.equal(s.daily.fish.tilapia,1);assert(!releaseAquarium(s,'tilapia'));});
 test('rod unlocks and weather/time/season change fishing conditions',()=>{const s=initial();s.living.rod='master';assert.equal(rodFor(s).id,'bamboo');s.daily.fishingXP=75;assert.equal(rodFor(s).id,'master');const morning=fishingConditions(s);s.minute=1200;s.day=5;const rain=fishingConditions(s);assert(rain.weights[2]>morning.weights[2]);assert(rain.bonus>morning.bonus);assert.notEqual(seasonFor(1),seasonFor(8));});
-test('special meal sales consume only one completed meal and cannot duplicate payout',()=>{const s=initial();assert.equal(sellSpecial(s),0);s.daily.dishes[specialMenu(s)]=1;const coins=s.coins;assert(sellSpecial(s)>0);assert(s.coins>coins);assert.equal(sellSpecial(s),0);});
 test('living save migration bounds inventories, audio settings and memory size',()=>{const v=restoreLiving({aquarium:{tilapia:99},audio:{enabled:true,music:8,effects:-4},caught:{carp:-20},tidiness:1000});assert.equal(v.aquarium.tilapia,1);assert.equal(v.caught.carp,0);assert.equal(v.audio.music,1);assert.equal(v.audio.effects,0);assert.equal(v.tidiness,100);});
 test('home visit and hobby approaches remain connected',()=>{for(const p of [{x:-.9,z:1.3},{x:-2.1,z:-3.25},{x:-2.4,z:1.9},{x:-1.3,z:4.5}])assert(findPath(START,p),JSON.stringify(p));});

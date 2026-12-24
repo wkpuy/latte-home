@@ -1,5 +1,5 @@
-import {prefer} from './home-life-state.js?v=look24';
-import {remember,fishingConditions} from './living-state.js?v=look24';
+import {prefer} from './home-life-state.js?v=look27';
+import {remember,fishingConditions} from './living-state.js?v=look27';
 export const FISH=[{id:'tilapia',name:'ปลานิล',color:'#829c9c',weight:55},{id:'carp',name:'ปลาตะเพียน',color:'#d2b978',weight:30},{id:'catfish',name:'ปลาดุก',color:'#7b8582',weight:12},{id:'perch',name:'ปลากะพง',color:'#b6ccd1',weight:3}];
 export const MEALS=[
  {id:'porridge',name:'โจ๊กไข่นุ่ม',slot:0,color:'#ecddbc',food:32},
@@ -11,14 +11,16 @@ export const MEALS=[
  ...FISH.map((f,i)=>({id:'fish-'+f.id,name:['ปลานิลนึ่งขิง','ปลาตะเพียนทอด','ข้าวปลาดุกย่าง','ซุปปลากะพง'][i],fish:f.id,color:f.color,food:44+i*3}))
 ];
 export const EMOTIONS={
- love:{name:'รัก',icon:'💕',face:'Shy',mode:'Wave_Test',reason:'ได้รับความใส่ใจและอยากอยู่ใกล้'},
- greed:{name:'อยากได้อีก',icon:'🤩',face:'Wide',mode:'Idle',reason:'มีของที่อยากได้ กำลังคิดถึงมันอยู่'},
- angry:{name:'โกรธ',icon:'😠',face:'Sad',mode:'Idle',reason:'มีเรื่องขัดใจ อยากมีเวลาสงบใจ'},
- fascinated:{name:'หลงใหล',icon:'✨',face:'Happy',mode:'Idle',reason:'เจอสิ่งที่ชอบจนละสายตาไม่ได้'},
- regret:{name:'เสียใจ',icon:'💔',face:'Sad',mode:'Idle',reason:'ผิดหวังกับสิ่งที่ตั้งใจไว้'},
- crying:{name:'ร้องไห้',icon:'💧',face:'Sad',mode:'Idle',reason:'เศร้าจนน้ำตาไหล อยากได้การปลอบใจ'},
- furious:{name:'โมโห',icon:'💢',face:'Sad',mode:'Idle',reason:'หงุดหงิดมาก ขอพักหายใจสักหน่อย'},
+ love:{name:'รัก',icon:'💕',face:'Love',mode:'Wave_Test',reason:'ได้รับความใส่ใจและอยากอยู่ใกล้'},
+ greed:{name:'อยากได้อีก',icon:'🤩',face:'Greed',mode:'Idle',reason:'มีของที่อยากได้ กำลังคิดถึงมันอยู่'},
+ angry:{name:'โกรธ',icon:'😠',face:'Angry',mode:'Idle',reason:'มีเรื่องขัดใจ อยากมีเวลาสงบใจ'},
+ fascinated:{name:'หลงใหล',icon:'✨',face:'Fascinated',mode:'Idle',reason:'เจอสิ่งที่ชอบจนละสายตาไม่ได้'},
+ regret:{name:'เสียใจ',icon:'💔',face:'Regret',mode:'Idle',reason:'ผิดหวังกับสิ่งที่ตั้งใจไว้'},
+ crying:{name:'ร้องไห้',icon:'💧',face:'Cry',mode:'Idle',reason:'เศร้าจนน้ำตาไหล อยากได้การปลอบใจ'},
+ furious:{name:'โมโห',icon:'💢',face:'Furious',mode:'Idle',reason:'หงุดหงิดมาก ขอพักหายใจสักหน่อย'},
  sad:{name:'เศร้า',icon:'😔',face:'Sad',mode:'Idle',reason:'เหงาและคิดถึงช่วงเวลาดี ๆ'},
+ sulk:{name:'งอน',icon:'😤',face:'Sulk',mode:'Idle',reason:'งอนอยู่ ลูบหัวง้อหน่อยสิ'},
+ laugh:{name:'หัวเราะ',icon:'😆',face:'Laugh',mode:'Idle',reason:'เจอเรื่องขำจนหัวเราะไม่หยุด'},
  happy:{name:'ดีใจ',icon:'😊',face:'Happy',mode:'Dance',reason:'ได้ทำสิ่งที่ชอบ รู้สึกสดใส'}
 };
 const count=n=>Number.isFinite(n)?Math.max(0,Math.min(100000,Math.floor(n))):0;
@@ -34,7 +36,7 @@ export function feeling(s){
  // A pleasant moment can linger, but it must not hide hunger, exhaustion or loneliness.
  if(critical)return {id:critical,...EMOTIONS[critical],reason:critical==='crying'?'เหงาและใจไม่ค่อยไหว อยากได้การปลอบใจ':critical==='furious'?'เหนื่อยมากจนเริ่มไม่ไหว ขอพักก่อน':'หิวมากจนเริ่มหงุดหงิด'};
  const e=s.daily.emotion;if(e&&e.until>s.day*1440+s.minute)return {...EMOTIONS[e.id],...e};
- const id=s.food<30?'angry':'happy';return {id,...EMOTIONS[id],reason:id==='happy'?'สบายใจ พร้อมใช้ชีวิตวันนี้':'หิวจนเริ่มหงุดหงิด'};
+ const id=s.food<30?'angry':s.social<35?'sulk':'happy';return {id,...EMOTIONS[id],reason:id==='sulk'?'ไม่มีใครเล่นด้วยเลย งอนแล้วนะ':id==='happy'?'สบายใจ พร้อมใช้ชีวิตวันนี้':'หิวจนเริ่มหงุดหงิด'};
 }
 export function canCook(s,id){const m=MEALS.find(m=>m.id===id);return !!m&&(m.fish||!s.home||s.home.provisions>0)&&(!m.fish||s.daily.fish[m.fish]>0)&&s.daily.dishes[id]<100000;}
 export function cookMeal(s,id){if(!canCook(s,id))return false;const m=MEALS.find(m=>m.id===id);if(m.fish)s.daily.fish[m.fish]--;else if(s.home)s.home.provisions--;s.daily.dishes[id]++;s.daily.cookingXP=Math.min(100000,s.daily.cookingXP+3);if(s.living&&!s.living.recipes.includes(id))s.living.recipes.push(id);remember(s,'cook',`ทำ${m.name}สำเร็จ`,id);feel(s,'happy',`ทำ${m.name}สำเร็จ ฝีมือดีขึ้นอีกนิด`);return true;}

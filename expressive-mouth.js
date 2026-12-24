@@ -44,7 +44,7 @@ export function createExpressiveMouth(scene, head, at) {
   return {
     root,
     update(kind,t) {
-      root.visible=['Talk','Laugh','Wide','Eat','Sing','Shy'].includes(kind);
+      root.visible=['Talk','Laugh','Wide','Eat','Sing','Shy','Greed'].includes(kind);
       if(!root.visible)return false;
       let x=1,y=1;
       surprise.visible=kind==='Wide';shy.visible=kind==='Shy';
@@ -54,7 +54,8 @@ export function createExpressiveMouth(scene, head, at) {
         x=.70+.22*syllable;y=.18+.78*syllable;
       }
       if(kind==='Eat'){x=.65;y=.2+.5*(.5+.5*Math.sin(t*8));}
-      if(kind==='Laugh'){x=1.08;y=.9+.1*Math.sin(t*9);}
+      if(kind==='Greed'){x=.72;y=.62+.06*Math.sin(t*5);}
+      if(kind==='Laugh'){x=1.5;y=1.22+.12*Math.sin(t*9);}
       root.scale.set(x,y,1);return true;
     }
   };

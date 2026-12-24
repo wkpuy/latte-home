@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {TOWN_PLACES,NEIGHBORS} from './town-data.js?v=look24';
-import {findPath,walkable} from './house-layout.js?v=look24';
-import {npcRoutine} from './npc-state.js?v=look24';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look24';
+import {TOWN_PLACES,NEIGHBORS} from './town-data.js?v=look27';
+import {findPath,walkable} from './house-layout.js?v=look27';
+import {npcRoutine} from './npc-state.js?v=look27';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look27';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  const mats=new Map(),mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.9}));return mats.get(c);};
@@ -14,13 +14,11 @@ export function createTown(house){
  for(let z=7.7;z<18;z+=.6)for(const x of [-.85,0,.85])box(.78,.012,.51,'#ebe0c9',x,.008,z);
  // Open gate: the original garden fence is split around this path.
  for(const x of [-.95,.95]){box(.17,1.35,.17,'#d4bd98',x,.62,7.2);ball(.25,.25,.25,'#faf0d8',x,1.35,7.2);}label('เมืองใบชา',0,1.75,7.3,2.3);
- for(const place of TOWN_PLACES){const g=new T.Group();g.position.set(place.x,0,place.z);if(place.id==='bakery')g.rotation.y=Math.PI;world.add(g);g.name=`shop-${place.id}`;g.userData.town=place.id;targets.push(g);
+ for(const place of TOWN_PLACES){const g=new T.Group();g.position.set(place.x,0,place.z);world.add(g);g.name=`shop-${place.id}`;g.userData.town=place.id;targets.push(g);
   box(place.w+.1,.2,place.d+.1,'#c1a385',0,.05,0,g);
-  if(place.id!=='bakery'){
    box(place.w,1.78,place.d,'#f0e5cc',0,1.05,0,g);box(place.w+.28,.2,place.d+.25,place.color,0,2.04,0,g);box(place.w+.45,.18,place.d+.45,place.color,0,2.2,0,g);
    box(.8,1.45,.06,'#b29a7f',.95,.85,place.d/2+.04,g);box(.61,1.12,.07,'#b5d1c8',.95,1,place.d/2+.08,g);ball(.06,.06,.06,'#f7edd4',1.2,.86,place.d/2+.14,g);
    box(1.8,1.02,.08,'#ad9476',-.85,1.02,place.d/2+.05,g);box(1.62,.85,.09,'#b9d4c8',-.85,1.02,place.d/2+.1,g);box(.05,.89,.1,'#fff2d9',-.85,1.02,place.d/2+.17,g);
-  }
   // Striped shop awnings and a serving counter.
   for(let i=0;i<9;i++){const aw=box(place.w/9,.08,1.05,i%2?'#fff1dc':place.color,-place.w/2+(i+.5)*place.w/9,1.76,place.d/2-.22,g);aw.rotation.x=.13;box(place.w/9,.22,.08,i%2?'#fff1dc':place.color,aw.position.x,1.6,place.d/2+.3,g);}
   for(const x of [-place.w/2+.15,place.w/2-.15])box(.085,1.7,.085,'#ac9070',x,.85,place.d/2+.15,g);
@@ -32,7 +30,9 @@ export function createTown(house){
  const base=new T.Mesh(new T.CylinderGeometry(.8,.9,.25,40),mat('#c8b69b'));base.position.set(0,.08,13.35);world.add(base);const water=new T.Mesh(new T.CylinderGeometry(.68,.68,.035,40),new T.MeshStandardMaterial({color:'#9bc9cd',roughness:.3}));water.position.set(0,.23,13.35);world.add(water);ball(.26,.56,.26,'#d9c7aa',0,.45,13.35);const spray=new T.Group();world.add(spray);for(let i=0;i<8;i++)ball(.04,.16,.04,'#d6eff0',0,0,0,spray);
  for(const [x,z] of [[-7.5,8.1],[7.4,8],[7.7,14.8],[1.9,13],[-7.5,17.4]]){box(.2,1.4,.2,'#b19573',x,.58,z);ball(1.3,1.8,1.3,'#8fa780',x,1.55,z);ball(.9,1,.9,'#afc095',x+.3,1.9,z);}
  for(let i=0;i<7;i++){ball(.18,.19,.18,i%2?'#dda6a0':'#f3d59d',1.7+i*.55,.16,17.5);}
- const board=new T.Group();world.add(board);board.position.set(0,0,17.6);board.userData.town='orders';targets.push(board);box(1.8,1.2,.15,'#a68b6b',0,1,0,board);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,board);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,board);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,board);label('ออเดอร์วันนี้',0,1.9,17.6,2.6);
+ // A picnic lawn: somewhere to stop on a walk.
+ const picnic=new T.Group();picnic.name='PicnicLawn';picnic.position.set(-4.5,0,15.9);world.add(picnic);for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(.36,.02,.36,(i+j)%2?'#f6ead3':'#dba9a0',-.9+i*.36,-.02,-.54+j*.36,picnic);box(.46,.24,.32,'#b98f62',.62,.1,.3,picnic);box(.5,.05,.36,'#d3ae7e',.62,.24,.3,picnic);for(let i=0;i<8;i++)ball(.17,.18,.17,['#dda6a0','#f3d59d','#f7eee0'][i%3],-1.9+i*.54,.08,1.15,picnic);
+ const board=new T.Group();world.add(board);board.position.set(0,0,17.6);board.userData.town='wishes';targets.push(board);box(1.8,1.2,.15,'#a68b6b',0,1,0,board);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,board);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,board);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,board);label('วันนี้อยากกิน…',0,1.9,17.6,2.6);
  for(const n of NEIGHBORS){const g=new T.Group();g.position.set(n.x,0,n.z);g.userData.town=n.id;g.name=`neighbor-${n.id}`;world.add(g);targets.push(g);ball(.65,.78,.45,n.color,0,.48,0,g);const head=ball(.8,.68,.56,n.color,0,1.05,0,g);for(const side of [-1,1]){ball(n.id==='poppy'?.18:.23,n.id==='poppy'?.58:.25,.18,n.color,side*.27,n.id==='poppy'?1.58:1.4,0,g);ball(.07,.1,.05,'#5d4536',side*.17,1.12,.275,g);ball(.2,.16,.27,n.color,side*.19,.09,.1,g);}ball(.065,.055,.05,'#8f6351',0,1,.3,g);box(.59,.25,.46,n.id==='milo'?'#96aa8f':'#d7a6a0',0,.53,0,g);const arm=ball(.18,.42,.19,n.color,-.4,.64,0,g);const otherArm=ball(.18,.42,.19,n.color,.4,.64,0,g);const mouth=ball(.12,.035,.035,'#70483d',0,.94,.305,g);const tag=label(n.name,0,1.96,0,1.5);tag.userData.overviewLabel=true;g.add(tag);neighbors.push({g,arm,otherArm,head,mouth,phase:neighbors.length*2,n,path:[],destination:null});}
  for(const v of neighbors){const book=new T.Group();book.name='SharedBook';v.g.add(book);box(.42,.045,.27,'#9cae9b',0,.68,.33,book);box(.38,.04,.23,'#fff0d2',0,.71,.33,book);book.visible=false;v.sharedBook=book;const pad=new T.Group();pad.name='SharedDrawingPad';v.g.add(pad);box(.38,.035,.28,'#e9d8bd',0,.67,.33,pad);box(.025,.24,.025,'#ba9571',.15,.80,.33,pad);pad.visible=false;v.sharedPad=pad;}
  const pet=new T.Group();pet.name='TownCat';pet.position.set(2.4,0,15.5);world.add(pet);ball(.4,.27,.6,'#bdac97',0,.20,0,pet);ball(.32,.3,.30,'#d2bea5',0,.37,.23,pet);for(const x of [-.10,.10]){const ear=box(.11,.14,.1,'#bdac97',x,.56,.23,pet);ear.rotation.z=x<0?.3:-.3;ball(.025,.045,.02,'#5d4937',x,.4,.38,pet);}const tail=box(.045,.05,.42,'#bdac97',0,.29,-.38,pet);const hearts=neighbors.map(v=>{const o=ball(.12,.12,.05,'#dba4a6',0,1.6,.1,v.g);o.visible=false;return o;});

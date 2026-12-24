@@ -1,13 +1,13 @@
-import {HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer,takeStored} from './home-life-state.js?v=look24';
-import {MEALS,feel} from './daily-life-state.js?v=look24';
-import {FIXTURES,roomAt} from './house-layout.js?v=look24';
-import {remember,HOBBIES} from './living-state.js?v=look24';
-import {createHomeLifeScene} from './home-life-scene.js?v=look24';
+import {HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer,takeStored} from './home-life-state.js?v=look27';
+import {MEALS,feel} from './daily-life-state.js?v=look27';
+import {FIXTURES,roomAt} from './house-layout.js?v=look27';
+import {remember,HOBBIES} from './living-state.js?v=look27';
+import {createHomeLifeScene} from './home-life-scene.js?v=look27';
 export function setupHomeLife(s,d,house,actor,{start,say,save,getTask,dine}){
  const scene=createHomeLifeScene(d,house,actor),$=id=>document.getElementById(id);
  const panel=document.createElement('details');panel.id='home-life-panel';panel.className='panel';panel.innerHTML='<summary>🧺 ชีวิตในบ้าน</summary><p id="home-condition" class="panel-note"></p><div id="home-life-actions" class="leisure-actions"></div><p id="home-letter" class="panel-note"></p><p id="latte-preferences" class="panel-note"></p>';document.querySelector('.wellbeing').after(panel);
  for(const a of HOME_ACTIONS){const b=document.createElement('button');b.dataset.homeAction=a.id;b.textContent=a.icon+' '+a.name;b.onclick=()=>act(a.id);$('home-life-actions').append(b);}
- const pantry=document.createElement('details');pantry.className='panel';pantry.id='pantry-panel';pantry.innerHTML='<summary>🧊 ในตู้เย็น</summary><p id="pantry-status" class="panel-note"></p><div id="stored-meals" class="leisure-actions"></div><button id="pantry-store">เก็บอาหารที่ทำไว้</button><button id="pantry-restock">ไปซื้อวัตถุดิบ 6 มื้อ · 5 เหรียญ</button>';panel.after(pantry);
+ const pantry=document.createElement('details');pantry.className='panel';pantry.id='pantry-panel';pantry.innerHTML='<summary>🧊 ในตู้เย็น</summary><p id="pantry-status" class="panel-note"></p><div id="stored-meals" class="leisure-actions"></div><button id="pantry-store">เก็บอาหารที่ทำไว้</button><button id="pantry-restock">🛒 ไปหยิบของเข้าครัว</button>';panel.after(pantry);
  $('pantry-store').onclick=()=>act('store');$('pantry-restock').onclick=()=>act('restock');
  for(const m of MEALS){const b=document.createElement('button');b.dataset.storedMeal=m.id;b.onclick=()=>{const f=FIXTURES.find(f=>f.id==='fridge');start({...f,action:'หยิบ'+m.name,meal:m.id,mode:'Idle',duration:5,effects:null,validate:()=>s.home.stored[m.id]>0,complete:()=>takeStored(s,m.id),next:()=>dine(m.id)});};$('stored-meals').append(b);}
  const decor=document.createElement('details');decor.className='panel';decor.id='decor-panel';decor.innerHTML='<summary>🎨 แต่งบ้านของเรา</summary><p class="panel-note">สีเปลี่ยนทันทีและบันทึกให้ · เปลี่ยนได้ฟรี</p><label>ธีม <select id="home-theme"></select></label><label>รูปภาพ <select id="home-art-style"><option value="flower">ดอกไม้</option><option value="sun">ดวงอาทิตย์</option><option value="mountains">ภูเขา</option></select></label><div id="decor-colors"></div>';pantry.after(decor);

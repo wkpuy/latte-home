@@ -1,7 +1,7 @@
-import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look24';
-import {FISHING_POND,pondEdge} from './pond-layout.js?v=look24';
+import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look27';
+import {FISHING_POND,pondEdge} from './pond-layout.js?v=look27';
 import * as T from 'three';
-import {feeling,MEALS} from './daily-life-state.js?v=look24';
+import {feeling,MEALS} from './daily-life-state.js?v=look27';
 export const DINING={x:1.25,z:.85},SEAT={y:.45,z:.77,plate:-.20},POND=FISHING_POND.anchor;
 export function createDailyScene(d,house,actor){
  const world=house.world,targets=[];const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});
@@ -37,10 +37,11 @@ export function createDailyScene(d,house,actor){
  // Add in the model's neutral coordinates, then attach to the head bone.
  function headObject(o){d.root.updateWorldMatrix(true,true);o.position.copy(d.root.localToWorld(o.position.clone()));d.scene.add(o);d.bones.Head.attach(o);return o;}
  const onFace=(i,down,old)=>d.look?.byEye(i,down)??old;
- const tears=[-.134,.2].map((x,i)=>headObject(ball(.014,.027,.014,new T.MeshBasicMaterial({color:'#8ed7ed'}),d.scene,...onFace(i,44,[x,1,.337]))));
- const brows=[-.134,.2].map((x,i)=>{const o=box(.12,.022,.016,mat('#77513b'),d.scene,...onFace(i,-48,[x,1.14,.327]));o.rotation.z=i?-.32:.32;return headObject(o);});
- const hearts=[];for(const x of [-.30,.35]){const shape=new T.Shape();shape.moveTo(0,-.04);shape.bezierCurveTo(-.09,.01,-.03,.08,0,.035);shape.bezierCurveTo(.03,.08,.09,.01,0,-.04);const o=mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:'#e98eaf',side:T.DoubleSide}),d.scene,x,1.25,.35);headObject(o);hearts.push(o);}
- for(const o of [...tears,...brows,...hearts])o.visible=false;if(d.look)d.look.otherBrows=brows;const tearRest=tears.map(o=>o.position.clone());
+ const tears=[-.134,.2].map((x,i)=>headObject(ball(.019,.034,.016,new T.MeshBasicMaterial({color:'#7fd0ee'}),d.scene,...onFace(i,44,[x,1,.337]))));
+ const brows=[-.134,.2].map((x,i)=>{const o=box(.12,.022,.016,mat('#77513b'),d.scene,...onFace(i,-48,[x,1.14,.327]));o.rotation.z=i?.32:-.32;return headObject(o);});
+ const hearts=[];for(const x of [-.50,.52,-.40]){const shape=new T.Shape();shape.moveTo(0,-.04);shape.bezierCurveTo(-.09,.01,-.03,.08,0,.035);shape.bezierCurveTo(.03,.08,.09,.01,0,-.04);const o=mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:'#e98eaf',side:T.DoubleSide}),d.scene,x,1.12,.35);headObject(o);hearts.push(o);}
+ const sparks=[];for(const [x,y]of [[-.52,1.08],[.54,1.16],[-.40,1.42],[.43,.92]]){const shape=new T.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.013:.05;shape[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r);}const o=mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:'#f6c945',side:T.DoubleSide}),d.scene,x,y,.33);headObject(o);sparks.push(o);}
+ for(const o of [...tears,...brows,...hearts,...sparks])o.visible=false;const tearRest=tears.map(o=>o.position.clone()),heartRest=hearts.map(o=>o.position.clone()),sparkRest=sparks.map(o=>o.position.clone());
  const carried=new T.Group();carried.name='CarriedMeal';world.add(carried);carried.visible=false;
  mesh(new T.CylinderGeometry(.23,.2,.035,24),cream,carried);
  const carriedFood=ball(.16,.05,.13,mat('#e4b674'),carried,0,.045,0);
@@ -66,9 +67,13 @@ export function createDailyScene(d,house,actor){
  const exit=propExit([carried,caught,rod,spoon],actor);
  function reset(){exit.reset();leaveFrom=null;tote.visible=false;active=null;carried.visible=false;caught.visible=false;rod.visible=line.visible=spoon.visible=plate.visible=food.visible=garnish.visible=float.visible=false;ripples.forEach(o=>o.visible=false);d.setCookie(false);}
  const reach=(side,target)=>reachHand(d,actor,side,target);
- function update(s,task,dt){lastTask=task;if(active&&active!==task)reset();elapsed+=dt;const mood=feeling(s),express=mood;
- tears.forEach((o,i)=>{o.visible=express?.id==='crying';o.position.copy(tearRest[i]);o.position.y-=((elapsed*1.4+i*.5)%1)*.13;});brows.forEach(o=>o.visible=['angry','furious'].includes(express?.id));hearts.forEach((o,i)=>{o.visible=['love','fascinated','greed'].includes(express?.id);o.scale.setScalar(.85+Math.sin(elapsed*2+i)*.15);});
- if(express)d.setExpression(express.face);
+ // What floats round her head goes with the face she is making, not with the feeling behind it.
+ let felt=0,away=0;function express(kind,dt){felt+=dt;away=T.MathUtils.damp(away,kind==='Sulk'?.55:kind==='Peek'?.2:0,7,dt);const pop=(o,rest,a,rise)=>{o.position.copy(rest);o.position.y+=a*rise;o.scale.setScalar(Math.max(.01,Math.sin(a*Math.PI)));};
+  tears.forEach((o,i)=>{o.visible=kind==='Cry';o.position.copy(tearRest[i]);o.position.y-=((felt*1.1+i*.5)%1)*.15;});
+  brows.forEach(o=>o.visible=!d.look&&['Angry','Furious'].includes(kind));
+  hearts.forEach((o,i)=>{o.visible=kind==='Love';pop(o,heartRest[i],(felt*.45+i/3)%1,.34);});
+  sparks.forEach((o,i)=>{o.visible=['Fascinated','Greed'].includes(kind);pop(o,sparkRest[i],(felt*.8+i*.27)%1,.03);});}
+ function update(s,task,dt){lastTask=task;if(active&&active!==task)reset();elapsed+=dt;const mood=feeling(s);
  fishes.forEach((o,i)=>{const a=elapsed*.18+i*1.6;o.position.set(Math.cos(a)*(1+i*.35),-.025,Math.sin(a)*(.5+i*.19));o.rotation.y=-a-Math.PI/2;});
  carried.visible=!!task?.carry&&(task.phase==='walking'||task.id==='sink'&&task.phase==='doing');
  if(carried.visible){const washing=task.id==='sink'&&task.phase==='doing',height=washing?.80:.67;carriedFood.visible=task.carry==='meal';carried.position.copy(before(d,actor,0,height,.30));carried.quaternion.copy(actor.quaternion);reach('R',before(d,actor,washing?Math.sin(elapsed*8)*.07:-.18,height+.02,.30));reach('L',before(d,actor,.18,height,.30));if(washing){const a=T.MathUtils.smoothstep(task.duration-task.remaining,task.duration-1.3,task.duration-.3);carried.position.lerp(cleanPlate.getWorldPosition(new T.Vector3()),a);for(const side of ['L','R'])reach(side,carried.position.clone().add(new T.Vector3(side==='L'?.16:-.16,0,0).applyQuaternion(actor.quaternion)));cleanPlate.visible=a===1;carried.visible=a<1;}}
@@ -83,12 +88,12 @@ export function createDailyScene(d,house,actor){
    for(const side of isFridge?['L']:['L','R'])reach(side,carried.position.clone().add(new T.Vector3(side==='L'?.16:-.16,0,0).applyQuaternion(actor.quaternion)));
   }
  }
- if(!task&&express){d.samplePose('Idle',.2);if(elapsed>nextGesture){gestureStart=elapsed;nextGesture=elapsed+6+Math.random()*9;}const a=elapsed-gestureStart,h=d.bones.Head;if(['sad','regret','crying'].includes(mood.id)){h.rotation.x+=.18;for(const side of ['L','R'])d.bones['Arm_'+side].rotation.z+=(side==='L'?1:-1)*.1;}if(['angry','furious'].includes(mood.id)){h.rotation.y+=Math.sin(elapsed*6)*.035;for(const side of ['L','R'])d.bones['Ear_'+side].rotation.z+=(side==='L'?1:-1)*.14;}if(mood.id==='love')h.rotation.z+=.12;if(mood.id==='happy'&&a<.7&&s.daily.emotion)d.root.position.y=Math.sin(a/.7*Math.PI)*.07;if(s.food<35)h.rotation.y+=.25;}
+ if(!task){d.samplePose('Idle',.2);if(elapsed>nextGesture){gestureStart=elapsed;nextGesture=elapsed+6+Math.random()*9;}const a=elapsed-gestureStart,h=d.bones.Head;if(['sad','regret','crying'].includes(mood.id)){h.rotation.x+=.18;for(const side of ['L','R'])d.bones['Arm_'+side].rotation.z+=(side==='L'?1:-1)*.1;}if(['angry','furious'].includes(mood.id)){h.rotation.y+=Math.sin(elapsed*6)*.035;if(!d.look)for(const side of ['L','R'])d.bones['Ear_'+side].rotation.z+=(side==='L'?1:-1)*.14;}if(mood.id==='love')h.rotation.z+=.12;if(mood.id==='sulk'){h.rotation.y+=away;h.rotation.x-=.05;}if(mood.id==='happy'&&a<.7&&s.daily.emotion)d.root.position.y=Math.sin(a/.7*Math.PI)*.07;if(s.food<35)h.rotation.y+=.25;}
  if(!task||task.phase!=='doing'||!['dining','fishing','catch-celebrate','emotion'].includes(task.id)){if(active)reset();plate.visible=(s.daily.dirtyDishes??0)>0&&!(task?.carry==='plate');food.visible=false;garnish.visible=false;return;}
  if(active!==task){reset();active=task;}const t=task.duration-task.remaining;
- if(task.id==='emotion'){const h=d.bones.Head;if(['sad','regret','crying'].includes(mood.id))h.rotation.x+=.18+Math.sin(t*3)*.025;if(['angry','furious'].includes(mood.id)){h.rotation.y+=Math.sin(t*(mood.id==='furious'?13:4))*.07;for(const side of ['L','R'])d.bones['Arm_'+side].rotation.z+=(side==='L'?1:-1)*.22;}if(mood.id==='fascinated'||mood.id==='greed')h.rotation.z+=Math.sin(t)*.12;return;}
+ if(task.id==='emotion'){const h=d.bones.Head;if(['sad','regret','crying'].includes(mood.id))h.rotation.x+=.18+Math.sin(t*3)*.025;if(['angry','furious'].includes(mood.id)){h.rotation.y+=Math.sin(t*(mood.id==='furious'?13:4))*.07;for(const side of ['L','R'])d.bones['Arm_'+side].rotation.z+=(side==='L'?1:-1)*.22;}if(mood.id==='fascinated'||mood.id==='greed')h.rotation.z+=Math.sin(t)*.12;if(mood.id==='sulk'){h.rotation.y+=away;h.rotation.x-=.05;}if(mood.id==='laugh'){h.rotation.x+=-.07+Math.sin(t*9)*.035;h.rotation.z+=Math.sin(t*2.2)*.07;}return;}
  if(task.id==='dining'){
- const seating=T.MathUtils.smoothstep(t,1,1.8)*(1-T.MathUtils.smoothstep(t,task.duration-1.6,task.duration-.8));for(const [b,v]of sitBones){const rest=standBones.get(b);b.position.lerpVectors(rest.p,v.p,seating);b.quaternion.slerpQuaternions(rest.q,v.q,seating);}d.model.traverse(o=>{if(o.name.startsWith('Eye')&&o.morphTargetDictionary?.Blink!==undefined)o.morphTargetInfluences[o.morphTargetDictionary.Blink]=Math.sin(t*1.3)>.994?1:0;});actor.position.set(DINING.x,(d.look?SEAT.y:.32)*seating,DINING.z+(d.look?SEAT.z-DINING.z:.17)*T.MathUtils.smoothstep(t,0,.5)*(1-T.MathUtils.smoothstep(t,task.duration-.5,task.duration)));actor.rotation.set(0,0,0);d.model.updateWorldMatrix(true,true);if(!d.look)for(const side of ['L','R']){const p=d.bones['Foot_'+side].getWorldPosition(new T.Vector3()),target=dining.localToWorld(new T.Vector3(side==='L'?.143:-.143,.42,-.50));plantFoot(d,actor,side,p.lerp(target,seating),footOrientation[side]);}const placing=t<1,picking=t>task.duration-1;plate.visible=food.visible=!placing&&!picking;spoon.visible=!placing&&!picking;const dish=MEALS.find(m=>m.id===task.meal);garnish.visible=plate.visible;fishTail.visible=!!dish?.fish;food.material.color.set(dish?.fish?'#d9b37a':dish?.color??'#e4b674');food.scale.set(.17*Math.max(.3,task.remaining/task.duration),.055,.15);if(placing||picking){
+ const seating=T.MathUtils.smoothstep(t,1,1.8)*(1-T.MathUtils.smoothstep(t,task.duration-1.6,task.duration-.8));for(const [b,v]of sitBones){const rest=standBones.get(b);b.position.lerpVectors(rest.p,v.p,seating);b.quaternion.slerpQuaternions(rest.q,v.q,seating);}actor.position.set(DINING.x,(d.look?SEAT.y:.32)*seating,DINING.z+(d.look?SEAT.z-DINING.z:.17)*T.MathUtils.smoothstep(t,0,.5)*(1-T.MathUtils.smoothstep(t,task.duration-.5,task.duration)));actor.rotation.set(0,0,0);d.model.updateWorldMatrix(true,true);if(!d.look)for(const side of ['L','R']){const p=d.bones['Foot_'+side].getWorldPosition(new T.Vector3()),target=dining.localToWorld(new T.Vector3(side==='L'?.143:-.143,.42,-.50));plantFoot(d,actor,side,p.lerp(target,seating),footOrientation[side]);}const placing=t<1,picking=t>task.duration-1;plate.visible=food.visible=!placing&&!picking;spoon.visible=!placing&&!picking;const dish=MEALS.find(m=>m.id===task.meal);garnish.visible=plate.visible;fishTail.visible=!!dish?.fish;food.material.color.set(dish?.fish?'#d9b37a':dish?.color??'#e4b674');food.scale.set(.17*Math.max(.3,task.remaining/task.duration),.055,.15);if(placing||picking){
   carried.visible=true;carriedFood.visible=placing;
   const table=plate.getWorldPosition(new T.Vector3()),hand=before(d,actor,0,.67,.30);
   const a=placing?T.MathUtils.smoothstep(t,0,1):1-T.MathUtils.smoothstep(t,task.duration-1,task.duration);
@@ -111,7 +116,7 @@ export function createDailyScene(d,house,actor){
  d.samplePose('Idle',.2);
  rod.visible=line.visible=float.visible=true;const target=before(d,actor,-.12,.68,.34);reach('R',target);d.model.updateMatrixWorld(true);rod.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));rod.quaternion.copy(actor.quaternion);rod.rotation.x+=.45+Math.sin(t)*.035;rod.updateMatrixWorld(true);const tip=rod.localToWorld(new T.Vector3(.47,1.16,.05)),end=float.getWorldPosition(new T.Vector3());line.geometry.attributes.position.setXYZ(0,...tip);line.geometry.attributes.position.setXYZ(1,...end);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();float.position.y=.025+Math.sin(t*(t>task.duration-3?15:2))*.025;ripples.forEach((o,i)=>{o.visible=true;o.scale.setScalar(1+((t+i*.7)%2)*2);});task.detail=t<2?'เหวี่ยงเบ็ดลงน้ำ':task.remaining<3?'ทุ่นขยับแล้ว… ค่อย ๆ ดึงเบ็ด':'ถือคันเบ็ด รอปลามากินเหยื่อ';}
  }
- return {targets,update,reset,leave:(a,finished=false)=>{
+ return {targets,update,express,reset,leave:(a,finished=false)=>{
   line.visible=false;
   if(carried.visible||leaveFrom){
    if(!leaveFrom)leaveFrom=carried.position.clone();

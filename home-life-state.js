@@ -9,7 +9,7 @@ export const HOME_ACTIONS=[
  {id:'nap',name:'งีบสั้นบนโซฟา',icon:'💤',where:'sofa',duration:10,effect:{energy:15}},
  {id:'makebed',name:'จัดเตียง',icon:'🛏️',where:'bed',duration:7,effect:{joy:4}},
  {id:'mop',name:'เช็ดพื้นเปียก',icon:'🧽',where:'shower',duration:7,effect:{hygiene:3}},
- {id:'restock',name:'เติมวัตถุดิบ 6 มื้อ · 5 เหรียญ',icon:'🛒',where:'market',duration:5},
+ {id:'restock',name:'เติมของเข้าครัว 6 มื้อ',icon:'🛒',where:'market',duration:5},
  {id:'store',name:'เก็บอาหารเข้าตู้เย็น',icon:'🥡',where:'fridge',duration:5}
 ];
 const bounded=(n,max=100)=>Number.isFinite(n)?Math.max(0,Math.min(max,n)):0;
@@ -22,14 +22,16 @@ export function advanceHome(s,seconds){const h=s.home;if(!h)return;
  // Tastes fade when she stops: a favourite is what she is into lately, not a lifetime tally.
  for(const kind of Object.values(h.preferences))for(const [id,n]of Object.entries(kind)){const left=n-seconds*.0015;if(left<1)delete kind[id];else kind[id]=left;}
  h.wet=Math.max(0,h.wet-seconds/180);if(h.drying>0){h.drying=Math.max(0,h.drying-seconds);if(h.drying===0)h.dryClothes++;}}
-export function homeBlock(s,id){const h=s.home;if(id==='laundry')return h.laundry<1?'ยังไม่มีผ้ารอซัก':h.drying>0||h.dryClothes?'ราวตากผ้ายังไม่ว่าง':'';if(id==='collect')return !h.dryClothes?'ผ้ายังไม่แห้งหรือยังไม่ได้ตาก':'';if(id==='restock')return s.coins<5?'ต้องใช้ 5 เหรียญ':h.provisions>94?'ตู้เย็นเต็มแล้ว':'';if(id==='store')return Object.values(s.daily.dishes).some(n=>n>0)?'':'ยังไม่มีอาหารที่ทำไว้';if(id==='mail')return h.mailDay===s.day?'อ่านจดหมายของวันนี้แล้ว':'';if(id==='makebed')return h.bedMess?'':'เตียงเรียบร้อยแล้ว';if(id==='mop')return h.wet>0?'':'พื้นแห้งแล้ว';return '';}
+// a trip to the shop leaves at least this much flour, butter, sugar and eggs in the kitchen
+const BAKING_STOCK=4;
+export function homeBlock(s,id){const h=s.home;if(id==='laundry')return h.laundry<1?'ยังไม่มีผ้ารอซัก':h.drying>0||h.dryClothes?'ราวตากผ้ายังไม่ว่าง':'';if(id==='collect')return !h.dryClothes?'ผ้ายังไม่แห้งหรือยังไม่ได้ตาก':'';if(id==='restock')return h.provisions>94&&Object.values(s.ingredients).every(n=>n>=BAKING_STOCK)?'ตู้เย็นเต็มแล้ว':'';if(id==='store')return Object.values(s.daily.dishes).some(n=>n>0)?'':'ยังไม่มีอาหารที่ทำไว้';if(id==='mail')return h.mailDay===s.day?'อ่านจดหมายของวันนี้แล้ว':'';if(id==='makebed')return h.bedMess?'':'เตียงเรียบร้อยแล้ว';if(id==='mop')return h.wet>0?'':'พื้นแห้งแล้ว';return '';}
 export function doHome(s,id){if(homeBlock(s,id))return false;const h=s.home;
  if(id==='window')h.windowOpen=!h.windowOpen;
  if(id==='laundry'){h.laundry=0;h.drying=60;}
  if(id==='collect')h.dryClothes=0;
  if(id==='makebed')h.bedMess=0;
  if(id==='mop')h.wet=0;
- if(id==='restock'){s.coins-=5;h.provisions+=6;}
+ if(id==='restock'){h.provisions=Math.min(100,h.provisions+6);for(const k of Object.keys(s.ingredients))s.ingredients[k]=Math.max(s.ingredients[k],BAKING_STOCK);}
  if(id==='store')for(const [m,n]of Object.entries(s.daily.dishes)){h.stored[m]=(h.stored[m]??0)+n;s.daily.dishes[m]=0;}
  if(id==='mail'){h.mailDay=s.day;const who=favorite(s,'friend')==='poppy'?'ป๊อปปี้':'ไมโล';h.mailText=`ถึงลาเต้ วันนี้อากาศดี อย่าลืมพักและหาอะไรกินนะ ว่างแล้วมาเจอกันที่สวน — ${who}`;}
  return true;

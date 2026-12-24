@@ -1,4 +1,4 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look24';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look27';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[
@@ -96,5 +96,3 @@ export function keepFish(s,id){if(!Object.hasOwn(s.daily.fish,id)||s.daily.fish[
 export function releaseAquarium(s,id){if(!s.living.aquarium[id])return false;s.living.aquarium[id]=0;s.daily.fish[id]++;return true;}
 export function rodFor(s){const selected=RODS.find(r=>r.id===s.living?.rod);return selected&&skillLevel(s.daily.fishingXP)>=selected.level?selected:RODS[0];}
 export function fishingConditions(s){const h=s.minute/60,season=seasonFor(s.day),rain=weatherFor(s.day).rain;return {season,rain,h,bonus:rodFor(s).bonus+(rain?.05:0),weights:[h<10?1.35:1,season===SEASONS[0]?1.5:1,(h>=18||h<6?1.8:1)*(rain?1.6:1),season===SEASONS[1]?2:season===SEASONS[3]?.6:1]};}
-export function specialMenu(s){return ['fish-tilapia','fish-carp','fish-catfish','fish-perch'][(s.day-1)%4];}
-export function sellSpecial(s){const id=specialMenu(s);if(!s.daily.dishes[id]||s.coins>999950)return 0;s.daily.dishes[id]--;const value=30+skillLevel(s.daily.cookingXP)*2;s.coins+=value;remember(s,'sale',`ขายเมนูพิเศษได้ ${value} เหรียญ`,id);return value;}

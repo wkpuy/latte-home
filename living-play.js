@@ -1,13 +1,13 @@
-import {favorite} from './home-life-state.js?v=look24';
-import {HOBBIES,FRIEND_PREFS,RODS,TRACES,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,memoryLine,didRecently,favoriteHobby,dialogue,bond,recordBond,metAgain,daysApart,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,skillLevel,seasonFor,specialMenu,sellSpecial} from './living-state.js?v=look24';
-import {FISH,MEALS,feel,feeling} from './daily-life-state.js?v=look24';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look24';
-import {snackFor,teahouseOpen,buySnack} from './town-life-state.js?v=look24';
-import {TOWN_PLACES} from './town-data.js?v=look24';
-import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=look24';
-import {FISHING_POND} from './pond-layout.js?v=look24';
-import {createLivingScene} from './living-scene.js?v=look24';
-import {createLivingAudio} from './living-audio.js?v=look24';
+import {favorite} from './home-life-state.js?v=look27';
+import {HOBBIES,FRIEND_PREFS,RODS,TRACES,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,memoryLine,didRecently,favoriteHobby,dialogue,bond,recordBond,metAgain,daysApart,shareFriend,exchangeFish,keepFish,releaseAquarium,rodFor,skillLevel,seasonFor} from './living-state.js?v=look27';
+import {FISH,MEALS,feel,feeling} from './daily-life-state.js?v=look27';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look27';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look27';
+import {TOWN_PLACES} from './town-data.js?v=look27';
+import {FIXTURES,PLOTS,findPath,walkable} from './house-layout.js?v=look27';
+import {FISHING_POND} from './pond-layout.js?v=look27';
+import {createLivingScene} from './living-scene.js?v=look27';
+import {createLivingAudio} from './living-audio.js?v=look27';
 
 export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixture,meal,chat,say,save,focus}){
  const $=id=>document.getElementById(id),scene=createLivingScene(d,house,actor),audio=createLivingAudio(s.living.audio);let friendId='milo',visit=null,lastVisitCheck=-1;
@@ -16,13 +16,12 @@ export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixtur
  for(const h of HOBBIES){const b=document.createElement('button');b.textContent=h.icon+' '+h.name;b.dataset.hobby=h.id;b.onclick=()=>hobby(h.id);$('hobby-buttons').append(b);}
  panel('friends-life-panel','💞 เพื่อนและเวลาร่วมกัน','<label for="friend-choice">เลือกเพื่อน</label><select id="friend-choice"><option value="milo">ไมโล</option><option value="poppy">ป๊อปปี้</option></select><p id="friend-preferences" class="panel-note"></p><div class="leisure-actions"><button id="invite-home">ชวนมาบ้าน</button><button id="shared-time">ทำกิจกรรมด้วยกัน</button><button id="exchange-fish">แลกปลาเป็นวัตถุดิบ</button><button id="say-bye">บอกลา</button></div><p id="friend-visit-status" class="panel-note"></p><p id="friend-book" class="panel-note"></p>');
  panel('journal-panel','📔 ความทรงจำของเรา','<p id="memory-line" class="panel-note"></p><div id="journal-days"></div>');
- panel('collection-panel','🎣 สมุดสะสมและตู้ปลา','<p id="season-info" class="panel-note"></p><label for="rod-choice">คันเบ็ด</label><select id="rod-choice"></select><div id="fish-collection"></div><p id="recipe-collection" class="panel-note"></p><p class="panel-note">นิลชอบช่วงเช้า · ตะเพียนพบง่ายในฤดูใบไม้ผลิ · ดุกชอบฝนและช่วงค่ำ · กะพงพบมากขึ้นในฤดูร้อน</p><button id="view-aquarium">ดูตู้ปลาที่บ้าน</button><p id="special-menu" class="panel-note"></p><button id="sell-special">นำเมนูพิเศษไปขายที่ร้าน</button>');
+ panel('collection-panel','🎣 สมุดสะสมและตู้ปลา','<p id="season-info" class="panel-note"></p><label for="rod-choice">คันเบ็ด</label><select id="rod-choice"></select><div id="fish-collection"></div><p id="recipe-collection" class="panel-note"></p><p class="panel-note">นิลชอบช่วงเช้า · ตะเพียนพบง่ายในฤดูใบไม้ผลิ · ดุกชอบฝนและช่วงค่ำ · กะพงพบมากขึ้นในฤดูร้อน</p><button id="view-aquarium">ดูตู้ปลาที่บ้าน</button>');
  panel('audio-panel','🔊 เสียงในบ้าน','<button id="sound-toggle" aria-pressed="false">เปิดเสียง</button><label for="music-volume">เพลง <input id="music-volume" type="range" min="0" max="1" step="0.05"></label><label for="effects-volume">เสียงกิจกรรม <input id="effects-volume" type="range" min="0" max="1" step="0.05"></label><p class="panel-note">เสียงจะเริ่มหลังแตะหน้าจอ ปรับเพลงและเสียงกิจกรรมแยกกันได้</p>');
  for(const r of RODS)$('rod-choice').add(new Option(`${r.name} · ระดับ ${r.level}`,r.id));
  $('rod-choice').value=rodFor(s).id;$('rod-choice').onchange=e=>{const r=RODS.find(r=>r.id===e.target.value);if(skillLevel(s.daily.fishingXP)>=r.level)s.living.rod=r.id;else say('ฝึกตกปลาอีกหน่อย แล้วเบ็ดนี้จะปลดล็อกให้');render();save();};
  for(const f of FISH){const row=document.createElement('div');row.className='collection-row';const text=document.createElement('p');text.id='collection-'+f.id;const keep=document.createElement('button');keep.textContent='ย้ายไปเลี้ยง';keep.dataset.keepFish=f.id;keep.onclick=()=>{if(keepFish(s,f.id)){render();save();}};const take=document.createElement('button');take.textContent='ย้ายเข้ากระเป๋า';take.dataset.takeFish=f.id;take.onclick=()=>{if(releaseAquarium(s,f.id)){render();save();}};row.append(text,keep,take);$('fish-collection').append(row);}
  $('view-aquarium').onclick=()=>focus(-.8,-2.65);
- $('sell-special').onclick=()=>{const id=specialMenu(s),m=MEALS.find(m=>m.id===id);if(!s.daily.dishes[id]){say('ทำ'+m.name+'ไว้ก่อน แล้วค่อยนำไปขายนะ');return;}start({id:'special-sale',name:'ร้านของชำใบชา',action:'ขายเมนูพิเศษ',anchor:{x:-4.5,z:12},look:{x:-4.5,z:10},mode:'Wave_Test',duration:4,complete:()=>{const coins=sellSpecial(s);if(coins)say(`ขาย${m.name}ได้ ${coins} เหรียญ`);return !!coins;}});};
  $('friend-choice').onchange=e=>{friendId=e.target.value;render();};$('invite-home').onclick=()=>invite(friendId,true);$('shared-time').onclick=()=>shared(friendId);$('exchange-fish').onclick=()=>trade(friendId);$('say-bye').onclick=()=>{town.dismiss(friendId);if(visit?.id===friendId)visit=null;say('ไว้มาเจอกันใหม่นะ ♡');render();};
  $('sound-toggle').onclick=async()=>{await audio.enable();render();save();};for(const [id,key]of [['music-volume','music'],['effects-volume','effects']]){$(id).value=s.living.audio[key];$(id).oninput=e=>{s.living.audio[key]=Number(e.target.value);audio.apply();save();};}
  // Outdoor hours follow the season's own light, so the window the panel quotes moves through the year with it.
@@ -38,14 +37,14 @@ export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixtur
  function approach(id){const p=town.neighborPosition(id);if(!p)return null;return [{x:p.x,z:p.z-1.1},{x:p.x-1.1,z:p.z},{x:p.x+1.1,z:p.z}].find(q=>walkable(q)&&findPath(s.position,q));}
  function shared(id,manual=true){const anchor=approach(id);if(!anchor)return false;const p=FRIEND_PREFS[id];return start({id:'shared-'+p.hobby,neighborId:id,name:p.name,action:p.hobbyName+'ด้วยกัน',anchor,look:town.neighborPosition(id),mode:'Idle',emotion:'Happy',duration:15,reason:'อยากใช้เวลากับ'+p.name,complete:()=>shareFriend(s,id),message:dialogue(s,id)},manual);}
  function trade(id){if(!Object.values(s.daily.fish).some(n=>n>0)){say('ยังไม่มีปลาในกระเป๋าสำหรับแลก');return;}const anchor=approach(id);if(!anchor)return;start({id:'fish-trade',neighborId:id,name:FRIEND_PREFS[id].name,action:'แลกปลาเป็นแป้ง 2 และไข่ 1',anchor,look:town.neighborPosition(id),mode:'Wave_Test',duration:4,complete:()=>!!exchangeFish(s,id),message:'แลกปลาแล้ว ได้วัตถุดิบกลับไปทำอาหาร'});}
- // An errand she gave herself: a loop through town, and a snack at the tea house if she is hungry and can afford one.
- const STROLL_SPOTS=[{x:0,z:14.9},{x:-4.5,z:12.4},{x:1.9,z:12.9},{x:6.9,z:14.6}];
- function stroll(reason){const snack=snackFor(s.day),treat=s.food<72&&s.coins>=snack.price&&teahouseOpen(s);
+ // An errand she gave herself: a loop through town, and a snack at the tea house if she is hungry.
+ const STROLL_SPOTS=[{x:0,z:14.9},{x:-4.5,z:12.4},{x:1.9,z:12.9},{x:6.9,z:14.6},{x:-4.5,z:14.6}];
+ function stroll(reason){const snack=snackFor(s.day),treat=s.food<72&&teahouseOpen(s);
   const teahouse=TOWN_PLACES.find(p=>p.id==='teahouse');
   const spot=treat?teahouse.anchor:STROLL_SPOTS[Math.floor(Math.random()*STROLL_SPOTS.length)];
   return start({id:'stroll',name:treat?'ร้านน้ำชาป้านิ่ม':'เดินเล่นในเมือง',action:treat?'แวะกิน'+snack.name:'เดินเล่นดูเมือง',anchor:spot,look:treat?{x:teahouse.x,z:teahouse.z}:{x:0,z:13.35},mode:'Idle',emotion:'Happy',duration:treat?10:12,
    reason:treat?`หิวนิด ๆ อยากแวะกิน${snack.name}ที่ร้านป้านิ่ม`:reason,effects:treat?null:{joy:6,social:8,energy:-3},
-   complete:()=>{if(treat){const got=buySnack(s);if(got)say(`${got.icon} กิน${got.name}หมดแล้ว อิ่มกำลังดี`);return !!got;}remember(s,'town','ออกไปเดินเล่นดูเมือง','stroll');return true;}},false);}
+   complete:()=>{if(treat){const got=haveSnack(s);if(got)say(`${got.icon} กิน${got.name}หมดแล้ว อิ่มกำลังดี`);return !!got;}remember(s,'town','ออกไปเดินเล่นดูเมือง','stroll');return true;}},false);}
  function auto(){const choice=autonomy(s);if(choice){if(choice.kind==='stroll')return stroll(choice.reason);if(choice.kind==='fixture'&&choice.id==='bed'&&s.energy<35)return start({id:'hobby-yawn',name:'พักสักหน่อย',action:'หาว',anchor:{...s.position},mode:'Idle',emotion:'Wide',duration:3,reason:choice.reason,next:()=>useFixture('bed',false,choice.reason)},false);if(choice.kind==='fixture')return useFixture(choice.id,false,choice.reason);if(choice.kind==='meal')return meal(false,choice.reason);if(choice.kind==='friend'){if(visit?.arrived)return shared(visit.id,false);return chat(favorite(s,'friend')||friendId,false,choice.reason);}if(choice.kind==='hobby')return hobby(choice.id,false,choice.reason);}
   if(visit?.arrived&&s.social<80)return shared(visit.id,false);
   if(feeling(s).id==='love'&&s.social<95)return chat(favorite(s,'friend')||friendId,false,'อยากเดินไปอยู่ใกล้เพื่อน');
@@ -61,7 +60,6 @@ export function setupLiving(s,d,house,actor,town,{start,cancel,getTask,useFixtur
   for(const o of $('rod-choice').options){const r=RODS.find(r=>r.id===o.value);o.disabled=skillLevel(s.daily.fishingXP)<r.level;}$('rod-choice').value=rodFor(s).id;
   for(const f of FISH){$('collection-'+f.id).textContent=`${s.living.caught[f.id]?'✓':'○'} ${f.name} · เคยจับ ${s.living.caught[f.id]??0} · ในตู้ ${s.living.aquarium[f.id]??0}`;document.querySelector(`[data-keep-fish="${f.id}"]`).disabled=!s.daily.fish[f.id]||!!s.living.aquarium[f.id];document.querySelector(`[data-take-fish="${f.id}"]`).disabled=!s.living.aquarium[f.id];}
   $('recipe-collection').textContent=`เมนูที่เคยทำ ${s.living.recipes.length}/${MEALS.length}: ${s.living.recipes.map(id=>MEALS.find(m=>m.id===id)?.name).filter(Boolean).join(' · ')||'เริ่มจากเมนูโปรดสักจาน'}`;
-  const special=MEALS.find(m=>m.id===specialMenu(s));$('special-menu').textContent=`ร้านรับซื้อพิเศษวันนี้: ${special.name} · ${30+skillLevel(s.daily.cookingXP)*2} เหรียญต่อจาน`;
   $('sound-toggle').textContent=s.living.audio.enabled?'ปิดเสียง':'เปิดเสียง';$('sound-toggle').setAttribute('aria-pressed',String(s.living.audio.enabled));
   for(const h of HOBBIES){const b=document.querySelector(`[data-hobby="${h.id}"]`);b.disabled=!!available(h.id);b.title=available(h.id)||h.name;}
  }
