@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look31';
-import {CARE} from './house-layout.js?v=look31';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look31';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look31';
-import {surface,draw,roll} from './surfaces.js?v=look31';
-import {bakeColours} from './rooms.js?v=look31';
-import {createSpray} from './spray.js?v=look31';
-import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look31';
-import {reachHand,before} from './character-contact.js?v=look31';
-import {isOpen,illness} from './care-state.js?v=look31';
+import {pictureOf} from './picture.js?v=look32';
+import {CARE} from './house-layout.js?v=look32';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look32';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look32';
+import {surface,draw,roll} from './surfaces.js?v=look32';
+import {bakeColours} from './rooms.js?v=look32';
+import {createSpray} from './spray.js?v=look32';
+import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look32';
+import {reachHand,before} from './character-contact.js?v=look32';
+import {isOpen,illness} from './care-state.js?v=look32';
 // The three rooms next door, who works in them, and Latte being looked after there.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={doctor:{wall:'#dcebe2',skirt:'#a9cbbb',floor:'#e6e2d6',sign:'#5f9484',who:'mali',icon:'heart'},dentist:{wall:'#dbe8f0',skirt:'#a3c1d4',floor:'#e2e6e8',sign:'#5b89a6',who:'khaopan',icon:'tooth'},salon:{wall:'#f6e2d6',skirt:'#e0b3a0',floor:'#ead9c4',sign:'#b7745f',who:'fufu',icon:'scissors'}};

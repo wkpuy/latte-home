@@ -1,6 +1,6 @@
-import {initialHealth,restoreHealth} from './care-state.js?v=look31';
-import {initialFur,restoreFur,brushed} from './fur-state.js?v=look31';
-import {restoreMess,restoreChores,restoreGrime} from './mess-state.js?v=look31';
+import {initialHealth,restoreHealth} from './care-state.js?v=look32';
+import {initialFur,restoreFur,brushed} from './fur-state.js?v=look32';
+import {restoreMess,restoreChores,restoreGrime} from './mess-state.js?v=look32';
 export const THEMES={warm:{name:'อบอุ่น',wall:'#e8d9c1',floor:'#dfc5a3',curtain:'#c5a897',bed:'#bca5ac',rug:'#c5cfb0',art:'#d29f73'},garden:{name:'บ้านสวน',wall:'#d5e3cf',floor:'#cbd6bd',curtain:'#829e83',bed:'#a8bf98',rug:'#89ae9a',art:'#5e9278'},bakery:{name:'ร้านขนม',wall:'#f1d8d0',floor:'#e8cda8',curtain:'#d99ea8',bed:'#edc4cc',rug:'#ddaf94',art:'#bb8e68'}};
 export const HOME_ACTIONS=[
  {id:'blowdry',name:'เป่าขน',icon:'💨',where:'vanity',duration:15,effect:{hygiene:4,joy:5}},

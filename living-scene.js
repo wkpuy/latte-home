@@ -1,9 +1,9 @@
-import {propExit,reachHand,before} from './character-contact.js?v=look31';
+import {propExit,reachHand,before} from './character-contact.js?v=look32';
 import * as T from 'three';
-import {makeAquarium,contactShade} from './bedroom.js?v=look31';
-import {SEAT} from './daily-life-scene.js?v=look31';
-import {SPOTS} from './house-layout.js?v=look31';
-import {FISH} from './daily-life-state.js?v=look31';
+import {makeAquarium,contactShade} from './bedroom.js?v=look32';
+import {SEAT} from './daily-life-scene.js?v=look32';
+import {SPOTS} from './house-layout.js?v=look32';
+import {FISH} from './daily-life-state.js?v=look32';
 // The desk in her study is as high as the dining table: what she does at one she can do at the other.
 const DESK={x:SPOTS.desk.anchor.x,z:.95};
 export function createLivingScene(d,house,actor){

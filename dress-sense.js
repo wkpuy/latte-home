@@ -1,6 +1,6 @@
-import {OUTFITS} from './outfits.js?v=look31';
-import {roomOf} from './house-layout.js?v=look31';
-import {weatherFor} from './weather-state.js?v=look31';
+import {OUTFITS} from './outfits.js?v=look32';
+import {roomOf} from './house-layout.js?v=look32';
+import {weatherFor} from './weather-state.js?v=look32';
 // She keeps on what was chosen for her all day, and changes only for what cannot be done in it: the night, the pool,
 // exercise, and the rain. Then she puts it back on. Where nothing was chosen on purpose, nothing is what she wears.
 export const NIGHT=['pajamas','moon'],SPORT=['sporty','hoodie','tee','tank'];

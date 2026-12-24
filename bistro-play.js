@@ -1,6 +1,6 @@
-import {BISTRO} from './house-layout.js?v=look31';
-import {serving,tonight,fancies,eatOut} from './bistro-state.js?v=look31';
-import {createBistro} from './bistro-scene.js?v=look31';
+import {BISTRO} from './house-layout.js?v=look32';
+import {serving,tonight,fancies,eatOut} from './bistro-state.js?v=look32';
+import {createBistro} from './bistro-scene.js?v=look32';
 export function setupBistro(s,d,house,actor,{start,say,followTrip}){
  const scene=createBistro(d,house,actor);
  function dine(manual=true,reason=''){if(!serving(s)){if(manual)say('บิสโทรยังไม่เปิด เปิดสิบเอ็ดโมงถึงสามทุ่มครึ่งนะ');return false;}

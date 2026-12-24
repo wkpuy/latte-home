@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look31';
+import {pictureOf} from './picture.js?v=look32';
 // What things outside and in are made of. Each material carries its own small drawn texture and lays it by where a
 // surface stands in the world, so a merged street needs no unwrapping, and all of them get wet in the same rain.
 export const roll=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};

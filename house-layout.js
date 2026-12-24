@@ -1,5 +1,5 @@
-import {PADDIES} from './farm-state.js?v=look31';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look31';
+import {PADDIES} from './farm-state.js?v=look32';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look32';
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
 export const ROOMS=[{id:'bedroom',name:'ห้องนอน',x:-2.5,z:-2.25,w:5,d:3.5,color:'#e8d9d2'},{id:'bathroom',name:'ห้องน้ำ',x:2.5,z:-2.25,w:5,d:3.5,color:'#d7e6df'},{id:'living',name:'ห้องนั่งเล่น',x:-2.5,z:1.25,w:5,d:3.5,color:'#e9dcc3'},{id:'kitchen',name:'ห้องครัว',x:2.5,z:1.25,w:5,d:3.5,color:'#e3e5ce'},

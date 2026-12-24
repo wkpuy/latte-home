@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look31';
-import {ROOMS,WALLS,FIXTURES,PLOTS,CARE,BISTRO,roomOf} from './house-layout.js?v=look31';
-import {CROPS} from './room-state.js?v=look31';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look31';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look31';
-import {surface} from './surfaces.js?v=look31';
-import {createScenery} from './scenery.js?v=look31';
-import {furnishWings} from './rooms.js?v=look31';
-import {raiseShell} from './house-shell.js?v=look31';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look31';
+import {pictureOf} from './picture.js?v=look32';
+import {ROOMS,WALLS,FIXTURES,PLOTS,CARE,BISTRO,roomOf} from './house-layout.js?v=look32';
+import {CROPS} from './room-state.js?v=look32';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look32';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look32';
+import {surface} from './surfaces.js?v=look32';
+import {createScenery} from './scenery.js?v=look32';
+import {furnishWings} from './rooms.js?v=look32';
+import {raiseShell} from './house-shell.js?v=look32';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look32';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -69,8 +69,9 @@ export function createHouse(d){
  for(const [x,z,r]of [[-9.05,2.2,.42],[-9.12,1.2,.34],[-9.05,.2,.40],[9.1,2.72,.30],[9.1,.55,.36],[9.14,-.3,.3],[-6.2,-4.7,.4],[-7.7,-4.66,.34],[6.1,-4.7,.36],[7.9,-4.68,.42],[-7.9,3.65,.34],[-7.1,3.6,.28],[-5.9,3.65,.32],[6.2,3.55,.26],[7.6,3.6,.3],[-3.4,-4.7,.42],[-2.3,-4.65,.34],[.3,-4.7,.44],[1.4,-4.72,.36],[3.6,-4.7,.42]])garden.bushes.push({x,y:-.06,z,r});
  label('L A T T E ’ S  G A R D E N',2.8,.2,3.35,.25);
  const lamp=new T.Group();world.add(lamp);lamp.position.set(-.62,0,-3.55);const lightShade=makeLamp(lamp);const glow=new T.PointLight('#ffc27a',0,6.5,1.8);glow.position.y=1.32;lamp.add(glow);
- // One lamp for the whole house: it is lit in whichever room she is in, and dims as she goes from one to the next.
- const roomLight=new T.PointLight('#ffdcb2',0,7,2);roomLight.name='room-light';roomLight.position.set(0,1.9,0);world.add(roomLight);let lit=null;
+ // One lamp for the whole house, and it goes where she goes: above her and a step towards whoever is looking.
+ // Hung in the middle of each room it was behind her more often than not, and her face was the darkest thing there.
+ const roomLight=new T.PointLight('#ffdcb2',0,9,1.6);roomLight.name='room-light';roomLight.position.set(0,2,0);world.add(roomLight);const overHer=new T.Vector3();
  // Petals, leaves and snow drift past the window, so the season reaches her even when she stays indoors.
  const centred=g=>g.translate(0,-.03,0),FALLING={'🌸':centred(leafBlade(.055,.05,{curl:.5,fold:.3})),'🍂':centred(leafBlade(.115,.062,{curl:.45,fold:.25})),'❄️':new T.IcosahedronGeometry(.017,1)};
  const drift=new T.InstancedMesh(FALLING['🍂'],new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.9}),90),flake=new T.Matrix4(),flakeTurn=new T.Quaternion(),flakeAt=new T.Vector3(),flakeSize=new T.Vector3(1,1,1),flakeEuler=new T.Euler();{const c=new T.Color();for(let i=0;i<drift.count;i++)drift.setColorAt(i,c.setScalar(.78+(i*29%50)/50*.4));}
@@ -82,7 +83,8 @@ export function createHouse(d){
  const NOON=new T.Color('#fff3e4'),GOLD=new T.Color('#ffbe85'),MOON=new T.Color('#8fa9d6'),EVENING=new T.Color('#ffd3ad'),SKYLIGHT=hemi.color.clone(),DUSK=new T.Color('#a9b6d6'),OVERCAST=new T.Color('#dbe3ea'),sunWay=new T.Vector3(),moonWay=new T.Vector3();
  sun.position.set(-3,9,7);sun.shadow.camera.left=-11;sun.shadow.camera.right=11;sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;d.scene.add(sun.target);sun.shadow.camera.far=30;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;
  d.camera.far=600;d.camera.updateProjectionMatrix();
- // The lamp that is lit is the one where she is: in a room at home, or at whichever place next door.
+ // Bright in a room at home or at whichever place next door; out of doors only enough to find her by.
+ const INDOORS=8,OUTDOORS=3.2;
  const nextDoor=p=>p.z<.3&&(p.x>BISTRO.x0&&p.x<BISTRO.x1?SUPPER:CARE.rooms.find(r=>Math.abs(p.x-r.x)<1.45));const SUPPER={x:(BISTRO.x0+BISTRO.x1)/2,z:-.7};
  function update(s,time,activity){
   // Shadows fall wherever one is looking, in whole metres so they do not swim as the camera drifts.
@@ -96,7 +98,7 @@ export function createHouse(d){
   const mood=skyMood(s.minute,s.day),index=seasonIndex(s.day);scenery.season(index);garden.verge?.color.copy(scenery.ground.material.color);
   // Under cloud the light comes from everywhere and the shadows lose their edges; rain takes more of it away.
   const dull=scenery.update({camera:d.camera,focus:look0,time,night:1-daylight,low,mood,sun:sunWay.set(Math.sin(orbit)*8.5,-.4+height*9,6.5),moon:moonWay.set(-Math.sin(orbit)*4,3+Math.max(0,-Math.cos(orbit))*5,6.5)});
-  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const here=s.sleeping?null:roomOf(s.position)??nextDoor(s.position),want=here&&here===lit?night*5:0;roomLight.intensity+=(want-roomLight.intensity)*.12;if(here!==lit&&roomLight.intensity<.25){lit=here;if(here)roomLight.position.set(here.x,1.9,here.z??CARE.z+.9);}}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
+  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const indoors=roomOf(s.position)??nextDoor(s.position);roomLight.intensity+=(night*(s.sleeping?0:indoors?INDOORS:OUTDOORS)-roomLight.intensity)*.12;overHer.set(d.camera.position.x-s.position.x,0,d.camera.position.z-s.position.z).setLength(1.25);overHer.x+=s.position.x;overHer.y=2;overHer.z+=s.position.z;roomLight.position.lerp(overHer,.12);}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
   drift.visible=!!look.drift&&!weather.rain;
   if(drift.visible){drift.geometry=FALLING[look.icon]??FALLING['🍂'];drift.material.color.set(look.drift);for(let i=0;i<drift.count;i++){const seed=i*.57,x=((i*37%90)/90-.5)*15,z=i%2?-4.6-(i%5)*.6:3.4+(i%9)*.62;flakeAt.set(x+Math.sin(time*.55+seed)*.55,6.1-((time*look.fall+seed*1.9)%6.1),z);flakeEuler.set(time*1.1+seed,time*.6+seed,Math.sin(time*.7+seed));drift.setMatrixAt(i,flake.compose(flakeAt,flakeTurn.setFromEuler(flakeEuler),flakeSize));}drift.instanceMatrix.needsUpdate=true;}
   PLOTS.forEach((p,i)=>{const state=s.plots[i],v=cropGroups[i],c=CROPS.find(c=>c.id===state?.crop),stage=!state?0:state.growth>=c.seconds?3:state.growth>c.seconds*.45?2:1;const sig=`${state?.crop}:${stage}:${state?.watered}`;if(sig===v.signature)return;v.signature=sig;for(const child of [...v.crops.children]){v.crops.remove(child);child.geometry.dispose();}v.soil.material.color.set(state?.watered?'#54402f':'#7a5d45');v.soil.material.roughness=state?.watered?.62:1;if(!c||!stage)return;const kind=c.id==='lettuce'||c.id==='pumpkin'?c.id:'carrot',g=cropGeometry(kind,stage,p.id+1);add(v.crops,g.leaves,cropLeaf[kind]);if(g.stems)add(v.crops,g.stems,cropLeaf.stem);if(g.fruit)add(v.crops,g.fruit,kind==='pumpkin'?cropLeaf.gourd:cropLeaf.root);});

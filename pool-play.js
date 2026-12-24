@@ -1,5 +1,5 @@
-import {POOL} from './house-layout.js?v=look31';
-import {SWIM,swimBlock,wantsSwim} from './pool-state.js?v=look31';
+import {POOL} from './house-layout.js?v=look32';
+import {SWIM,swimBlock,wantsSwim} from './pool-state.js?v=look32';
 // Tap the water and she goes for a swim; on a fine day she thinks of it herself. Afterwards she rinses off.
 export function setupPool(s,{start,say,remember,rinse}){
  function go(manual=true,reason=''){const blocked=swimBlock(s);if(blocked){if(manual)say(blocked);return false;}

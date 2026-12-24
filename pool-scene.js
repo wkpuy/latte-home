@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {POOL} from './house-layout.js?v=look31';
-import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look31';
-import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look31';
-import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look31';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look31';
-import {bakeColours} from './rooms.js?v=look31';
-import {createSpray} from './spray.js?v=look31';
-import {reachHand} from './character-contact.js?v=look31';
+import {POOL} from './house-layout.js?v=look32';
+import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look32';
+import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look32';
+import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look32';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look32';
+import {bakeColours} from './rooms.js?v=look32';
+import {createSpray} from './spray.js?v=look32';
+import {reachHand} from './character-contact.js?v=look32';
 
 const stripes=(a,b)=>new T.MeshStandardMaterial({roughness:.9,map:draw('stripes'+a+b,128,8,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?a:b;c.fillRect(i*w/8,0,w/8,h);}})});
 export function createPool(d,house,actor){

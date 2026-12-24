@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look31';
-import {BISTRO,CARE} from './house-layout.js?v=look31';
-import {slab,contactShade} from './bedroom.js?v=look31';
-import {add,cushion,lathe,pipe,leg,brass,steel,enamel,pottedPlant} from './furniture.js?v=look31';
-import {surface,draw,roll} from './surfaces.js?v=look31';
-import {bakeColours} from './rooms.js?v=look31';
-import {reachHand,before} from './character-contact.js?v=look31';
-import {dish,usedPlate,makeSteam} from './food.js?v=look31';
-import {sunPhase} from './weather-state.js?v=look31';
-import {serving,MAINS,SWEETS} from './bistro-state.js?v=look31';
-import {hire,atEase,stretch,handOf} from './staff.js?v=look31';
+import {pictureOf} from './picture.js?v=look32';
+import {BISTRO,CARE} from './house-layout.js?v=look32';
+import {slab,contactShade} from './bedroom.js?v=look32';
+import {add,cushion,lathe,pipe,leg,brass,steel,enamel,pottedPlant} from './furniture.js?v=look32';
+import {surface,draw,roll} from './surfaces.js?v=look32';
+import {bakeColours} from './rooms.js?v=look32';
+import {reachHand,before} from './character-contact.js?v=look32';
+import {dish,usedPlate,makeSteam} from './food.js?v=look32';
+import {sunPhase} from './weather-state.js?v=look32';
+import {serving,MAINS,SWEETS} from './bistro-state.js?v=look32';
+import {hire,atEase,stretch,handOf} from './staff.js?v=look32';
 // Marble, velvet and candlelight. Open towards us like every other room, with a gilt frame in place of a roof.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 export const SEATED={y:.45,z:-.88},PLATE={y:.7405,z:-.20};
