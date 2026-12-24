@@ -1,12 +1,12 @@
-import {OUTFITS} from './outfits.js?v=look30';
-import {createWardrobe} from './clothing.js?v=look30';
-import {createAccessories} from './accessories.js?v=look30';
+import {OUTFITS} from './outfits.js?v=look31';
+import {createWardrobe} from './clothing.js?v=look31';
+import {createAccessories} from './accessories.js?v=look31';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look30';
-import {reachHand} from './character-contact.js?v=look30';
-import {createGovernor,stepsFrom} from './quality.js?v=look30';
-import {wearHerOwnLook} from './latte-world-look.js?v=look30';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look31';
+import {reachHand} from './character-contact.js?v=look31';
+import {createGovernor,stepsFrom} from './quality.js?v=look31';
+import {wearHerOwnLook} from './latte-world-look.js?v=look31';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.
@@ -18,7 +18,9 @@ const scene=new T.Scene();scene.background=new T.Color('#f3eee5');
 const camera=new T.PerspectiveCamera(35,1,.1,30);
 const renderer=new T.WebGLRenderer({antialias:true});const governor=createGovernor(stepsFrom(devicePixelRatio));renderer.setPixelRatio(governor.ratio);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;stage.prepend(renderer.domElement);
 // Bounced indoor light, so matte surfaces pick up colour instead of reading flat.
-const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
+// The light from all round is worked out once on the graphics card. A phone that has been put away comes back without it, and
+// with everything a third darker, so then it is worked out again (after three has set itself up, which listens first).
+const lightFromAllRound=()=>{scene.environment=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;};lightFromAllRound();renderer.domElement.addEventListener('webglcontextrestored',lightFromAllRound);scene.environmentIntensity=.35;
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=2;controls.maxDistance=10;
 function reset(){camera.position.set(3,2.5,5);controls.target.set(0,.75,0);controls.update()}reset();
 scene.add(new T.HemisphereLight(0xfff8ef,0xd5c7b5,2.1));const sun=new T.DirectionalLight(0xfff3e4,1.4);sun.position.set(0,4,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.02;scene.add(sun);

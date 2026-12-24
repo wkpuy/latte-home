@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {CARE,BISTRO} from './house-layout.js?v=look30';
+import {CARE,BISTRO} from './house-layout.js?v=look31';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look30';
-import {HOUSE,POOL} from './house-layout.js?v=look30';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look31';
+import {HOUSE,POOL} from './house-layout.js?v=look31';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
 /* the care rooms next door keep the rain out too */

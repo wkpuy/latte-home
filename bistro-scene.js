@@ -1,14 +1,15 @@
 import * as T from 'three';
-import {BISTRO,CARE} from './house-layout.js?v=look30';
-import {slab,contactShade} from './bedroom.js?v=look30';
-import {add,cushion,lathe,pipe,leg,brass,steel,enamel,pottedPlant} from './furniture.js?v=look30';
-import {surface,draw,roll} from './surfaces.js?v=look30';
-import {bakeColours} from './rooms.js?v=look30';
-import {reachHand,before} from './character-contact.js?v=look30';
-import {dish,usedPlate,makeSteam} from './food.js?v=look30';
-import {sunPhase} from './weather-state.js?v=look30';
-import {serving,MAINS,SWEETS} from './bistro-state.js?v=look30';
-import {hire,atEase,stretch,handOf} from './staff.js?v=look30';
+import {pictureOf} from './picture.js?v=look31';
+import {BISTRO,CARE} from './house-layout.js?v=look31';
+import {slab,contactShade} from './bedroom.js?v=look31';
+import {add,cushion,lathe,pipe,leg,brass,steel,enamel,pottedPlant} from './furniture.js?v=look31';
+import {surface,draw,roll} from './surfaces.js?v=look31';
+import {bakeColours} from './rooms.js?v=look31';
+import {reachHand,before} from './character-contact.js?v=look31';
+import {dish,usedPlate,makeSteam} from './food.js?v=look31';
+import {sunPhase} from './weather-state.js?v=look31';
+import {serving,MAINS,SWEETS} from './bistro-state.js?v=look31';
+import {hire,atEase,stretch,handOf} from './staff.js?v=look31';
 // Marble, velvet and candlelight. Open towards us like every other room, with a gilt frame in place of a roof.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 export const SEATED={y:.45,z:-.88},PLATE={y:.7405,z:-.20};
@@ -27,7 +28,7 @@ export function createBistro(d,house,actor){
  add(fixed,new T.BoxGeometry(W,2.05,.1),green,0,1.025,z0-.05);add(fixed,slab(W+.1,.07,.16,.02),gold,0,2.08,z0-.05);add(fixed,slab(W,.16,.03,.01),dark,0,.1,z0+.02);
  const frame=(x,y,w,h)=>{for(const s of [-1,1]){add(fixed,slab(.018,h,.014,.004),gold,x+s*w/2,y,z0+.008);add(fixed,slab(w,.018,.014,.004),gold,x,y+s*h/2,z0+.008);}};for(const x of [-2.0,0,2.0])frame(x,.52,1.55,.62);
  for(const x of [-1.62,1.62]){const s=new T.Shape();s.moveTo(-.36,0);s.lineTo(.36,0);s.lineTo(.36,.62);s.absarc(0,.62,.36,0,Math.PI);s.closePath();const back=add(fixed,new T.ShapeGeometry(s,30),gold,x,.93,z0+.012);back.scale.set(1.11,1.06,1);back.position.y=.905;const g=add(fixed,new T.ShapeGeometry(s,30),mat('#c9d8d6',.12,{metalness:.35}),x,.93,z0+.02);g.castShadow=back.castShadow=false;for(const k of [-.12,.12])add(fixed,slab(.012,.95,.01,.003),gold,x+k,1.4,z0+.026);add(fixed,slab(.72,.012,.01,.003),gold,x,1.55,z0+.026);}
- {const c=document.createElement('canvas');c.width=1024;c.height=232;const x=c.getContext('2d');x.fillStyle='#223c35';x.fillRect(0,0,1024,232);x.strokeStyle='#e2bd6c';x.lineWidth=7;x.strokeRect(14,14,996,204);x.lineWidth=2;x.strokeRect(27,27,970,178);x.fillStyle='#f0d189';x.textAlign='center';x.textBaseline='middle';x.font='600 100px Thonburi, "Noto Sans Thai", serif';x.fillText('เลอ ลาเต้ บิสโทร',512,102);x.font='italic 34px Georgia, serif';x.fillText('Le Latte Bistro',512,180);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+ {const c=document.createElement('canvas');c.width=1024;c.height=232;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#223c35';x.fillRect(0,0,1024,232);x.strokeStyle='#e2bd6c';x.lineWidth=7;x.strokeRect(14,14,996,204);x.lineWidth=2;x.strokeRect(27,27,970,178);x.fillStyle='#f0d189';x.textAlign='center';x.textBaseline='middle';x.font='600 100px Thonburi, "Noto Sans Thai", serif';x.fillText('เลอ ลาเต้ บิสโทร',512,102);x.font='italic 34px Georgia, serif';x.fillText('Le Latte Bistro',512,180);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
   const o=add(all,new T.BoxGeometry(2.5,.566,.05),[gold,gold,gold,gold,mat('#fff',.6,{map:t}),gold],(x0+x1)/2,2.44,z0-.03);o.userData.homeAction='bistro';house.targets.push(o);for(const s of [-1,1])add(fixed,leg(.12,.018,.018),gold,s*1,2.14,z0-.05);}
  for(const s of [-1,1]){add(fixed,new T.BoxGeometry(.1,.34,D-.2),dark,s*(W/2+.02),.17,(z0+z1)/2-.1);add(fixed,slab(.15,.05,D-.15,.02),gold,s*(W/2+.02),.36,(z0+z1)/2-.1);}
  // ---- the gilt frame overhead, its lights, and a chandelier above the table

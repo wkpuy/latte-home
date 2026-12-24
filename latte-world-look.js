@@ -1,8 +1,8 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {createFurCoat} from './fur-coat.js?v=look30';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look30';
+import {createFurCoat} from './fur-coat.js?v=look31';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look31';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -48,9 +48,9 @@ function armsInFront(clips){
   for(let i=0;i<t.values.length;i+=4){q.fromArray(t.values,i);d.copy(up).applyQuaternion(q);q.premultiply(turn.setFromAxisAngle(up,-side*.8*smooth(.2,.6,side*d.x))).toArray(t.values,i);}}
 }
 
-function stroke(w,h,draw,line=11,color='#5f3a2b'){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=line;x.strokeStyle=color;x.beginPath();draw(x);x.stroke();return texture(c);}
+function stroke(w,h,draw,line=11,color='#5f3a2b'){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.lineCap=x.lineJoin='round';x.lineWidth=line;x.strokeStyle=color;x.beginPath();draw(x);x.stroke();return texture(c);}
 // Her drawn eye at three times its size, with room for a lid or a light to be painted on it.
-function eyeArt(img,paint){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=img.width*3;c.height=img.height*3;paint(x,c.width,c.height,()=>x.drawImage(img,0,0,c.width,c.height));return texture(c);}
+function eyeArt(img,paint){const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=img.width*3;c.height=img.height*3;paint(x,c.width,c.height,()=>x.drawImage(img,0,0,c.width,c.height));return texture(c);}
 // A lid from (left height) to (right height), as parts of the eye's own height; the eye is only drawn below it.
 const lidded=(img,left,right,light)=>eyeArt(img,(x,w,h,eye)=>{const lid=()=>{x.moveTo(w*.03,h*left);x.quadraticCurveTo(w*.5,h*((left+right)/2-.09),w*.97,h*right);};x.save();x.beginPath();lid();x.lineTo(w,h);x.lineTo(0,h);x.clip();eye();x.restore();x.beginPath();lid();x.lineCap='round';x.lineWidth=w*.075;x.strokeStyle='#5f3a2b';x.stroke();if(light){x.fillStyle='#fff';x.beginPath();x.ellipse(w*.6,h*.62,w*.09,h*.075,0,0,7);x.fill();}});
 function star(x,cx,cy,r){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.34:r;x.lineTo(cx+Math.sin(a)*q,cy-Math.cos(a)*q);}x.closePath();x.fill();}
@@ -123,7 +123,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
   const left=n==='eye_left';stick(n+'_low',x,y,w,h,lidded(awI[n],left?.52:.3,left?.3:.52,true));stick(n+'_cross',x,y,w,h,lidded(awI[n],left?.04:.3,left?.3:.04));stick(n+'_glare',x,y,w,h,lidded(awI[n],left?.18:.48,left?.48:.18));stick(n+'_star',x,y,w,h,starry(awI[n]));stick(n+'_side',x,y,w,h,lidded(awI[n],.36,.36,true));}
  const eyesAt=['eye_left','eye_right'].map(n=>middle(aw[n]));
  // her nose and the line under it stay; the smile below them gives way to an open mouth
- const [mx,my,mw,mh]=middle(aw.mouth),cut=.56,mouthImage=canvasOf(awI.mouth),slice=(a,b)=>{const c=document.createElement('canvas');c.width=mouthImage.width;c.height=mouthImage.height;const y0=Math.round(a*c.height),y1=Math.round(b*c.height);c.getContext('2d').drawImage(mouthImage,0,y0,c.width,y1-y0,0,y0,c.width,y1-y0);return texture(c);};
+ const [mx,my,mw,mh]=middle(aw.mouth),cut=.56,mouthImage=canvasOf(awI.mouth),slice=(a,b)=>{const c=document.createElement('canvas');c.width=mouthImage.width;c.height=mouthImage.height;const y0=Math.round(a*c.height),y1=Math.round(b*c.height);c.getContext('2d',{willReadFrequently:true}).drawImage(mouthImage,0,y0,c.width,y1-y0,0,y0,c.width,y1-y0);return texture(c);};
  stick('nose',mx,my,mw,mh,slice(0,cut));stick('smile',mx,my,mw,mh,slice(cut,1));
  stick('frown',mx,my+12,mw*.62,mw*.4,stroke(96,64,x=>{x.moveTo(20,44);x.quadraticCurveTo(48,16,76,44);}));
  stick('pout',mx,my+13,mw*.66,mw*.44,stroke(96,64,x=>{x.moveTo(16,46);x.quadraticCurveTo(30,14,48,30);x.quadraticCurveTo(66,14,80,46);}));
@@ -132,7 +132,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  stick('wobble',mx,my+16,mw*.8,mw*.48,stroke(128,76,x=>{x.moveTo(12,56);x.quadraticCurveTo(28,14,46,28);x.quadraticCurveTo(64,42,82,28);x.quadraticCurveTo(100,14,116,56);}));
  // cheeks held full of air: a short fold at the outer side of each
  for(const [n,at,s]of [['puff_left',eyesAt[0],-1],['puff_right',eyesAt[1],1]])stick(n,at[0]+s*6,at[1]+84,44,26,stroke(96,56,x=>{x.moveTo(12,s<0?16:34);x.quadraticCurveTo(s<0?36:60,52,84,s<0?34:16);},9,'#a8744f'));
- const red=document.createElement('canvas');red.width=256;red.height=160;{const x=red.getContext('2d');x.scale(1,160/256);for(const [cx,r,o]of [[128,128,.24],[62,60,.34],[194,60,.34]]){const g=x.createRadialGradient(cx,cx===128?128:158,0,cx,cx===128?128:158,r);g.addColorStop(0,`rgba(226,70,58,${o})`);g.addColorStop(.6,`rgba(226,70,58,${o*.8})`);g.addColorStop(1,'rgba(226,70,58,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}}
+ const red=document.createElement('canvas');red.width=256;red.height=160;{const x=red.getContext('2d',{willReadFrequently:true});x.scale(1,160/256);for(const [cx,r,o]of [[128,128,.24],[62,60,.34],[194,60,.34]]){const g=x.createRadialGradient(cx,cx===128?128:158,0,cx,cx===128?128:158,r);g.addColorStop(0,`rgba(226,70,58,${o})`);g.addColorStop(.6,`rgba(226,70,58,${o*.8})`);g.addColorStop(1,'rgba(226,70,58,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}}
  stick('flush',(eyesAt[0][0]+eyesAt[1][0])/2,eyesAt[0][1]+18,390,280,texture(red),{lift:6,order:0,lit:true});Object.assign(face.flush.material,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
  stick('vein',eyesAt[1][0]+22,eyesAt[1][1]-92,44,44,stroke(96,96,x=>{for(const [a,b]of [[1,1],[-1,1],[1,-1],[-1,-1]]){x.moveTo(48+a*10,48+b*34);x.quadraticCurveTo(48+a*12,48+b*12,48+a*34,48+b*10);}},11,'#d2453c'));
  for(const n of ['pout','humph','grit','wobble','puff_left','puff_right','flush','vein'])face[n].visible=false;

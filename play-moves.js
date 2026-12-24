@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look30';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look30';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look31';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look31';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
 export function createPlayMoves(d,house,actor){

@@ -1,9 +1,9 @@
-import {CARE} from './house-layout.js?v=look30';
-import {remember} from './living-state.js?v=look30';
-import {ILLS,isOpen,illness,fallIll,treat,getWell,recovers,tasted,catches} from './care-state.js?v=look30';
-import {furLook,trimmed,wantsTrim,nowOf} from './fur-state.js?v=look30';
-import {weatherFor} from './weather-state.js?v=look30';
-import {createCare} from './care-scene.js?v=look30';
+import {CARE} from './house-layout.js?v=look31';
+import {remember} from './living-state.js?v=look31';
+import {ILLS,isOpen,illness,fallIll,treat,getWell,recovers,tasted,catches} from './care-state.js?v=look31';
+import {furLook,trimmed,wantsTrim,nowOf} from './fur-state.js?v=look31';
+import {weatherFor} from './weather-state.js?v=look31';
+import {createCare} from './care-scene.js?v=look31';
 // Feeling unwell, going next door about it, resting afterwards; and having her coat cut when it has grown.
 const VISIT={doctor:{action:'หาหมอ',duration:24,emotion:'',effects:{joy:4}},dentist:{action:'ทำฟัน',duration:25,emotion:'',effects:{joy:4}},salon:{action:'ตัดขน',duration:32,emotion:'',effects:{joy:10,hygiene:8}}};
 export function setupCare(s,d,house,actor,{start,say,followTrip,nap,preview=''}){

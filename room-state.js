@@ -1,10 +1,10 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look30';
-import {initialLiving,restoreLiving} from './living-state.js?v=look30';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look30';
-import {OUTFITS,wearable} from './outfits.js?v=look30';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look30';
-import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look30';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look30';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look31';
+import {initialLiving,restoreLiving} from './living-state.js?v=look31';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look31';
+import {OUTFITS,wearable} from './outfits.js?v=look31';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look31';
+import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look31';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look31';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];

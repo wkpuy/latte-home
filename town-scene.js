@@ -1,13 +1,14 @@
 import * as T from 'three';
+import {pictureOf} from './picture.js?v=look31';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look30';
-import {createNeighbor} from './neighbor-models.js?v=look30';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look30';
-import {sunPhase} from './weather-state.js?v=look30';
-import {findPath,walkable} from './house-layout.js?v=look30';
-import {npcRoutine} from './npc-state.js?v=look30';
-import {surface,water as waterSurface} from './surfaces.js?v=look30';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look30';
+import {flagstone} from './furniture.js?v=look31';
+import {createNeighbor} from './neighbor-models.js?v=look31';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look31';
+import {sunPhase} from './weather-state.js?v=look31';
+import {findPath,walkable} from './house-layout.js?v=look31';
+import {npcRoutine} from './npc-state.js?v=look31';
+import {surface,water as waterSurface} from './surfaces.js?v=look31';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look31';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
@@ -20,7 +21,7 @@ export function createTown(house){
  const flower=(x,y,z,color,size,g=world)=>{g.updateWorldMatrix(true,false);const p=g.localToWorld(new T.Vector3(x,y,z));garden.flowers.push({x:p.x,y:p.y-.2*size,z:p.z,color,size});};
  function box(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
  function ball(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.SphereGeometry(1,20,12),mat(c));o.position.set(x,y,z);o.scale.set(w/2,h/2,d/2);o.castShadow=true;g.add(o);return o;}
- function label(text,x,y,z,width=3,color='#65513e'){const canvas=document.createElement('canvas');canvas.width=768;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font='500 46px Thonburi, sans-serif';c.fillText(text,384,64);const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true}));s.position.set(x,y,z);s.scale.set(width,width/6,1);s.userData.overviewLabel=true;world.add(s);return s;}
+ function label(text,x,y,z,width=3,color='#65513e'){const canvas=document.createElement('canvas');canvas.width=768;canvas.height=128;const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font='500 46px Thonburi, sans-serif';c.fillText(text,384,64);const tex=pictureOf(canvas);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true}));s.position.set(x,y,z);s.scale.set(width,width/6,1);s.userData.overviewLabel=true;world.add(s);return s;}
  // ---- the green in front of her house. Nothing on it is taller than a flower, so nothing ever hides the house ----
  floors.push(house.unseen(box(17,.22,11.3,'#b5c39a',0,-.17,12.8)));
  for(const x of [-.95,.95]){box(.17,1.35,.17,'#d4bd98',x,.62,7.2);box(.24,.05,.24,'#b98f62',x,1.31,7.2);const top=ball(.17,.17,.17,'#d4bd98',x,1.40,7.2);top.castShadow=true;}
@@ -54,8 +55,8 @@ export function createTown(house){
    const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));geometry.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geometry.setIndex(idx);
    const one=new T.Mesh(geometry,material);one.castShadow=one.receiveShadow=true;g.add(one);}
   for(const o of gone){o.removeFromParent();o.geometry.dispose();}return g;}
- function board(text,w,h,x,y,z,g,back='#fff6e2',ink='#6b523c'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=Math.round(512*h/w);const c=canvas.getContext('2d');c.fillStyle=back;c.fillRect(0,0,512,canvas.height);c.strokeStyle=ink;c.lineWidth=5;c.strokeRect(9,9,494,canvas.height-18);c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';let size=canvas.height*.56;do{c.font=`600 ${size}px Thonburi, sans-serif`;size-=2;}while(c.measureText(text).width>460&&size>12);c.fillText(text,256,canvas.height*.53);
-  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.9}));o.position.set(x,y,z);o.userData.keep=true;g.add(o);return o;}
+ function board(text,w,h,x,y,z,g,back='#fff6e2',ink='#6b523c'){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=Math.round(512*h/w);const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle=back;c.fillRect(0,0,512,canvas.height);c.strokeStyle=ink;c.lineWidth=5;c.strokeRect(9,9,494,canvas.height-18);c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';let size=canvas.height*.56;do{c.font=`600 ${size}px Thonburi, sans-serif`;size-=2;}while(c.measureText(text).width>460&&size>12);c.fillText(text,256,canvas.height*.53);
+  const map=pictureOf(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.9}));o.position.set(x,y,z);o.userData.keep=true;g.add(o);return o;}
  const pane=(w,h,x,y,z,g)=>{box(w+.14,h+.14,.05,'#fbf3e0',x,y,z,g);const o=box(w,h,.06,'#fff',x,y,z+.012,g);o.material=glass;box(.04,h,.07,'#fbf3e0',x,y,z+.02,g);box(w,.04,.07,'#fbf3e0',x,y,z+.02,g);};
  function gable(w,d,h,wall,roofing,y,g){const roof='#fbf3e0';const s=new T.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);s.closePath();const e=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});e.rotateY(Math.PI/2);e.translate(-w/2,0,0);const inside=new T.Mesh(e,[mat(wall),mat(wall)]);inside.position.y=y;inside.castShadow=true;g.add(inside);
   const slope=Math.hypot(d/2,h)+.28;for(const side of [-1,1]){const o=box(w+.44,.11,slope,roof,0,y+h/2-.02,side*(d/4+.06),g);o.rotation.x=side*Math.atan2(h,d/2);o.material=roofing;const eave=box(w+.40,.09,.05,'#fbf3e0',0,y+.0,side*(d/2+.14),g);eave.castShadow=false;}const cap=box(w+.46,.09,.2,roof,0,y+h+.045,0,g);cap.material=roofing;}

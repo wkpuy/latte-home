@@ -1,8 +1,9 @@
 import * as T from 'three';
+import {pictureOf} from './picture.js?v=look31';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {TAU,mix,ease,measure,hang,hoop,worn,carried,sheet,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart} from './tailor.js?v=look30';
-import {SLOTS} from './outfits.js?v=look30';
-const picture=(w,h,draw,repeat)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(repeat)t.repeat.set(...repeat);return t;};
+import {TAU,mix,ease,measure,hang,hoop,worn,carried,sheet,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart} from './tailor.js?v=look31';
+import {SLOTS} from './outfits.js?v=look31';
+const picture=(w,h,draw,repeat)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(repeat)t.repeat.set(...repeat);return t;};
 const knit=(base,stripe)=>new T.MeshStandardMaterial({roughness:1,side:T.DoubleSide,map:picture(128,128,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);if(stripe){x.fillStyle=stripe;x.fillRect(0,0,w*.26,h);}for(let i=0;i<16;i++)for(let j=0;j<12;j++){x.strokeStyle=j%2?'rgba(255,255,255,.22)':'rgba(70,35,25,.2)';x.lineWidth=2.4;x.beginPath();x.moveTo(i*8,j*11);x.lineTo(i*8+4,j*11+8);x.lineTo(i*8+8,j*11);x.stroke();}})});
 const tartan=()=>new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide,map:picture(128,128,(x,w,h)=>{x.fillStyle='#efe0c2';x.fillRect(0,0,w,h);for(const [c,at,k]of [['rgba(166,92,70,.6)',10,44],['rgba(74,96,88,.55)',74,22],['rgba(190,60,52,.8)',110,5]]){x.fillStyle=c;x.fillRect(at,0,k,h);x.fillRect(0,at,w,k);}})});
 export function createAccessories({body,bones,fit,model}){

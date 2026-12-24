@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look30';
+import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look31';
 // Clothes made to her measure: a cut piece for her trunk and sleeves, skirts that hang and flare from
 // her waist, and what is sewn on. Her chin covers all above y .53 from the front, so that is where the
 // pretty things are kept below.

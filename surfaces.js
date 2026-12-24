@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {pictureOf} from './picture.js?v=look31';
 // What things outside and in are made of. Each material carries its own small drawn texture and lays it by where a
 // surface stands in the world, so a merged street needs no unwrapping, and all of them get wet in the same rain.
 export const roll=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
@@ -16,7 +17,7 @@ export function noise(){if(noiseTexture)return noiseTexture;prepareNoise();noise
 export function noiseAt(u,v,channel=0){prepareNoise();const x=((Math.floor(u*N)%N)+N)%N,y=((Math.floor(v*N)%N)+N)%N;return noiseData[(y*N+x)*4+channel]/255;}
 
 const textures=new Map();
-export function draw(key,w,h,paint){if(textures.has(key))return textures.get(key);const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;paint(canvas.getContext('2d'),w,h);const t=new T.CanvasTexture(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;textures.set(key,t);return t;}
+export function draw(key,w,h,paint){if(textures.has(key))return textures.get(key);const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;paint(canvas.getContext('2d',{willReadFrequently:true}),w,h);const t=pictureOf(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;textures.set(key,t);return t;}
 const grey=(v,warm=0)=>`rgb(${Math.min(255,v+warm)|0},${v|0},${Math.max(0,v-warm*1.4)|0})`;
 // Anything drawn over an edge is drawn again on the far side, so no seam shows where a tile meets itself.
 function wrapped(c,w,h,x,y,r,f){for(const dx of [-w,0,w])for(const dy of [-h,0,h]){if(x+dx<-r||x+dx>w+r||y+dy<-r||y+dy>h+r)continue;c.save();c.translate(x+dx,y+dy);f();c.restore();}}

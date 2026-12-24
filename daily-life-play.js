@@ -1,10 +1,10 @@
-import {favorite} from './home-life-state.js?v=look30';
-import {recentCount,pickFresh} from './living-state.js?v=look30';
-import {slips} from './growth-state.js?v=look30';
-import {FISHING_POND} from './pond-layout.js?v=look30';
-import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look30';
-import {FIXTURES} from './house-layout.js?v=look30';
-import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look30';
+import {favorite} from './home-life-state.js?v=look31';
+import {recentCount,pickFresh} from './living-state.js?v=look31';
+import {slips} from './growth-state.js?v=look31';
+import {FISHING_POND} from './pond-layout.js?v=look31';
+import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look31';
+import {FIXTURES} from './house-layout.js?v=look31';
+import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look31';
 export function setupDailyLife(s,d,house,actor,{start,say,restock,mishaps}){
  const scene=createDailyScene(d,house,actor);
  function dine(id,manual=true,carrying=false){id=id??MEALS.find(m=>s.daily.dishes[m.id]>0)?.id;if(!id||!s.daily.dishes[id]){say('ยังไม่มีอาหารที่ทำไว้ ลองทำอาหารก่อนนะ');return false;}const m=MEALS.find(m=>m.id===id);if(!carrying){const f=FIXTURES.find(f=>f.id==='counter');return start({...f,action:'หยิบ'+m.name,meal:id,pickupOnly:true,effects:null,duration:4,validate:()=>s.daily.dishes[id]>0,next:()=>dine(id,manual,true)},manual);}if(mishaps.drop(id,manual))return true;return start({id:'dining',name:'โต๊ะกินข้าว',action:'กิน'+m.name,anchor:DINING,look:{x:1.25,z:1.65},mode:'Idle',carry:'meal',meal:id,validate:()=>s.daily.dishes[id]>0,duration:12,complete:()=>eatMeal(s,id),message:'อิ่มแล้ว เอาจานไปล้างกัน ♡',next:()=>{const f=FIXTURES.find(f=>f.id==='sink');start({...f,action:'ล้างจาน',carry:'plate',duration:8,complete:()=>cleanDishes(s),message:'ล้างจานเรียบร้อยแล้ว ✨',next:()=>mishaps.plate()},manual);}},manual);}

@@ -1,21 +1,22 @@
 import * as T from 'three';
+import {pictureOf} from './picture.js?v=look31';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {add,lathe,pipe} from './furniture.js?v=look30';
-import {slab,contactShade} from './bedroom.js?v=look30';
-import {roll} from './surfaces.js?v=look30';
-import {bakeColours} from './rooms.js?v=look30';
-import {createSpray} from './spray.js?v=look30';
-import {reachHand,before} from './character-contact.js?v=look30';
+import {add,lathe,pipe} from './furniture.js?v=look31';
+import {slab,contactShade} from './bedroom.js?v=look31';
+import {roll} from './surfaces.js?v=look31';
+import {bakeColours} from './rooms.js?v=look31';
+import {createSpray} from './spray.js?v=look31';
+import {reachHand,before} from './character-contact.js?v=look31';
 // The bathroom going dull, and Latte putting the shine back: suds where she rubs, clear water over them, and there it gleams.
 export const CADDY={x:2.42,z:-3.66,anchor:{x:2.42,z:-3.0},look:{x:2.42,z:-3.66}};
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.5,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 // Water marks: rings and runs, thickest low down and in the corners.
-function stains(seed,runs){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=roll(seed);
+function stains(seed,runs){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d',{willReadFrequently:true}),r=roll(seed);
  for(let i=0;i<90;i++){const px=r()*256,py=256*Math.pow(r(),.55),l=6+r()*26,g=x.createRadialGradient(px,py,l*.3,px,py,l);g.addColorStop(0,'rgba(122,112,78,.10)');g.addColorStop(.8,'rgba(112,101,66,.17)');g.addColorStop(1,'rgba(112,101,66,0)');x.fillStyle=g;x.fillRect(px-l,py-l,l*2,l*2);}
  if(runs)for(let i=0;i<34;i++){const px=r()*256,py=r()*150,l=40+r()*110,g=x.createLinearGradient(0,py,0,py+l);g.addColorStop(0,'rgba(120,110,80,0)');g.addColorStop(.7,'rgba(116,104,70,.24)');g.addColorStop(1,'rgba(116,104,70,0)');x.fillStyle=g;x.fillRect(px,py,1.5+r()*4,l);}
  // nothing may end in a straight edge
  x.globalCompositeOperation='destination-in';for(const [a,b,e,f]of [[0,0,256,0],[0,0,0,256]]){const g=x.createLinearGradient(a,b,e,f);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.12,'#000');g.addColorStop(.88,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);}
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
+ const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;return t;}
 export function createBathScene(s,d,house,actor){
  const groups=house.fixtureGroups,all=new T.Group();all.name='Bathroom';house.world.add(all);
  const film=(map,more={})=>new T.MeshStandardMaterial({map,transparent:true,opacity:0,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,...more}),grime={shower:[],sink:[],toilet:[]};
@@ -38,7 +39,7 @@ export function createBathScene(s,d,house,actor){
  const bubble=mergeGeometries(Array.from({length:16},(_,i)=>{const a=i*2.4,y=1-2*(i+.5)/16,q=Math.sqrt(1-y*y),k=.030+.012*Math.sin(i*5.3),g=new T.IcosahedronGeometry(.010+.010*Math.abs(Math.sin(i*3.7)),1);g.translate(Math.cos(a)*q*k*1.2,y*k*.7,Math.sin(a)*q*k*1.2);return g;}));
  const N=34,suds=new T.InstancedMesh(bubble,new T.MeshStandardMaterial({color:'#ffffff',roughness:.25,transparent:true,opacity:.93}),N);suds.frustumCulled=false;suds.raycast=()=>{};suds.receiveShadow=true;suds.visible=false;all.add(suds);
  const drops=createSpray(all,{count:90,size:.014,life:1.1});
- const gleam=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);x.fillStyle='#fff6d2';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?5:31;x[i?'lineTo':'moveTo'](Math.cos(a)*l,Math.sin(a)*l);}x.fill();x.lineWidth=1.5;x.strokeStyle='#e9b949';x.stroke();const m=new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false});return Array.from({length:5},()=>{const o=new T.Sprite(m);o.visible=false;o.raycast=()=>{};all.add(o);return o;});})();
+ const gleam=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.translate(32,32);x.fillStyle='#fff6d2';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?5:31;x[i?'lineTo':'moveTo'](Math.cos(a)*l,Math.sin(a)*l);}x.fill();x.lineWidth=1.5;x.strokeStyle='#e9b949';x.stroke();const m=new T.SpriteMaterial({map:pictureOf(c),transparent:true,depthWrite:false,toneMapped:false});return Array.from({length:5},()=>{const o=new T.Sprite(m);o.visible=false;o.raycast=()=>{};all.add(o);return o;});})();
  // ---- how each is done: where she stands, where she rubs, where the suds sit, where the water comes from. All in the fixture's own frame.
  const toe=(id,x,y,z)=>groups[id].localToWorld(V(x,y,z));
  const WAYS={

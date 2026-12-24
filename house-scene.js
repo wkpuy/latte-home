@@ -1,13 +1,14 @@
 import * as T from 'three';
-import {ROOMS,WALLS,FIXTURES,PLOTS,CARE,BISTRO,roomOf} from './house-layout.js?v=look30';
-import {CROPS} from './room-state.js?v=look30';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look30';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look30';
-import {surface} from './surfaces.js?v=look30';
-import {createScenery} from './scenery.js?v=look30';
-import {furnishWings} from './rooms.js?v=look30';
-import {raiseShell} from './house-shell.js?v=look30';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look30';
+import {pictureOf} from './picture.js?v=look31';
+import {ROOMS,WALLS,FIXTURES,PLOTS,CARE,BISTRO,roomOf} from './house-layout.js?v=look31';
+import {CROPS} from './room-state.js?v=look31';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look31';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look31';
+import {surface} from './surfaces.js?v=look31';
+import {createScenery} from './scenery.js?v=look31';
+import {furnishWings} from './rooms.js?v=look31';
+import {raiseShell} from './house-shell.js?v=look31';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look31';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -18,8 +19,8 @@ export function createHouse(d){
  function box(w,h,depth,color,x,y,z,parent=world){const m=new T.Mesh(new T.BoxGeometry(w,h,depth),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  function round(w,h,depth,color,x,y,z,parent=world){const m=new T.Mesh(new T.SphereGeometry(1,20,12),material(color));m.scale.set(w/2,h/2,depth/2);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  function label(text,x,y,z,size=.38,color='#655746'){
-  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d');c.fillStyle=color;c.font='500 40px Thonburi, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,48);
-  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle=color;c.font='500 40px Thonburi, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,48);
+  const tex=pictureOf(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
  }
  // What is planted round the place. The town and the pond add their own before anything is grown.
  const garden={trees:[[-9.9,-3.9,1.12],[2.4,-6.9,1.15],[10.2,-4.1,1.08]].map(([x,z,size],i)=>({x,z,size,seed:i+1})),bushes:[],flowers:[],bare:[(x,z)=>Math.abs(x+.15)<.5&&z>3&&z<7.6,(x,z)=>PLOTS.some(p=>Math.abs(x-p.x)<.55&&Math.abs(z-p.z)<.55),(x,z)=>Math.abs(x+3.15)<1.15&&(Math.abs(z-4.25)<.8||Math.abs(z-6.15)<.8)]};let scenery=null;

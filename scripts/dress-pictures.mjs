@@ -2,7 +2,7 @@
 //   const blob=await (await import('./scripts/dress-pictures.mjs')).take();
 // and save what it gives as assets/dress-pictures.webp whenever clothes or things to wear are added.
 import * as T from 'three';
-import {PICTURES,SHEET} from '../outfits.js?v=look30';
+import {PICTURES,SHEET} from '../outfits.js?v=look31';
 export async function take(side=168){
  const d=window.latteDemo,{renderer,scene,root}=d,hidden=[],kept=scene.background,ratio=renderer.getPixelRatio(),size=renderer.getSize(new T.Vector2());d.front();
  scene.traverse(o=>{if(o.isMesh&&o.visible){let mine=false;for(let p=o;p;p=p.parent)if(p===root)mine=true;if(!mine){o.visible=false;hidden.push(o);}}});

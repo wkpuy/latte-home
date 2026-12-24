@@ -1,10 +1,10 @@
-import {NEEDS} from './room-state.js?v=look30';
-import {feeling,MEALS} from './daily-life-state.js?v=look30';
-import {HOBBIES} from './living-state.js?v=look30';
-import {favorite} from './home-life-state.js?v=look30';
-import {NEIGHBORS} from './town-data.js?v=look30';
-import {friendshipTier} from './npc-state.js?v=look30';
-import {skills,STAGES} from './growth-state.js?v=look30';
+import {NEEDS} from './room-state.js?v=look31';
+import {feeling,MEALS} from './daily-life-state.js?v=look31';
+import {HOBBIES} from './living-state.js?v=look31';
+import {favorite} from './home-life-state.js?v=look31';
+import {NEIGHBORS} from './town-data.js?v=look31';
+import {friendshipTier} from './npc-state.js?v=look31';
+import {skills,STAGES} from './growth-state.js?v=look31';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};

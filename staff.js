@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {bakeColours} from './rooms.js?v=look30';
-import {createNeighbor} from './neighbor-models.js?v=look30';
+import {bakeColours} from './rooms.js?v=look31';
+import {createNeighbor} from './neighbor-models.js?v=look31';
 // Those who work next door: one of them put in place, and an arm that can stretch out to anything in the world.
 const DOWN=new T.Vector3(0,-1,0),A=new T.Vector3(),B=new T.Vector3(),Q=new T.Quaternion();
 export function hire(who,parent,[x,z,turn]){const v=createNeighbor({id:who});v.g.position.set(x,.02,z);v.g.rotation.y=turn;parent.add(v.g);v.home=[x,z,turn];v.g.updateMatrixWorld(true);

@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {SEWN,sew} from './sewn-clothes.js?v=look30';
+import {pictureOf} from './picture.js?v=look31';
+import {SEWN,sew} from './sewn-clothes.js?v=look31';
 const designs={tee:['#fff1d7','#8caec8','short','bear'],pajamas:['#c4b2dc','#c4b2dc','long','bears'],raincoat:['#f2cb63','#72989a','long','rain'],sweater:['#cc8f9d','#eee0c7','long','knit'],tank:['#9ac6b2','#f1deb1','none','plain'],skinny:['#f6eddb','#667e9c','short','stripe'],swim:['#e7a396','#e7a396','none','flower']};
-function fabric(color,pattern){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,512,512);x.lineWidth=3;
+function fabric(color,pattern){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle=color;x.fillRect(0,0,512,512);x.lineWidth=3;
  if(pattern==='stripe'||pattern==='knit'){x.strokeStyle=pattern==='stripe'?'#8ca7ad':'#e3b1bb';for(let y=0;y<512;y+=pattern==='stripe'?42:18){x.beginPath();x.moveTo(0,y);x.lineTo(512,y);x.stroke();}}
  if(['bears','flower'].includes(pattern)){for(let y=45;y<512;y+=pattern==='flower'?70:105)for(let a=45;a<512;a+=105){x.fillStyle=pattern==='flower'?'#fff5da':'#fff0d6';const dot=(u,v,r)=>{x.beginPath();x.arc(u,v,r,0,7);x.fill();};if(pattern==='flower'){for(let i=0;i<5;i++)dot(a+Math.cos(i*1.257)*12,y+Math.sin(i*1.257)*12,9);x.fillStyle='#c8895e';dot(a,y,5);}else{dot(a-11,y-12,8);dot(a+11,y-12,8);dot(a,y,19);x.fillStyle='#77564a';dot(a-6,y-2,2);dot(a+6,y-2,2);dot(a,y+5,3);}}}
  if(pattern==='bear'){const dot=(a,b,r,color)=>{x.fillStyle=color;x.beginPath();x.arc(a,b,r,0,7);x.fill();};dot(236,205,14,'#c18d61');dot(276,205,14,'#c18d61');dot(256,226,32,'#c18d61');dot(245,222,3,'#594234');dot(267,222,3,'#594234');dot(256,235,5,'#594234');}
  if(pattern==='rain'){x.fillStyle='#fff4c8';x.fillRect(251,0,10,512);for(let y=20;y<512;y+=70){x.beginPath();x.arc(256,y,6,0,7);x.fillStyle='#b09447';x.fill();}}
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,roughness:pattern==='rain'?.42:.95,side:T.DoubleSide});}
+ const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,roughness:pattern==='rain'?.42:.95,side:T.DoubleSide});}
 // Clip the existing skin surface at garment hems, retaining blended rig weights.
 // `off`: how far the cloth stands off her. `plain`: a picture or buttons belong on the front only.
 // `around(polygon)`: where each corner of it is on the cloth, when that is not simply seen from the front.

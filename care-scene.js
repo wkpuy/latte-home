@@ -1,23 +1,24 @@
 import * as T from 'three';
-import {CARE} from './house-layout.js?v=look30';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look30';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look30';
-import {surface,draw,roll} from './surfaces.js?v=look30';
-import {bakeColours} from './rooms.js?v=look30';
-import {createSpray} from './spray.js?v=look30';
-import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look30';
-import {reachHand,before} from './character-contact.js?v=look30';
-import {isOpen,illness} from './care-state.js?v=look30';
+import {pictureOf} from './picture.js?v=look31';
+import {CARE} from './house-layout.js?v=look31';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look31';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look31';
+import {surface,draw,roll} from './surfaces.js?v=look31';
+import {bakeColours} from './rooms.js?v=look31';
+import {createSpray} from './spray.js?v=look31';
+import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look31';
+import {reachHand,before} from './character-contact.js?v=look31';
+import {isOpen,illness} from './care-state.js?v=look31';
 // The three rooms next door, who works in them, and Latte being looked after there.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={doctor:{wall:'#dcebe2',skirt:'#a9cbbb',floor:'#e6e2d6',sign:'#5f9484',who:'mali',icon:'heart'},dentist:{wall:'#dbe8f0',skirt:'#a3c1d4',floor:'#e2e6e8',sign:'#5b89a6',who:'khaopan',icon:'tooth'},salon:{wall:'#f6e2d6',skirt:'#e0b3a0',floor:'#ead9c4',sign:'#b7745f',who:'fufu',icon:'scissors'}};
-function sign(text,icon,ink){const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d');x.fillStyle='#fffaf0';x.fillRect(0,0,1024,200);x.strokeStyle=ink;x.lineWidth=10;x.strokeRect(14,14,996,172);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px Thonburi, "Noto Sans Thai", sans-serif';const w=x.measureText(text).width,k=Math.min(1,760/w);x.save();x.translate(210,104);x.scale(k,k);x.fillText(text,0,0);x.restore();
+function sign(text,icon,ink){const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fffaf0';x.fillRect(0,0,1024,200);x.strokeStyle=ink;x.lineWidth=10;x.strokeRect(14,14,996,172);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px Thonburi, "Noto Sans Thai", sans-serif';const w=x.measureText(text).width,k=Math.min(1,760/w);x.save();x.translate(210,104);x.scale(k,k);x.fillText(text,0,0);x.restore();
  x.save();x.translate(118,100);x.lineWidth=11;x.lineCap=x.lineJoin='round';x.beginPath();
  if(icon==='heart'){x.moveTo(0,48);x.bezierCurveTo(-74,-4,-44,-60,0,-24);x.bezierCurveTo(44,-60,74,-4,0,48);x.fill();x.fillStyle='#fffaf0';x.fillRect(-7,-20,14,42);x.fillRect(-21,-6,42,14);}
  if(icon==='tooth'){x.moveTo(-40,-34);x.bezierCurveTo(-20,-56,-8,-38,0,-38);x.bezierCurveTo(8,-38,20,-56,40,-34);x.bezierCurveTo(58,-6,34,16,28,48);x.bezierCurveTo(20,58,14,14,0,14);x.bezierCurveTo(-14,14,-20,58,-28,48);x.bezierCurveTo(-34,16,-58,-6,-40,-34);x.fill();}
  if(icon==='scissors'){for(const s of [-1,1]){x.moveTo(-s*8,-52);x.lineTo(s*22,22);x.moveTo(s*40,36);x.arc(s*25,36,16,0,7);}x.stroke();}
- x.restore();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return new T.MeshStandardMaterial({map:t,roughness:.8});}
-function poster(paint){const c=document.createElement('canvas');c.width=256;c.height=340;const x=c.getContext('2d');x.fillStyle='#fffdf6';x.fillRect(0,0,256,340);paint(x);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,roughness:.85});}
+ x.restore();const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return new T.MeshStandardMaterial({map:t,roughness:.8});}
+function poster(paint){const c=document.createElement('canvas');c.width=256;c.height=340;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fffdf6';x.fillRect(0,0,256,340);paint(x);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,roughness:.85});}
 export function createCare(d,house,actor){
  const all=new T.Group();all.name='CareRooms';house.world.add(all);const {x0,x1,z0,z1,lane}=CARE,W=x1-x0,oak=woodMat('#b98b62'),pale=woodMat('#d3ad84'),chrome=steel(),white=enamel('#f7f4ec'),fixed=new T.Group();all.add(fixed);
  house.garden.bare.push((x,z)=>x>x0-.2&&x<x1+.2&&z>z0-.2&&z<lane.z1+.1,(x,z)=>x>lane.x0-.3&&x<x1&&z>lane.z0-.1&&z<lane.z1+.1);
@@ -79,7 +80,7 @@ export function createCare(d,house,actor){
  const cape=(()=>{const g=new T.LatheGeometry([[.145,.505],[.17,.49],[.235,.42],[.32,.31],[.40,.18],[.45,.06],[.452,.045]].map(p=>new T.Vector2(...p)),96),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+.045*Math.sin(a*11)*Math.max(0,(.45-y)/.4);p.setXYZ(i,x*k,y,z*k);}g.computeVertexNormals();const o=new T.Mesh(g,surface('cloth','#f3d9d3',{scale:9,bump:.4,share:false}));o.material.side=T.DoubleSide;o.castShadow=o.receiveShadow=true;o.visible=false;const rim=new T.Mesh(new T.TorusGeometry(.148,.016,10,48),mat('#c98a7d',.8));rim.rotation.x=Math.PI/2;rim.position.y=.507;o.add(rim);actor.add(o);return o;})();
  // what is cut off, in the air and on the floor
  const clip=(()=>{const g=new T.PlaneGeometry(.035,.012,4,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.pow(p.getX(i)*28,2)*.008);g.computeVertexNormals();return g;})(),FALL=70,cut=new T.InstancedMesh(clip,mat('#e6b877',1,{side:T.DoubleSide}),FALL);cut.frustumCulled=false;cut.castShadow=false;cut.receiveShadow=true;cut.raycast=()=>{};cut.visible=false;kit.add(cut);const bits=Array.from({length:FALL},(_,i)=>({a:0,p:V(),v:V(),on:false,seed:i}));let nextBit=0,swept=0;
- const water=createSpray(kit,{count:40,size:.009,life:.8});const sparkle=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);x.fillStyle='#fff6d2';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?5:31;x[i?'lineTo':'moveTo'](Math.cos(a)*l,Math.sin(a)*l);}x.fill();x.lineWidth=1.5;x.strokeStyle='#e9b949';x.stroke();const m=new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false});return Array.from({length:4},()=>{const o=new T.Sprite(m);o.visible=false;o.raycast=()=>{};kit.add(o);return o;});})();
+ const water=createSpray(kit,{count:40,size:.009,life:.8});const sparkle=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d',{willReadFrequently:true});x.translate(32,32);x.fillStyle='#fff6d2';x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?5:31;x[i?'lineTo':'moveTo'](Math.cos(a)*l,Math.sin(a)*l);}x.fill();x.lineWidth=1.5;x.strokeStyle='#e9b949';x.stroke();const m=new T.SpriteMaterial({map:pictureOf(c),transparent:true,depthWrite:false,toneMapped:false});return Array.from({length:4},()=>{const o=new T.Sprite(m);o.visible=false;o.raycast=()=>{};kit.add(o);return o;});})();
  // ---- the cool pad she wears on her brow while she gets over it, and the bag of ice for a sore cheek
  const head=d.bones.Head,pad=(()=>{const fit=d.look?.fit;if(!fit)return new T.Group();const g=new T.PlaneGeometry(1,1,16,6),p=g.attributes.position,side=p.count,pos=[];for(let i=0;i<side;i++){const u=p.getX(i),v=p.getY(i),k=Math.pow(Math.abs(u*2),4)*Math.pow(Math.abs(v*2),4),q=fit.skull(u*.62*(1-.1*k),.62+v*.30*(1-.1*k),.9,.006);p.setXYZ(i,q.x,q.y,q.z);}g.computeVertexNormals();const o=new T.Mesh(g,mat('#9fd0e6',.35,{side:T.DoubleSide,transparent:true,opacity:.94}));o.castShadow=false;o.raycast=()=>{};const h=new T.Group(),bones=[];d.model.traverse(m=>{if(m.isSkinnedMesh&&m.name==='Latte_head')bones.push(m);});const sk=bones[0].skeleton;sk.boneInverses[sk.bones.indexOf(head)].decompose(h.position,h.quaternion,h.scale);h.add(o);head.add(h);h.visible=false;h.name='CoolPad';return h;})();
  const mouthAt=(()=>{const m=d.look?.mouthAt?.clone()??V(0,.6,.4);let sk;d.model.traverse(o=>{if(o.isSkinnedMesh&&o.name==='Latte_head')sk=o.skeleton;});return sk?m.applyMatrix4(sk.boneInverses[sk.bones.indexOf(head)]):m;})();

@@ -1,5 +1,5 @@
-import {weatherFor,seasonIndex,sunPhase} from './weather-state.js?v=look30';
-import {remember} from './living-state.js?v=look30';
+import {weatherFor,seasonIndex,sunPhase} from './weather-state.js?v=look31';
+import {remember} from './living-state.js?v=look31';
 // The town is not scenery waiting to be clicked: people keep their own hours, a cart keeps its own route,
 // and the tea house changes what it pours when the weather does.
 export const TOWNSFOLK=[

@@ -1,0 +1,10 @@
+import * as T from 'three';
+// What is painted on a canvas, as a texture that keeps its own copy of the pixels. An iPhone may empty a canvas it is
+// short of room for, without a word; and a texture is only read when it is first looked at. Her sleepy eyes were painted
+// at the start and wanted an hour later, and by then there was nothing on the canvas: she had no eyes (2026-12-24).
+// Paint with `getContext('2d',{willReadFrequently:true})`, so that reading it back costs nothing.
+export function upright(data,w,h){const rows=new Uint8Array(data.length),n=w*4;for(let y=0;y<h;y++)rows.set(data.subarray(y*n,y*n+n),(h-1-y)*n);return rows;}
+export function pictureOf(canvas){
+ const w=canvas.width,h=canvas.height,t=new T.DataTexture(upright(canvas.getContext('2d').getImageData(0,0,w,h).data,w,h),w,h);
+ t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
+}

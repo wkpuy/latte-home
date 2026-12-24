@@ -1,6 +1,7 @@
 // Latte's own 2D parts blown up into 3D. Everything here works in drawn pixels (x right, y up from
 // her feet, z towards you) and knows nothing about bones; latte-world-look.js puts it on her skeleton.
 import * as T from 'three';
+import {pictureOf} from './picture.js?v=look31';
 
 const STOUT=1.13,ARMS_IN=.96,HEAD=1.07,HEAD_DOWN=7,MIDDLE=389;
 const FUR=0xf1c688;
@@ -12,14 +13,14 @@ const smooth=(a,b,v)=>T.MathUtils.smoothstep(v,a,b);
 
 export const loadImage=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('missing '+src));i.src=src;});
 export function canvasOf(img){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);return c;}
-export function texture(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
-function repaint(source,change){const c=canvasOf(source),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height);change(d.data);g.putImageData(d,0,0);return c;}
+export function texture(c){const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
+function repaint(source,change){const c=canvasOf(source),g=c.getContext('2d',{willReadFrequently:true}),d=g.getImageData(0,0,c.width,c.height);change(d.data);g.putImageData(d,0,0);return c;}
 
 // Ink has no light of its own: in a dark room the line round her goes dark with the rest of her.
 export const inkLight={value:1};
 // The outline of a part as a radius per direction, and the ink it is drawn in.
 function outline(img,soft,N=112){
- const c=canvasOf(img),{data}=c.getContext('2d').getImageData(0,0,c.width,c.height),w=c.width,h=c.height;let sx=0,sy=0,n=0,R=[];
+ const c=canvasOf(img),{data}=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height),w=c.width,h=c.height;let sx=0,sy=0,n=0,R=[];
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(data[(y*w+x)*4+3]>128){sx+=x;sy+=y;n++;}
  const cx=sx/n,cy=sy/n;
  for(let i=0;i<N;i++){const a=i/N*Math.PI*2,dx=Math.cos(a),dy=Math.sin(a);let last=4;for(let r=0;r<w+h;r+=.5){const x=Math.round(cx+dx*r),y=Math.round(cy+dy*r);if(x<0||y<0||x>=w||y>=h)break;if(data[(y*w+x)*4+3]>128)last=r;}R.push(last);}
@@ -158,19 +159,19 @@ const backMaterial=(c,ink)=>patch(new T.MeshStandardMaterial({map:texture(c),rou
  s.fragmentShader='uniform vec3 ink;uniform float inkLight;varying float vCut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vCut<0.)discard;\n#include <map_fragment>').replace('#include <opaque_fragment>','outgoingLight=mix(ink*inkLight,outgoingLight,smoothstep(4.5,6.,vCut));\n#include <opaque_fragment>');});
 // fill what is dropped (openings, collars, buckles, lettering, the empty edge) from the cloth around it
 function filled(img,drop,wider=2){
- let c=canvasOf(img),w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;let level={w,h,v:new Float32Array(w*h*4)};
+ let c=canvasOf(img),w=c.width,h=c.height;const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let level={w,h,v:new Float32Array(w*h*4)};
  const gone=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]<251||drop(d[i],d[i+1],d[i+2],x,y))for(let Y=Math.max(0,y-wider);Y<=Math.min(h-1,y+wider);Y++)for(let X=Math.max(0,x-wider);X<=Math.min(w-1,x+wider);X++)gone[Y*w+X]=1;}
  for(let i=0;i<w*h;i++){const p=[d[i*4],d[i*4+1],d[i*4+2]],k=gone[i]?0:1;for(let j=0;j<3;j++)level.v[i*4+j]=p[j]*k;level.v[i*4+3]=k;}
  const levels=[level];while(level.w>1||level.h>1){const W=Math.ceil(level.w/2),H=Math.ceil(level.h/2),v=new Float32Array(W*H*4);for(let y=0;y<level.h;y++)for(let x=0;x<level.w;x++)for(let j=0;j<4;j++)v[((y>>1)*W+(x>>1))*4+j]+=level.v[(y*level.w+x)*4+j];levels.push(level={w:W,h:H,v});}
  let out=null;for(const l of levels.reverse()){const v=new Float32Array(l.w*l.h*3);for(let y=0;y<l.h;y++)for(let x=0;x<l.w;x++){const i=y*l.w+x,k=l.v[i*4+3],t=Math.min(1,k);for(let j=0;j<3;j++){let far=0;if(out){const fx=Math.max(0,Math.min(out.w-1,(x-.5)/2)),fy=Math.max(0,Math.min(out.h-1,(y-.5)/2)),x0=Math.floor(fx),y0=Math.floor(fy),x1=Math.min(out.w-1,x0+1),y1=Math.min(out.h-1,y0+1),a=fx-x0,b=fy-y0,q=(X,Y)=>out.v[(Y*out.w+X)*3+j];far=(q(x0,y0)*(1-a)+q(x1,y0)*a)*(1-b)+(q(x0,y1)*(1-a)+q(x1,y1)*a)*b;}v[i*3+j]=(k?l.v[i*4+j]/k:0)*t+far*(1-t);}}out={w:l.w,h:l.h,v};}
  return repaint(img,p=>{for(let i=0;i<w*h;i++){for(let j=0;j<3;j++)p[i*4+j]=out.v[i*3+j];p[i*4+3]=255;}});
 }
-function usualColour(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return [0,1,2].map(k=>{const all=[];for(let i=0;i<d.length;i+=28)if(d[i+3]>250&&d[i]<215)all.push(d[i+k]);return all.sort((a,b)=>a-b)[all.length>>1];});}
+function usualColour(c){const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;return [0,1,2].map(k=>{const all=[];for(let i=0;i<d.length;i+=28)if(d[i+3]>250&&d[i]<215)all.push(d[i+k]);return all.sort((a,b)=>a-b)[all.length>>1];});}
 // plain cloth: brushwork only where it meets the front, one even colour across her back
 const evened=(c,s,usual)=>repaint(c,p=>{for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const i=(y*s.w+x)*4,dx=x-s.cx,dy=y-s.cy,k=1-smooth(.62,.98,Math.hypot(dx,dy)/radius(s,Math.atan2(dy,dx)));for(let j=0;j<3;j++)p[i+j]+=(usual[j]-p[i+j])*k;}});
 // a printed cloth has no opening behind: lay another piece of the same print over it, joined where the two agree best
 function closed(c,cx,half=24,look=26){
- const w=c.width,h=c.height,src=c.getContext('2d').getImageData(0,0,w,h).data,x0=Math.round(cx);let best=null;
+ const w=c.width,h=c.height,src=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,x0=Math.round(cx);let best=null;
  const err=(x,y,d)=>{const a=(y*w+x)*4,b=(y*w+x+d)*4;if(x<0||x>=w||x+d<0||x+d>=w||src[a+3]<250||src[b+3]<250)return 90;let e=0;for(let k=0;k<3;k++)e+=Math.abs(src[a+k]-src[b+k]);return e;};
  const seam=(from,to,d)=>{const W=to-from;let row=new Float32Array(W);const back=[];for(let y=0;y<h;y++){const next=new Float32Array(W),b=new Int16Array(W);for(let i=0;i<W;i++){let k=i;for(const j of [i-1,i+1])if(j>=0&&j<W&&row[j]<row[k])k=j;b[i]=k;next[i]=row[k]+err(from+i,y,d);}back.push(b);row=next;}
   let i=row.indexOf(Math.min(...row));const cost=row[i],path=[];for(let y=h-1;y>=0;y--){path[y]=from+i;i=back[y][i];}return {cost,path};};
@@ -180,7 +181,7 @@ function closed(c,cx,half=24,look=26){
 }
 // every cloud and moon that the opening cuts through, whole: better none there than half of one
 function halved(s,light,reach){
- const {w,h}=s,d=s.c.getContext('2d').getImageData(0,0,w,h).data,out=new Uint8Array(w*h),todo=[],is=i=>d[i*4+3]>200&&light(d[i*4],d[i*4+1],d[i*4+2]);
+ const {w,h}=s,d=s.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,out=new Uint8Array(w*h),todo=[],is=i=>d[i*4+3]>200&&light(d[i*4],d[i*4+1],d[i*4+2]);
  const add=i=>{if(!out[i]&&is(i)){out[i]=1;todo.push(i);}};for(let y=0;y<h;y++)for(let x=Math.max(0,Math.round(s.cx-reach));x<s.cx+reach;x++)add(y*w+x);
  while(todo.length){const i=todo.pop(),x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);}return out;
 }
@@ -191,7 +192,7 @@ function backOf(name,s){
  if(name.startsWith('leg'))return filled(s.c,(r,g,b,x,y)=>y<s.h*.42&&lum(r,g,b)<lum(...usual)-16);
  const dark=name==='sk_shirt'?100:lum(...usual)-14,line=(r,g,b)=>lum(r,g,b)<dark;
  if(name==='xm_dress'){                    // the belt goes round; its buckle does not
-  const c=canvasOf(s.c),g=c.getContext('2d'),d=g.getImageData(0,0,s.w,s.h).data,box=[1e4,1e4,0,0];for(let i=0;i<s.w*s.h;i++)if(d[i*4]>200&&d[i*4+1]>150&&d[i*4+2]<110&&d[i*4+3]>250){const x=i%s.w,y=Math.floor(i/s.w);box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],y);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],y);}
+  const c=canvasOf(s.c),g=c.getContext('2d',{willReadFrequently:true}),d=g.getImageData(0,0,s.w,s.h).data,box=[1e4,1e4,0,0];for(let i=0;i<s.w*s.h;i++)if(d[i*4]>200&&d[i*4+1]>150&&d[i*4+2]<110&&d[i*4+3]>250){const x=i%s.w,y=Math.floor(i/s.w);box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],y);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],y);}
   const x0=box[0]-4,y0=box[1]-3;g.drawImage(s.c,x0-14,y0,1,box[3]-y0+4,x0,y0,box[2]-x0+5,box[3]-y0+4);
   // band, belt and skirt run straight out to the sides; above the band there is only band
   return repaint(c,p=>{const W=s.w;for(let y=0;y<s.h;y++){let a=0,b=W-1;while(a<W&&p[(y*W+a)*4+3]<251)a++;while(b>a&&p[(y*W+b)*4+3]<251)b--;if(b-a<40)continue;a+=12;b-=12;for(let x=0;x<W;x++)if(x<a||x>b||p[(y*W+x)*4+3]<251)for(let k=0;k<4;k++)p[(y*W+x)*4+k]=k===3?255:p[(y*W+(x<a?a:x>b?b:a))*4+k];}
