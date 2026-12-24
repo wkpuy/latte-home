@@ -1,12 +1,13 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look29';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look29';
-import {sunPhase} from './weather-state.js?v=look29';
-import {findPath,walkable} from './house-layout.js?v=look29';
-import {npcRoutine} from './npc-state.js?v=look29';
-import {surface,water as waterSurface} from './surfaces.js?v=look29';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look29';
+import {flagstone} from './furniture.js?v=look30';
+import {createNeighbor} from './neighbor-models.js?v=look30';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look30';
+import {sunPhase} from './weather-state.js?v=look30';
+import {findPath,walkable} from './house-layout.js?v=look30';
+import {npcRoutine} from './npc-state.js?v=look30';
+import {surface,water as waterSurface} from './surfaces.js?v=look30';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look30';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
@@ -91,10 +92,10 @@ export function createTown(house){
  for(let i=0;i<30;i++){const x=-31.4+i*.73;if(TREES.some(t=>Math.hypot(t[0]-x,t[1]-16.7)<.5))continue;garden.bushes.push({x,y:-.06,z:16.85+.05*Math.sin(i*2.7),r:.36+.05*Math.sin(i*1.9),h:.42});if(i%2)garden.flowers.push({x:x+.1,z:16.4,color:i%4===1?'#e58f9a':'#f2c65f',size:1.1});}
  for(const [x,z]of [[-9.6,7.35],[-9.6,10.15]]){box(.3,2.5,.3,'#cdb591',x,1.2,z,street);ball(.34,.34,.34,'#faf0d8',x,2.6,z,street);}box(.16,.2,2.9,'#cdb591',-9.6,2.4,8.75,street);
  settle(street);
- for(const side of [-1,1]){const o=board('เมืองใบชา',1.9,.48,-9.6+side*.1,2.72,8.75,world,'#fff6e2','#6b7f5c');o.rotation.y=side*Math.PI/2;}label('เมืองใบชา',-9.6,3.6,8.75,2.6);
+ for(const side of [-1,1]){const o=board('เวอร์ซาลาเต้',1.9,.48,-9.6+side*.1,2.72,8.75,world,'#1f4238','#e3c078');o.rotation.y=side*Math.PI/2;}label('เวอร์ซาลาเต้',-9.6,3.6,8.75,2.6);
  const base=new T.Mesh(new T.CylinderGeometry(.98,1.08,.3,40),mat('#c8b69b'));base.position.set(FOUNTAIN.x,.1,FOUNTAIN.z);base.castShadow=base.receiveShadow=true;world.add(base);const water=new T.Mesh(new T.CylinderGeometry(.84,.84,.035,40),waterSurface('#5f8f93',{scale:2.2,opacity:.9}));water.position.set(FOUNTAIN.x,.26,FOUNTAIN.z);world.add(water);ball(.28,.7,.28,'#d9c7aa',FOUNTAIN.x,.5,FOUNTAIN.z);ball(.7,.1,.7,'#d9c7aa',FOUNTAIN.x,.82,FOUNTAIN.z);const spray=new T.Group();world.add(spray);for(let i=0;i<8;i++)ball(.04,.16,.04,'#d6eff0',0,0,0,spray);
  const wishes=new T.Group();world.add(wishes);wishes.position.set(WISHES.x,0,WISHES.z);wishes.userData.town='wishes';targets.push(wishes);box(1.8,1.2,.15,'#a68b6b',0,1,0,wishes);box(1.65,1.05,.17,'#f6e6c5',0,1,.02,wishes);for(const x of [-.66,.66])box(.09,1,.09,'#a68b6b',x,.3,0,wishes);for(const x of [-.42,.42])box(.57,.65,.01,'#fff8e5',x,1,.12,wishes);box(2.1,.1,.4,'#c98f86',0,1.68,.03,wishes);label('กระดานข่าว',WISHES.x,2.1,WISHES.z,2.6);
- for(const n of NEIGHBORS){const g=new T.Group();g.position.set(n.x,0,n.z);g.userData.town=n.id;g.name=`neighbor-${n.id}`;world.add(g);targets.push(g);ball(.65,.78,.45,n.color,0,.48,0,g);const head=ball(.8,.68,.56,n.color,0,1.05,0,g);for(const side of [-1,1]){ball(n.id==='poppy'?.18:.23,n.id==='poppy'?.58:.25,.18,n.color,side*.27,n.id==='poppy'?1.58:1.4,0,g);ball(.07,.1,.05,'#5d4536',side*.17,1.12,.275,g);ball(.2,.16,.27,n.color,side*.19,.09,.1,g);}ball(.065,.055,.05,'#8f6351',0,1,.3,g);box(.59,.25,.46,n.id==='milo'?'#96aa8f':'#d7a6a0',0,.53,0,g);const arm=ball(.18,.42,.19,n.color,-.4,.64,0,g);const otherArm=ball(.18,.42,.19,n.color,.4,.64,0,g);const mouth=ball(.12,.035,.035,'#70483d',0,.94,.305,g);const tag=label(n.name,0,1.96,0,1.5);tag.userData.overviewLabel=true;g.add(tag);neighbors.push({g,arm,otherArm,head,mouth,phase:neighbors.length*2,n,path:[],destination:null});}
+ for(const n of NEIGHBORS){const v=createNeighbor(n),{g}=v;g.position.set(n.x,0,n.z);g.userData.town=n.id;g.name=`neighbor-${n.id}`;world.add(g);targets.push(g);const tag=label(n.name,0,n.id==='poppy'?1.86:1.56,0,1.5);tag.userData.overviewLabel=true;g.add(tag);neighbors.push(Object.assign(v,{phase:neighbors.length*2,n,path:[],destination:null}));}
  for(const v of neighbors){const book=new T.Group();book.name='SharedBook';v.g.add(book);box(.42,.045,.27,'#9cae9b',0,.68,.33,book);box(.38,.04,.23,'#fff0d2',0,.71,.33,book);book.visible=false;v.sharedBook=book;const pad=new T.Group();pad.name='SharedDrawingPad';v.g.add(pad);box(.38,.035,.28,'#e9d8bd',0,.67,.33,pad);box(.025,.24,.025,'#ba9571',.15,.80,.33,pad);pad.visible=false;v.sharedPad=pad;}
  const pet=new T.Group();pet.name='TownCat';pet.position.set(-18.7,0,12.1);world.add(pet);ball(.4,.27,.6,'#bdac97',0,.20,0,pet);ball(.32,.3,.30,'#d2bea5',0,.37,.23,pet);for(const x of [-.10,.10]){const ear=box(.11,.14,.1,'#bdac97',x,.56,.23,pet);ear.rotation.z=x<0?.3:-.3;ball(.025,.045,.02,'#5d4937',x,.4,.38,pet);}const tail=box(.045,.05,.42,'#bdac97',0,.29,-.38,pet);const hearts=neighbors.map(v=>{const o=ball(.12,.12,.05,'#dba4a6',0,1.6,.1,v.g);o.visible=false;return o;});
  // Three more people with somewhere of their own to be. They are not quest givers: she can walk the whole town and never speak to one.
@@ -119,10 +120,20 @@ export function createTown(house){
  let lastTime=null,heldNeighbor=null;
  function hold(id){heldNeighbor=id;}
  function invite(id,point,seconds=120){const v=neighbors.find(v=>v.n.id===id);if(!v)return false;const path=findPath({x:v.g.position.x,z:v.g.position.z},point);if(!path)return false;v.invitation={point:{...point},until:(lastTime??0)+seconds};v.path=path;v.destination={...point};return true;}
+ // Somebody who has been asked in: where they sit or what they turn to is for the house to say.
+ function guest(id,how){const v=neighbors.find(v=>v.n.id===id);if(!v)return;if(!how&&v.asked?.at){v.g.position.set(v.destination.x,0,v.destination.z);}v.asked=how;}
+ // Whether they have got to where they were asked to come, wherever on the furniture they are by now.
+ const settled=id=>{const v=neighbors.find(v=>v.n.id===id);return !!v?.invitation&&!v.path.length&&v.destination.x===v.invitation.point.x&&v.destination.z===v.invitation.point.z;};
+ const pose=(v,ax,az,bx,bz)=>{v.arm.rotation.set(ax,0,az);v.otherArm.rotation.set(bx,0,bz);},mixAngle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+ function asGuest(v,how,time,walking){const {g}=v,k=how.k;if(walking||k<=0){if(how.cup)how.cup.visible=false;return;}const spot=v.destination;let yaw=g.rotation.y;
+  if(how.at){g.position.set(spot.x+(how.at.x-spot.x)*k,how.at.y*k,spot.z+(how.at.z-spot.z)*k);yaw=how.at.yaw;}else if(how.face)yaw=Math.atan2(how.face.x-spot.x,how.face.z-spot.z);else yaw=how.toward??yaw;
+  g.rotation.y=mixAngle(g.rotation.y,yaw,k);v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)v.otherArm.rotation.set(-.2,0,(2.35+.25*Math.sin(time*9))*how.wave);v.speak(how.talk?Math.max(0,Math.sin(time*9)):0);
+  if(how.cup){const on=how.cupOn;how.cup.visible=on>.05;how.cup.scale.setScalar(Math.max(.05,on));pose(v,-1.12*on-.32*how.sip,.42*on,-1.12*on-.32*how.sip,-.42*on);v.head.rotation.x-=.08*how.sip;if(how.cup.visible){g.updateWorldMatrix(true,true);const a=v.arm.hand.getWorldPosition(new T.Vector3()),b=v.otherArm.hand.getWorldPosition(new T.Vector3());how.cup.position.copy(a.add(b).multiplyScalar(.5));how.cup.position.y-=.03;how.cup.rotation.set(-.5*how.sip,g.rotation.y,0,'YXZ');}}
+ }
  function dismiss(id){const v=neighbors.find(v=>v.n.id===id);if(v)v.invitation=null;}
  function update(time,minute=480,friendship={},task=null,actor=null,state=null){
   const dt=lastTime===null?0:Math.min(.1,Math.max(0,time-lastTime));lastTime=time;
-  neighbors.forEach(v=>{const {g,arm,otherArm,head,mouth,phase,n}=v,routine=npcRoutine(n.id,minute);if(v.invitation&&time>v.invitation.until)v.invitation=null;const destination=v.invitation?.point??routine.place;
+  neighbors.forEach(v=>{const {g,head,phase,n}=v,routine=npcRoutine(n.id,minute);if(v.invitation&&time>v.invitation.until)v.invitation=null;const destination=v.invitation?.point??routine.place;
    const engaged=heldNeighbor===n.id||(task?.neighborId===n.id&&task.phase==='doing');
    if(!v.destination){g.position.set(routine.place.x,0,routine.place.z);v.destination=routine.place;}
    if(!engaged&&(v.destination.x!==destination.x||v.destination.z!==destination.z)){
@@ -134,13 +145,14 @@ export function createTown(house){
    if(conversing)g.rotation.y=Math.atan2(actor.position.x-g.position.x,actor.position.z-g.position.z);
    v.sharedBook.visible=conversing&&task?.id==='shared-read';v.sharedPad.visible=conversing&&task?.id==='shared-draw';
    const talking=conversing&&(task?.phase==='doing'||heldNeighbor===n.id);
-   g.position.y=Math.sin(time*(walking?9:1.6)+phase)*(walking?.035:.009);
-   head.rotation.x=talking?Math.sin(time*4+phase)*.1:Math.sin(time*.8+phase)*.025;head.rotation.y=talking?0:Math.sin(time*.45+phase)*.12;
-   arm.rotation.z=talking?-.8+Math.sin(time*5+phase)*.35:-.15+Math.sin(time*1.3+phase)*.06;
-   otherArm.rotation.z=talking?.4+Math.sin(time*3+phase)*.2:.15;
-   arm.rotation.x=walking?Math.sin(time*9)*.5:0;otherArm.rotation.x=-arm.rotation.x;if(v.sharedBook.visible){arm.rotation.x=otherArm.rotation.x=-.75;arm.rotation.z=-.55;otherArm.rotation.z=.55;}if(v.sharedPad.visible){arm.rotation.x=-.65+Math.sin(time*4+phase)*.18;otherArm.rotation.x=-.48;arm.rotation.z=-.46;otherArm.rotation.z=.35;head.rotation.x=.10+Math.sin(time*2+phase)*.035;}
-   mouth.scale.y=talking?.018+Math.max(0,Math.sin(time*9+phase))*.045:.0175;
-   g.children.filter(o=>o.isMesh&&Math.abs(o.scale.x-.1)<.001&&Math.abs(o.scale.z-.135)<.001).forEach((foot,i)=>{foot.position.y=.09+(walking?Math.max(0,Math.sin(time*9+i*Math.PI))*.08:0);foot.position.z=.1+(walking?Math.sin(time*9+i*Math.PI)*.1:0);});
+   // At rest she breathes; walking, arms go against legs. Rotation is from the shoulder: minus is forward, and `z` away from the side.
+   g.position.y=walking?Math.abs(Math.sin(time*7))*.03:0;v.torso.scale.y=1+.012*Math.sin(time*1.7+phase);v.torso.rotation.z=walking?Math.sin(time*7)*.045:0;
+   head.rotation.x=talking?Math.sin(time*4+phase)*.07:Math.sin(time*.8+phase)*.025;head.rotation.y=talking?0:Math.sin(time*.45+phase)*.16;head.rotation.z=talking?.05*Math.sin(time*1.7+phase):0;
+   v.legs.forEach((l,i)=>{l.rotation.set(walking?Math.sin(time*7+i*Math.PI)*.62:0,0,0);});
+   pose(v,walking?Math.sin(time*7)*.6:talking?-.75+Math.sin(time*5+phase)*.22:.03,talking?-.35:-.2,walking?-Math.sin(time*7)*.6:talking?-.4+Math.sin(time*3+phase)*.12:.03,talking?.28:.2);
+   if(v.sharedBook.visible)pose(v,-1.05,.22,-1.05,-.22);if(v.sharedPad.visible){pose(v,-1.05+Math.sin(time*4+phase)*.12,.2,-1,-.2);head.rotation.x=.12+Math.sin(time*2+phase)*.035;}
+   v.speak(talking?Math.max(0,Math.sin(time*9+phase)):0);v.blink((time+phase*1.7)%4.3<.12);v.ears(time,phase);v.sit(0);
+   if(v.asked)asGuest(v,v.asked,time,walking);
    g.userData.routine=routine;g.userData.interacting=!!talking;g.userData.walking=walking;g.userData.socialEvent='';
   });
   const [first,second]=neighbors,near=first.g.position.distanceTo(second.g.position)<2.3,free=neighbors.every(v=>!v.invitation&&!v.g.userData.walking&&heldNeighbor!==v.n.id&&!(task?.neighborId===v.n.id&&task.phase==='doing'));
@@ -148,7 +160,7 @@ export function createTown(house){
   hearts.forEach(o=>o.visible=false);tail.rotation.y=Math.sin(time*3)*.35;
   if(near&&free&&inPark){
    const key=Math.floor(minute/10)+':'+event;if(key!==lastEvent){lastEvent=key;pendingEvent={event,text:event==='chat'?'ไมโลกับป๊อปปี้คุยกันที่สวน':event==='disagree'?'ไมโลกับป๊อปปี้งอนกันเรื่องขนม แล้วค่อย ๆ ใจเย็นลง':'ไมโลกับป๊อปปี้เล่นกับแมวด้วยกัน'};}
-   neighbors.forEach((v,i)=>{const other=neighbors[1-i].g,target=event==='pet'?pet:other;v.g.rotation.y=Math.atan2(target.position.x-v.g.position.x,target.position.z-v.g.position.z);v.head.rotation.x=event==='pet'?.22:Math.sin(time*3+i)*.08;v.head.rotation.y=event==='disagree'?Math.sin(time*5)*.15:0;v.arm.rotation.z=event==='disagree'?-.9:-.6+Math.sin(time*4+i)*.18;v.otherArm.rotation.z=event==='disagree'?.9:.4;v.arm.rotation.x=event==='pet'?-.8:0;v.mouth.scale.y=.02+Math.max(0,Math.sin(time*6+i))* .04;v.g.userData.socialEvent=event;hearts[i].visible=event==='pet';});
+   neighbors.forEach((v,i)=>{const other=neighbors[1-i].g,target=event==='pet'?pet:other;v.g.rotation.y=Math.atan2(target.position.x-v.g.position.x,target.position.z-v.g.position.z);v.head.rotation.x=event==='pet'?.22:Math.sin(time*3+i)*.08;v.head.rotation.y=event==='disagree'?Math.sin(time*5)*.15:0;pose(v,event==='pet'?-1:event==='disagree'?-.5:-.7+Math.sin(time*4+i)*.2,event==='disagree'?-.75:-.3,event==='disagree'?-.5:-.15,event==='disagree'?.75:.25);v.speak(event==='pet'?0:Math.max(0,Math.sin(time*6+i*2)));v.g.userData.socialEvent=event;hearts[i].visible=event==='pet';});
    if(event==='pet'){pet.position.y=Math.max(0,Math.sin(time*3))*.05;tail.rotation.y=Math.sin(time*7)*.5;}else pet.position.y=0;
   }
   for(const [short,long]of hands){short.rotation.z=-(minute%720)/720*Math.PI*2;long.rotation.z=-(minute%60)/60*Math.PI*2;}
@@ -187,5 +199,5 @@ export function createTown(house){
    cart.position.y=blocked?0:Math.abs(Math.sin(time*7))*.015;
   }
  }
- return {world,targets,floors,update,hold,invite,dismiss,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
+ return {world,targets,floors,update,hold,invite,dismiss,guest,settled,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
 }

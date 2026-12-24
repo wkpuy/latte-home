@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave} from './bedroom.js?v=look29';
-import {draw,roll,surface} from './surfaces.js?v=look29';
+import {slab,woodMat,weave} from './bedroom.js?v=look30';
+import {draw,roll,surface} from './surfaces.js?v=look30';
 // The rest of the house, made the way such things are made: frames, cushions, glaze, steel.
 const V=(x,y)=>new T.Vector2(x,y);
 export function add(parent,geometry,material,x=0,y=0,z=0){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
@@ -123,3 +123,8 @@ const mix=(a,b,t)=>a+(b-a)*t;
 export function diningTop(){return slab(1,.05,1.1,.022,4);}
 export function flagstone(rx,rz,seed){const r=roll(seed*53+7),s=new T.Shape(),n=9;for(let i=0;i<n;i++){const a=i/n*6.283,k=.86+r()*.2,x=Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.62)*rx*k,y=Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.62)*rz*k;s[i?'lineTo':'moveTo'](x,y);}s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.02,bevelThickness:.016,bevelSegments:2});g.rotateX(-Math.PI/2);return g;}
 export function picket(){const s=new T.Shape();s.moveTo(-.055,0);s.lineTo(.055,0);s.lineTo(.055,.5);s.quadraticCurveTo(.05,.56,0,.6);s.quadraticCurveTo(-.05,.56,-.055,.5);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.022,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:2,curveSegments:5});g.translate(0,-.1,-.011);return g;}
+// Straw tied under a stick, and cotton strings under another: all the strands of one are a single mesh.
+function strands(n,long,r,place){const one=new T.CylinderGeometry(r,r*.7,long,5);one.translate(0,-long/2,0);const all=[],M=new T.Matrix4(),E=new T.Euler(),Q=new T.Quaternion();for(let i=0;i<n;i++){const {at,lean}=place(i);all.push(one.clone().applyMatrix4(M.compose(new T.Vector3(...at),Q.setFromEuler(E.set(...lean)),new T.Vector3(1,1,1))));}return mergeGeometries(all);}
+export function makeBroom(g){const r=roll(83);add(g,new T.CylinderGeometry(.015,.017,.78,12),woodMat('#b69872'),0,.23,0);add(g,strands(110,.24,.0045,()=>{const x=r()*2-1,z=r()*2-1;return {at:[x*.05,-.12+.01*r(),z*.022],lean:[-z*.13,0,x*.42+(r()-.5)*.08]};}),new T.MeshStandardMaterial({color:'#d2b36f',roughness:1}));
+ add(g,lathe([[.018,.05],[.03,.03],[.05,-.012],[.056,-.03],[.05,-.03]],20),new T.MeshStandardMaterial({color:'#b5574c',roughness:.8}),0,-.105,0).scale.z=.55;}
+export function makeMop(g){const r=roll(29);add(g,new T.CylinderGeometry(.015,.017,.66,12),woodMat('#b79971'),0,.27,0);add(g,slab(.13,.035,.05,.012),steel(),0,-.055,0);add(g,strands(64,.13,.0075,()=>{const x=r()*2-1,z=r()*2-1;return {at:[x*.055,-.06,z*.02],lean:[-z*.75,0,x*.8]};}),new T.MeshStandardMaterial({color:'#f1eadb',roughness:1}));}

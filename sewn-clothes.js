@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look29';
+import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look30';
 // Clothes made to her measure: a cut piece for her trunk and sleeves, skirts that hang and flare from
 // her waist, and what is sewn on. Her chin covers all above y .53 from the front, so that is where the
 // pretty things are kept below.
@@ -55,7 +55,7 @@ const DESIGNS={
   const silk='#c25f70',shine='#e9c36b',lotus=(x,y,k,color)=>{for(let i=-18;i<=18;i++){const a=i*k*2;x.fillStyle=color;x.beginPath();x.moveTo(a-k*.8,y);x.quadraticCurveTo(a-k*.75,y+k*.9,a,y+k*1.7);x.quadraticCurveTo(a+k*.75,y+k*.9,a+k*.8,y);x.fill();x.fillStyle=silk;x.beginPath();x.ellipse(a,y+k*.55,k*.22,k*.42,0,0,TAU);x.fill();}};
   const inner=cloth(x=>{P.all(x,'#e8c98a');P.dots(x,{gap:.03,size:.0045,color:'#c99b46'});},{bump:'twill',rough:.55});
   const wrap=cloth(x=>{P.all(x,silk);for(let j=0;j<9;j++)for(let i=0;i<24;i++){const a=-WIDE/2+(i+(j%2)/2)*.05,b=.2+j*.03;P.shape(x,[[a,b+.008],[a+.006,b],[a,b-.008],[a-.006,b]],shine);}P.band(x,.05,.168,'#8d3b4c');lotus(x,.112,.019,shine);P.band(x,.1,.106,shine);P.band(x,.156,.162,shine);P.band(x,.168,.174,shine);for(let i=-3;i<=3;i++)P.line(x,[[i*.011,.05],[i*.011,.45]],i%2?'rgba(255,225,160,.5)':'rgba(80,20,35,.5)',.004);},{bump:'twill',rough:.5});
-  trunk(inner,.43,.63,.016);skirt(wrap,{top:.45,hem:.1,off:.026,flare:.012,folds:0,legs:.92,rows:22});
+  trunk(inner,.43,.63,.016);skirt(wrap,{top:.45,hem:.1,off:.03,flare:.012,folds:0,close:true,rows:22});
   const drape=cloth(x=>{P.all(x,'#f0cf8e');for(let i=-60;i<60;i++)P.line(x,[[-WIDE,i*.012-.15],[WIDE,i*.012-.15]],i%2?'rgba(165,110,40,.42)':'rgba(255,248,220,.7)',.0045);},{bump:'plain',rough:.5});
   add(sash(her,body,drape));rib(gold(),{y:.448,thick:.009,tall:.017,off:.03,legs:0});const buckle=new T.Group();part(buckle,box(.05,.042,.012,.012),gold());part(buckle,new T.SphereGeometry(.011,16,12),mat('#b8333f',{roughness:.15}),0,0,.007);on.front(buckle,0,.448,.044,{bone:'Pelvis'});
   const p=new T.Group();part(p,new T.SphereGeometry(.012,14,10),gold());on.front(p,.075,.535,.05);},
@@ -78,6 +78,6 @@ let her;
 export function sew(id,{body,arms,bones,trim,shell}){her??=measure(body);const made=[],keep=o=>{made.push(o);return o;},put=(o,line=true)=>{body.parent.add(o);if(line)trim?.(o);keep(o);if(o.userData.with)put(o.userData.with,line);return o;},on=ON(her,body,bones),wrap=round(her);
  // a sleeve's cloth goes round her arm, not round her
  const about=a=>{const p=a.geometry.attributes.position,sums=new Map();for(let i=0;i<p.count;i++){const k=Math.round(p.getY(i)*25),s=sums.get(k)??[0,0,0];s[0]+=p.getX(i);s[1]+=p.getZ(i);s[2]++;sums.set(k,s);}return poly=>{const u=poly.map(q=>{const s=sums.get(Math.round(q.y*25))??[q.x,q.z-1,1];return Math.atan2(q.x-s[0]/s[2],q.z-s[1]/s[2]);});if(Math.max(...u)-Math.min(...u)>Math.PI)for(let i=0;i<u.length;i++)if(u[i]<0)u[i]+=TAU;return poly.map((q,i)=>[.5+u[i]*.075/WIDE,(q.y-FOOT)/TALL]);};};
- DESIGNS[id]({her,body,add:put,trunk:(m,low,high,off=.016)=>put(shell(body,low,high,m,off,false,wrap)),arm:(m,low,high,off=.024)=>{for(const a of arms)put(shell(a,low,high,m,off,false,about(a)));},skirt:(m,o,soft)=>{const k=put(hang(her,body,m,o),!soft);k.userData.skirt=true;return k;},roll:(m,o)=>put(hoop(her,body,m,o),false),
+ DESIGNS[id]({her,body,add:put,trunk:(m,low,high,off=.016)=>put(shell(body,low,high,m,off,false,wrap)),arm:(m,low,high,off=.024)=>{for(const a of arms)put(shell(a,low,high,m,off,false,about(a)));},skirt:(m,o,soft)=>{const k=hang(her,body,m,o),lap=k.userData.lap;put(k,!soft);k.userData.skirt=true;if(soft)delete k.userData.lap;else if(lap){body.parent.add(lap);trim?.(lap);lap.visible=false;}return k;},roll:(m,o)=>put(hoop(her,body,m,o),false),
   on:{front:(...a)=>keep(on.front(...a)),place:(...a)=>keep(on.place(...a)),behind:(y,off)=>[her.point(Math.PI,y,off),new T.Vector3(0,.12,-1)]}});
  return made;}

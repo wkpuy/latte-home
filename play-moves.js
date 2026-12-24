@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look29';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look29';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look30';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look30';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
 export function createPlayMoves(d,house,actor){
@@ -17,8 +17,8 @@ export function createPlayMoves(d,house,actor){
  function reset(){exit.reset();active=null;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
  const wave=(t,hz)=>Math.sin(t*hz*Math.PI*2),beat=(t,hz)=>.5-.5*Math.cos(t*hz*Math.PI*2);
  function update(task,cheerful=true,dt=0){
-  if(!task||task.phase!=='doing'||!task.id.startsWith('move-')){if(active)reset();return;}
-  const id=task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
+  if(!task||task.phase!=='doing'||!task.id.startsWith('move-')&&task.id!=='change'){if(active)reset();return;}
+  const id=task.id==='change'?'change':task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
   d.samplePose('Idle',.2);
   if(active!==task){reset();active=task;startYaw=actor.rotation.y;d.model.updateWorldMatrix(true,true);feet={};for(const s of ['L','R'])feet[s]={at:actor.worldToLocal(b['Foot_'+s].getWorldPosition(new T.Vector3())),turn:actor.quaternion.clone().invert().multiply(b['Foot_'+s].getWorldQuaternion(new T.Quaternion()))};}
   const side=s=>s==='L'?1:-1;
@@ -39,6 +39,11 @@ export function createPlayMoves(d,house,actor){
    const k=T.MathUtils.smoothstep(t,.5,4.9),dizzy=T.MathUtils.smoothstep(t,4.7,5.1)*(1-T.MathUtils.smoothstep(t,6.1,6.8)),step=k>0&&k<1?Math.abs(wave(t,1.6)):0;
    body(.05*dizzy*wave(t,.9),.03*step,.03*dizzy*wave(t,.9),.09*dizzy*wave(t,.9));for(const s of ['L','R']){foot(s,.03,(s==='L')===(wave(t,1.6)>0)?.06*step:0);hand(s,.55-.1*dizzy,.62+.05*wave(t,.8),.2);}
    b.Head.rotation.z+=.14*dizzy*wave(t,.9);actor.rotation.y=startYaw+k*Math.PI*6;face(dizzy>.3?'Wide':k>0&&k<1?'Cheer':'Happy');task.detail=dizzy>.3?'หมุนจนมึนเลย':'หมุน ๆ ๆ';}
+  if(id==='change'){
+   // Something is taken from the wardrobe, she goes round in it, and there she is.
+   const reach=T.MathUtils.smoothstep(t,.2,.8)*(1-T.MathUtils.smoothstep(t,1.3,1.7)),k=T.MathUtils.smoothstep(t,1.5,3.2),step=k>0&&k<1?Math.abs(wave(t,2)):0,show=T.MathUtils.smoothstep(t,3.1,3.5);
+   body(0,.035*step,0,0,.05*reach);for(const s of ['L','R']){foot(s,.02,(s==='L')===(wave(t,2)>0)?.05*step:0);hand(s,.2+.3*k*(1-show)+.24*show,.5+.12*reach+.08*show,.2+.28*reach);}
+   actor.rotation.y=startYaw+k*Math.PI*5;if(k>.5&&!active.done){active.done=true;task.dressed();}face(show>.4?'Cheer':k>0?'Happy':'Perk');}
   if(id==='exercise'){
    const drill=drillAt(t,task.duration);task.detail=DRILL_NAMES[drill];
    if(drill==='march'){const w=wave(t,1);body(0,.02*Math.abs(w),0,w*.03);for(const s of ['L','R']){const lift=Math.max(0,side(s)*w);foot(s,0,.15*lift,.13*lift);hand(s,.36,.42+.16*Math.max(0,-side(s)*w),.16+.24*-side(s)*w);}face('Happy');}

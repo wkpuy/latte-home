@@ -1,7 +1,8 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look29';
+import {createFurCoat} from './fur-coat.js?v=look30';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look30';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -71,7 +72,10 @@ const FEELINGS={
  Fascinated:{eye:'star',size:1.06,blush:1.15},
  Sleepy:{eye:'low',droop:-.04},
  Bored:{eye:'side',mouth:'humph',droop:-.03},
- Greed:{eye:'star',size:1.16,blush:1.15,ears:.9}
+ Greed:{eye:'star',size:1.16,blush:1.15,ears:.9},
+ Ill:{eye:'low',brow:.35,mouth:'frown',blush:1.2,droop:-.05},
+ Fever:{eye:'low',brow:.45,mouth:'wobble',flush:true,blush:1.35,droop:-.05},
+ Ache:{eye:'shut',brow:.6,mouth:'wobble',blush:1.1,droop:-.05}
 };
 
 export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-world'}){
@@ -137,7 +141,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
 
  const value=(o,k)=>o?.morphTargetInfluences[o.morphTargetDictionary[k]]??0;
  let drooped=0;const earRest=new Map(),sway=new T.Quaternion(),ahead=new T.Vector3(0,0,1);
- let upNow=0,upFor=0,nextPerk=8,since=0;
+ let upNow=0,upFor=0,nextPerk=8,since=0,brim=1;
  // Both ears stand up at once and shiver; `level` 0 hangs, 1 stands.
  function raise(level){for(const n of ['ear_left','ear_right']){const to=body[n].morphTargetInfluences,at=T.MathUtils.clamp(level,0,1)*to.length;for(let i=0;i<to.length;i++)to[i]=Math.max(0,1-Math.abs(at-i-1));}}
  function look(kind='',dt=0,awake=true){
@@ -152,12 +156,12 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
    b.visible=!!f.brow&&(cross||shown!=='shut'||f.eye==='shut');b.rotation.z=inner*(f.brow??0);b.position.copy(b.userData.rest);b.position.y-=(f.near??0)*M;
   }
   for(const n of ['blush_left','blush_right'])face[n].scale.setScalar(f.blush??1);
-  face.flush.visible=face.vein.visible=!!f.flush;face.puff_left.visible=face.puff_right.visible=!!f.puff;
+  face.flush.visible=!!f.flush;face.vein.visible=!!f.flush&&f.mouth==='grit';face.puff_left.visible=face.puff_right.visible=!!f.puff;
   for(const n of ['pout','humph','grit','wobble'])face[n].visible=!open&&f.mouth===n;
   face.frown.visible=!open&&f.mouth==='frown'||down;face.smile.visible=!open&&!f.mouth&&!down;
   // Now and then something catches her ear when nothing is wrong. Never under a hood, nor asleep.
   nextPerk-=dt;if(nextPerk<0){nextPerk=16+Math.random()*18;upFor=1.8;}upFor=Math.max(0,upFor-dt);
-  const want=!awake||hooded?0:f.ears??(['','Happy','Love','Fascinated'].includes(kind)&&upFor>0?1:0);
+  const want=!awake||hooded?0:Math.min(brim,f.ears??(['','Happy','Love','Fascinated'].includes(kind)&&upFor>0?1:0));
   since=want&&upNow<.2?0:since+dt;upNow=T.MathUtils.damp(upNow,want,want?11:6,dt);raise(upNow-(want?.09*Math.abs(Math.sin(since*13))*Math.exp(-Math.pow(since%4,2)*.8):0));
   // Her ears say it too. Put back by relax(), so it is never added twice.
   drooped=T.MathUtils.damp(drooped,f.droop??0,5,dt);
@@ -209,7 +213,10 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  // For what is made to fit her: a point on her skull in a direction from its middle, her eyes, her ears.
  const skull=(x,y,z,off=0)=>{const l=Math.hypot(x,y,z);x/=l;y/=l;z/=l;return new T.Vector3(x,y,z).multiplyScalar(her.rho(x,-y,z)*her.headScale*M+off).add(middleOfHead);};
  const fit={skull,eye:byEye,middle:middleOfHead,ears:{L:body.ear_right,R:body.ear_left}};
- const api={dim,trim,wear,look,clear,relax,stretch,byEye,mouthAt,old,fit};
+ const coat=createFurCoat({model,skeleton,parts:{head:body.head,ear_left:body.ear_left,ear_right:body.ear_right},fur:her.ear_left.material.color,ink:her.head.ink,middle:middleOfHead});
+ // Under a wide brim they lift only as far as it lets them.
+ const under=wide=>{brim=wide?.1:1;};
+ const api={dim,trim,under,wear,look,clear,relax,stretch,byEye,mouthAt,old,fit,coat:o=>coat.set(hooded?{}:o)};
  wear('wonder');look();
  return api;
 }

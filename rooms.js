@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look29';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look29';
-import {draw,roll,surface,water} from './surfaces.js?v=look29';
-import {WALLS} from './house-layout.js?v=look29';
+import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look30';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look30';
+import {draw,roll,surface,water} from './surfaces.js?v=look30';
+import {WALLS} from './house-layout.js?v=look30';
 // What stands in the two wings: her dressing room and study on the left, the exercise room and the washing yard on the right.
 const kept=new Map(),keep=(key,make)=>{if(!kept.has(key))kept.set(key,make());return kept.get(key);};
 const wood=c=>keep('wood'+c,()=>woodMat(c)),paint=c=>keep('paint'+c,()=>enamel(c)),china=c=>keep('china'+c,()=>glaze(c)),metal=()=>keep('steel',steel),gold=()=>keep('brass',brass);
@@ -15,9 +15,18 @@ const mirror=()=>keep('mirror',()=>new T.MeshStandardMaterial({color:'#e9f0f0',r
 export function bake(group){
  group.updateMatrixWorld(true);const inverse=group.matrixWorld.clone().invert(),sets=new Map(),gone=[];
  group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.moves||o.userData.decorKey)return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;const key=o.material.uuid+o.castShadow+o.receiveShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);});
- for(const list of sets.values()){if(list.length<2)continue;const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inverse.clone().multiply(o.matrixWorld));for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.morphAttributes={};return g;}),g=mergeGeometries(parts);if(!g)continue;
+ for(const list of sets.values()){if(list.length<2)continue;const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inverse.clone().multiply(o.matrixWorld));for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k)&&!(k==='color'&&o.material.vertexColors))g.deleteAttribute(k);g.morphAttributes={};return g;}),g=mergeGeometries(parts);if(!g)continue;
   const m=new T.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;gone.push(...list);group.add(m);}
  for(const o of gone)o.removeFromParent();return group;
+}
+// Small things of many colours but no pattern are drawn together too: the colour goes into the shape, and one paint does for all.
+const paints=new Map(),plainPaint=m=>m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.map&&!m.bumpMap&&!m.normalMap&&!m.roughnessMap&&!m.alphaMap&&!m.transparent&&!m.vertexColors&&!m.emissive.getHex()&&m.onBeforeCompile===T.Material.prototype.onBeforeCompile;
+export function bakeColours(group){
+ const colour=new T.Color();group.updateMatrixWorld(true);
+ group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.moves||o.userData.decorKey||Array.isArray(o.material)||!plainPaint(o.material))return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;
+  const m=o.material,rough=Math.round(m.roughness*5)/5,metal=Math.round(m.metalness*4)/4,key=[rough,metal,m.side].join();if(!paints.has(key))paints.set(key,new T.MeshStandardMaterial({vertexColors:true,roughness:rough,metalness:metal,side:m.side}));
+  const g=o.geometry.clone(),n=g.attributes.position.count,c=new Float32Array(n*3);colour.copy(m.color);for(let i=0;i<n;i++)colour.toArray(c,i*3);g.setAttribute('color',new T.BufferAttribute(c,3));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));o.geometry=g;o.material=paints.get(key);});
+ return bake(group);
 }
 const at=(parent,x,z,turn=0)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;parent.add(g);return g;};
 const oval=(rx,ry,depth=.02)=>{const s=new T.Shape();s.absellipse(0,0,rx,ry,0,Math.PI*2);return new T.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.012,bevelThickness:.01,bevelSegments:3,curveSegments:40});};
@@ -63,7 +72,7 @@ function study(world){
   const cup=add(g,lathe([[0,0],[.04,0],[.043,.1],[.038,.1],[.036,.01],[0,.01]],20),china('#a9bfa0'),.3,.742,.18);for(const [k,c]of [[-1,'#d98f6f'],[0,'#e6c56f'],[1,'#7f97a8']]){const p=add(g,new T.CylinderGeometry(.006,.006,.17,8),paint(c),.3+k*.014,.84,.18+k*.008);p.rotation.z=k*-.14;}
   for(const [i,c]of [[0,'#6f8a7a'],[1,'#d8c49a'],[2,'#b9796d']]){const b=add(g,slab(.24-i*.02,.034,.17,.006),paint(c),.52,.76+i*.035,.14);b.rotation.y=.2-i*.17;}
   const lamp=at(g,.5,-.1);lamp.position.y=.742;add(lamp,lathe([[0,0],[.06,0],[.062,.012],[.02,.022],[0,.022]],24),gold());add(lamp,pipe([[0,.02,0],[.01,.2,0],[-.05,.31,0],[-.13,.33,0]],.007),gold());const hood=add(lamp,lathe([[.02,.06],[.035,.055],[.075,0],[.07,0],[.03,.05]],28),paint('#6f8a7a'),-.15,.275,0);hood.rotation.z=.22;hood.material.side=T.DoubleSide;}
- {const g=at(room,-6.9,1.55);contactShade(g,.75,.8,0,0,.42);add(g,slab(.52,.045,.5,.014),oak,0,.372,0);for(const [y,h]of [[.86,.09],[.70,.05]])add(g,slab(.5,h,.028,.012),oak,0,y,-.235);for(const x of [-.235,.235])add(g,slab(.036,.56,.036,.012),oak,x,.63,-.235);for(const x of [-.12,0,.12])add(g,slab(.024,.33,.018,.006),oak,x,.55,-.235);add(g,cushion(.46,.09,.44,{puff:.5,seed:41}),cloth('#b9796d',[10,10]),0,.425,0);for(const x of [-.215,.215])for(const z of [-.21,.2])add(g,leg(.36,.025,.018),oak,x,.18,z);}
+ {const g=at(room,-6.9,1.43);contactShade(g,.75,.8,0,0,.42);add(g,slab(.52,.045,.5,.014),oak,0,.372,0);for(const [y,h]of [[.86,.09],[.70,.05]])add(g,slab(.5,h,.028,.012),oak,0,y,-.235);for(const x of [-.235,.235])add(g,slab(.036,.56,.036,.012),oak,x,.63,-.235);for(const x of [-.12,0,.12])add(g,slab(.024,.33,.018,.006),oak,x,.55,-.235);add(g,cushion(.46,.09,.44,{puff:.5,seed:41}),cloth('#b9796d',[10,10]),0,.425,0);for(const x of [-.215,.215])for(const z of [-.21,.2])add(g,leg(.36,.025,.018),oak,x,.18,z);}
  {const g=at(room,-8.27,.35,Math.PI/2);g.name='Bookcase';contactShade(g,1.65,.75,0,.04,.55);for(const x of [-.69,0,.69])add(g,slab(.035,1.36,.36,.01),oak,x,.7,0);for(const y of [.06,.38,.7,1.02,1.37])add(g,slab(1.42,.032,.37,.01),oak,0,y,0);add(g,slab(1.4,1.32,.015,.004),light,0,.7,-.175);
   [[-.66,-.03,.076,.27],[.03,.66,.076,.27],[-.66,-.2,.396,.27],[.03,.66,.396,.27],[-.66,-.03,.716,.26],[.25,.66,.716,.26],[-.66,-.03,1.036,.27],[.03,.42,1.036,.27]].forEach(([a,b,y,h],i)=>books(g,a,b,y,h,.135+.012*(i%3),301+i*13));
   add(g,new T.SphereGeometry(.075,20,14),china('#d9c08a'),-.11,.475,.02);const globe=add(g,new T.SphereGeometry(.11,28,18),new T.MeshStandardMaterial({roughness:.4,map:draw('globe',256,128,(c,w,h)=>{const r=roll(57);c.fillStyle='#8fb7c4';c.fillRect(0,0,w,h);for(let i=0;i<34;i++){c.fillStyle=['#a9bb84','#cbb98a','#92aa74'][i%3];c.beginPath();c.ellipse(r()*w,h*(.2+r()*.6),8+r()*22,5+r()*13,r()*3,0,7);c.fill();}})}),.42,1.55,.0);globe.rotation.z=.4;add(g,new T.TorusGeometry(.125,.006,8,40,Math.PI*1.1),gold(),.42,1.55,0).rotation.z=-1.2;add(g,lathe([[0,0],[.07,0],[.07,.012],[.014,.03],[.012,.05],[0,.05]],24),gold(),.42,1.385,0);

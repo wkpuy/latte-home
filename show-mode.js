@@ -7,17 +7,18 @@ export const SHOTS=[
  {id:'room',distance:9.5,polar:.95,seconds:20},
  {id:'sky',distance:13,polar:1.46,seconds:18,lift:2.1,open:true},
  {id:'side',distance:6.4,polar:1.1,seconds:22,front:true},
- {id:'wide',distance:20,polar:.8,seconds:15,wide:true}
+ {id:'wide',distance:23,polar:.8,seconds:15,wide:true}
 ];
 export function shotAt(time,shots=SHOTS){const all=shots.reduce((n,s)=>n+s.seconds,0);let t=((time%all)+all)%all;for(const s of shots){if(t<s.seconds)return s;t-=s.seconds;}return shots[0];}
 export const turn=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+// What she is doing on the floor is looked at from a little higher, with the floor in the picture.
 // Up close it swings from one side of her face to the other; a full circle there is half a minute of the back of her head.
 export const swing=(time,shot)=>shot.face?0:Math.sin(time*.21)*.95;
 // The house has its walls at the back, so the sky is looked at from the garden, over the open side of it.
 export const garden=time=>Math.sin(time*.05)*.6;
 const TURN=.09,HANDS_OFF=20;   // radians a second, for the shots that do go all the way round; seconds after a touch before the camera is its own again
 
-export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.15})}={}){
+export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.15}),floor=()=>false}={}){
  const stage=document.getElementById('stage'),bubble=document.getElementById('bubble'),canvas=d.renderer.domElement;
  const button=document.getElementById('start-show');
  let on=false,time=0,touched=0,held=false,checkIn=0,polar=1.1,side=0,sway=0,lock=null,wantFull=false,solid=[],solidIn=0;
@@ -35,7 +36,7 @@ export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.
  function clear(theta,phi,distance){way.setFromSphericalCoords(1,phi,theta);ray.set(at,way);ray.near=.3;ray.far=distance;return !ray.intersectObjects(solid,false).some(h=>shown(h.object));}
  function update(dt){
   if(!on||dt<=0)return;time+=dt;if(held||time-touched<HANDS_OFF)return;
-  const shot=shotAt(time),middle=center(),target=d.controls.target,aspect=stage.clientWidth/stage.clientHeight,distance=shot.distance*(shot.wide?1.1:1)*Math.min(1.7,Math.max(1,1.25/aspect)),far=Math.min(24,distance);
+  const now=shotAt(time),down=!now.wide&&!now.open&&floor(),shot=down?{...now,face:false,front:true,distance:Math.max(4.7,Math.min(now.distance,6)),polar:1.02,lift:.42}:now,middle=center(),target=d.controls.target,aspect=stage.clientWidth/stage.clientHeight,distance=shot.distance*(shot.wide?1.1:1)*Math.min(1.7,Math.max(1,1.25/aspect)),far=Math.min(27,distance);
   at.set(shot.wide?middle.x:actor.position.x,shot.wide?.2:actor.position.y+(shot.lift??(shot.face?.95:.75)),shot.wide?middle.z:actor.position.z);
   ball.setFromVector3(d.camera.position.clone().sub(target));
   if((solidIn-=dt)<=0){gather();solidIn=8;}

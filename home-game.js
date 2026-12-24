@@ -1,35 +1,46 @@
-import {remember,pickFresh,didRecently} from './living-state.js?v=look29';
-import {setupHomeLife} from './home-life-play.js?v=look29';
-import {radialMenu} from './radial-menu.js?v=look29';
-import {setupLiving} from './living-play.js?v=look29';
-import {setupLivingCamera} from './living-camera.js?v=look29';
-import {setupShowMode} from './show-mode.js?v=look29';
-import {setupDailyLife} from './daily-life-play.js?v=look29';
-import {feeling,mealTime} from './daily-life-state.js?v=look29';
-import {faceFor,UNHAPPY} from './face-state.js?v=look29';
-import {OUTFITS} from './outfits.js?v=look29';
-import {setupFurniture} from './furniture-play.js?v=look29';
-import {scheduledNeed} from './life-state.js?v=look29';
-import {afterwards,wants,hourMove} from './everyday-moods.js?v=look29';
-import {grow,slips} from './growth-state.js?v=look29';
-import {setupLifeUI} from './life-ui.js?v=look29';
-import {weatherFor,sunPhase} from './weather-state.js?v=look29';
-import {overhear} from './town-life-state.js?v=look29';
-import {setupFarm} from './farm-play.js?v=look29';
-import './main.js?v=look29';
+import {remember,pickFresh,didRecently} from './living-state.js?v=look30';
+import {setupHomeLife} from './home-life-play.js?v=look30';
+import {radialMenu} from './radial-menu.js?v=look30';
+import {setupLiving} from './living-play.js?v=look30';
+import {setupLivingCamera} from './living-camera.js?v=look30';
+import {setupShowMode} from './show-mode.js?v=look30';
+import {setupDailyLife} from './daily-life-play.js?v=look30';
+import {feeling,mealTime} from './daily-life-state.js?v=look30';
+import {faceFor,UNHAPPY} from './face-state.js?v=look30';
+import {OUTFITS} from './outfits.js?v=look30';
+import {setupFurniture} from './furniture-play.js?v=look30';
+import {scheduledNeed} from './life-state.js?v=look30';
+import {afterwards,wants,hourMove} from './everyday-moods.js?v=look30';
+import {furLook,nowOf} from './fur-state.js?v=look30';
+import {grow,slips} from './growth-state.js?v=look30';
+import {setupLifeUI} from './life-ui.js?v=look30';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look30';
+import {overhear} from './town-life-state.js?v=look30';
+import {setupBistro} from './bistro-play.js?v=look30';
+import {setupCare} from './care-play.js?v=look30';
+import {setupFarm} from './farm-play.js?v=look30';
+import './main.js?v=look30';
 import * as T from 'three';
-import {initial,restore,advance,syncClock,CLOCK_RATE,SAVE_KEY,CROPS,applyEffects,plant,water,harvest} from './room-state.js?v=look29';
-import {favorite} from './home-life-state.js?v=look29';
-import {TOWN,NEIGHBORS,inTown} from './town-data.js?v=look29';
-import {MOVES,moveSpot} from './moves-state.js?v=look29';
-import {createPlayMoves} from './play-moves.js?v=look29';
-import {FIXTURES,BASE_FIXTURES,HOME_LAYOUT,PLOTS,SPOTS,setFurnitureAngles,setFurnitureLayout,walkable,findPath,roomAt,roomOf} from './house-layout.js?v=look29';
-import {setupDressing} from './dressing.js?v=look29';
-import {VIEWS,nextView} from './house-shell.js?v=look29';
-import {createHouse} from './house-scene.js?v=look29';
-import {createActivityMotion} from './activity-motion.js?v=look29';
-import {createTown} from './town-scene.js?v=look29';
-import {setupTownPlay} from './town-play.js?v=look29';
+import {initial,restore,advance,syncClock,CLOCK_RATE,SAVE_KEY,CROPS,applyEffects,plant,water,harvest} from './room-state.js?v=look30';
+import {favorite} from './home-life-state.js?v=look30';
+import {TOWN,NEIGHBORS,inTown} from './town-data.js?v=look30';
+import {MOVES,moveSpot} from './moves-state.js?v=look30';
+import {createPlayMoves} from './play-moves.js?v=look30';
+import {FIXTURES,BASE_FIXTURES,HOME_LAYOUT,PLOTS,SPOTS,setFurnitureAngles,setFurnitureLayout,walkable,findPath,roomAt,roomOf} from './house-layout.js?v=look30';
+import {wearing,outfitFor,extrasFor,freshOutfit,changeName} from './dress-sense.js?v=look30';
+import {setupDressing} from './dressing.js?v=look30';
+import {VIEWS,nextView} from './house-shell.js?v=look30';
+import {createHouse} from './house-scene.js?v=look30';
+import {createActivityMotion} from './activity-motion.js?v=look30';
+import {createPool} from './pool-scene.js?v=look30';
+import {createFestival} from './festival-scene.js?v=look30';
+import {setupFestival} from './festival-play.js?v=look30';
+import {setupVisit} from './visit-play.js?v=look30';
+import {setupAlbum} from './album.js?v=look30';
+import {setupChores} from './mess-play.js?v=look30';
+import {setupPool} from './pool-play.js?v=look30';
+import {createTown} from './town-scene.js?v=look30';
+import {setupTownPlay} from './town-play.js?v=look30';
 const $=id=>document.getElementById(id),d=window.latteDemo;
 if(!d)throw new Error('Latte could not load');
 let s;try{s=restore(localStorage.getItem(SAVE_KEY),Date.now(),{realTime:true});}catch{s=initial();}syncClock(s);
@@ -42,7 +53,7 @@ if(!setFurnitureLayout(asSaved,s.position)&&!setFurnitureLayout({...asSaved,...a
 s.furniture=Object.fromEntries(FIXTURES.map(f=>{const b=BASE_FIXTURES.find(x=>x.id===f.id);return [f.id,{x:f.x-b.x,z:f.z-b.z,angle:(f.angle??0)*180/Math.PI}]}));
 const house=createHouse(d),actor=new T.Group();d.scene.add(actor);actor.add(d.root);actor.position.set(s.position.x,0,s.position.z);
 const motion=createActivityMotion(d,house,actor);
-const town=createTown(house);let townPlay,farm,furniture,daily,living,homeLife,show,ui;
+const pool=createPool(d,house,actor),season=createFestival(d,house,actor),town=createTown(house);let townPlay,farm,furniture,daily,living,homeLife,show,ui;
 let task=null,manualUntil=Date.now()+18000,nextAuto=Date.now()+18000,bubbleTimer,uiElapsed=0,saveElapsed=0,follow=false,lastTick=Date.now();
 let chaining=false,exitMotion=null,dressing=null;
 const actionQueue=[];let moves;
@@ -58,11 +69,18 @@ function stopCurrent(){leaveActivity(()=>{cancel();nextQueued();});}
 function save(){s.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(s));}catch{/* a private window: she still lives here until it closes */}}
 function say(text){clearTimeout(bubbleTimer);$('bubble').textContent=text;$('bubble').classList.add('visible');bubbleTimer=setTimeout(()=>$('bubble').classList.remove('visible'),3200);}
 function pose(mode,emotion=''){d.play(mode);document.querySelector(`[data-expression="${emotion}"]`)?.click();const e=$('ears');if((e.getAttribute('aria-pressed')==='true')!==(mode!=='Sleep'))e.click();}
-function equip(){const bathing=task?.id==='shower'&&task.phase==='doing';const asleep=task?.mode==='Sleep'&&task.phase==='doing',seated=task?.mode==='Sit_Test'&&task.phase!=='walking',busy=/^move-/.test(task?.id??'');d.setClothes(bathing?'none':s.clothes,{tucked:asleep});
+function equip(){const bathing=task?.id==='shower'&&task.phase==='doing';const asleep=task?.mode==='Sleep'&&task.phase==='doing',seated=task?.mode==='Sit_Test'&&task.phase!=='walking',busy=/^move-/.test(task?.id??'');d.setClothes(bathing?'none':wearing(s),{tucked:asleep});
  // In bed a wide skirt lies flat under the blanket and she keeps only what is on her ears; a bag is put down to sit or to jump about; a hood is hat enough.
- d.setAccessories(bathing?{}:{ears:s.wear.ears,hat:asleep||s.clothes==='raincoat'?'none':s.hat,neck:asleep?'none':s.wear.neck,face:asleep?'none':s.wear.face,bag:asleep||seated||busy?'none':s.wear.bag});}
+ d.setAccessories(extrasFor(s,{bathing,asleep,seated,busy}));}
+// Before what cannot be done in what she has on, she goes to her wardrobe. Far from home she does without.
+function changeFirst(spec,manual){
+ if(spec.changed)return false;const want=outfitFor(s,spec,isNight(s));if(want===undefined||want===wearing(s))return false;
+ if(!roomOf(s.position)&&(inTown(s.position)||!roomOf(spec.anchor)&&want!=='swim'))return false;if(!findPath(s.position,SPOTS.wardrobe.anchor))return false;
+ return start({id:'change',name:'ตู้เสื้อผ้า',action:'เปลี่ยนเป็น'+changeName(s,want),anchor:{...SPOTS.wardrobe.anchor},look:{...SPOTS.wardrobe.look},mode:'Idle',emotion:'Happy',duration:4.6,reason:spec.reason??'',changed:true,
+  dressed(){s.wearing=want===s.clothes?'':want;equip();},complete(){this.dressed();return true;},next:()=>start({...spec,reason:'',changed:true},manual)},manual);
+}
 function syncPosition(){s.position={x:actor.position.x,z:actor.position.z};}
-function cancel(manual=true){const old=task;exitMotion=null;town.hold(null);if(manual)manualUntil=Date.now()+18000;if(old&&['doing','exiting'].includes(old.phase)){const returnTo=old.anchor;actor.position.set(returnTo.x,0,returnTo.z);}motion.reset();daily?.reset();living?.reset();homeLife?.reset();moves?.reset();task=null;equip();s.sleeping=false;d.root.position.set(0,0,0);d.root.rotation.set(0,0,0);actor.position.y=0;house.marker.visible=false;pose('Idle');syncPosition();render();save();}
+function cancel(manual=true){const old=task;exitMotion=null;town.hold(null);if(manual)manualUntil=Date.now()+18000;if(old&&['doing','exiting'].includes(old.phase)){const returnTo=old.anchor;actor.position.set(returnTo.x,0,returnTo.z);}motion.reset();daily?.reset();living?.reset();homeLife?.reset();moves?.reset();pool.reset();season.reset();visit?.reset();chores.reset();care.reset();bistro.reset();task=null;equip();s.sleeping=false;d.root.position.set(0,0,0);d.root.rotation.set(0,0,0);actor.position.y=0;house.marker.visible=false;pose('Idle');syncPosition();render();save();}
 function start(spec,manual=true){
  if(furniture?.open||dressing)return false;
  // What she thought of herself can wait; what one asked for first comes first.
@@ -70,6 +88,7 @@ function start(spec,manual=true){
  if(spec.inPlace)spec={...spec,anchor:{...s.position}};
  if(spec.validate&&!spec.validate()){say('ตอนนี้ยังทำกิจกรรมนี้ไม่ได้ ลองตรวจของที่ต้องใช้ก่อนนะ');return false;}
  const fixture=FIXTURES.find(f=>f.id===(spec.fixtureId??spec.id));if(fixture)spec={...spec,anchor:{...fixture.anchor},look:{...fixture.look}};
+ if(findPath(s.position,spec.anchor)&&changeFirst(spec,manual))return true;
  const path=findPath(s.position,spec.anchor);if(!path){if(manual)say('ตรงนี้เดินไปไม่ถึง ลองเลือกพื้นว่างใกล้ ๆ นะ');return false;}
  cancel(manual);task={...spec,origin:{x:actor.position.x,z:actor.position.z},phase:'walking',path,remaining:spec.duration??0,manual};house.marker.position.set(spec.anchor.x,.08,spec.anchor.z);house.marker.visible=true;pose('Walk_Test');
  // When she chose this herself, the reason comes out of her mouth instead of only appearing as a status label.
@@ -80,25 +99,26 @@ function begin(){if(!task)return;if(task.validate&&!task.validate()){say('ขอ
  if(task.id==='bed'){s.sleeping=true;if(isNight(s)){task.untilDawn=true;task.duration=task.remaining=1e6;}}equip();
  save();if(!task.duration)complete();
 }
-function complete(){const done=task;if(!done)return;const ok=done.complete?done.complete():true;if(ok){living?.completed(done);homeLife?.completed(done);}if(ok&&done.effects)applyEffects(s,done.effects);const news=ok?grow(s,done):'',mood=ok?afterwards(s,done):null;cancel(false);nextAuto=Date.now()+10000+Math.random()*6000;const line=news||mood?.reason||done.message;if(ok&&line)say(line);render();save();if(ok&&done.next){chaining=true;try{done.next();}finally{chaining=false;}}else if(mood&&!actionQueue.length)showFeeling(mood);nextQueued();}
+function complete(){const done=task;if(!done)return;const ok=done.complete?done.complete():true;if(ok){living?.completed(done);homeLife?.completed(done);chores.completed(done);care.completed(done);}if(ok&&done.effects)applyEffects(s,done.effects);const news=ok?grow(s,done):'',mood=ok?afterwards(s,done):null;if(ok&&done.id==='shower')s.wearing=freshOutfit(s);cancel(false);nextAuto=Date.now()+10000+Math.random()*6000;const line=news||mood?.reason||done.message;if(ok&&line)say(line);render();save();if(ok&&done.next){chaining=true;try{done.next();}finally{chaining=false;}}else if(mood&&!actionQueue.length)showFeeling(mood);nextQueued();}
 // The strong ones take over her whole body for a moment, wherever she is standing.
 const SHOWN=['laugh','crying','furious','love','greed','fascinated'];
 function showFeeling(mood){if(SHOWN.includes(mood.id))start({id:'emotion',name:mood.name,action:mood.name,anchor:{...s.position},mode:mood.mode,emotion:mood.face,duration:6,inPlace:true},false);}
 function useFixture(id,manual=true,reason=''){if(daily&&id==='counter')return daily.cook(undefined,manual,reason);if(daily&&id==='fridge')return daily.snack(manual);const f=FIXTURES.find(f=>f.id===id);return f&&start({...f,reason,duration:{sofa:20,shower:14,sink:8,fridge:9,counter:14}[id]??f.duration,message:`${f.action}เสร็จแล้ว สบายตัวขึ้นเลย ♡`},manual);}
 const menu=(title,actions)=>{const open=actions.filter(Boolean);if(open.length===1)open[0].run();else if(open.length)radialMenu(title,open);};
-function showObjectMenu(id){const f=FIXTURES.find(x=>x.id===id);if(!f)return;const use=label=>({label,run:()=>useFixture(id)}),h=s.home;
+function showObjectMenu(id){const f=FIXTURES.find(x=>x.id===id);if(!f)return;const use=label=>({label,run:()=>useFixture(id)}),h=s.home,rub=(id,label)=>h.grime[id]>=.2&&{label,run:()=>chores.scrub([id])};
  menu(f.name,(({
   sofa:()=>[use('นั่งพัก'),{label:'อ่านหนังสือ',run:()=>living.hobby('read')},{label:'ฟังเพลง',run:()=>living.hobby('listen')},{label:'งีบสักหน่อย',run:()=>homeLife.act('nap')}],
   bed:()=>[task?.id==='bed'?{label:'ปลุกน้อง',run:stopCurrent}:use('เข้านอน'),h.bedMess&&task?.id!=='bed'&&{label:'จัดเตียง',run:()=>homeLife.act('makebed')}],
-  shower:()=>[use('อาบน้ำ'),h.wet>0&&{label:'เช็ดพื้น',run:()=>homeLife.act('mop')}],
-  sink:()=>[use(f.action),s.daily.dirtyDishes>0&&{label:'ล้างจาน',run:washUp}],
+  shower:()=>[use('อาบน้ำ'),h.mess.water&&{label:'เช็ดพื้น',run:()=>chores.clean('water')},rub('shower','ขัดผนัง')],
+  sink:()=>[use(f.action),s.daily.dirtyDishes>0&&{label:'ล้างจาน',run:washUp},rub('sink','ขัดอ่าง')],
+  toilet:()=>[use(f.action),rub('toilet','ขัดชักโครก')],
   counter:()=>[use('ทำอาหาร'),townPlay.canBakeAny()&&{label:'อบขนม',run:()=>townPlay.cook()}],
   fridge:()=>[use('หาอะไรกิน')]
  })[id]??(()=>[use(f.action)]))());}
 // The first fish of every kind she caught live in there, so there is always somebody to look at.
 function watchTank(manual=true,reason=''){if(!Object.values(s.living.aquarium).some(Boolean)){if(manual)say('ตู้ยังว่างอยู่ ไว้ตกปลามาใส่กันนะ');return false;}return start({id:'aquarium',name:'ตู้ปลา',action:'ดูปลาในตู้',anchor:{...SPOTS.tank.anchor},look:{...SPOTS.tank.look},mode:'Idle',emotion:'Wide',duration:14,reason,effects:{joy:5}},manual);}
-function washUp(){const f=FIXTURES.find(f=>f.id==='sink');start({...f,action:'ล้างจาน',carry:'plate',duration:8,validate:()=>s.daily.dirtyDishes>0,complete:()=>daily.clean()});}
-function showActorMenu(){menu('ลาเต้',[{label:'♡ ลูบหัว',run:pet},{label:'แปรงขน',run:()=>homeLife.act('brush')},{label:'แต่งตัว',run:()=>ui.open('dress')},task?.id==='bed'&&{label:'ปลุกน้อง',run:stopCurrent}]);}
+function washUp(){const f=FIXTURES.find(f=>f.id==='sink');start({...f,action:'ล้างจาน',carry:'plate',duration:8,validate:()=>s.daily.dirtyDishes>0,complete:()=>daily.clean(),next:()=>chores.plate()});}
+function showActorMenu(){menu('ลาเต้',[{label:'♡ ลูบหัว',run:pet},...care.menu(),{label:'แปรงขน',run:()=>homeLife.act('brush')},{label:'เป่าขน',run:()=>homeLife.act('blowdry')},{label:'แต่งตัว',run:()=>ui.open('dress')},task?.id==='bed'&&{label:'ปลุกน้อง',run:stopCurrent}]);}
 const FRIENDS=Object.fromEntries(NEIGHBORS.map(n=>[n.id,n.name]));
 function visitTown(id){if(!FRIENDS[id]){townPlay.visit(id);return;}const go=f=>()=>{if(f())followTrip();};
  menu(FRIENDS[id],[{label:'คุยด้วย',run:go(()=>townPlay.talkTo(id,true))},{label:'เล่นด้วยกัน',run:go(()=>living.shared(id))},townPlay.hasTreat()&&{label:'ให้ขนม',run:go(()=>townPlay.gift(id))}]);}
@@ -113,9 +133,23 @@ function plotAction(index,manual=true){const p=s.plots[index],c=CROPS.find(c=>c.
 }
 function pet(){start({id:'pet',name:'อยู่ด้วยกัน',action:'รับความรัก',anchor:{...s.position},mode:'Wave_Test',emotion:'Shy',duration:3,effects:{joy:8,social:15},message:'อยู่ด้วยกันแล้วอุ่นใจจัง ♡'});}
 const NIGHT_PACE=12,isNight=s=>s.minute>=1290||s.minute<sunPhase(s.minute,s.day).rise*60;
+// A day she is not well: something to eat, and something quiet. The housework can wait.
+function takeItEasy(){
+ if(visit.auto())return;   // somebody already at the door is not left standing there
+ if(isNight(s)||s.energy<35){useFixture('bed',false);return;}
+ if((mealTime(s)||s.food<45)&&daily.auto())return;
+ if(Math.random()<.7&&living?.hobby(pickFresh(s,['read','listen','diary','draw'].map(id=>({id})))?.id,false,'ยังไม่ค่อยสบาย ขอทำอะไรเบา ๆ ก่อน'))return;
+ useFixture('sofa',false);
+}
 function runAuto(){if(task||furniture?.open||document.hidden||dressing||Date.now()<manualUntil||Date.now()<nextAuto)return;nextAuto=Date.now()+14000;
+ if(care.auto())return;
+ if(care.ill()){takeItEasy();return;}
+ if(chores.auto())return;
+ if(bistro.auto())return;
  if(mealTime(s)&&daily.auto())return;
+ if(visit.auto())return;
  if(followHeart())return;
+ if(festival.auto())return;
  if(homeLife?.auto())return;
  if(living?.auto())return;
  const low=[['energy',35,'bed'],['food',45,'fridge'],['hygiene',45,'shower'],['joy',45,'sofa']].filter(([k,n])=>s[k]<n).sort((a,b)=>s[a[0]]-s[b[0]]);
@@ -127,6 +161,7 @@ function runAuto(){if(task||furniture?.open||document.hidden||dressing||Date.now
  if(['bed','fridge','shower','sofa'].includes(planned)&&s[planned==='bed'?'energy':planned==='fridge'?'food':planned==='shower'?'hygiene':'joy']<72){useFixture(planned,false);return;}
  if(s.social<55){hello();return;}
  if(townPlay?.auto())return;
+ if(swim.auto())return;
  if(garden())return;
  if(isNight(s)){useFixture('bed',false);return;}
  const choices=[()=>watchTank(false,'ไปดูน้องปลาหน่อย'),...(s.living.memories.some(e=>e.kind.startsWith('fish')&&e.day===s.day&&s.minute-e.minute<100)?[]:[()=>daily.fish(false)]),()=>moment('perk',false),()=>moment('stretch',false),()=>moment('lookaround',false),()=>moment('hum',false),()=>useFixture('sofa',false),()=>start({id:'stroll',name:'สวน',action:'เดินชมสวน',anchor:{x:-1.4,z:5},mode:'Idle',duration:5,effects:{joy:7}},false)];choices[Math.floor(Math.random()*choices.length)]();
@@ -147,7 +182,7 @@ const dance=()=>start({id:'dance',name:'มุมโปรด',action:'เต้
 function garden(){const {daylight}=sunPhase(s.minute,s.day);if(daylight<.3||s.energy<45||Math.random()<.35)return false;if(farm.runAuto())return true;
  const next=['harvest','water','plant'].map(kind=>s.plots.findIndex(p=>kind==='plant'?!p:kind==='water'?p&&!p.watered:p&&p.growth>=CROPS.find(c=>c.id===p.crop).seconds)).find(i=>i>=0);
  return next!==undefined&&!(weatherFor(s.day).rain&&!s.plots[next]?.watered)&&plotAction(next,false);}
-const viewCentre=()=>inTown(actor.position)?{...TOWN.middle}:{x:0,z:1.15};
+const viewCentre=()=>inTown(actor.position)?{...TOWN.middle}:actor.position.x>13.5?{x:23.2,z:-.4,back:1.05}:{x:3.3,z:.9,back:1.24};   // the row next door while she is there, or else the house and the pool beside it
 // The camera walks to where it is going instead of jumping there; a hand on the picture stops it.
 let glide=null;const vec=(x,y,z)=>new T.Vector3(x,y,z);
 function look(target,position,{now=false,following=false}={}){follow=following;$('camera-home').setAttribute('aria-pressed',String(follow));$('camera-home').lastElementChild.textContent=follow?'ทั้งบ้าน':'หาน้อง';if(now){glide=null;d.controls.target.copy(target);d.camera.position.copy(position);d.controls.update();}else glide={target,position,from:[d.controls.target.clone(),d.camera.position.clone()],start:{x:actor.position.x,z:actor.position.z},t:0};}
@@ -159,11 +194,11 @@ function moveCamera(){
  if(glide){glide.t=Math.min(1,glide.t+dt/1.1);const k=T.MathUtils.smootherstep(glide.t,0,1),on=follow?vec(actor.position.x-glide.start.x,0,actor.position.z-glide.start.z):vec(0,0,0);d.controls.target.lerpVectors(glide.from[0],glide.target.clone().add(on),k);d.camera.position.lerpVectors(glide.from[1],glide.position.clone().add(on),k);if(glide.t===1)glide=null;}
  else if(follow){const target=vec(actor.position.x,.5,actor.position.z),delta=target.sub(d.controls.target).multiplyScalar(1-Math.exp(-dt*5));d.controls.target.add(delta);d.camera.position.add(delta);}
  // An open sheet takes part of the window; what one was looking at moves to the middle of the rest.
- const stage=$('stage'),w=stage.clientWidth,h=stage.clientHeight,sheet=$('sheet'),open=!sheet.hidden&&!show.on,wide=innerWidth>720,want=open?wide?[sheet.offsetWidth/2,0]:[0,sheet.offsetHeight/2]:[0,0],ease=1-Math.exp(-dt*7);
+ const stage=$('stage'),w=stage.clientWidth,h=stage.clientHeight,sheet=$('sheet'),open=!sheet.hidden&&!show.on,wide=innerWidth>720,want=open?wide?[sheet.offsetWidth/2,0]:[0,sheet.offsetHeight/2-(dressing?44:0)]:[0,0],ease=1-Math.exp(-dt*7);
  room=room.map((n,i)=>Math.abs(want[i]-n)<.5?want[i]:n+(want[i]-n)*ease);
  if(room[0]||room[1])d.camera.setViewOffset(w,h,room[0],room[1],w,h);else if(d.camera.view?.enabled)d.camera.clearViewOffset();
 }
-function home(now=false){const middle=viewCentre(),narrow=$('stage').clientWidth/$('stage').clientHeight<1;d.camera.fov=narrow?48:35;d.camera.updateProjectionMatrix();look(vec(middle.x,0,middle.z),vec(middle.x+(narrow?10:9),narrow?24:15,middle.z+(narrow?24.85:16.85)),{now});}
+function home(now=false){const middle=viewCentre(),narrow=$('stage').clientWidth/$('stage').clientHeight<1,k=middle.back??1;d.camera.fov=narrow?48:35;d.camera.updateProjectionMatrix();look(vec(middle.x,0,middle.z),vec(middle.x+(narrow?10:7.6)*k,(narrow?24:15)*k,middle.z+(narrow?24.85:17.4)*k),{now});}
 function focus(x,z){look(vec(x,.2,z),vec(x+3,8,z+8));}
 function followTrip(){const {x,z}=actor.position;look(vec(x,.5,z),vec(x+4,9,z+10),{following:true});return true;}
 function findHer(){const {x,z}=actor.position;look(vec(x,.7,z),vec(x+1.8,3.3,z+6),{following:true});}
@@ -182,27 +217,34 @@ function render(){
  const next=actionQueue[0]?.action;
  $('doing').textContent=(!task?'พักอยู่เฉย ๆ':task.phase==='exiting'?'กำลังลุกขึ้น':task.phase==='walking'?(task.id==='walk'?'กำลังเดินไป'+task.name:'กำลังไป'+task.action):task.action)+(next?` · เดี๋ยวไป${next}`:'');$('cancel-action').hidden=!task?.manual;
 }
+const festival=setupFestival(s,season,{start,remember});
+const visit=setupVisit(s,d,house,actor,town,{start,getTask:()=>task,say,save,festival:()=>season.id});
+const album=setupAlbum(s,d,house,actor,{friend:()=>visit.id});
+const swim=setupPool(s,{start,say,remember,rinse:()=>useFixture('shower',false,'อาบน้ำล้างตัวหน่อย')});
 const restock=manual=>homeLife.act('restock',manual);
 townPlay=setupTownPlay(s,{restock,start,say,followTrip,getPosition:()=>s.position,getNeighborPosition:id=>town.neighborPosition(id)});
 farm=setupFarm(s,house,{start,say,seeds:townPlay.seeds});
 furniture=setupFurniture(s,house,{beforeEdit:()=>new Promise(resolve=>{if((d.worldTimeScale?.()??1)===0){cancel();resolve();}else leaveActivity(()=>{cancel();resolve();});}),afterEdit:nextQueued,changed:()=>{render();save();},busy:()=>!!dressing,focus});
 
-daily=setupDailyLife(s,d,house,actor,{start,say,restock});
-living=setupLiving(s,d,house,actor,town,{start,getTask:()=>task,useFixture,meal:(manual,reason)=>daily.cook(undefined,manual,reason),chat:(id,manual,reason)=>townPlay.talkTo(id,manual,reason),say,save});
+const care=setupCare(s,d,house,actor,{start,say,followTrip,nap:()=>homeLife.act('nap',false),preview:new URLSearchParams(location.search).get('ill')??''});
+const bistro=setupBistro(s,d,house,actor,{start,say,followTrip});
+const chores=setupChores(s,d,house,actor,{start,say});
+daily=setupDailyLife(s,d,house,actor,{start,say,restock,mishaps:chores});
+living=setupLiving(s,d,house,actor,town,{start,chore:chores.floor,getTask:()=>task,useFixture,meal:(manual,reason)=>daily.cook(undefined,manual,reason),chat:(id,manual,reason)=>townPlay.talkTo(id,manual,reason),say,save});
 homeLife=setupHomeLife(s,d,house,actor,{start,say,save,bathe:reason=>useFixture('shower',false,reason)});
 const cameraView=setupLivingCamera(d,()=>[...house.targets,...town.targets,...daily.targets]);
-show=setupShowMode(d,actor,cameraView,{started:()=>{freeCamera();ui.open('');$('object-menu').hidden=true;manualUntil=0;nextAuto=Math.min(nextAuto,Date.now()+3000);},center:viewCentre});
+show=setupShowMode(d,actor,cameraView,{started:()=>{freeCamera();ui.open('');$('object-menu').hidden=true;manualUntil=0;nextAuto=Math.min(nextAuto,Date.now()+3000);},center:viewCentre,floor:()=>/^(mishap|clean|chore|scrub)-/.test(task?.id??'')&&['doing','exiting'].includes(task.phase)});
 // Being dressed: she goes to her dressing room, or stands where she is when that is far, and comes out with a turn.
 const wardrobe=setupDressing(s,$('dress-page'),{changed(){equip();render();save();}}),asWorn=()=>JSON.stringify([s.clothes,s.hat,s.wear]);
 // All of her in what the page leaves free: from further off on a screen that is taller than it is wide.
-function seeDressing(){const {x,z}=actor.position,far=innerWidth<=720?2.4:innerWidth<innerHeight?1.55:1,[dx,dz]=task&&!task.inPlace?[3.3,1.25]:[1,3.3];look(vec(x,.68,z),vec(x+dx*far,.68+1.07*far,z+dz*far),{following:true});}
+function seeDressing(){const {x,z}=actor.position,far=innerWidth<=720?2.9:innerWidth<innerHeight?1.55:1,[dx,dz]=task&&!task.inPlace?[3.3,1.25]:[1,3.3];look(vec(x,.68,z),vec(x+dx*far,.68+1.07*far,z+dz*far),{following:true});}
 function dress(on){
  if(on){const go=()=>{const now=dressing;if(!now)return;dressing=null;cancel();actionQueue.length=0;const inside=roomOf(actor.position),spot={x:-6.55,z:-1.75};start({id:'dress',name:'แต่งตัว',action:'แต่งตัว',duration:1e6,mode:'Idle',...(inside&&findPath(s.position,spot)?{anchor:spot,look:{x:spot.x+3,z:spot.z+1.1}}:{inPlace:true,look:{x:actor.position.x+.9,z:actor.position.z+3}})});dressing=now;seeDressing();};
-  dressing={was:asWorn(),clothes:s.clothes};wardrobe.draw();if((d.worldTimeScale?.()??1)===0||!task)go();else leaveActivity(go);return;}
+  s.wearing='';dressing={was:asWorn(),clothes:s.clothes};wardrobe.draw();if((d.worldTimeScale?.()??1)===0||!task)go();else leaveActivity(go);return;}
  if(!dressing)return;const {was,clothes}=dressing;dressing=null;if(clothes!==s.clothes)s.home.laundry=Math.min(6,s.home.laundry+1);
  if(task?.id==='dress'){if(was!==asWorn()){task.manual=false;if(task.phase==='walking')cancel();play('spin');say('ชุดนี้เป็นไงบ้าง น่ารักไหม ♡');}else if(task.phase==='walking')cancel();else stopCurrent();}save();
 }
-ui=setupLifeUI(s,{furniture,audio:living.audio,save,dress,togglePause});
+ui=setupLifeUI(s,{ill:care.ill,furniture,audio:living.audio,album,save,dress,togglePause});
 const moments=[['perk','หูตั้งฟังเสียง','Idle','Perk'],['stretch','บิดขี้เกียจ','Idle','Happy'],['lookaround','มองรอบบ้าน','Idle','Wide'],['hum','ฮัมเพลง','Sing','Happy'],['cheer','เต้นดีใจ','Dance','Laugh']];
 function moment(id,manual=true,reason=''){const m=moments.find(m=>m[0]===id);return start({id:m[0],name:m[1],action:m[1],anchor:{...s.position},mode:m[2],emotion:m[3],duration:7,reason,effects:{joy:5}},manual);}
 function play(id,manual=true,reason=''){const m=MOVES.find(m=>m.id===id),anchor=moveSpot(s,m),slip=['rope','ball','hula'].includes(id)&&slips(s,id)?id:'';return start({id:'move-'+id,name:m.name,action:m.name,anchor,look:id==='run'?{...SPOTS.treadmill.look}:{x:anchor.x+1.5,z:anchor.z+6},mode:'Idle',emotion:'Happy',duration:slip?5.5:m.duration,slip,reason,effects:{joy:slip?2:7,energy:m.energy}},manual);}
@@ -211,8 +253,8 @@ const ray=new T.Raycaster();let down=null;const canvas=d.renderer.domElement;
 canvas.setAttribute('role','application');canvas.setAttribute('aria-label','ฉากบ้านของลาเต้ แตะพื้นเพื่อเดิน แตะเฟอร์นิเจอร์เพื่อทำกิจกรรม');
 const freeCamera=()=>{glide=null;if(follow){follow=false;$('camera-home').setAttribute('aria-pressed','false');$('camera-home').lastElementChild.textContent='หาน้อง';}};canvas.addEventListener('wheel',freeCamera,{passive:true});
 canvas.addEventListener('pointerdown',e=>{glide=null;if(e.button!==0||!e.isPrimary){down=null;freeCamera();return;}down={x:e.clientX,y:e.clientY};});canvas.addEventListener('pointercancel',()=>down=null);
-canvas.addEventListener('pointerup',e=>{if(e.button!==0||!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||show.on)return;const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),d.camera);const hits=ray.intersectObjects([...house.targets,...town.targets,...daily.targets,living.aquarium,d.model,...house.floors,...town.floors],true);const hit=hits.find(h=>{for(let node=h.object;node;node=node.parent)if(!node.visible)return false;return true;});if(!hit)return;let o=hit.object;while(o){if(o.userData.homeAction){if(o.userData.homeAction==='clothesline')homeLife.act(s.home.dryClothes?'collect':'laundry');else if(o.userData.homeAction==='treadmill')play('run');else if(o.userData.homeAction==='desk')menu('โต๊ะทำงาน',[{label:'เขียนไดอารี่',run:()=>living.hobby('diary')},{label:'วาดรูป',run:()=>living.hobby('draw')}]);else if(o.userData.homeAction==='armchair')living.hobby('read');else homeLife.act(o.userData.homeAction);return;}if(o.userData.daily){if(o.userData.daily==='fish')daily.fish();else {const ready=Object.entries(s.daily.dishes).find(([,n])=>n>0);if(ready)daily.dine(ready[0]);else daily.cook();}return;}if(o.userData.wardrobe){ui.open('dress');return;}if(o===living.aquarium){watchTank();return;}if(o.userData.paddy!==undefined){farm.act(o.userData.paddy);return;}if(o.userData.town){visitTown(o.userData.town);return;}if(o.userData.fixture){if(furniture.open)furniture.select(o.userData.fixture);else showObjectMenu(o.userData.fixture);return;}if(o.userData.plot!==undefined){plotAction(o.userData.plot);return;}if(o===d.model){showActorMenu();return;}o=o.parent;}const p={x:hit.point.x,z:hit.point.z};if(walkable(p))start({id:'walk',name:roomAt(p),action:'เดิน',anchor:p,duration:0});else say('เลือกพื้นว่างที่เดินถึงได้เลยนะ');});
-d.setWorldFrame((dt,time)=>{if(document.hidden)return;syncClock(s);if(dt>0){advance(s,dt/(s.timeScale||1),{clock:false,rate:CLOCK_RATE/60,wear:3});saveElapsed+=dt;if(saveElapsed>=10){save();saveElapsed=0;}}
+canvas.addEventListener('pointerup',e=>{if(e.button!==0||!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||show.on)return;const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),d.camera);const hits=ray.intersectObjects([...house.targets,...town.targets,...daily.targets,living.aquarium,d.model,...house.floors,...town.floors],true);const hit=hits.find(h=>{for(let node=h.object;node;node=node.parent)if(!node.visible)return false;return true;});if(!hit)return;let o=hit.object;while(o){if(o.userData.homeAction){if(o.userData.homeAction.startsWith('mess-'))chores.clean(o.userData.homeAction.slice(5));else if(o.userData.homeAction==='caddy')chores.scrub();else if(o.userData.homeAction==='bistro')bistro.go();else if(o.userData.homeAction.startsWith('care-'))care.go(o.userData.homeAction.slice(5));else if(o.userData.homeAction==='tools')menu('ของทำความสะอาด',['vacuum','mop','sweep'].map(id=>({label:{vacuum:'ดูดฝุ่น',mop:'ถูบ้าน',sweep:'กวาดบ้าน'}[id],run:()=>chores.floor(id)})));else if(o.userData.homeAction==='clothesline')homeLife.act(s.home.dryClothes?'collect':'laundry');else if(o.userData.homeAction==='treadmill')play('run');else if(o.userData.homeAction==='pool')swim.go();else if(o.userData.homeAction==='pool-side')break;else if(o.userData.homeAction==='desk')menu('โต๊ะทำงาน',[{label:'เขียนไดอารี่',run:()=>living.hobby('diary')},{label:'วาดรูป',run:()=>living.hobby('draw')}]);else if(o.userData.homeAction==='armchair')living.hobby('read');else homeLife.act(o.userData.homeAction);return;}if(o.userData.daily){if(o.userData.daily==='fish')daily.fish();else {const ready=Object.entries(s.daily.dishes).find(([,n])=>n>0);if(ready)daily.dine(ready[0]);else daily.cook();}return;}if(o.userData.wardrobe){ui.open('dress');return;}if(o===living.aquarium){watchTank();return;}if(o.userData.paddy!==undefined){farm.act(o.userData.paddy);return;}if(o.userData.town){visitTown(o.userData.town);return;}if(o.userData.fixture){if(furniture.open)furniture.select(o.userData.fixture);else showObjectMenu(o.userData.fixture);return;}if(o.userData.plot!==undefined){plotAction(o.userData.plot);return;}if(o===d.model){showActorMenu();return;}o=o.parent;}const p={x:hit.point.x,z:hit.point.z};if(walkable(p))start({id:'walk',name:roomAt(p),action:'เดิน',anchor:p,duration:0});else say('เลือกพื้นว่างที่เดินถึงได้เลยนะ');});
+d.setWorldFrame((dt,time)=>{if(document.hidden)return;album.update(task);syncClock(s);if(dt>0){advance(s,dt/(s.timeScale||1),{clock:false,rate:CLOCK_RATE/60,wear:3});saveElapsed+=dt;if(saveElapsed>=10){save();saveElapsed=0;}}
  if(dt>0&&task?.phase==='walking'&&task.neighborId){const p=town.neighborPosition(task.neighborId);if(p){task.look=p;if(Math.hypot(p.x-actor.position.x,p.z-actor.position.z)<1.8){task.anchor={x:actor.position.x,z:actor.position.z};task.path=[];}else if((task.repath??0)<=time){task.repath=time+.5;const candidates=[{x:p.x,z:p.z-1.2},{x:p.x-1.2,z:p.z},{x:p.x+1.2,z:p.z},{x:p.x,z:p.z+1.2}];for(const dest of candidates){const path=findPath({x:actor.position.x,z:actor.position.z},dest);if(path){task.anchor=dest;task.path=path;break;}}}}}
  if(task?.phase==='walking'){const walkingPace=s.energy<35?.62:s.joy<30?.82:1;d.clips.Walk_Test?.setEffectiveTimeScale(walkingPace);let travel=dt*1.7*walkingPace;while(travel>0&&task?.path.length){const p=task.path[0],dx=p.x-actor.position.x,dz=p.z-actor.position.z,dist=Math.hypot(dx,dz);actor.rotation.set(0,Math.atan2(dx,dz),0);if(dist<=travel){actor.position.set(p.x,0,p.z);task.path.shift();travel-=dist;}else{actor.position.x+=dx/dist*travel;actor.position.z+=dz/dist*travel;travel=0;}}syncPosition();if(dt>0&&task&&!task.path.length)begin();}
  else if(task?.phase==='doing'){task.remaining-=dt;
@@ -220,11 +262,17 @@ d.setWorldFrame((dt,time)=>{if(document.hidden)return;syncClock(s);if(dt>0){adva
   if(task.untilDawn){if(isNight(s))s.clockEpoch-=dt*1000*(NIGHT_PACE-1);else{task.untilDawn=false;task.duration=task.duration-task.remaining+1;task.remaining=1;}}if(task.remaining<=0)leaveActivity(complete);}
  moveCamera();
  show.update(dt);
- house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});town.update(time,s.minute,s.friendship,task,actor,s);const townEvent=town.consumeEvent();if(townEvent&&!s.living.memories.some(e=>e.day===s.day&&e.ref===townEvent.event))remember(s,'town',townEvent.text,townEvent.event);const heardFrom=town.consumeFolk();if(heardFrom)say(overhear(s,heardFrom));farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
+ house.update(s,time,task);town.world.traverse(o=>{if(o.userData.overviewLabel)o.visible=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;});{const night=1-sunPhase(s.minute,s.day).daylight;pool.update(time,night,skyMood(s.minute,s.day).rain);
+  // clothes are looked at with the light on
+  const bright=d.renderer.toneMappingExposure,wantBright=1+(dressing?.9*night:0);d.renderer.toneMappingExposure=Math.abs(bright-wantBright)<.004?wantBright:bright+(wantBright-bright)*(1-Math.exp(-dt*4));festival.look(time);season.update(time,night,s.minute/60);}town.update(time,s.minute,s.friendship,task,actor,s);const townEvent=town.consumeEvent();if(townEvent&&!s.living.memories.some(e=>e.day===s.day&&e.ref===townEvent.event))remember(s,'town',townEvent.text,townEvent.event);const heardFrom=town.consumeFolk();if(heardFrom)say(overhear(s,heardFrom));farm.update(time);uiElapsed+=dt;if(uiElapsed>.4){render();uiElapsed=0;}if(dt>0){nextQueued();runAuto();}
 });
 moves=createPlayMoves(d,house,actor);
-d.setPoseFrame((dt,time)=>{if(dt<=0)return;
- const face=faceFor(feeling(s),task,time);d.setExpression(face);   // the scenes below may still ask for another
+// Her coat follows the days; a brush or a pair of scissors at work takes it back little by little.
+const furry={long:0,tangle:0};{const how=new URLSearchParams(location.search).get('fur');if(how){const now=nowOf(s)+99;s.day+=99;s.clockDay=(s.clockDay??0)+99;s.home.fur={brushed:now-(how==='long'?0:6),cut:now-(how==='messy'?0:20)};}}
+function wearFur(dt){const want=furLook(s),done=task?.phase==='doing'?T.MathUtils.clamp(1-(task.remaining-2)/Math.max(1,task.duration-4),0,1):0;if(task?.id==='home-brush'||task?.id==='care-salon')want.tangle*=1-done;if(task?.id==='care-salon')want.long*=1-done;
+ for(const k in furry)furry[k]=T.MathUtils.damp(furry[k],want[k],3,dt);d.look?.coat({long:furry.long,tangle:furry.tangle*(1-.7*s.home.wetFur),bare:s.hat!=='none'});}
+d.setPoseFrame((dt,time)=>{if(dt<=0)return;wearFur(dt);
+ const poorly=care.face(),face=poorly&&!(task?.phase==='doing'&&(task.emotion||task.mode==='Sleep'||task.id==='home-nap'))&&time%9<5?poorly:faceFor(feeling(s),task,time);d.setExpression(face);   // the scenes below may still ask for another
  daily?.express(face,dt);
  if(exitMotion){
   const exit=exitMotion;exit.elapsed+=dt;const a=T.MathUtils.smoothstep(exit.elapsed,0,.8);
@@ -232,11 +280,11 @@ d.setPoseFrame((dt,time)=>{if(dt<=0)return;
   for(const [b,p,q]of exit.bones){b.position.lerpVectors(p,b.position.clone(),a);b.quaternion.slerpQuaternions(q,b.quaternion.clone(),a);}
   actor.position.lerpVectors(exit.position,new T.Vector3(task.anchor.x,0,task.anchor.z),task.id==='fridge'?T.MathUtils.smoothstep(a,.45,1):a);
   d.root.quaternion.slerpQuaternions(exit.root,new T.Quaternion(),a);
-  moves.leave(a);motion.leave(a);daily?.leave(a,exit.finished);living?.leave(a);homeLife?.leave(a);
+  moves.leave(a);motion.leave(a);daily?.leave(a,exit.finished);living?.leave(a);homeLife?.leave(a);chores.leave(a,exit.finished);care.leave(a);bistro.leave(a);
   if(a===1){exitMotion=null;exit.callback();}
   return;
  }
- moves.update(task,!UNHAPPY.includes(feeling(s).id),dt);motion.update(task);daily?.update(s,task,dt);living?.update(task,dt,time);homeLife?.update(s,task,dt,time);motion.contacts(task,true);
+ moves.update(task,!UNHAPPY.includes(feeling(s).id),dt);pool.pose(task,dt);season.pose(task,dt);visit.update(task,dt,time);motion.update(task);daily?.update(s,task,dt);living?.update(task,dt,time);homeLife?.update(s,task,dt,time);chores.update(task,dt,time);care.update(s,task,dt,time);bistro.update(s,task,dt,time);motion.contacts(task,true);
 });
 function tick(){lastTick=Date.now();if(!document.hidden){syncClock(s);render();}}
 setInterval(tick,1000);
@@ -246,6 +294,6 @@ window.latteHome={snapshot:()=>JSON.parse(JSON.stringify({state:s,queue:actionQu
 const pauseNotice=document.createElement('div');pauseNotice.id='pause-notice';pauseNotice.hidden=true;pauseNotice.innerHTML='<span></span><button>เดินต่อ</button>';$('stage').after(pauseNotice);
 pauseNotice.querySelector('button').onclick=()=>{if(!s.timeScale)s.timeScale=1;else s.home.autoPauseClose=false;save();render();};
 d.worldTimeScale=()=>{if(show.on){pauseNotice.hidden=true;const scale=document.hidden?0:1;living?.audio.setPaused(scale===0);return scale;}const close=s.home.autoPauseClose&&d.camera.position.distanceTo(d.controls.target)<3.5,menu=!!document.querySelector('dialog[open]')||furniture?.open||!$('object-menu').hidden;pauseNotice.hidden=menu||!close&&s.timeScale!==0;pauseNotice.querySelector('span').textContent='หยุดเวลาอยู่';const scale=document.hidden||close||menu?0:s.timeScale;living?.audio.setPaused(scale===0);return scale;};
-s.sleeping=false;s.autoLife=true;equip();pose('Idle');render();save();say('พี่กลับมาแล้ว ♡');
+s.sleeping=false;s.autoLife=true;equip();pose('Idle');render();save();say(festival.greeting()||'พี่กลับมาแล้ว ♡');
 // index.html?show=1 opens straight into the show, for a tablet that is only there to be looked at
 if(new URLSearchParams(location.search).has('show'))show.start(false);

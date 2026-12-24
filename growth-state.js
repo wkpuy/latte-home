@@ -1,9 +1,9 @@
-import {remember,FRIEND_PREFS} from './living-state.js?v=look29';
-import {MEALS,FISH,feel} from './daily-life-state.js?v=look29';
+import {remember,FRIEND_PREFS} from './living-state.js?v=look30';
+import {MEALS,FISH,feel} from './daily-life-state.js?v=look30';
 // How she grows up: by doing things over and over, not by being set tasks. Nothing here is a goal to reach.
 export const SKILLS=[
  {id:'cook',name:'ทำอาหาร',icon:'🍳'},{id:'bake',name:'อบขนม',icon:'🧁'},{id:'garden',name:'ปลูกต้นไม้',icon:'🌱'},{id:'fish',name:'ตกปลา',icon:'🎣'},
- {id:'read',name:'อ่านหนังสือ',icon:'📖'},{id:'draw',name:'วาดรูป',icon:'🎨'},{id:'exercise',name:'ออกกำลังกาย',icon:'🤸'},{id:'rope',name:'กระโดดเชือก',icon:'🪢'},{id:'ball',name:'เดาะบอล',icon:'⚽'},{id:'hula',name:'ฮูลาฮูป',icon:'⭕'}
+ {id:'read',name:'อ่านหนังสือ',icon:'📖'},{id:'draw',name:'วาดรูป',icon:'🎨'},{id:'exercise',name:'ออกกำลังกาย',icon:'🤸'},{id:'rope',name:'กระโดดเชือก',icon:'🪢'},{id:'ball',name:'เดาะบอล',icon:'⚽'},{id:'hula',name:'ฮูลาฮูป',icon:'⭕'},{id:'swim',name:'ว่ายน้ำ',icon:'🏊'}
 ];
 export const STAGES=[{at:1,name:'เพิ่งหัด'},{at:4,name:'เริ่มทำได้'},{at:10,name:'คล่องแล้ว'},{at:25,name:'เก่งมาก'},{at:60,name:'ชำนาญ'}];
 // Cooking, baking and fishing were counted before there was a list, and still are where they were.
@@ -11,7 +11,7 @@ export function practised(s,id){const counted=s.living.practice[id]??0;return id
 export const stageFor=n=>STAGES.filter(g=>n>=g.at).length;   // 0: has never tried
 export const skills=s=>SKILLS.map(k=>({...k,times:practised(s,k.id),stage:stageFor(practised(s,k.id))})).filter(k=>k.stage).sort((a,b)=>b.times-a.times);
 // Which skill a thing she did belongs to
-export function skillOf(task){const id=task.id;if(id==='counter')return task.recipe?'bake':'cook';if(id==='fishing')return 'fish';if(['plant','harvest','water'].includes(id)||id==='hobby-waterplants')return 'garden';return SKILLS.find(k=>id==='hobby-'+k.id||id==='move-'+k.id)?.id??'';}
+export function skillOf(task){const id=task.id;if(id==='counter')return task.recipe?'bake':'cook';if(id==='fishing')return 'fish';if(id==='swim')return 'swim';if(['plant','harvest','water'].includes(id)||id==='hobby-waterplants')return 'garden';return SKILLS.find(k=>id==='hobby-'+k.id||id==='move-'+k.id)?.id??'';}
 export function first(s,id,text){if(s.living.firsts.some(e=>e.id===id))return false;s.living.firsts.push({day:s.day,id,text});if(s.living.firsts.length>60)s.living.firsts.shift();return true;}
 // Called once for every thing she finishes. Says what is new about it, if anything is.
 export function grow(s,task){

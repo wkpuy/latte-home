@@ -11,7 +11,7 @@ export const RECIPES=[
 export const TOWN={x0:-32.2,x1:-9.2,z0:2,z1:17,middle:{x:-20.4,z:8.6},entrance:{x:-11.2,z:8.8}};
 export const inTown=p=>p.x<-8.6;
 export const TOWN_PLACES=[
- {id:'market',name:'ร้านของชำใบชา',icon:'🛒',x:-16.7,z:4.4,w:4.5,d:3,anchor:{x:-16.1,z:6.85},color:'#adbd9e'},
+ {id:'market',name:'ร้านของชำเลอ มาร์เช่',icon:'🛒',x:-16.7,z:4.4,w:4.5,d:3,anchor:{x:-16.1,z:6.85},color:'#adbd9e'},
  {id:'seedShop',name:'ร้านเมล็ดซันนี่',icon:'🌱',x:-21.6,z:4.4,w:4.5,d:3,anchor:{x:-21,z:6.85},color:'#e4c292'},
  // Somewhere in town to stop for its own sake, rather than one more counter that hands her inputs.
  {id:'teahouse',name:'ร้านน้ำชาป้านิ่ม',icon:'🍵',x:-29.9,z:9.2,w:3.6,d:2.8,turn:Math.PI/2,anchor:{x:-27.5,z:8.6},color:'#c9a9bd'},

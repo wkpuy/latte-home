@@ -1,4 +1,4 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look29';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look30';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[
@@ -13,6 +13,8 @@ export const HOBBIES=[
  {id:'tidy',name:'เก็บของเข้าที่',icon:'🧺',where:'rug',joy:6},
  {id:'wipe',name:'เช็ดโต๊ะ',icon:'🧽',where:'table',joy:5},
  {id:'sweep',name:'กวาดบ้าน',icon:'🧹',where:'rug',joy:5},
+ {id:'vacuum',name:'ดูดฝุ่น',icon:'🌀',where:'rug',joy:5},
+ {id:'mop',name:'ถูบ้าน',icon:'🪣',where:'rug',joy:5},
  {id:'sunbathe',name:'นั่งรับแดดเช้า',icon:'🌤️',where:'garden',joy:9},
  {id:'stargaze',name:'ดูดาว',icon:'✨',where:'garden',joy:10}
 ];

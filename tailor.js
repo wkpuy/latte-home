@@ -56,11 +56,22 @@ function sheet(rows,cols,at,uv){const pos=[],tex=[],idx=[];for(let j=0;j<=rows;j
 const sewShut=(g,rows,cols)=>{const n=g.attributes.normal,a=new T.Vector3(),b=new T.Vector3();for(let j=0;j<=rows;j++){const s=j*(cols+1),e=s+cols;a.fromBufferAttribute(n,s).add(b.fromBufferAttribute(n,e)).normalize();n.setXYZ(s,...a);n.setXYZ(e,...a);}return g;};
 // A cloth hanging round her from `top` to `hem`: it leaves her by `flare` at the hem, in `folds` of `deep`.
 // `from`,`to`: angles from her front, when it does not go all the way round (an apron, a coat that is open).
-export function hang(her,body,m,{top=.46,hem=.24,off=.03,flare=.06,folds=0,deep=.012,sharp=1,from=-Math.PI,to=Math.PI,legs=.7,rows=16,cols,wave=0,flat,edge}={}){
+export function hang(her,body,m,{top=.46,hem=.24,off=.03,flare=.06,folds=0,deep=.012,sharp=1,from=-Math.PI,to=Math.PI,legs=.7,rows=16,cols,wave=0,flat,edge,close=false}={}){
  const whole=to-from>TAU-.01,n=cols??Math.max(64,Math.round(folds*8*(to-from)/TAU));
- const g=sheet(rows,n,(u,v)=>{const a=mix(from,to,u),low=edge?edge(a,hem):hem,y=mix(top,low,v),fold=folds?Math.cos(a*folds):0,ruck=folds?Math.sign(fold)*Math.pow(Math.abs(fold),sharp):0;let r=0;for(const h of [y,Math.min(top,y+.03),Math.min(top,y+.07)])r=Math.max(r,her.girth(a,h));
-  r+=off+flare*Math.pow(v,1.15)+ruck*deep*(.25+.75*v)+wave*Math.sin(a*3+.6)*v;return [Math.sin(a)*r,y,her.middle+Math.cos(a)*r];},(u,v)=>[mix(from,to,u)/TAU+.5,(mix(top,hem,v)-FOOT)/TALL]);
- if(whole)sewShut(g,rows,n);return worn(carried(g,body,legs,flat),m,body);}
+ // `sat`: how it lies when she sits. A wide skirt does not stand out from her lap like a plate; it comes down on to it.
+ const cut=sat=>sheet(rows,n,(u,v)=>{const a=mix(from,to,u),low=edge?edge(a,hem):hem,y=mix(top,low,v),fold=folds?Math.cos(a*folds):0,ruck=folds?Math.sign(fold)*Math.pow(Math.abs(fold),sharp):0;let r=0;for(const h of [y,Math.min(top,y+.03),Math.min(top,y+.07)])r=Math.max(r,her.girth(a,h));
+  const front=(1+Math.cos(a))/2;r+=sat?off+(.012+.03*front)*v+Math.min(flare,.05)*.35*v+ruck*deep*(.2+.35*v):off+flare*Math.pow(v,1.15)+ruck*deep*(.25+.75*v)+wave*Math.sin(a*3+.6)*v;return [Math.sin(a)*r,y,her.middle+Math.cos(a)*r];},(u,v)=>[mix(from,to,u)/TAU+.5,(mix(top,hem,v)-FOOT)/TALL]);
+ const g=cut(false);if(whole)sewShut(g,rows,n);const o=worn(close?asHerSkin(g,body):carried(g,body,legs,flat),m,body);
+ if(flare>.03){const s=cut(true);if(whole)sewShut(s,rows,n);o.userData.lap=worn(asHerSkin(s,body),m,body);}
+ return o;}
+// Cloth that lies on her goes wherever the part of her under it goes, as trousers do.
+function asHerSkin(g,body){const p=g.attributes.position,q=body.geometry.attributes.position,I=body.geometry.attributes.skinIndex,W=body.geometry.attributes.skinWeight,si=[],sw=[],rows=new Map(),deep=.03;
+ for(let i=0;i<q.count;i++){const k=Math.floor(q.getY(i)/deep);if(!rows.has(k))rows.set(k,[]);rows.get(k).push(i);}
+ // From all of her that is near, the nearest most, so that a hem stays one line.
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.floor(y/deep),near=[];let best=9;for(let r=k-2;r<=k+2;r++)for(const j of rows.get(r)??[]){const a=q.getX(j)-x,b=q.getY(j)-y,c=q.getZ(j)-z,d=a*a+b*b+c*c;near.push([d,j]);if(d<best)best=d;}
+  const sum=new Map();for(const [d,j]of near){const w=Math.exp((best-d)/.0011);if(w<.01)continue;for(let n=0;n<4;n++){const b=I.getComponent(j,n);sum.set(b,(sum.get(b)??0)+w*W.getComponent(j,n));}}
+  const top=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,4);while(top.length<4)top.push([0,0]);const all=top.reduce((s,e)=>s+e[1],0)||1;for(const [b,w]of top){si.push(b);sw.push(w/all);}}
+ g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));return g;}
 // A soft roll round her: a rib, a belt, a scarf. `slope` lowers it in front.
 export function hoop(her,body,m,{y=.5,thick=.012,tall,off=0,from=-Math.PI,to=Math.PI,slope=0,flat,legs=0,wobble=0,uv=1}={}){const n=96,h=tall??thick,whole=to-from>TAU-.01;
  const g=sheet(n,14,(u,v)=>{const a=mix(from,to,v),b=u*TAU,Y=y-slope*(Math.cos(a)+1)/2,r=her.girth(a,Math.max(.2,Y))+off+(Math.cos(b)*thick)*(1+wobble*Math.sin(a*5)),end=whole?1:Math.min(1,Math.sqrt(Math.max(0,1-Math.pow(Math.abs(v*2-1),24))));return [Math.sin(a)*mix(r-Math.cos(b)*thick,r,end),Y+Math.sin(b)*h*end*(1+wobble*Math.cos(a*7)),her.middle+Math.cos(a)*mix(r-Math.cos(b)*thick,r,end)];},(u,v)=>[v*uv,u]);

@@ -1,7 +1,7 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look29';
-import {weatherFor} from './weather-state.js?v=look29';
-import {practised} from './growth-state.js?v=look29';
-import {UNHAPPY} from './face-state.js?v=look29';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look30';
+import {weatherFor} from './weather-state.js?v=look30';
+import {practised} from './growth-state.js?v=look30';
+import {UNHAPPY} from './face-state.js?v=look30';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -15,12 +15,32 @@ const AFTER={
  'hobby-feedfish':[[3],[2,'laugh','ปลาแย่งกันกินจนน้ำกระเด็น'],[1,'fascinated','ปลาว่ายมาใกล้จนเห็นเกล็ดเลย']],
  aquarium:[[4],[1.5,'fascinated','ปลาว่ายวนไปมา ดูเพลินจนลืมเวลา'],[1,'happy','น้องปลาว่ายมาทักด้วย']],
  'hobby-stargaze':[[3],[2,'fascinated','เห็นดาวตกพอดีเลย'],[1,'sleepy','นอนดูดาวเพลินจนง่วง'],[.7,'sad','ดาวเยอะ แต่คืนนี้ดูอยู่คนเดียว',s=>s.social<55]],
+ 'festive-tree':[[1],[3,'fascinated','ไฟกะพริบวิบวับ ดูเพลินเลย'],[1.5,'love','บ้านเราอบอุ่นจัง']],
+ 'festive-gift':[[1,'love','ได้ของขวัญที่อยากได้พอดีเลย'],[1,'laugh','ดีใจจนหูตั้งเลย']],
+ 'festive-sparkler':[[1,'happy','ไฟเย็นสวยมาก ขออีกอันได้ไหม'],[1,'fascinated','พลุดอกเมื่อกี้ใหญ่มากเลย']],
+ 'festive-splash':[[2,'laugh','เปียกหมดทั้งตัว แต่สนุกมาก'],[1,'happy','เย็นชื่นใจ']],
+ swim:[[2],[3,'happy','น้ำเย็นสบาย ว่ายแล้วสดชื่นสุด ๆ'],[1.5,'laugh','น้ำเข้าจมูก จั๊กจี้จนขำ'],[1,'sleepy','ลอยน้ำเพลินจนง่วงเลย'],[.4,'angry','น้ำเข้าหู ยังไม่ออกเลย']],
  'hobby-sunbathe':[[3],[2,'happy','แดดอุ่นกำลังดี'],[1.5,'sleepy','แดดอุ่นจนตาจะปิด']],
- 'hobby-sweep':[[4],[2,'happy','บ้านสะอาดแล้ว สบายตา'],[.8,'angry','เพิ่งกวาดไปเอง ฝุ่นมาอีกแล้ว']],
+ 'mishap-drop':[[3,'regret','ทำอาหารหล่นหมดเลย เสียดายจัง'],[1.5,'crying','จานใบโปรดแตกไปแล้ว'],[1,'angry','ซุ่มซ่ามอีกแล้วเรา']],
+ 'mishap-plate':[[3,'regret','จานลื่นหลุดมือ แตกไปหนึ่งใบ'],[1,'laugh','มือลื่นเป็นปลาเลย ขำตัวเอง']],
+ 'clean-shards':[[2],[2,'happy','เก็บเศษจานหมดแล้ว โล่งใจ']],
+ 'clean-food':[[2],[2,'happy','พื้นเงาเหมือนเดิมแล้ว']],
+ 'clean-paws':[[2],[2,'laugh','เท้าตัวเองทั้งนั้นเลย ขำ']],
+ 'clean-water':[[2],[2,'happy','พื้นแห้งแล้ว ไม่ลื่นแล้ว']],
+ 'scrub-shower':[[1],[2,'happy','กระเบื้องวาวเลย ชื่นใจ'],[1,'laugh','ฟองเต็มจมูกเลย']],
+ 'scrub-toilet':[[2],[2,'happy','ห้องน้ำหอมสะอาดทั้งห้องแล้ว']],
+ 'chore-vacuum':[[4],[2,'happy','พื้นไม่มีฝุ่นเลย นอนกลิ้งได้'],[.6,'laugh','เครื่องดูดฝุ่นดูดหูเข้าไปนิดหนึ่ง']],
+ 'chore-mop':[[4],[2,'happy','บ้านหอมสะอาดไปทั้งห้อง']],
+ 'chore-sweep':[[4],[2,'happy','บ้านสะอาดแล้ว สบายตา'],[.8,'angry','เพิ่งกวาดไปเอง ฝุ่นมาอีกแล้ว']],
  'hobby-tidy':[[4],[1,'happy','ของเข้าที่หมดแล้ว'],[.6,'angry','หาของไม่เจอ ทั้งที่เพิ่งวางเมื่อกี้']],
  'home-laundry':[[4],[1,'happy','ผ้าหอมฟุ้งเลย']],
  'home-mail':[[2],[3,'love','เพื่อนส่งจดหมายมาหา'],[1,'laugh','ในจดหมายมีรูปวาดตลก ๆ ด้วย']],
  'home-brush':[[2],[3,'happy','ขนนุ่มฟู สบายตัวจัง'],[.5,'angry','ขนพันกันเป็นปม ดึงแล้วเจ็บ']],
+ 'home-blowdry':[[1],[3,'happy','ขนแห้งฟูเหมือนปุยเมฆ'],[1.5,'laugh','ลมเป่าหูปลิว จั๊กจี้มาก']],
+ 'eat-out':[[1],[3,'happy','ได้กินข้าวนอกบ้าน หรูมาก'],[2,'love','เชฟมูสส์ทำอร่อยที่สุด']],
+ 'care-doctor':[[2],[2,'happy','หมอมะลิใจดีมาก'],[1,'love','หมอชมว่าหนูเก่ง']],
+ 'care-dentist':[[1],[2,'happy','ฟันวิ้งเลย ไม่น่ากลัวอย่างที่คิด'],[.7,'regret','ต้องกินขนมน้อยลงแล้วสิ']],
+ 'care-salon':[[1],[3,'happy','ทรงใหม่น่ารักจัง'],[1,'laugh','โดนหวีแล้วจั๊กจี้']],
  'home-ears':[[2],[2,'happy','หูสะอาดแล้ว ฟังอะไรก็ชัด'],[1,'laugh','เช็ดหูแล้วจั๊กจี้']],
  'home-nap':[[3],[1,'happy','งีบแป๊บเดียวก็สดชื่น'],[.7,'sleepy','ตื่นมายังงัวเงียอยู่เลย']],
  bed:[[2],[3,'happy','หลับเต็มอิ่ม ตื่นมาสดใส',s=>s.energy>70],[1.5,'sleepy','ยังนอนไม่พอเลย',s=>s.energy<=70],[1,'laugh','ฝันเห็นตัวเองขี่ปลาตัวใหญ่'],[.6,'crying','ฝันร้าย ตกใจตื่นขึ้นมา']],

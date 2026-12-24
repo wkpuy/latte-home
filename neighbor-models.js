@@ -1,0 +1,52 @@
+import * as T from 'three';
+import {lathe} from './furniture.js?v=look30';
+import {surface} from './surfaces.js?v=look30';
+import {bow} from './tailor.js?v=look30';
+// The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
+// arms turn at the shoulder, legs at the hip, the head at the neck.
+const LOOKS={
+ milo:{fur:'#b88e66',pale:'#f0dcc0',inner:'#d9a98c',cloth:'#8fae90',trim:'#6f8f75'},
+ // the doctor, the dentist and the groomer next door
+ mali:{kind:'cat',fur:'#b3aeb0',pale:'#fffdf8',inner:'#eba9a4',cloth:'#9cc4bd',trim:'#7fa9a2',coat:'#fbfaf6'},
+ khaopan:{kind:'bear',fur:'#f7f4ee',pale:'#fffdf8',inner:'#5a504c',limb:'#4a4341',cloth:'#a6cbd9',trim:'#f4fafb',mask:'#cfe6ec'},
+ mousse:{kind:'bear',fur:'#9a6b4c',pale:'#f0d9bd',inner:'#c98f72',cloth:'#a8495a',trim:'#a8495a',coat:'#fbfaf6',toque:true},
+ fufu:{kind:'poodle',fur:'#c99a78',pale:'#f3dcc6',inner:'#8a5a4a',cloth:'#f4e3d3',trim:'#d9a0a0',apron:'#b49cc6'},
+ poppy:{fur:'#ecdccb',pale:'#fffaf2',inner:'#f0b9b4',cloth:'#dc9c9f',trim:'#fff3e4'}
+};
+export function createNeighbor(n){
+ const c=LOOKS[n.id],g=new T.Group(),plush=k=>new T.MeshPhysicalMaterial({color:k,roughness:.95,sheen:.55,sheenRoughness:.55,sheenColor:new T.Color(k).lerp(new T.Color('#fff'),.45)}),fur=plush(c.fur),pale=plush(c.pale),inner=plush(c.inner),knit=surface('cloth',c.cloth,{scale:9,bump:.6}),trim=surface('cloth',c.trim,{scale:9,bump:.6}),bear=n.id==='milo'||c.kind==='bear',limb=c.limb?plush(c.limb):fur,sleeve=c.coat?surface('cloth',c.coat,{scale:9,bump:.35}):knit,ink=new T.MeshStandardMaterial({color:'#33231c',roughness:.16}),shine=new T.MeshBasicMaterial({color:'#ffffff'});
+ const put=(parent,geometry,material,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(geometry,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;parent.add(o);return o;},round=(parent,m,x,y,z,sx,sy,sz)=>put(parent,new T.SphereGeometry(1,30,22),m,x,y,z,sx,sy,sz),joint=(parent,x,y,z)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o;};
+ // ---- legs, short, with soft feet that point forward
+ const legs=[-1,1].map(s=>{const hip=joint(g,s*.125,.24,0);round(hip,limb,0,-.07,0,.098,.15,.1);round(hip,limb,0,-.165,.05,.092,.07,.135);const sole=round(hip,pale,0,-.165,.165,.055,.045,.025);sole.castShadow=false;return hip;});
+ // ---- body, and what is worn over it
+ const torso=joint(g,0,.2,0);put(torso,lathe([[0,-.06],[.13,-.05],[.225,.04],[.25,.15],[.235,.28],[.19,.40],[.13,.48],[0,.52]],40),fur,0,0,0,1,1,.88);
+ if(n.id==='poppy'){const skirt=new T.LatheGeometry([[.205,.30],[.235,.22],[.29,.1],[.335,-.005],[.345,-.02],[.33,-.016]].map(([x,y])=>new T.Vector2(x,y)),84),p=skirt.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+.045*Math.cos(a*13)*Math.max(0,(.27-y)/.27);p.setX(i,x*k);p.setZ(i,z*k);}skirt.computeVertexNormals();knit.side=T.DoubleSide;put(torso,skirt,knit,0,0,0,1,1,.9);put(torso,lathe([[.246,.13],[.257,.2],[.245,.30],[.205,.395],[.15,.46],[.135,.47]],44),knit,0,0,0,1,1,.9);const collar=put(torso,new T.TorusGeometry(.14,.036,12,40),trim,0,.468,0);collar.rotation.x=Math.PI/2;collar.scale.set(1.12,1,.8);const tie=bow(.13,trim);tie.position.set(0,.44,.165);tie.rotation.x=-.25;torso.add(tie);}
+ else{put(torso,lathe([[.238,.05],[.256,.08],[.263,.15],[.25,.28],[.206,.395],[.15,.47],[.14,.48]],44),knit,0,0,0,1,1,.9);for(const [r,y,w]of [[.243,.062,.022],[.15,.478,.026]]){const o=put(torso,new T.TorusGeometry(r,w,12,44),trim,0,y,0);o.rotation.x=Math.PI/2;o.scale.y=.9;}for(let i=0;i<3;i++)round(torso,pale,0,.36-i*.095,[.208,.232,.24][i],.016,.016,.01);round(torso,trim,.12,.19,.205,.055,.05,.012).rotation.y=.45;}
+ if(c.coat){put(torso,lathe([[.300,-.045],[.303,-.03],[.292,.06],[.283,.15],[.262,.28],[.217,.395],[.165,.462],[.155,.47]],48),sleeve,0,0,0,1,1,.92);const seam=new T.MeshStandardMaterial({color:'#d5d2ca',roughness:.9});put(torso,new T.BoxGeometry(.006,.40,.012),seam,0,.17,.262).rotation.x=-.12;for(const y of [.1,.2,.3])round(torso,seam,.028,y,[.268,.254,.232][(y*10-1)|0],.012,.012,.007);for(const s of [-1,1]){const lapel=round(torso,sleeve,s*.062,.39,.172,.045,.09,.018);lapel.rotation.set(-.35,s*.3,-s*.5);}}
+ if(c.apron){const m=surface('cloth',c.apron,{scale:9,bump:.5}),cut=new T.LatheGeometry([[.325,-.02],[.318,.05],[.292,.14],[.272,.24],[.245,.32],[.212,.385]].map(([x,y])=>new T.Vector2(x,y)),30,-1.15,2.3);m.side=T.DoubleSide;put(torso,cut,m,0,0,0,1,1,.9);for(const s of [-1,1])round(torso,trim,s*.09,.13,.262,.05,.045,.012).rotation.y=s*.3;}
+ const tailO=round(torso,n.id==='poppy'?pale:fur,0,.07,-.235,.075,.07,.06);tailO.castShadow=true;
+ // ---- arms: from the shoulder, hanging a little away from the side
+ const arms=[-1,1].map(s=>{const shoulder=joint(torso,s*.2,.375,.01);round(shoulder,sleeve,s*.02,-.045,0,.082,.1,.084);round(shoulder,c.coat?sleeve:limb,s*.038,-.16,.004,.066,.14,.07);const hand=joint(shoulder,s*.046,-.27,.012);round(hand,limb,0,0,0,.07,.066,.07);return Object.assign(shoulder,{hand});});
+ // ---- the head: broad, with full cheeks
+ const head=joint(torso,0,.44,0),skull=new T.SphereGeometry(1,52,38),P=skull.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const low=Math.exp(-Math.pow((y+.28)/.42,2)),k=1+.09*low;x*=k*.375;z*=(1+.05*low)*.325;y*=y<0?.29:.325;P.setXYZ(i,x,y+.27,z);}skull.computeVertexNormals();put(head,skull,fur);
+ const at=(x,y)=>{const v=(y-.27)/(y<.27?.29:.325),low=Math.exp(-Math.pow((v+.28)/.42,2)),u=x/(.375*(1+.09*low));return Math.sqrt(Math.max(0,1-v*v-u*u))*.325*(1+.05*low);};
+ for(const s of [-1,1]){const eye=joint(head,s*.135,.29,at(.135,.29)-.006);eye.rotation.y=s*.36;round(eye,ink,0,0,0,.034,.046,.018);round(eye,shine,.011,.017,.015,.011,.013,.006).castShadow=false;round(eye,shine,-.01,-.016,.0155,.005,.006,.004).castShadow=false;eye.name='Eye';
+  const cheek=new T.MeshStandardMaterial({color:n.id==='poppy'?'#f2a6a4':'#dd9079',transparent:true,opacity:.55,roughness:1,depthWrite:false}),b=round(head,cheek,s*.215,.195,at(.215,.195)-.004,.05,.032,.012);b.rotation.y=s*.72;b.castShadow=false;
+  if(n.id==='poppy'){const ear=joint(head,s*.13,.53,-.03);ear.rotation.set(-.1,0,-s*.2);round(ear,fur,0,.21,0,.078,.27,.05);round(ear,inner,0,.215,.034,.045,.205,.022).castShadow=false;ear.name='Ear';}
+  else if(c.kind==='cat'){const ear=joint(head,s*.225,.47,-.02);ear.rotation.z=-s*.32;const cone=lathe([[0,.235],[.02,.225],[.062,.13],[.098,.02],[.105,-.04]],26);put(ear,cone,fur,0,0,0,1,1,.5);const c2=put(ear,cone,inner,0,.0,.026,.66,.72,.34);c2.castShadow=false;ear.name='Ear';for(const k of [-1,0,1]){const w=round(head,shine,s*.27,.185+k*.022,at(.215,.185)-.03,.075,.0022,.0022);w.rotation.set(0,-s*.5,s*k*.16);w.castShadow=false;}}
+  else if(c.kind==='poodle'){const ear=joint(head,s*.30,.43,-.02);for(const [x,y,z,r]of [[.03,.0,0,.085],[.06,-.09,.01,.10],[.075,-.19,.015,.112],[.05,-.27,.02,.085],[.10,-.13,-.04,.08],[.02,-.17,-.05,.08]])round(ear,fur,s*x,y,z,r,r,r*.85);ear.name='Ear';if(s>0)for(const [x,y,z,r]of [[0,.62,-.02,.14],[-.12,.58,.0,.11],[.12,.58,.0,.11],[0,.58,.10,.10],[-.06,.69,-.02,.09],[.07,.68,-.03,.09],[0,.58,-.13,.11]])round(head,fur,x,y,z,r,r,r);}
+  else{const ear=joint(head,s*.265,.49,-.01);if(c.limb)round(head,limb,s*.14,.285,at(.14,.285)-.022,.072,.088,.03).rotation.set(0,s*.36,s*.35);ear.rotation.z=-s*.45;round(ear,limb,0,.05,0,.105,.1,.055);round(ear,inner,0,.052,.034,.064,.06,.028).castShadow=false;ear.name='Ear';}}
+ const muzzle=bear?.045:.022,face=round(head,pale,0,.175,at(0,.175)-.03,bear?.115:.088,bear?.083:.062,.03+muzzle);face.castShadow=false;const front=at(0,.175)+muzzle;
+ round(head,bear?ink:inner,0,bear?.222:.205,front-.012,bear?.034:.022,bear?.024:.016,.02).castShadow=false;
+ const line=new T.MeshStandardMaterial({color:'#6d4536',roughness:.8});for(const s of [-1,1]){const smile=put(head,new T.TorusGeometry(.024,.0042,8,16,Math.PI),line,s*.024,.168,front-.0005);smile.rotation.set(.18,s*.28,Math.PI);smile.castShadow=false;}
+ const mouth=round(head,new T.MeshStandardMaterial({color:'#a8484a',roughness:.7}),0,.145,front-.012,.027,.0001,.012);mouth.castShadow=false;
+ if(c.toque){const m=surface('cloth','#fdfcf8',{scale:7,bump:.4}),h=joint(head,0,.50,-.03);h.rotation.x=-.12;put(h,lathe([[.17,0],[.175,.01],[.17,.15],[.165,.155]],36),m);for(let i=0;i<8;i++){const a=i*Math.PI/4;round(h,m,Math.cos(a)*.13,.20,Math.sin(a)*.13,.095,.085,.095);}round(h,m,0,.25,0,.15,.075,.15);for(const s of [-1,1])for(let i=0;i<4;i++){const o=round(head,ink,s*(.03+i*.026),.135+[0,-.006,-.002,.012][i],at(.03+i*.026,.14)+.045-i*.010,.022-.003*i,.013-.002*i,.012);o.castShadow=false;}}
+ if(c.mask){const m=surface('cloth',c.mask,{scale:10,bump:.3}),o=round(head,m,0,.145,at(0,.15)-.055,.155,.095,.115);o.castShadow=false;for(const s of [-1,1]){const l=round(head,m,s*.235,.20,at(.22,.2)-.05,.12,.006,.02);l.rotation.set(0,s*.95,s*.32);l.castShadow=false;}for(const y of [.12,.165])round(head,new T.MeshStandardMaterial({color:'#a9cdd6',roughness:1}),0,y,at(0,.15)+.057-Math.abs(y-.145)*.12,.09,.0022,.004).castShadow=false;}
+ // what a hand can hold while visiting
+ const cup=new T.Group();cup.visible=false;g.add(cup);
+ return {g,torso,head,arm:arms[0],otherArm:arms[1],legs,cup,
+  speak(open){mouth.scale.y=Math.max(.0001,open*.026);mouth.visible=open>.05;},
+  blink(shut){head.children.forEach(o=>{if(o.name==='Eye')o.scale.y=shut?.1:1;});},
+  ears(time,phase){head.children.filter(o=>o.name==='Ear').forEach((o,i)=>{o.rotation.x=(n.id==='poppy'?-.1:0)+.05*Math.sin(time*1.3+phase+i)+(Math.sin(time*.37+phase)>.96?.16*Math.sin(time*22):0);});},
+  sit(k){legs.forEach((l,i)=>{l.rotation.x=-1.35*k;l.rotation.y=(i?1:-1)*.12*k;});}};
+}

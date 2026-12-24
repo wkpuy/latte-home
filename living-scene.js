@@ -1,9 +1,9 @@
-import {propExit,reachHand,before} from './character-contact.js?v=look29';
+import {propExit,reachHand,before} from './character-contact.js?v=look30';
 import * as T from 'three';
-import {makeAquarium,contactShade} from './bedroom.js?v=look29';
-import {SEAT} from './daily-life-scene.js?v=look29';
-import {SPOTS} from './house-layout.js?v=look29';
-import {FISH} from './daily-life-state.js?v=look29';
+import {makeAquarium,contactShade} from './bedroom.js?v=look30';
+import {SEAT} from './daily-life-scene.js?v=look30';
+import {SPOTS} from './house-layout.js?v=look30';
+import {FISH} from './daily-life-state.js?v=look30';
 // The desk in her study is as high as the dining table: what she does at one she can do at the other.
 const DESK={x:SPOTS.desk.anchor.x,z:.95};
 export function createLivingScene(d,house,actor){
@@ -18,7 +18,6 @@ export function createLivingScene(d,house,actor){
  // the same sheet has lines of writing on it when it is her diary
  for(let i=0;i<7;i++){const w=.3-(i%3)*.05,o=box(w,.002,.007,'#7d8794',canvas,(w-.34)/2,.0145,-.11+i*.034);o.userData.ink=i+1;}
  const toy=ball(.15,'#c3a9c5',props);box(.05,.26,.05,'#f2dfb6',toy);const basket=new T.Group();props.add(basket);box(.34,.25,.27,'#b5c59d',basket);ball(.07,'#e3b886',basket,.07,.15);
- const broom=new T.Group();props.add(broom);box(.035,.8,.035,'#b69872',broom,0,.22);box(.3,.14,.075,'#cbb88d',broom,0,-.23);
  const sponge=box(.15,.055,.11,'#d3c58b',props);
  const can=new T.Group();props.add(can);mesh(new T.CylinderGeometry(.11,.13,.2,20),mat('#a4b995'),can);const spout=box(.06,.06,.26,'#a4b995',can,0,.04,.19);spout.rotation.x=-.4;
  const crumbs=new T.Group();props.add(crumbs);for(let i=0;i<8;i++)ball(.018,'#d0b684',crumbs);
@@ -41,7 +40,7 @@ export function createLivingScene(d,house,actor){
   else{mesh(new T.CylinderGeometry(.05,.042,.085,14),mat('#e8d6c0'),g,0,.042);box(.14,.012,.1,'#cfc3a8',g,.11,.006,.04);}
   return g;});
  let seatedBones=null,standingBones=null;
- let active=null,time=0;const startPos=new T.Vector3(),workPos=new T.Vector3();let startYaw=0;const movable=[book,brush,canvas,toy,basket,broom,sponge,can,crumbs];movable.forEach(o=>o.visible=false);
+ let active=null,time=0;const startPos=new T.Vector3(),workPos=new T.Vector3();let startYaw=0;const movable=[book,brush,canvas,toy,basket,sponge,can,crumbs];movable.forEach(o=>o.visible=false);
  const exit=propExit(movable,actor);
  function reset(){exit.reset();active=null;movable.forEach(o=>o.visible=false);}
  function local(x,y,z){return before(d,actor,x,y,z);}
@@ -55,7 +54,7 @@ export function createLivingScene(d,house,actor){
   const seated=['read','listen','draw','diary','toy','sunbathe','stargaze'].includes(id);d.samplePose('Idle',.2);if(seated&&!shared)standingBones.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,seatedBones[i][1],hold);b.quaternion.slerpQuaternions(q,seatedBones[i][2],hold);});
   // Leisure has a visible settle-in and stand-up instead of teleporting Latte to a seat.
   if(!shared&&['read','listen'].includes(id)){const g=id==='read'?house.wings.chair:house.fixtureGroups.sofa;workPos.copy(g.localToWorld(new T.Vector3(0,.49,.11)));actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(g.rotation.y-startYaw),Math.cos(g.rotation.y-startYaw))*hold;}
-  else if(!shared&&['draw','diary'].includes(id)){if(d.look)workPos.set(DESK.x,SEAT.y+.02,SEAT.z+DESK.z);else workPos.set(DESK.x,.22,.85+DESK.z);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}
+  else if(!shared&&['draw','diary'].includes(id)){if(d.look)workPos.set(DESK.x,SEAT.y-.02,SEAT.z+DESK.z-.13);else workPos.set(DESK.x,.22,.85+DESK.z);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}
   movable.forEach(o=>o.scale.setScalar(Math.max(.04,hold)));const arm=d.bones.Arm_R,fore=d.bones.Forearm_R,head=d.bones.Head;
   if(id==='read'){place(book,0,shared?.59:.42,.43);book.rotateX(.12);book.scale.y=.25+.75*Math.min(1,task.remaining/1.2);reach('R',local(-.18,shared?.59:.42,.43));reach('L',local(.18,shared?.59:.42,.43));head.rotation.x+=.07+Math.sin(t*.8)*.025;}
   if(id==='draw'||id==='diary'){canvas.visible=true;if(shared)canvas.position.copy(local(0,.69,.35));else canvas.position.set(DESK.x,.757,(d.look?1.42:1.36)+DESK.z);canvas.quaternion.identity();arm.rotation.z-=.65;fore.rotation.x-=.65;reach('R',shared?local(-.08,.72,.40):new T.Vector3(DESK.x-.08+Math.sin(t*4)*(id==='diary'?.035:.07),d.look?.87:.82,(d.look?1.42:1.35)+DESK.z));d.model.updateMatrixWorld(true);brush.visible=true;brush.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));if(d.look)brush.position.add(new T.Vector3(.05,.01,.075));brush.rotation.x=Math.PI+Math.sin(t*4)*.15;head.rotation.x+=d.look?.08:.16;canvas.children.forEach((o,i)=>o.visible=i===0||(o.userData.ink?id==='diary'&&t>o.userData.ink*2.2:id==='draw'&&t>i*.8));}
@@ -63,7 +62,6 @@ export function createLivingScene(d,house,actor){
   if(id==='toy'){place(toy,Math.sin(t*2)*.22,.16,.5);toy.rotation.z=t*2;arm.rotation.z-=.3+Math.sin(t*2)*.1;}
   if(id==='tidy'){place(basket,-.1,.25,.4);head.rotation.x+=.18;arm.rotation.z-=.3+Math.sin(t*3)*.18;}
   if(id==='wipe'){place(sponge,Math.sin(t*4)*.17,.76,.52);head.rotation.x+=.16;arm.rotation.z-=.55+Math.sin(t*4)*.14;fore.rotation.x-=.4;reach('R',sponge.position);}
-  if(id==='sweep'){place(broom,-.2,.40,.35);broom.rotation.z+=Math.sin(t*3)*.2;arm.rotation.z-=.4+Math.sin(t*3)*.08;reach('R',local(-.2,.65,.35));}
   if(id==='waterplants'){place(can,-.19,.6,.35);can.rotation.x=.55;arm.rotation.z-=.45;reach('R',local(-.19,.6,.35));crumbs.visible=true;crumbs.children.forEach((o,i)=>{o.material.color.set('#b2dce0');o.position.copy(local(-.15,.5-(t+i*.05)%.45,.56));});}
   if(id==='feedfish'){arm.rotation.z-=.4+Math.sin(t*3)*.18;crumbs.visible=true;crumbs.children.forEach((o,i)=>{o.material.color.set('#d0b684');const a=(t*.5+i*.1)%1;o.position.copy(local(Math.sin(i)*.22,.8-a*.8,.4+a*1.5));});}
   if(['stargaze','sunbathe'].includes(id)){head.rotation.x-=.18;head.rotation.y+=Math.sin(t*.4)*.14;}

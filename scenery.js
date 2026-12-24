@@ -1,9 +1,11 @@
 import * as T from 'three';
+import {CARE,BISTRO} from './house-layout.js?v=look30';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look29';
-import {HOUSE} from './house-layout.js?v=look29';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look30';
+import {HOUSE,POOL} from './house-layout.js?v=look30';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
+/* the care rooms next door keep the rain out too */
 const inHouse=(x,z,pad=0)=>Math.abs(x)<HOUSE.x+.1+pad&&z>HOUSE.z0-.1-pad&&z<HOUSE.z1+.05+pad;
 // The four seasons as they look outdoors; the paler ones in weather-state belong to the badge and the calendar.
 const YEAR=[
@@ -56,7 +58,8 @@ function createSky(scene){
 
 // ---------------------------------------------------------------- rain
 // Drops live in a box that follows where one is looking, but each keeps its own place in the world, so walking through it is walking through it.
-const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05});}`;
+const roofed=(r,z1)=>`+step(${(r.x0-.1).toFixed(2)},p.x)*step(p.x,${(r.x1+.1).toFixed(2)})*step(${(r.z0-.1).toFixed(2)},p.y)*step(p.y,${z1.toFixed(2)})`;
+const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)};}`;
 function createRain(scene){
  const u={uFocus:{value:new T.Vector3()},uTime:{value:0},uRain:{value:0},uTone:{value:new T.Color()},uSize:{value:24}};
  const seeds=(count,s)=>{const r=roll(s),a=new Float32Array(count*4);for(let i=0;i<a.length;i++)a[i]=r();return new T.InstancedBufferAttribute(a,4);};
@@ -141,7 +144,9 @@ function flowerGeometry(){const parts=[],paint=(g,c)=>{const k=new T.Color(c),n=
 // `trees`, `bushes` and `flowers` are places; `bare` says where nothing should be growing underfoot.
 export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()=>false,floors=[]}){
  const sky=createSky(scene),rain=createRain(scene),root=new T.Group();root.name='Scenery';world.add(root);
- const ground=new T.Mesh(new T.CircleGeometry(420,64),surface('grass','#7c9d48',{ground:true,share:false}));ground.name='Ground';ground.rotation.x=-Math.PI/2;ground.position.y=-.056;ground.receiveShadow=true;root.add(ground);floors.push(ground);
+ // The ground is open where the pool is: one looks down into it.
+ const land=new T.Shape().absarc(0,0,420,0,Math.PI*2),dug=new T.Path();[[POOL.x0,-POOL.z0],[POOL.x1,-POOL.z0],[POOL.x1,-POOL.z1],[POOL.x0,-POOL.z1]].forEach(([x,y],i)=>dug[i?'lineTo':'moveTo'](x,y));dug.closePath();land.holes.push(dug);
+ const ground=new T.Mesh(new T.ShapeGeometry(land,24),surface('grass','#7c9d48',{ground:true,share:false}));ground.name='Ground';ground.rotation.x=-Math.PI/2;ground.position.y=-.056;ground.receiveShadow=true;root.add(ground);floors.push(ground);
  // Real trees far enough out that no way of looking at the house puts one in front of it.
  const far=[],r=roll(97);for(let i=0;far.length<34&&i<400;i++){const a=r()*6.283,d=1+r()*.55,x=-8+Math.cos(a)*50*d,z=6+Math.sin(a)*42*d;if(far.some(t=>Math.hypot(t.x-x,t.z-z)<6))continue;far.push({x,z,size:3.3+r()*2.2,seed:200+i,cards:199,leafSize:.44});}
  const wood=[],core=[],leaves=new Cards(),blossom=new Cards();
@@ -158,7 +163,7 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
   const g=c.createLinearGradient(0,h,0,h-46);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.25,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='destination-out';c.fillStyle=g;c.fillRect(0,h-46,w,46);c.globalCompositeOperation='source-over';});band.repeat.set(3,1);band.wrapT=T.ClampToEdgeWrapping;
  const line=quiet(new T.Mesh(new T.CylinderGeometry(128,128,15,64,1,true),new T.MeshBasicMaterial({map:band,transparent:true,side:T.BackSide,depthWrite:false,fog:false})));line.position.set(-8,5.2,6);line.renderOrder=-5;line.name='Treeline';root.add(line);
  // Grass thick by the house and the green, thinner out where nobody walks.
- const tufts=[],g=roll(131),areas=[[-9.6,9.6,-6.5,7.4,2900],[-8.4,8.4,7.4,18.2,2600],[-32,-8.6,1.8,17.2,1500],[8.4,16,11.6,18.4,900],[-22,22,-16,-5,1500],[6,20,-5,12,900],[-14,16,18,26,900]];
+ const tufts=[],g=roll(131),areas=[[-9.6,9.6,-6.5,7.4,2900],[-8.4,8.4,7.4,18.2,2600],[-32,-8.6,1.8,17.2,1500],[8.4,16,11.6,18.4,900],[-22,22,-16,-5,1500],[6,20,-5,12,900],[20,33.5,3.3,10,520],[-14,16,18,26,900]];
  for(const [x0,x1,z0,z1,n]of areas)for(let i=0;i<n;i++){const x=mix(x0,x1,g()),z=mix(z0,z1,g());if(inHouse(x,z,.12)||bare(x,z))continue;tufts.push([x,z,.65+g()*.75,g()]);}
  const lawn=new T.InstancedMesh(blades(6,.095,.013,7),swaying('#ffffff',.1),tufts.length);{const m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0);tufts.forEach(([x,z,s,a],i)=>lawn.setMatrixAt(i,m.compose(new T.Vector3(x,-.06,z),q.setFromAxisAngle(Y,a*6.283),new T.Vector3(1.15*s,s,1.15*s))));}lawn.receiveShadow=true;lawn.frustumCulled=false;lawn.name='Grass';root.add(quiet(lawn));
  const paintLawn=y=>{const c=new T.Color(),a=new T.Color(y.blade);tufts.forEach(([x,z,,k],i)=>{const n=noiseAt(x*.031,z*.031),dry=ease(noiseAt(x*.093+.3,z*.093+.3,1),.5,.78);c.copy(a).multiplyScalar(mix(.50,.86,n)*(.86+k*.28));c.r*=1+.22*dry;c.b*=1-.25*dry;lawn.setColorAt(i,c);});lawn.instanceColor.needsUpdate=true;};
