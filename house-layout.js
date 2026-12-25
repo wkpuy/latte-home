@@ -1,5 +1,5 @@
-import {PADDIES} from './farm-state.js?v=look33';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look33';
+import {PADDIES} from './farm-state.js?v=look34';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look34';
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
 export const ROOMS=[{id:'bedroom',name:'ห้องนอน',x:-2.5,z:-2.25,w:5,d:3.5,color:'#e8d9d2'},{id:'bathroom',name:'ห้องน้ำ',x:2.5,z:-2.25,w:5,d:3.5,color:'#d7e6df'},{id:'living',name:'ห้องนั่งเล่น',x:-2.5,z:1.25,w:5,d:3.5,color:'#e9dcc3'},{id:'kitchen',name:'ห้องครัว',x:2.5,z:1.25,w:5,d:3.5,color:'#e3e5ce'},
@@ -38,9 +38,9 @@ export const WEAR={front:31.5,rooms:[
  {id:'shoes',name:'ก๊อกแก๊ก รองเท้า หมวก แว่น',x0:-15,x1:-9.2,z0:26.7,z1:29.7,x:-12.1,z:28.2,anchor:{x:-12.0,z:28.6},look:{x:-11.1,z:31.6}}]};
 export const WEAR_ROOFS=WEAR.rooms;
 // Every shop, as the light, the map and the signs want them.
-const CARD={doctor:['🩺','คลินิก','care-doctor'],dentist:['🦷','หมอฟัน','care-dentist'],salon:['✂️','ตัดขน','care-salon'],bistro:['🍽️','บิสโทร','bistro'],icecream:['🍦','ไอศกรีม','eat-icecream'],burger:['🍔','ฟาสต์ฟู้ด','eat-burger'],grill:['🍖','ปิ้งย่าง','eat-grill'],shabu:['🍲','ชาบู','eat-shabu'],dresses:['👗','ชุดเที่ยว','shop-dresses'],cosy:['🌙','ชุดอยู่บ้าน','shop-cosy'],shoes:['👟','รองเท้า หมวก แว่น','shop-shoes']};
+const ICON={doctor:['🩺','care-doctor'],dentist:['🦷','care-dentist'],salon:['✂️','care-salon'],bistro:['🍽️','bistro'],icecream:['🍦','eat-icecream'],burger:['🍔','eat-burger'],grill:['🍖','eat-grill'],shabu:['🍲','eat-shabu'],dresses:['👗','shop-dresses'],cosy:['🌙','shop-cosy'],shoes:['👟','shop-shoes']};
 export const SHOPS=[...CARE.rooms.map(r=>({...r,x0:r.x-1.45,x1:r.x+1.45,z0:CARE.z0,z1:CARE.z1,kind:'care'})),{id:'bistro',...BISTRO,x:-19.3,z:20.6,kind:'food'},
- ...FOOD.rooms.map(r=>({...r,x0:r.x-1.9,x1:r.x+1.9,z0:FOOD.z0,z1:FOOD.z1,kind:'food'})),...WEAR.rooms.map(r=>({...r,kind:'wear'}))].map(r=>{const [emoji,short,action]=CARD[r.id];return {...r,emoji,short,action};});
+ ...FOOD.rooms.map(r=>({...r,x0:r.x-1.9,x1:r.x+1.9,z0:FOOD.z0,z1:FOOD.z1,kind:'food'})),...WEAR.rooms.map(r=>({...r,kind:'wear'}))].map(r=>{const [emoji,action]=ICON[r.id];return {...r,emoji,action};});
 export const shopAt=p=>SHOPS.find(r=>p.x>r.x0&&p.x<r.x1&&p.z>r.z0-.2&&p.z<r.z1+.25);
 export const onStreet=p=>p.x<-7.2&&p.z>17.2;
 const FOOD_THINGS=[[FOOD.x0-.05,FOOD.x1+.05,FOOD.z0-.1,FOOD.z0],...[0,1,2,3,4].map(i=>[FOOD.x0+i*3.825-.05,FOOD.x0+i*3.825+.05,FOOD.z0,FOOD.z1-.3]),...[1,2,3].map(i=>[FOOD.x0+i*3.825-.2,FOOD.x0+i*3.825+.2,FOOD.z1+.1,FOOD.z1+.5]),

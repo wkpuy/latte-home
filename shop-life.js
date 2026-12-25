@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {createNeighbor} from './neighbor-models.js?v=look33';
-import {slab} from './bedroom.js?v=look33';
-import {add,cushion,lathe,leg,steel} from './furniture.js?v=look33';
-import {bakeColours} from './rooms.js?v=look33';
-import {atEase,stretch,handOf} from './staff.js?v=look33';
-import {STREET,findPath} from './house-layout.js?v=look33';
+import {createNeighbor} from './neighbor-models.js?v=look34';
+import {slab} from './bedroom.js?v=look34';
+import {add,cushion,lathe,leg,steel} from './furniture.js?v=look34';
+import {bakeColours} from './rooms.js?v=look34';
+import {atEase,stretch,handOf} from './staff.js?v=look34';
+import {STREET,findPath} from './house-layout.js?v=look34';
 // Nobody stands about in an empty shop. Whoever keeps one goes from one small job to the next all day, and half a dozen
 // customers go from shop to shop, sit down, are seen to, and move on. When Latte comes, she is the customer.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});

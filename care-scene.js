@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look33';
-import {CARE} from './house-layout.js?v=look33';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look33';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look33';
-import {surface,draw,roll} from './surfaces.js?v=look33';
-import {bakeColours} from './rooms.js?v=look33';
-import {createSpray} from './spray.js?v=look33';
-import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look33';
-import {reachHand,before} from './character-contact.js?v=look33';
-import {isOpen,illness} from './care-state.js?v=look33';
+import {pictureOf,middled} from './picture.js?v=look34';
+import {CARE} from './house-layout.js?v=look34';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look34';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look34';
+import {surface,draw,roll} from './surfaces.js?v=look34';
+import {bakeColours} from './rooms.js?v=look34';
+import {createSpray} from './spray.js?v=look34';
+import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look34';
+import {reachHand,before} from './character-contact.js?v=look34';
+import {isOpen,illness} from './care-state.js?v=look34';
 // The three rooms in town, who works in them, and Latte being looked after there.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={doctor:{wall:'#dcebe2',skirt:'#a9cbbb',floor:'#e6e2d6',sign:'#5f9484',who:'mali',icon:'heart'},dentist:{wall:'#dbe8f0',skirt:'#a3c1d4',floor:'#e2e6e8',sign:'#5b89a6',who:'khaopan',icon:'tooth'},salon:{wall:'#f6e2d6',skirt:'#e0b3a0',floor:'#ead9c4',sign:'#b7745f',who:'fufu',icon:'scissors'}};
@@ -40,7 +40,7 @@ export function createCare(d,house,actor){
   const k=new T.Group();k.position.set(1.02,0,-1.45);g.add(k);contactShade(k,.9,.6,0,0,.5);add(k,slab(.62,.92,.4,.015),white,0,.46,0);for(const s of [-1,1]){add(k,slab(.285,.5,.016,.006),mat('#eaf2ee',.4),s*.148,.29,.204);add(k,leg(.1,.008,.008),chrome,s*.03,.3,.222);}for(const y of [.62,.78]){add(k,slab(.58,.13,.016,.006),mat('#eaf2ee',.4),0,y,.204);add(k,new T.SphereGeometry(.014,12,8),chrome,0,y,.222);}
   for(const [x,h,col]of [[-.22,.15,'#d98b73'],[-.13,.12,'#e6c56f'],[-.05,.17,'#8fb0bd'],[.05,.1,'#a9bf97']]){add(k,lathe([[0,0],[.034,0],[.036,.01],[.036,h*.72],[.018,h*.84],[.018,h],[0,h]],20),mat(col,.3),x,.92,-.03);add(k,new T.CylinderGeometry(.021,.021,.025,16),mat('#fbf7ee'),x,.92+h,-.03);}add(k,lathe([[0,.01],[.05,.01],[.055,0],[.06,.006],[.062,.13],[.056,.13],[.05,.02]],22),glaze('#f3f1ea'),.2,.92,-.02);for(let i=0;i<9;i++)add(k,new T.SphereGeometry(.021,8,6),mat('#ffffff',1),.2+.03*Math.cos(i*2.4),1.055+.01*(i%3),-.02+.03*Math.sin(i*2.4));
   const b=new T.Group();b.position.set(-1.2,0,.22);g.add(b);contactShade(b,.5,.55,0,0,.4);add(b,slab(.32,.06,.36,.02),white,0,.04,0);add(b,slab(.26,.01,.24,.004),mat('#5d6468'),0,.073,.04);add(b,slab(.045,1.05,.03,.01),white,0,.58,-.15);add(b,slab(.012,.9,.004,.001),mat('#d98b73'),0,.62,-.132);for(let i=0;i<16;i++)add(b,slab(i%4?.02:.034,.004,.004,.001),mat('#5d6468'),0,.2+i*.056,-.131);add(b,slab(.2,.02,.12,.006),pale,0,.98,-.09);
-  for(const [x,w,h,paint]of [[-.55,.44,.58,x=>{x.fillStyle='#4a5a58';x.textAlign='center';['ก','ข ค','ง จ ฉ','ช ซ ญ ด','ต ถ ท น บ'].forEach((t,i)=>{x.font=`600 ${76-i*13}px Thonburi, "Noto Sans Thai", sans-serif`;x.fillText(t,128,[80,146,204,254,300][i]);});}],[.18,.44,.58,x=>{x.fillStyle='#e9aeb0';x.beginPath();x.moveTo(128,240);x.bezierCurveTo(-10,130,50,30,128,104);x.bezierCurveTo(206,30,266,130,128,240);x.fill();x.fillStyle='#5f9484';x.textAlign='center';x.font='600 34px Thonburi, "Noto Sans Thai", sans-serif';x.fillText('พักผ่อนเยอะ ๆ นะ',128,300);}]]){add(g,slab(w+.05,h+.05,.02,.006),oak,x,1.18,-1.68);const o=add(g,new T.PlaneGeometry(w,h),poster(paint),x,1.18,-1.667);o.castShadow=false;}
+  for(const [x,w,h,paint]of [[-.55,.44,.58,x=>{x.fillStyle='#4a5a58';['ก','ข ค','ง จ ฉ','ช ซ ญ ด','ต ถ ท น บ'].forEach((t,i)=>{x.font=`600 ${76-i*13}px Thonburi, "Noto Sans Thai", sans-serif`;middled(x,t,128,[80,146,204,254,300][i]);});}],[.18,.44,.58,x=>{x.fillStyle='#e9aeb0';x.beginPath();x.moveTo(128,240);x.bezierCurveTo(-10,130,50,30,128,104);x.bezierCurveTo(206,30,266,130,128,240);x.fill();x.fillStyle='#5f9484';x.font='600 34px Thonburi, "Noto Sans Thai", sans-serif';middled(x,'พักผ่อนเยอะ ๆ นะ',128,300);}]]){add(g,slab(w+.05,h+.05,.02,.006),oak,x,1.18,-1.68);const o=add(g,new T.PlaneGeometry(w,h),poster(paint),x,1.18,-1.667);o.castShadow=false;}
   bakeColours(g);}
  // ---- the dentist's: the long chair, its lamp and tray, a basin
  let lamp;{const g=rooms.dentist,aqua=mat('#8fbccb',.42),c=new T.Group();c.position.set(-.1,0,-.62);g.add(c);contactShade(c,1.0,1.8,0,.05,.5);add(c,lathe([[0,0],[.32,0],[.33,.03],[.3,.055],[.12,.075],[.1,.2],[.13,.27],[0,.27]],36),white);add(c,slab(.36,.05,.8,.02),white,0,.29,.05);
@@ -49,7 +49,7 @@ export function createCare(d,house,actor){
   const post=new T.Group();post.position.set(-1.0,0,-1.0);g.add(post);add(post,lathe([[0,.04],[.16,.035],[.18,0],[0,0]],28),white);add(post,pipe([[0,.03,0],[0,1.5,0],[.05,1.72,.03],[.45,1.78,.3],[.85,1.72,.6]],.018,60),chrome);lamp=new T.Group();lamp.position.set(-.14,1.68,-.36);lamp.rotation.x=.25;g.add(lamp);add(lamp,lathe([[0,.07],[.09,.065],[.15,.03],[.165,-.01],[.155,-.012],[.0,-.008]],34),white);const glow=add(lamp,new T.CircleGeometry(.145,30),new T.MeshStandardMaterial({color:'#fff7dc',emissive:'#ffe9b0',emissiveIntensity:0,roughness:.4}),0,-.014,0);glow.rotation.x=Math.PI/2;glow.castShadow=false;lamp.userData.moves=true;lamp.glow=glow.material;
   const tray=new T.Group();tray.position.set(1.12,0,-1.35);g.add(tray);contactShade(tray,.6,.6,0,0,.4);add(tray,slab(.42,.62,.4,.02),white,0,.33,0);for(const y of [.18,.36,.54])add(tray,slab(.36,.14,.014,.006),mat('#e4eff3',.4),0,y,.204);add(tray,slab(.48,.02,.44,.01),chrome,0,.655,0);for(const [x,l]of [[-.12,.2],[-.05,.22],[.02,.18]])add(tray,leg(l,.007,.005),chrome,x,.675,0).rotation.x=Math.PI/2;add(tray,lathe([[0,.006],[.03,.006],[.032,0],[.036,.004],[.04,.085],[.036,.085],[.031,.012]]),mat('#a6cbd9',.3),.15,.665,.05);
   const sink=new T.Group();sink.position.set(-1.12,0,-1.32);g.add(sink);contactShade(sink,.6,.6,0,0,.4);add(sink,lathe([[0,0],[.14,0],[.12,.05],[.07,.12],[.07,.5],[.12,.56],[0,.56]],30),glaze());add(sink,lathe([[0,.57],[.1,.575],[.18,.62],[.21,.70],[.222,.70],[.2,.6],[.1,.545],[0,.545]],36),glaze());add(sink,pipe([[0,.62,-.2],[0,.88,-.2],[0,.93,-.13],[0,.88,-.06]],.012),chrome);
-  const big=poster(x=>{x.fillStyle='#ffffff';x.strokeStyle='#5b89a6';x.lineWidth=7;x.beginPath();x.moveTo(70,70);x.bezierCurveTo(100,36,116,64,128,64);x.bezierCurveTo(140,64,156,36,186,70);x.bezierCurveTo(216,120,174,150,166,206);x.bezierCurveTo(152,226,146,150,128,150);x.bezierCurveTo(110,150,104,226,90,206);x.bezierCurveTo(82,150,40,120,70,70);x.fill();x.stroke();x.fillStyle='#4a3a34';for(const a of [104,152]){x.beginPath();x.arc(a,102,7,0,7);x.fill();}x.lineWidth=5;x.beginPath();x.arc(128,112,14,.3,2.84);x.stroke();x.fillStyle='#5b89a6';x.textAlign='center';x.font='600 34px Thonburi, "Noto Sans Thai", sans-serif';x.fillText('แปรงฟันกันนะ',128,284);});
+  const big=poster(x=>{x.fillStyle='#ffffff';x.strokeStyle='#5b89a6';x.lineWidth=7;x.beginPath();x.moveTo(70,70);x.bezierCurveTo(100,36,116,64,128,64);x.bezierCurveTo(140,64,156,36,186,70);x.bezierCurveTo(216,120,174,150,166,206);x.bezierCurveTo(152,226,146,150,128,150);x.bezierCurveTo(110,150,104,226,90,206);x.bezierCurveTo(82,150,40,120,70,70);x.fill();x.stroke();x.fillStyle='#4a3a34';for(const a of [104,152]){x.beginPath();x.arc(a,102,7,0,7);x.fill();}x.lineWidth=5;x.beginPath();x.arc(128,112,14,.3,2.84);x.stroke();x.fillStyle='#5b89a6';x.font='600 34px Thonburi, "Noto Sans Thai", sans-serif';middled(x,'แปรงฟันกันนะ',128,284);});
   add(g,slab(.5,.64,.02,.006),pale,.5,1.18,-1.68);add(g,new T.PlaneGeometry(.45,.59),big,.5,1.18,-1.667).castShadow=false;bakeColours(g);}
  // ---- the groomer's: a round table to sit on, a mirror, a shelf of bottles, a striped pole outside
  let pole,heap;{const g=rooms.salon,rose=mat('#d99a8c',.7);contactShade(g,.95,.95,0,-.38,.5);const c=new T.Group();c.position.set(0,0,-.38);g.add(c);add(c,lathe([[0,0],[.28,0],[.29,.025],[.08,.05],[.06,.1],[.06,.3],[.16,.34],[0,.34]],36),chrome);add(c,cushion(.62,.12,.56,{puff:.6,seed:51}),rose,0,.385,0);

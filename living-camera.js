@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {FIXTURES,SHOPS} from './house-layout.js?v=look33';
+import {FIXTURES,SHOPS} from './house-layout.js?v=look34';
 const HINTS={...Object.fromEntries(SHOPS.map(r=>[r.action,r.emoji+' '+r.name])),caddy:'🧽 ขัดห้องน้ำ',tools:'🧹 กวาด ถู ดูดฝุ่น','mess-shards':'🧹 เก็บเศษจาน','mess-food':'🧽 ถูพื้น','mess-paws':'🧽 ถูรอยเท้า','mess-water':'🧽 เช็ดน้ำ','mess-crumbs':'🌀 ดูดเศษอาหาร',treadmill:'🏃 วิ่งบนลู่',desk:'📔 เขียนไดอารี่ วาดรูป',armchair:'📖 อ่านหนังสือ',laundry:'👕 ซักผ้า',clothesline:'🧺 ตากผ้า เก็บผ้า',window:'🪟 หน้าต่าง'};
 export function setupLivingCamera(d,targets){
  const stage=document.getElementById('stage');let dragging=false,lastHover=0;

@@ -1,4 +1,4 @@
-import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look33';
+import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look34';
 import * as T from 'three';
 // What hangs in the two clothes shops in town. Cut the same way as the clothes she came with (see sewn-clothes.js,
 // which hands over its collars, hems and pockets), and hers only once she has been there to choose them.

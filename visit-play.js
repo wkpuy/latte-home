@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {lathe,enamel} from './furniture.js?v=look33';
-import {reachHand} from './character-contact.js?v=look33';
-import {visitPlan,mayVisit,visitChance,SAID,DOOR,SOFA} from './visit-state.js?v=look33';
-import {FRIEND_PREFS,recordBond,metAgain,shareFriend,remember} from './living-state.js?v=look33';
+import {lathe,enamel} from './furniture.js?v=look34';
+import {reachHand} from './character-contact.js?v=look34';
+import {visitPlan,mayVisit,visitChance,SAID,DOOR,SOFA} from './visit-state.js?v=look34';
+import {FRIEND_PREFS,recordBond,metAgain,shareFriend,remember} from './living-state.js?v=look34';
 // The friend walks over by themself, is met at the door, and the two of them spend a while in the house.
 const mug=colour=>{const g=new T.Group(),m=enamel(colour),o=new T.Mesh(lathe([[0,0],[.045,0],[.055,.012],[.057,.1],[.05,.1],[.047,.02],[0,.018]],28),m),h=new T.Mesh(new T.TorusGeometry(.03,.009,10,22),m),c=new T.Mesh(new T.CircleGeometry(.05,24),new T.MeshStandardMaterial({color:'#7a4a33',roughness:.35}));h.position.set(.066,.052,0);c.rotation.x=-Math.PI/2;c.position.y=.088;for(const [x,z]of [[-.012,.01],[.014,-.008]]){const w=new T.Mesh(new T.BoxGeometry(.018,.012,.018),new T.MeshStandardMaterial({color:'#fff8ee',roughness:.9}));w.position.set(x,.092,z);w.rotation.y=x*40;g.add(w);}o.castShadow=true;g.add(o,h,c);g.visible=false;return g;};
 export function setupVisit(s,d,house,actor,town,{start,getTask,say,save,festival}){

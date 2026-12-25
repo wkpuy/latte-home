@@ -1,4 +1,4 @@
-import {OUTFITS,SLOTS} from './outfits.js?v=look33';
+import {OUTFITS,SLOTS} from './outfits.js?v=look34';
 // What the three shops in town have on their rails and shelves. Nothing costs anything: it is chosen, carried home, and
 // from then on it is hers. What is not listed here has been hers all along. A thing is named by where it is worn: 'hat:tiara'.
 const each=(slot,ids)=>ids.map(id=>slot+':'+id);

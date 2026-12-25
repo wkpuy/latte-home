@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {POOL} from './house-layout.js?v=look33';
-import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look33';
-import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look33';
-import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look33';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look33';
-import {bakeColours} from './rooms.js?v=look33';
-import {createSpray} from './spray.js?v=look33';
-import {reachHand} from './character-contact.js?v=look33';
+import {POOL} from './house-layout.js?v=look34';
+import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look34';
+import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look34';
+import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look34';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look34';
+import {bakeColours} from './rooms.js?v=look34';
+import {createSpray} from './spray.js?v=look34';
+import {reachHand} from './character-contact.js?v=look34';
 
 const stripes=(a,b)=>new T.MeshStandardMaterial({roughness:.9,map:draw('stripes'+a+b,128,8,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?a:b;c.fillRect(i*w/8,0,w/8,h);}})});
 // How far the backs of the chairs are let down, and how far she lies back in one.

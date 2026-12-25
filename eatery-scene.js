@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look33';
-import {FOOD} from './house-layout.js?v=look33';
-import {slab,contactShade} from './bedroom.js?v=look33';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look33';
-import {surface,draw} from './surfaces.js?v=look33';
-import {bakeColours} from './rooms.js?v=look33';
-import {reachHand,before} from './character-contact.js?v=look33';
-import {dish,makeSteam} from './food.js?v=look33';
-import {sunPhase} from './weather-state.js?v=look33';
-import {EATERIES,servingAt} from './eatery-state.js?v=look33';
-import {hire,stretch,handOf} from './staff.js?v=look33';
+import {pictureOf,middled} from './picture.js?v=look34';
+import {FOOD} from './house-layout.js?v=look34';
+import {slab,contactShade} from './bedroom.js?v=look34';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look34';
+import {surface,draw} from './surfaces.js?v=look34';
+import {bakeColours} from './rooms.js?v=look34';
+import {reachHand,before} from './character-contact.js?v=look34';
+import {dish,makeSteam} from './food.js?v=look34';
+import {sunPhase} from './weather-state.js?v=look34';
+import {EATERIES,servingAt} from './eatery-state.js?v=look34';
+import {hire,stretch,handOf} from './staff.js?v=look34';
 // Four small places in a row. In the numbers of each one: the table is in the middle, two sit side by side behind it and
 // look out, the counter is at the back on the right and whoever cooks comes round it with the food.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -21,7 +21,7 @@ const STYLE={
  shabu:{wall:'#efe3cc',skirt:'#3f5577',floor:['#d9c7a6','#cdb88f'],wood:'#b98b62',seat:'#3f5577',ink:'#fbf4e2',paper:'#3f5577',who:'som',emoji:'🍲'}};
 export const picture=(w,h,paint)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});paint(x,w,h);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return mat('#ffffff',.7,{map:t});};
 export const FONT='Thonburi, "Noto Sans Thai", sans-serif';
-export function signBoard(text,emoji,ink,paper){return picture(1024,220,(x,w,h)=>{x.fillStyle=paper;x.fillRect(0,0,w,h);x.strokeStyle=ink;x.lineWidth=9;x.strokeRect(15,15,w-30,h-30);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px '+FONT;const t=x.measureText(text).width,k=Math.min(1,(w-250)/t);x.save();x.translate(180+(w-230-t*k)/2,h/2+4);x.scale(k,1);x.fillText(text,0,0);x.restore();x.font='110px "Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.fillText(emoji,112,h/2+10);});}
+export function signBoard(text,emoji,ink,paper){return picture(1024,220,(x,w,h)=>{x.fillStyle=paper;x.fillRect(0,0,w,h);x.strokeStyle=ink;x.lineWidth=9;x.strokeRect(15,15,w-30,h-30);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px '+FONT;const t=x.measureText(text).width,k=Math.min(1,(w-250)/t);x.save();x.translate(180+(w-230-t*k)/2,h/2+4);x.scale(k,1);x.fillText(text,0,0);x.restore();x.font='110px "Apple Color Emoji","Noto Color Emoji",sans-serif';middled(x,emoji,112,h/2+10);});}
 export function createEateries(d,house,actor){
  const all=new T.Group();all.name='Eateries';house.world.add(all);const {x0,x1,z0,z1}=FOOD,W=x1-x0,D=z1-z0;
  const chrome=steel(),gold=brass(),white=mat('#fbf7ee',.4),bulb=mat('#fff3cf',.5,{emissive:'#ffce7a',emissiveIntensity:0});
@@ -37,7 +37,7 @@ export function createEateries(d,house,actor){
   {const o=add(still,new T.BoxGeometry(3.825,2.0,.1),mat(k.wall,.85),0,1.0,-1.55);o.userData.moves=o.material.userData.lit=true;}add(still,slab(3.8,.55,.03,.01),skirt,0,.28,-1.485);add(still,slab(3.8,.035,.05,.01),wood,0,.57,-1.48);add(still,slab(3.86,.06,.15,.02),wood,0,2.02,-1.55);
   for(const s of n===3?[-1,1]:[-1]){add(still,new T.BoxGeometry(.09,.46,2.7),mat(k.wall,.85),s*1.9125,.23,-.15);add(still,slab(.14,.045,2.74,.02),wood,s*1.9125,.48,-.15);}
   {const o=add(g,new T.BoxGeometry(2.7,.58,.06),[wood,wood,wood,wood,signBoard(r.name,k.emoji,k.ink,k.paper),wood],0,2.38,-1.53);for(const s of [-1,1])add(still,leg(.12,.02,.02),wood,s*1.0,2.08,-1.55);o.castShadow=true;}
-  {const menu=EATERIES[r.id].dishes,o=add(g,new T.PlaneGeometry(1.05,.72),picture(512,352,(x,w,h)=>{x.fillStyle=n===2?'#2f2724':n===3?'#fbf4e2':'#fffdf8';x.fillRect(0,0,w,h);const c=n===2?'#fbe9cf':'#5a4338';x.strokeStyle=n===2?'#c9553a':k.skirt;x.lineWidth=8;x.strokeRect(8,8,w-16,h-16);x.fillStyle=c;x.textAlign='center';x.font='600 38px '+FONT;x.fillText('เมนูวันนี้',w/2,58);x.textAlign='left';x.font='33px '+FONT;menu.forEach((m,i)=>{const y=126+i*74;x.fillStyle=m.color;x.beginPath();x.arc(64,y,22,0,7);x.fill();x.strokeStyle='rgba(80,50,30,.3)';x.lineWidth=3;x.stroke();x.fillStyle=c;x.fillText(m.name,108,y+12);});}),n===3?-.72:-.28,1.46,-1.492);o.castShadow=false;add(still,slab(1.13,.80,.03,.01),wood,n===3?-.72:-.28,1.46,-1.51);}
+  {const menu=EATERIES[r.id].dishes,o=add(g,new T.PlaneGeometry(1.05,.72),picture(512,352,(x,w,h)=>{x.fillStyle=n===2?'#2f2724':n===3?'#fbf4e2':'#fffdf8';x.fillRect(0,0,w,h);const c=n===2?'#fbe9cf':'#5a4338';x.strokeStyle=n===2?'#c9553a':k.skirt;x.lineWidth=8;x.strokeRect(8,8,w-16,h-16);x.fillStyle=c;x.font='600 38px '+FONT;middled(x,'เมนูวันนี้',w/2,58);x.textAlign='left';x.font='33px '+FONT;menu.forEach((m,i)=>{const y=126+i*74;x.fillStyle=m.color;x.beginPath();x.arc(64,y,22,0,7);x.fill();x.strokeStyle='rgba(80,50,30,.3)';x.lineWidth=3;x.stroke();x.fillStyle=c;x.fillText(m.name,108,y+12);});}),n===3?-.72:-.28,1.46,-1.492);o.castShadow=false;add(still,slab(1.13,.80,.03,.01),wood,n===3?-.72:-.28,1.46,-1.51);}
   // the counter
   const bar=new T.Group();bar.position.set(1.0,0,-.88);bar.scale.x=.86;still.add(bar);contactShade(bar,1.4,.6,0,0,.45);add(bar,slab(1.2,.78,.34,.02),n===1?skirt:n===3?wood:mat(k.wall,.6),0,.40,0);add(bar,slab(1.28,.045,.42,.015),n===2?dark:n===0?mat('#fffdf8',.25):wood,0,.81,0);for(let i=0;i<5;i++)add(bar,slab(.03,.7,.012,.004),n===0?ink:n===1?mat('#f6c244',.5):skirt,-.48+i*.24,.40,.174);
   // the table and the bench behind it
@@ -64,7 +64,7 @@ export function createEateries(d,house,actor){
    for(const s of [-1,1])add(still,new T.SphereGeometry(.13,22,16),mat('#d9402b',.6,{emissive:'#ff6a3a',emissiveIntensity:.25}),[-1.30,.62][(s+1)/2],1.55,-1.32).scale.y=1.2;}
   if(n===3){   // a pot in two halves, a short curtain, and a stand of greens
    add(still,lathe([[0,0],[.15,0],[.215,.03],[.225,.10],[.232,.105],[.212,.11],[.205,.05],[0,.03]],44),chrome,0,TOPY-.01,.30);const soup=[0,1].map(i=>{const o=add(g,new T.CircleGeometry(.207,30,i?-Math.PI/2:Math.PI/2,Math.PI),mat(i?'#a8321c':'#e8cd92',.12),0,TOPY+.078,.30);o.rotation.x=-Math.PI/2;o.castShadow=false;return o;});face.soup=soup;add(still,slab(.012,.075,.415,.004),chrome,0,TOPY+.06,.30);for(const s of [-1,1])add(still,pipe([[s*.225,TOPY+.07,.24],[s*.28,TOPY+.085,.27],[s*.28,TOPY+.085,.33],[s*.225,TOPY+.07,.36]],.009),dark);
-   for(let i=0;i<4;i++){const o=add(g,new T.PlaneGeometry(.40,.36,8,1),picture(128,116,(x,w,h)=>{x.fillStyle='#3f5577';x.fillRect(0,0,w,h);x.fillStyle='#fbf4e2';x.font='600 66px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillText('ชาบู!'.length>i?['ช','า','บู','♨'][i]:'',w/2,h/2);}),.10+i*.42,1.66,-1.44);o.material.side=T.DoubleSide;const p=o.geometry.attributes.position;for(let q=0;q<p.count;q++)p.setZ(q,.012*Math.sin(p.getX(q)*28));o.geometry.computeVertexNormals();}add(still,leg(1.75,.012,.012),wood,.73,1.85,-1.44).rotation.z=Math.PI/2;
+   for(let i=0;i<4;i++){const o=add(g,new T.PlaneGeometry(.40,.36,8,1),picture(128,116,(x,w,h)=>{x.fillStyle='#3f5577';x.fillRect(0,0,w,h);x.fillStyle='#fbf4e2';x.font='600 66px '+FONT;x.textBaseline='middle';middled(x,'ชาบู!'.length>i?['ช','า','บู','♨'][i]:'',w/2,h/2);}),.10+i*.42,1.66,-1.44);o.material.side=T.DoubleSide;const p=o.geometry.attributes.position;for(let q=0;q<p.count;q++)p.setZ(q,.012*Math.sin(p.getX(q)*28));o.geometry.computeVertexNormals();}add(still,leg(1.75,.012,.012),wood,.73,1.85,-1.44).rotation.z=Math.PI/2;
    add(still,slab(.72,.70,.42,.02),wood,-1.25,.36,-1.18);contactShade(still,.95,.65,-1.25,-1.18,.45);for(let j=0;j<2;j++){const y=.74+j*.20,z=-1.08-j*.18;add(still,slab(.74,.03,.20,.008),wood,-1.25,y,z);for(let i=0;i<4;i++){const x=-1.52+i*.18,c=[['#86b257','#e8864a','#f4ecd8','#7a9a45'],['#cfe09c','#d2453a','#e9c25a','#6a4a86']][j][i];for(let q=0;q<4;q++)add(still,lumpBall(.045),mat(c,.8),x+.03*Math.cos(q*1.7),y+.045+.02*(q%2),z+.035*Math.sin(q*1.7));}}
    for(let i=0;i<3;i++)add(bar,lathe([[0,0],[.05,0],[.085,.05],[.08,.05],[.045,.008],[0,.008]],26),mat(['#fbf7ee','#3f5577','#c9553a'][i],.3),-.45,.835+i*.026,0);add(bar,lathe([[0,0],[.12,0],[.14,.03],[.14,.14],[.13,.14],[.12,.03],[0,.03]],34),chrome,.10,.83,-.02);add(bar,lathe([[0,.05],[.06,.045],[.14,0]],30),chrome,.10,.97,-.02);}
   bakeColours(still);g.userData.homeAction='eat-'+r.id;house.targets.push(g);

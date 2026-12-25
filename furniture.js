@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave} from './bedroom.js?v=look33';
-import {draw,roll,surface} from './surfaces.js?v=look33';
+import {slab,woodMat,weave} from './bedroom.js?v=look34';
+import {draw,roll,surface} from './surfaces.js?v=look34';
 // The rest of the house, made the way such things are made: frames, cushions, glaze, steel.
 const V=(x,y)=>new T.Vector2(x,y);
 export function add(parent,geometry,material,x=0,y=0,z=0){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}

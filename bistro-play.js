@@ -1,9 +1,9 @@
-import {BISTRO} from './house-layout.js?v=look33';
-import {NEIGHBORS} from './town-data.js?v=look33';
-import {serving,tonight,fancies,eatOut} from './bistro-state.js?v=look33';
-import {together} from './eatery-state.js?v=look33';
-import {company,withWhom,someone} from './eatery-play.js?v=look33';
-import {createBistro} from './bistro-scene.js?v=look33';
+import {BISTRO} from './house-layout.js?v=look34';
+import {NEIGHBORS} from './town-data.js?v=look34';
+import {serving,tonight,fancies,eatOut} from './bistro-state.js?v=look34';
+import {together} from './eatery-state.js?v=look34';
+import {company,withWhom,someone} from './eatery-play.js?v=look34';
+import {createBistro} from './bistro-scene.js?v=look34';
 export function setupBistro(s,d,house,actor,{start,say,followTrip,menu}){
  const scene=createBistro(d,house,actor),{table:at}=BISTRO,beside={x:at.x+1.5,z:at.z};
  function dine({friend='',manual=true,reason=''}={}){if(!serving(s)){if(manual)say('บิสโทรยังไม่เปิด เปิดสิบเอ็ดโมงถึงสามทุ่มครึ่งนะ');return false;}

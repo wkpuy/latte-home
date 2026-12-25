@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look33';
-import {sunPhase} from './weather-state.js?v=look33';
-import {FRIEND_PREFS} from './living-state.js?v=look33';
+import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look34';
+import {sunPhase} from './weather-state.js?v=look34';
+import {FRIEND_PREFS} from './living-state.js?v=look34';
 // Now and then somebody takes a picture of her: one more look at the scene from a good place, kept small.
 const W=360,H=270;
 export function setupAlbum(s,d,house,actor,{friend}){

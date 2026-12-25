@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {roll,draw,surface,air} from './surfaces.js?v=look33';
-import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look33';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look33';
-import {bake,bakeColours} from './rooms.js?v=look33';
-import {bow,starry,daisy} from './tailor.js?v=look33';
-import {CORNER} from './house-layout.js?v=look33';
-import {createSpray} from './spray.js?v=look33';
-import {reachHand} from './character-contact.js?v=look33';
+import {roll,draw,surface,air} from './surfaces.js?v=look34';
+import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look34';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look34';
+import {bake,bakeColours} from './rooms.js?v=look34';
+import {bow,starry,daisy} from './tailor.js?v=look34';
+import {CORNER} from './house-layout.js?v=look34';
+import {createSpray} from './spray.js?v=look34';
+import {reachHand} from './character-contact.js?v=look34';
 
 // A sprig of fir, drawn once: everything green at Christmas is made of these.
 const SPRIG=()=>draw('fir-sprig',256,256,(c,w,h)=>{const r=roll(73);c.clearRect(0,0,w,h);c.lineCap='round';

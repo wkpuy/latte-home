@@ -8,7 +8,7 @@ import {ROWS,inTheWay} from '../clear-view.js';
 const at=(o={})=>Object.assign(initial(100),{day:9,minute:840},o),back=s=>restore(JSON.stringify(s),100);
 
 test('every shop stands in the town, and she can walk to each of them and home again',()=>{
- assert.equal(SHOPS.length,11);for(const r of SHOPS){assert.ok(onStreet(r.anchor),r.name);assert.ok(walkable(r.anchor),r.name);assert.ok(findPath(START,r.anchor)?.length,r.name);assert.ok(findPath(r.anchor,START)?.length,r.name);assert.equal(roomAt(r.anchor),r.name);assert.ok(r.emoji&&r.short&&r.action,r.name);}
+ assert.equal(SHOPS.length,11);for(const r of SHOPS){assert.ok(onStreet(r.anchor),r.name);assert.ok(walkable(r.anchor),r.name);assert.ok(findPath(START,r.anchor)?.length,r.name);assert.ok(findPath(r.anchor,START)?.length,r.name);assert.equal(roomAt(r.anchor),r.name);assert.ok(r.emoji&&r.action,r.name);}
  for(const r of FOOD.rooms)assert.ok(findPath(START,r.friend)?.length,'the friend’s seat at '+r.name);});
 
 test('everything in the shops can be worn, has a picture, and is sold in one place only',()=>{

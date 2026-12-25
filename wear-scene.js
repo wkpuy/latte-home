@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {WEAR} from './house-layout.js?v=look33';
-import {slab,contactShade} from './bedroom.js?v=look33';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look33';
-import {surface,draw} from './surfaces.js?v=look33';
-import {bakeColours} from './rooms.js?v=look33';
-import {signBoard} from './eatery-scene.js?v=look33';
-import {sunPhase} from './weather-state.js?v=look33';
-import {shopOpen} from './shop-goods.js?v=look33';
-import {hire} from './staff.js?v=look33';
+import {WEAR} from './house-layout.js?v=look34';
+import {slab,contactShade} from './bedroom.js?v=look34';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look34';
+import {surface,draw} from './surfaces.js?v=look34';
+import {bakeColours} from './rooms.js?v=look34';
+import {signBoard} from './eatery-scene.js?v=look34';
+import {sunPhase} from './weather-state.js?v=look34';
+import {shopOpen} from './shop-goods.js?v=look34';
+import {hire} from './staff.js?v=look34';
 // Two dress shops beside the bistro, and across the lane the one with shoes, hats and glasses. All that stands on the
 // floor stands along the back wall, so there is room before it for her, for whoever keeps the shop, and one more.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),both=o=>Object.assign(o,{side:T.DoubleSide});

@@ -1,7 +1,7 @@
-import {FOOD} from './house-layout.js?v=look33';
-import {NEIGHBORS} from './town-data.js?v=look33';
-import {EATERIES,servingAt,clock,todaysDish,wantsOut,ateAt} from './eatery-state.js?v=look33';
-import {createEateries} from './eatery-scene.js?v=look33';
+import {FOOD} from './house-layout.js?v=look34';
+import {NEIGHBORS} from './town-data.js?v=look34';
+import {EATERIES,servingAt,clock,todaysDish,wantsOut,ateAt} from './eatery-state.js?v=look34';
+import {createEateries} from './eatery-scene.js?v=look34';
 // Tap one of the four and she goes to eat there, alone or with a friend; some days she thinks of it herself.
 export const company=(id,spot,at,talk)=>id?{id,spot:{...spot},at,talk}:undefined;
 // Alone, or with whom: the same question wherever one can eat.

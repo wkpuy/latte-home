@@ -1,5 +1,5 @@
-import {inTown} from './town-data.js?v=look33';
-import {weatherFor,sunPhase} from './weather-state.js?v=look33';
+import {inTown} from './town-data.js?v=look34';
+import {weatherFor,sunPhase} from './weather-state.js?v=look34';
 // Things she does with her whole body, for the fun of it. `room`: needs space around her, so she goes and finds some.
 export const MOVES=[
  {id:'clap',name:'ตบมือ',icon:'👏',duration:6,energy:0},
@@ -11,7 +11,7 @@ export const MOVES=[
  {id:'rope',name:'กระโดดเชือก',icon:'🪢',duration:13,energy:-4,room:true},
  {id:'ball',name:'เดาะบอล',icon:'⚽',duration:14,energy:-3,room:true}
 ];
-import {SPOTS} from './house-layout.js?v=look33';
+import {SPOTS} from './house-layout.js?v=look34';
 export const GYM={...SPOTS.mat.anchor},TREADMILL={...SPOTS.treadmill.anchor},GREEN={x:.6,z:10.6},SQUARE={x:-23.5,z:12.2};
 // Exercise is done in the exercise room. Play is out on the grass on a dry day, on the square if she is in town,
 // and on the mat when it is wet or dark.
