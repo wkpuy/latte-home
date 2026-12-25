@@ -1,7 +1,7 @@
 // Latte's own 2D parts blown up into 3D. Everything here works in drawn pixels (x right, y up from
 // her feet, z towards you) and knows nothing about bones; latte-world-look.js puts it on her skeleton.
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look32';
+import {pictureOf} from './picture.js?v=look33';
 
 const STOUT=1.13,ARMS_IN=.96,HEAD=1.07,HEAD_DOWN=7,MIDDLE=389;
 const FUR=0xf1c688;

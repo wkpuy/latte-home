@@ -1,14 +1,14 @@
-import {CARE} from './house-layout.js?v=look32';
-import {remember} from './living-state.js?v=look32';
-import {ILLS,isOpen,illness,fallIll,treat,getWell,recovers,tasted,catches} from './care-state.js?v=look32';
-import {furLook,trimmed,wantsTrim,nowOf} from './fur-state.js?v=look32';
-import {weatherFor} from './weather-state.js?v=look32';
-import {createCare} from './care-scene.js?v=look32';
-// Feeling unwell, going next door about it, resting afterwards; and having her coat cut when it has grown.
+import {CARE} from './house-layout.js?v=look33';
+import {remember} from './living-state.js?v=look33';
+import {ILLS,isOpen,illness,fallIll,treat,getWell,recovers,tasted,catches} from './care-state.js?v=look33';
+import {furLook,trimmed,wantsTrim,nowOf} from './fur-state.js?v=look33';
+import {weatherFor} from './weather-state.js?v=look33';
+import {createCare} from './care-scene.js?v=look33';
+// Feeling unwell, going to the doctor in town about it, resting afterwards; and having her coat cut when it has grown.
 const VISIT={doctor:{action:'หาหมอ',duration:24,emotion:'',effects:{joy:4}},dentist:{action:'ทำฟัน',duration:25,emotion:'',effects:{joy:4}},salon:{action:'ตัดขน',duration:32,emotion:'',effects:{joy:10,hygiene:8}}};
 export function setupCare(s,d,house,actor,{start,say,followTrip,nap,preview=''}){
  const scene=createCare(d,house,actor);let felt=-9,rested=-9;if(ILLS[preview])fallIll(s,preview);
- function visit(id,manual=true,reason=''){const place=CARE.rooms.find(r=>r.id===id),v=VISIT[id];if(!isOpen(s)){if(manual)say(`${place.name}ปิดแล้ว เปิดแปดโมงเช้าถึงหกโมงเย็นนะ`);return false;}
+ function visit(id,manual=true,reason=''){const place=CARE.rooms.find(r=>r.id===id),v=VISIT[id];if(!isOpen(s)){if(manual)say(`${place.name}ปิดแล้ว เปิดแปดโมงเช้าถึงสี่ทุ่มนะ`);return false;}
   return start({id:'care-'+id,name:place.name,anchor:{...place.anchor},look:{...place.look},mode:'Idle',reason,...v,validate:()=>isOpen(s),complete:()=>done(id),message:id==='salon'?'ตัดขนแล้วหัวเบาเลย น่ารักไหม ♡':''},manual);}
  function done(id){const ill=illness(s);
   if(id==='salon'){trimmed(s);remember(s,'care','ไปร้านฟูฟู ตัดขนทรงใหม่','care-salon');return true;}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look32';
+import {pictureOf} from './picture.js?v=look33';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // What a dressmaker needs: her measure, cloth to cut, skirts that flare, and ribbon to tie.
@@ -93,4 +93,4 @@ export function button(r,color){const g=new T.Group(),m=mat(color,{roughness:.4}
 export function daisy(r,petals='#fffdf5',eye='#e8b13c'){const g=new T.Group(),one=new T.SphereGeometry(1,12,8);one.scale(r*.25,r*.42,r*.09);one.translate(0,r*.62,0);const all=[];for(let i=0;i<9;i++){const p=one.clone();p.rotateX(.22);p.rotateZ(i*TAU/9);all.push(p);}part(g,mergeGeometries(all),mat(petals,{roughness:.6}));const c=part(g,new T.SphereGeometry(r*.3,16,10),mat(eye,{roughness:.8}),0,0,r*.06);c.scale.z=.6;return g;}
 export function starry(r,m){const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.52:r;s[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q);}s.closePath();const g=new T.ExtrudeGeometry(s,{depth:r*.12,bevelEnabled:true,bevelThickness:r*.14,bevelSize:r*.12,bevelSegments:4});g.center();return new T.Mesh(g,m);}
 export function heart(r,m){const s=new T.Shape();s.moveTo(0,-r*.95);s.bezierCurveTo(-r*1.35,-r*.1,-r*.95,r*.95,0,r*.42);s.bezierCurveTo(r*.95,r*.95,r*1.35,-r*.1,0,-r*.95);const g=new T.ExtrudeGeometry(s,{depth:r*.18,bevelEnabled:true,bevelThickness:r*.2,bevelSize:r*.16,bevelSegments:5,curveSegments:16});g.center();return new T.Mesh(g,m);}
-export {sheet,worn,mix,ease,TAU};
+export {sheet,worn,asHerSkin,mix,ease,TAU};

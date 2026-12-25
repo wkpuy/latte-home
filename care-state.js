@@ -1,13 +1,13 @@
-import {weatherFor,seasonIndex} from './weather-state.js?v=look32';
-import {nowOf} from './fur-state.js?v=look32';
-// Now and then she is not well. It is never dangerous, never often, and it always passes: sooner with a visit next door.
+import {weatherFor,seasonIndex} from './weather-state.js?v=look33';
+import {nowOf} from './fur-state.js?v=look33';
+// Now and then she is not well. It is never dangerous, never often, and it always passes: sooner with a visit to the clinic in town.
 export const ILLS={
  cold:{name:'เป็นหวัด',icon:'🤧',to:'doctor',say:'ฮัดชิ้ว! น้ำมูกไหลแล้ว',rest:.8,face:'Ill'},
  fever:{name:'ตัวร้อนเป็นไข้',icon:'🤒',to:'doctor',say:'ตัวร้อน ๆ หนาว ๆ ไม่มีแรงเลย',rest:1,face:'Fever'},
  tummy:{name:'ปวดท้อง',icon:'😣',to:'doctor',say:'ปวดท้องจัง สงสัยกินเยอะไป',rest:.4,face:'Ache'},
  tooth:{name:'ปวดฟัน',icon:'🦷',to:'dentist',say:'ปวดฟันจังเลย กินขนมเยอะไปหน่อย',rest:0,face:'Ache'}
 };
-export const OPEN=[480,1080],APART=5,PASSES=3;
+export const OPEN=[480,1320],APART=5,PASSES=3;
 export const isOpen=s=>s.minute>=OPEN[0]&&s.minute<OPEN[1];
 export const initialHealth=()=>({ill:'',since:0,treated:0,medicine:false,last:0,sweet:0,asked:-1});
 const num=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,v)):0;
@@ -19,7 +19,7 @@ export function getWell(s){const h=s.home.health,was=h.ill;Object.assign(h,{ill:
 // Better by itself in the end, so nobody has to be at the screen for her to get well.
 export function recovers(s){const h=s.home.health,i=illness(s);if(!i)return false;const now=nowOf(s);if(h.since>now)h.since=now;return h.treated?now-h.treated>=i.rest:now-h.since>=PASSES;}
 // Sweet things add up until she washes; so does nothing else.
-const SWEET={fridge:.10,snack:.14,'bring-treat':.05,'festive-gift':.05,'eat-out':.08};
+const SWEET={fridge:.10,snack:.14,'bring-treat':.05,'festive-gift':.05,'eat-out':.08,'eat-icecream':.12};
 export function tasted(s,task){const h=s.home.health;if(task==='sink')h.sweet=Math.max(0,h.sweet-.12);else if(SWEET[task])h.sweet=Math.min(1,h.sweet+SWEET[task]);}
 // Asked once in each hour of the day: is it today? Every cause is something one could have seen coming.
 export function catches(s,random=Math.random){const h=s.home.health,hour=s.day*24+Math.floor(s.minute/60);if(h.asked===hour)return '';h.asked=hour;

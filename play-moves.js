@@ -1,8 +1,10 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look32';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look32';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look33';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look33';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
+// at her wardrobe: to put something on, or to put something new away
+const DRESSER=['change','put-away'];
 export function createPlayMoves(d,house,actor){
  const props=new T.Group();props.name='PlayProps';house.world.add(props);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.7});
@@ -17,8 +19,8 @@ export function createPlayMoves(d,house,actor){
  function reset(){exit.reset();active=null;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
  const wave=(t,hz)=>Math.sin(t*hz*Math.PI*2),beat=(t,hz)=>.5-.5*Math.cos(t*hz*Math.PI*2);
  function update(task,cheerful=true,dt=0){
-  if(!task||task.phase!=='doing'||!task.id.startsWith('move-')&&task.id!=='change'){if(active)reset();return;}
-  const id=task.id==='change'?'change':task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
+  if(!task||task.phase!=='doing'||!task.id.startsWith('move-')&&!DRESSER.includes(task.id)){if(active)reset();return;}
+  const id=DRESSER.includes(task.id)?'change':task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
   d.samplePose('Idle',.2);
   if(active!==task){reset();active=task;startYaw=actor.rotation.y;d.model.updateWorldMatrix(true,true);feet={};for(const s of ['L','R'])feet[s]={at:actor.worldToLocal(b['Foot_'+s].getWorldPosition(new T.Vector3())),turn:actor.quaternion.clone().invert().multiply(b['Foot_'+s].getWorldQuaternion(new T.Quaternion()))};}
   const side=s=>s==='L'?1:-1;

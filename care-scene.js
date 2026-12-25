@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look32';
-import {CARE} from './house-layout.js?v=look32';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look32';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look32';
-import {surface,draw,roll} from './surfaces.js?v=look32';
-import {bakeColours} from './rooms.js?v=look32';
-import {createSpray} from './spray.js?v=look32';
-import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look32';
-import {reachHand,before} from './character-contact.js?v=look32';
-import {isOpen,illness} from './care-state.js?v=look32';
-// The three rooms next door, who works in them, and Latte being looked after there.
+import {pictureOf} from './picture.js?v=look33';
+import {CARE} from './house-layout.js?v=look33';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look33';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,flagstone} from './furniture.js?v=look33';
+import {surface,draw,roll} from './surfaces.js?v=look33';
+import {bakeColours} from './rooms.js?v=look33';
+import {createSpray} from './spray.js?v=look33';
+import {hire,atEase,stretch as arm,handOf} from './staff.js?v=look33';
+import {reachHand,before} from './character-contact.js?v=look33';
+import {isOpen,illness} from './care-state.js?v=look33';
+// The three rooms in town, who works in them, and Latte being looked after there.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={doctor:{wall:'#dcebe2',skirt:'#a9cbbb',floor:'#e6e2d6',sign:'#5f9484',who:'mali',icon:'heart'},dentist:{wall:'#dbe8f0',skirt:'#a3c1d4',floor:'#e2e6e8',sign:'#5b89a6',who:'khaopan',icon:'tooth'},salon:{wall:'#f6e2d6',skirt:'#e0b3a0',floor:'#ead9c4',sign:'#b7745f',who:'fufu',icon:'scissors'}};
 function sign(text,icon,ink){const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fffaf0';x.fillRect(0,0,1024,200);x.strokeStyle=ink;x.lineWidth=10;x.strokeRect(14,14,996,172);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px Thonburi, "Noto Sans Thai", sans-serif';const w=x.measureText(text).width,k=Math.min(1,760/w);x.save();x.translate(210,104);x.scale(k,k);x.fillText(text,0,0);x.restore();
@@ -21,19 +21,19 @@ function sign(text,icon,ink){const c=document.createElement('canvas');c.width=10
 function poster(paint){const c=document.createElement('canvas');c.width=256;c.height=340;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fffdf6';x.fillRect(0,0,256,340);paint(x);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,roughness:.85});}
 export function createCare(d,house,actor){
  const all=new T.Group();all.name='CareRooms';house.world.add(all);const {x0,x1,z0,z1,lane}=CARE,W=x1-x0,oak=woodMat('#b98b62'),pale=woodMat('#d3ad84'),chrome=steel(),white=enamel('#f7f4ec'),fixed=new T.Group();all.add(fixed);
- house.garden.bare.push((x,z)=>x>x0-.2&&x<x1+.2&&z>z0-.2&&z<lane.z1+.1,(x,z)=>x>lane.x0-.3&&x<x1&&z>lane.z0-.1&&z<lane.z1+.1);
- for(const [x,z,r]of [[16.1,-4.5,.42],[18.4,-4.6,.38],[20.6,-4.55,.44],[22.8,-4.6,.36],[25.7,-3.4,.44],[25.75,-1.2,.36],[25.7,1.6,.4]])house.garden.bushes.push({x,y:-.06,z,r});
+ house.garden.bare.push((x,z)=>x>x0-.2&&x<x1+.2&&z>z0-.2&&z<lane.z1+.1);
+ for(const [x,z,r]of [[-31.5,17.75,.38],[-29.2,17.7,.42],[-26.9,17.75,.36],[-24.6,17.7,.4],[-32.6,19.4,.36],[-32.65,21,.4]])house.garden.bushes.push({x,y:-.06,z,r});
  // ---- shell: a footing, three floors, one long back wall, low walls between
  add(fixed,slab(W+.3,.2,z1-z0+.3,.03),surface('stone','#a99d8c'),(x0+x1)/2,-.088,(z0+z1)/2);
  const wall=(a,b,c,e,h,m)=>{add(fixed,new T.BoxGeometry(b-a,h,e-c),m,(a+b)/2,h/2,(c+e)/2);add(fixed,slab(b-a+.05,.07,e-c+.05,.028),mat('#f9f1dd',.88),(a+b)/2,h+.012,(c+e)/2);};
- for(const [i,r]of CARE.rooms.entries()){const l=LOOK[r.id],a=x0+i*2.9,b=a+2.9;const f=add(all,new T.BoxGeometry(2.9,.09,z1-z0),surface(r.id==='salon'?'wood':'tile',l.floor,{share:false,scale:r.id==='salon'?1:1.1,...(r.id==='salon'?{axis:'x'}:{})}),r.x,-.025,(z0+z1)/2);f.castShadow=false;house.floors.push(f);
-  wall(a,b,z0-.1,z0,1.65,surface('paint',l.wall,{share:false}));add(fixed,slab(2.86,.13,.03,.01),mat(l.skirt),r.x,.08,z0+.02);
+ for(const [i,r]of CARE.rooms.entries()){const l=LOOK[r.id],a=x0+i*2.9,b=a+2.9;const f=add(all,new T.BoxGeometry(2.9,.09,z1-z0),surface(r.id==='salon'?'wood':'tile',l.floor,{share:false,scale:r.id==='salon'?1:1.1,userData:{lit:true},...(r.id==='salon'?{axis:'x'}:{})}),r.x,-.025,(z0+z1)/2);f.castShadow=false;house.floors.push(f);
+  wall(a,b,z0-.1,z0,1.65,surface('paint',l.wall,{share:false,userData:{lit:true}}));add(fixed,slab(2.86,.13,.03,.01),mat(l.skirt),r.x,.08,z0+.02);
   const board=add(all,new T.BoxGeometry(2.1,.41,.05),[mat(l.sign),mat(l.sign),mat(l.sign),mat(l.sign),sign(r.name,l.icon,l.sign),mat(l.sign)],r.x,1.98,z0-.03);board.userData.homeAction='care-'+r.id;house.targets.push(board);for(const s of [-1,1])add(fixed,leg(.24,.018,.018),oak,r.x+s*.8,1.72,z0-.05);}
- for(const x of [x0-.05,x0+2.9,x0+5.8,x1+.05])wall(x-.05,x+.05,z0,-.6,.35,surface('paint','#e6dccb'));
- // the paved front, and the way round from the pool
- {const stone=surface('stone','#d8cdb9',{scale:1.3});const court=add(all,new T.BoxGeometry(W+.2,.05,lane.z1-z1),stone,(x0+x1)/2,-.045,(lane.z1+z1)/2),way=add(all,new T.BoxGeometry(x0-15.2,.05,lane.z1-lane.z0),stone,(15.2+x0)/2,-.045,(lane.z0+lane.z1)/2);for(const o of [court,way]){o.castShadow=false;house.floors.push(o);}}
- for(const [x,z,seed]of [[16.75,.15,61],[19.3,.0,62],[22.2,.0,63]])pottedPlant(fixed,x,z,{seed,clay:['#d8cfc0','#a9bfa0','#c98a72'][seed%3],leaf:['#5f8a46','#6b9a3f','#4f7f43'][seed%3],tall:.5});
- {const g=new T.Group();g.position.set(20.75,0,.35);fixed.add(g);contactShade(g,1.7,.7,0,0,.4,.004);for(const z of [-.13,0,.13])add(g,slab(1.4,.035,.1,.012),oak,0,.36,z);for(const y of [.55,.68])add(g,slab(1.4,.08,.03,.01),oak,0,y,-.21);for(const s of [-1,1]){add(g,slab(.05,.36,.34,.012),pale,s*.58,.18,0);add(g,slab(.045,.4,.04,.012),pale,s*.58,.55,-.21);}}
+ for(const x of [x0-.05,x0+2.9,x0+5.8,x1+.05])wall(x-.05,x+.05,z0,z1-.05,.35,surface('paint','#e6dccb'));
+ // the paved front
+ {const stone=surface('stone','#d8cdb9',{scale:1.3});const court=add(all,new T.BoxGeometry(W+.2,.05,lane.z0-z1),stone,(x0+x1)/2,-.045,(lane.z0+z1)/2);for(const o of [court]){o.castShadow=false;house.floors.push(o);}}
+ for(const [x,z,seed]of [[-31.65,22.2,61],[-29.1,22.1,62],[-26.2,22.1,63]])pottedPlant(fixed,x,z,{seed,clay:['#d8cfc0','#a9bfa0','#c98a72'][seed%3],leaf:['#5f8a46','#6b9a3f','#4f7f43'][seed%3],tall:.5});
+ {const g=new T.Group();g.position.set(-27.65,0,22.35);fixed.add(g);contactShade(g,1.7,.7,0,0,.4,.004);for(const z of [-.13,0,.13])add(g,slab(1.4,.035,.1,.012),oak,0,.36,z);for(const y of [.55,.68])add(g,slab(1.4,.08,.03,.01),oak,0,y,-.21);for(const s of [-1,1]){add(g,slab(.05,.36,.34,.012),pale,s*.58,.18,0);add(g,slab(.045,.4,.04,.012),pale,s*.58,.55,-.21);}}
  const room=id=>{const g=new T.Group();g.position.set(CARE.rooms.find(r=>r.id===id).x,0,CARE.z);all.add(g);g.updateMatrixWorld(true);return g;},rooms={doctor:room('doctor'),dentist:room('dentist'),salon:room('salon')};
  // ---- the doctor's: a couch to sit on, a cabinet, scales, a chart
  {const g=rooms.doctor,mint=mat('#9cc4b4',.7);const c=new T.Group();c.position.set(-.28,0,-.78);g.add(c);contactShade(c,1.8,.95,0,0,.5);add(c,slab(1.5,.05,.66,.015),oak,0,.30,0);for(const x of [-.64,.64])for(const z of [-.24,.24])add(c,leg(.28,.032,.024),oak,x,.14,z);add(c,cushion(1.48,.13,.66,{puff:.25,seed:31}),mint,0,.385,0);add(c,cushion(.34,.1,.5,{puff:.5,seed:32}),mat('#fbf7ee',.9),-.52,.485,0);add(c,slab(.55,.008,.67,.003),mat('#fdfcf7',.95),.12,.456,0);
@@ -91,15 +91,13 @@ export function createCare(d,house,actor){
  function rope(points){tube.geometry.dispose();tube.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(points),20,.0065,8);tube.visible=true;}
  let active=null,yaw=0,stand=[],sit=[],hop=0;const start=V();
  function reset(){active=null;for(const o of kit.children)if(o!==cut)o.visible=false;cape.visible=false;for(const v of Object.values(staff))atEase(v);}
- function idle(time,s){const open=isOpen(s);for(const [i,[id,v]]of Object.entries(staff).entries()){v.g.visible=open||!!active;if(active?.id==='care-'+id||!v.g.visible)continue;v.torso.scale.y=1+.012*Math.sin(time*1.9+i);v.head.rotation.set(.03*Math.sin(time*.7+i),.22*Math.sin(time*.31+i*2),.03*Math.sin(time*.5+i));v.blink(Math.sin(time*1.1+i*1.7)>.985);
-   // somebody is walking up: a wave
-   rooms[id].getWorldPosition(A);const near=Math.hypot(actor.position.x-A.x,actor.position.z-A.z)<3.6;v.greet=T.MathUtils.damp(v.greet??0,near?1:0,4,.05);const a=v.arm;a.rotation.copy(v.rests[0]);a.rotation.z-=v.greet*(2.35+.3*Math.sin(time*9));}
+ function idle(time){
   pole.stripe.offset.y=(time*.16)%1;}
  function fall(dt,floor){let any=false;bits.forEach((b,i)=>{if(b.on){if(b.p.y>floor+.004){b.v.y-=2.6*dt;b.v.multiplyScalar(1-.9*dt);b.p.addScaledVector(b.v,dt);b.a+=dt*6;if(b.p.y<floor+.004)b.p.y=floor+.004+.0004*(i%9);}any=true;}cut.setMatrixAt(i,b.on?M.compose(b.p,Q.setFromEuler(E.set(b.p.y>floor+.01?b.a:.2,b.seed*2.4,b.p.y>floor+.01?b.a*.7:0)),S.setScalar((.7+.06*(i%8))*(1-swept))):M.makeScale(0,0,0));});cut.visible=any;cut.instanceMatrix.needsUpdate=true;}
  function snip(p){const b=bits[nextBit=(nextBit+1)%FALL];b.on=true;b.p.copy(p);b.v.set((Math.random()-.5)*.7,.25+Math.random()*.3,(Math.random()-.4)*.7);}
  const face=k=>d.setExpression(k);
  function update(s,task,dt,time){
-  idle(time,s);water.update(dt);const h=s.home.health;pad.visible=!!h.treated&&['cold','fever'].includes(h.ill)&&s.hat==='none'||active?.id==='care-doctor'&&active.pad;
+  idle(time);water.update(dt);const h=s.home.health;pad.visible=!!h.treated&&['cold','fever'].includes(h.ill)&&s.hat==='none'||active?.id==='care-doctor'&&active.pad;
   if(cut.visible||active?.id==='care-salon'){if(active?.id!=='care-salon'){swept=Math.min(1,swept+dt*.25);if(swept===1){bits.forEach(b=>b.on=false);swept=0;}}fall(dt,.02);}
   if(task?.phase!=='doing'||!/^(care|ill)-/.test(task.id)){if(active)reset();lampOn(0,dt);return;}
   if(active!==task){reset();active=task;start.copy(actor.position);yaw=actor.rotation.y;d.samplePose('Idle',.2);stand=Object.values(d.bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);d.samplePose('Sit_Test',.65);sit=stand.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);}
@@ -153,6 +151,11 @@ export function createCare(d,house,actor){
   if(id==='tooth'){b.Head.rotation.z-=.20*a;d.root.rotation.z=.03*Math.sin(t*2.4)*a;d.model.updateWorldMatrix(true,true);const c=mouth().add(V(.27,-.05,.03).applyAxisAngle(V(0,0,1),-.20*a).applyQuaternion(actor.quaternion));reachHand(d,actor,'L',c.clone().add(V(.05,-.07,.0).applyQuaternion(actor.quaternion)));if(a>.2){show(ice,c,actor.quaternion);ice.rotateY(.7);}reachHand(d,actor,'R',local(-.17,.42,.32));face(t%4<2.8?'Ache':'Ill');task.detail='ประคบเย็นที่แก้ม';}
   if(id==='medicine'){const k=ease(t,.8,1.8),down=ease(t,2.7,3.4),p=local(-.20,.52,.42).lerp(mouth(.05,.02),k*(1-down));reachHand(d,actor,'R',p.clone().add(V(-.10,-.03,.03).applyQuaternion(actor.quaternion)));if(a>.3){show(spoon,p,actor.quaternion);spoon.rotateY(1.4);}rest('L',.16,.40,.32);face(t<1.8?'Regret':t<4.2?'Ache':'Shy');b.Head.rotation.z+=.06*Math.sin(t*18)*ease(t,2.8,3)*(1-ease(t,3.7,4));task.detail=t<2.7?'กินยาตามที่หมอบอก':'ขมปี๋เลย แต่หนูเก่ง';}
  }
+ // Their own day: where each of them has something to do, and where a customer sits. The doctor on duty stays all night.
+ const spot=(id,x,y,z)=>rooms[id].localToWorld(V(x,y,z)),shop=(id,seatAt,hub,jobs,more={})=>{const r=CARE.rooms.find(r=>r.id===id),p=spot(id,...seatAt);return {id:'care-'+id,v:staff[id],parent:rooms[id],open:isOpen,busy:()=>active?.id==='care-'+id,way:r.anchor,at:{x:p.x,y:p.y,z:p.z,yaw:0},sit:true,seconds:34,tend:id,hub,jobs:jobs.map(([kind,at,turn,point])=>({kind,at,turn,point:point&&spot(id,...point)})),...more};};
+ const shops=[shop('doctor',[-.18,.31,-.62],[.82,-.25],[['write',[.72,-.2],-.5],['sort',[.98,-.98],Math.PI,[1.0,1.02,-1.42]],['sweep',[.55,.95],0],['wipe',[.92,-.98],Math.PI,[.95,.95,-1.32]],['write',[.4,.85],-.3]],{open:()=>true}),
+  shop('dentist',[-.10,.33,-.60],[.82,-.35],[['wipe',[.98,-.86],Math.PI-.2,[1.12,.70,-1.30]],['write',[.75,.1],-.6],['sort',[.98,-.86],Math.PI-.2,[1.12,.72,-1.30]],['sweep',[.5,.95],.2]],{thing:'cup'}),
+  shop('salon',[0,.30,-.36],[.75,-.95],[['sweep',[.45,.75],0],['sort',[.98,-1.04],Math.PI,[1.06,.86,-1.42]],['wipe',[-.86,-.98],Math.PI,[-1.02,.70,-1.38]],['fold',[.75,-.98],Math.PI-.5,[1.0,.50,-1.36]]])];
  function leave(a){for(const o of [scope,thermo,spoon,probe,glassy,scissors,comb,puff,tube,ice,tissue,...sparkle])o.visible=false;cape.visible=false;d.root.rotation.x*=1-a;}
- reset();return {update,reset,leave,staff,rooms};
+ reset();return {shops,staff,update,reset,leave,staff,rooms};
 }

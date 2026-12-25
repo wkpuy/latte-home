@@ -43,7 +43,7 @@ test('what is saved about her health is checked when it is read back',()=>{
 
 test('every place next door can be walked to from the house and back',()=>{
  for(const p of [...CARE.rooms.map(r=>({...r.anchor,name:r.name})),{...BISTRO.anchor,name:BISTRO.name}]){assert.ok(walkable(p),p.name);assert.ok(findPath(START,p)?.length,p.name);assert.ok(findPath(p,START)?.length,p.name);assert.equal(roomAt(p),p.name);}
- assert.ok(isOpen(her()));assert.ok(!isOpen(her({minute:1200})));});
+ assert.ok(isOpen(her()));assert.ok(!isOpen(her({minute:1330})));});
 
 test('the bistro serves a dish it can show, and she goes there now and then',()=>{
  for(const m of [...MAINS,...SWEETS])assert.ok(DISH_IDS.includes(m.id),m.id);

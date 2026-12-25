@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look32';
-import {cushion,lathe} from './furniture.js?v=look32';
-import {createSpray} from './spray.js?v=look32';
-import {bakeColours} from './rooms.js?v=look32';
-import {water as waterSurface} from './surfaces.js?v=look32';
-import {SPOTS} from './house-layout.js?v=look32';
-import {reachHand,propExit,before} from './character-contact.js?v=look32';
+import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look33';
+import {cushion,lathe} from './furniture.js?v=look33';
+import {createSpray} from './spray.js?v=look33';
+import {bakeColours} from './rooms.js?v=look33';
+import {water as waterSurface} from './surfaces.js?v=look33';
+import {SPOTS} from './house-layout.js?v=look33';
+import {reachHand,propExit,before} from './character-contact.js?v=look33';
 function throwOver(){const g=new T.PlaneGeometry(1,1,44,40),p=g.attributes.position,line=new T.CatmullRomCurve3([[.33,.93],[.42,.90],[.54,.835],[.655,.745],[.70,.62],[.708,.52],[.715,.435]].map(([z,y])=>new T.Vector3(0,y,z)));
  for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=.5-p.getY(i),q=line.getPoint(v),half=.43+.05*v,x=u*half,side=Math.max(0,Math.abs(x)-.20),round=T.MathUtils.smoothstep(v,0,.35),fold=.010*Math.sin(x*34+v*3)*(.3+v),drop=Math.min(q.y-.505,2.3*side*side/.23+.12*side),down=drop*(1-T.MathUtils.smoothstep(v,.42,1.02));
   p.setXYZ(i,x*(1-.10*T.MathUtils.smoothstep(side,.08,.24)),q.y-down-.02*round*Math.cos(x*13)*(1-T.MathUtils.smoothstep(v,.5,.7))+fold*.5*(1-T.MathUtils.smoothstep(v,.5,.7)),q.z-.9*side*side*(1-round*.4)+fold*1.3*T.MathUtils.smoothstep(v,.45,.7));}

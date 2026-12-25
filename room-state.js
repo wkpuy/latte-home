@@ -1,10 +1,11 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look32';
-import {initialLiving,restoreLiving} from './living-state.js?v=look32';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look32';
-import {OUTFITS,wearable} from './outfits.js?v=look32';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look32';
-import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look32';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look32';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look33';
+import {initialLiving,restoreLiving} from './living-state.js?v=look33';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look33';
+import {OUTFITS,wearable} from './outfits.js?v=look33';
+import {isGood,owns} from './shop-goods.js?v=look33';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look33';
+import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look33';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look33';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];
@@ -26,13 +27,16 @@ export function syncClock(s,now=Date.now()){
  if(day!==s.day){s.day=day;s.ordersDone=[];}
  s.minute=elapsed-days*1440;
 }
-export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:1,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none'},rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
+export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:1,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none',feet:'none'},owned:[],rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
 export function restore(raw,now=Date.now(),{realTime=false}={}){
  let v;try{v=JSON.parse(raw);}catch{return initial(now);}if(!v||![1,2,3,4,5].includes(v.version))return initial(now);
  const s=initial(now);s.home=restoreHome(v.home);s.daily=restoreDaily(v.daily);s.living=restoreLiving(v.living);for(const k of NEEDS)if(Number.isFinite(v[k]))s[k]=clamp(v[k]);
  for(const k of ['best','visits'])if(Number.isFinite(v[k]))s[k]=Math.max(0,Math.min(1000000,Math.floor(v[k])));
- s.hat=wearable('hat',v.hat)?v.hat:'none';for(const slot of Object.keys(s.wear))if(wearable(slot,v.wear?.[slot]))s.wear[slot]=v.wear[slot];s.rug=v.rug==='peach'?'peach':'sage';s.lamp=!!v.lamp;s.sleeping=v.sleeping===true;
- if(['low','full','roof'].includes(v.view))s.view=v.view;s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=OUTFITS.some(([id])=>id===v.clothes)?v.clothes:'wonder';s.wearing=OUTFITS.some(([id])=>id===v.wearing)&&v.wearing!=='none'?v.wearing:'';
+ s.owned=Array.isArray(v.owned)?[...new Set(v.owned)].filter(isGood):[];s.lastShopped=count(v.lastShopped,0);
+ // What she only tried on in a shop stays there.
+ const has=(slot,id)=>wearable(slot,id)&&owns(s,slot+':'+id),dress=id=>OUTFITS.some(([i])=>i===id)&&owns(s,'clothes:'+id);
+ s.hat=has('hat',v.hat)?v.hat:'none';for(const slot of Object.keys(s.wear))if(has(slot,v.wear?.[slot]))s.wear[slot]=v.wear[slot];s.rug=v.rug==='peach'?'peach':'sage';s.lamp=!!v.lamp;s.sleeping=v.sleeping===true;
+ if(['low','full','roof'].includes(v.view))s.view=v.view;s.autoLife=v.autoLife!==false;s.timeScale=[0,1].includes(v.timeScale)?v.timeScale:1;s.clothes=dress(v.clothes)?v.clothes:'wonder';s.wearing=dress(v.wearing)&&v.wearing!=='none'?v.wearing:'';
  if(v.version>=2){
   s.minute=Number.isFinite(v.minute)?clamp(v.minute,1439.999):480;s.day=Math.max(1,count(v.day,1));
   // Carrying the anchor across reloads is what lets her days keep passing while the tab is closed.

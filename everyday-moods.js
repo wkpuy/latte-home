@@ -1,7 +1,7 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look32';
-import {weatherFor} from './weather-state.js?v=look32';
-import {practised} from './growth-state.js?v=look32';
-import {UNHAPPY} from './face-state.js?v=look32';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look33';
+import {weatherFor} from './weather-state.js?v=look33';
+import {practised} from './growth-state.js?v=look33';
+import {UNHAPPY} from './face-state.js?v=look33';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -38,6 +38,11 @@ const AFTER={
  'home-brush':[[2],[3,'happy','ขนนุ่มฟู สบายตัวจัง'],[.5,'angry','ขนพันกันเป็นปม ดึงแล้วเจ็บ']],
  'home-blowdry':[[1],[3,'happy','ขนแห้งฟูเหมือนปุยเมฆ'],[1.5,'laugh','ลมเป่าหูปลิว จั๊กจี้มาก']],
  'eat-out':[[1],[3,'happy','ได้กินข้าวนอกบ้าน หรูมาก'],[2,'love','เชฟมูสส์ทำอร่อยที่สุด']],
+ 'eat-icecream':[[1],[3,'happy','ไอศกรีมเย็นชื่นใจ'],[1,'laugh','ไอศกรีมเลอะจมูก']],
+ 'eat-burger':[[1],[3,'happy','เบอร์เกอร์ชิ้นใหญ่มาก'],[1,'greed','อยากได้มันฝรั่งทอดอีกถุง']],
+ 'eat-grill':[[1],[3,'happy','ปิ้งย่างร้อน ๆ หอมมาก'],[1,'sleepy','อิ่มจนง่วงเลย']],
+ 'eat-shabu':[[1],[3,'happy','ซุปร้อน ๆ อุ่นท้องดีจัง'],[1,'love','กินชาบูด้วยกันอบอุ่นใจ']],
+ 'put-away':[[1],[3,'happy','ได้ของใหม่แล้ว อยากใส่ออกไปเที่ยวจัง'],[2,'love','ของใหม่น่ารักมาก ชอบที่สุด']],
  'care-doctor':[[2],[2,'happy','หมอมะลิใจดีมาก'],[1,'love','หมอชมว่าหนูเก่ง']],
  'care-dentist':[[1],[2,'happy','ฟันวิ้งเลย ไม่น่ากลัวอย่างที่คิด'],[.7,'regret','ต้องกินขนมน้อยลงแล้วสิ']],
  'care-salon':[[1],[3,'happy','ทรงใหม่น่ารักจัง'],[1,'laugh','โดนหวีแล้วจั๊กจี้']],

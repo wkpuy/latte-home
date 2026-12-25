@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look32';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look32';
-import {draw,roll,surface,water} from './surfaces.js?v=look32';
-import {WALLS} from './house-layout.js?v=look32';
+import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look33';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look33';
+import {draw,roll,surface,water} from './surfaces.js?v=look33';
+import {WALLS} from './house-layout.js?v=look33';
 // What stands in the two wings: her dressing room and study on the left, the exercise room and the washing yard on the right.
 const kept=new Map(),keep=(key,make)=>{if(!kept.has(key))kept.set(key,make());return kept.get(key);};
 const wood=c=>keep('wood'+c,()=>woodMat(c)),paint=c=>keep('paint'+c,()=>enamel(c)),china=c=>keep('china'+c,()=>glaze(c)),metal=()=>keep('steel',steel),gold=()=>keep('brass',brass);

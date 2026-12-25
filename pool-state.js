@@ -1,5 +1,5 @@
-import {POOL} from './house-layout.js?v=look32';
-import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look32';
+import {POOL} from './house-layout.js?v=look33';
+import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look33';
 // One swim, from the edge and back to it: where the middle of her is, how far she leans and which way she faces, at any moment of it.
 export const WATER=-.14,FLOOR=-1.02,MIDDLE=.55,STAND=-.72,SWIM=54;
 export const STAGES=[['in',0,3.6],['swim',3.6,26.5],['climb',26.5,29],['float',29,41.5],['back',41.5,46],['out',46,49],['turn',49,49.8],['shake',49.8,SWIM]];
@@ -26,6 +26,15 @@ export function swimAt(t){
 }
 // She goes in on a dry day while it is light, and not in winter unless somebody asks her to.
 export function swimBlock(s){return weatherFor(s.day).rain?'ฝนตกอยู่ ไว้ฝนหยุดค่อยไปว่ายน้ำนะ':'';}
+// Lying on one of the two chairs: in the sun by day, looking at the stars after dark; only rain keeps her off it.
+export const REST=38;
+export const restBlock=s=>weatherFor(s.day).rain?'ฝนตกอยู่ เก้าอี้เปียกหมดเลย ไว้ฝนหยุดก่อนนะ':'';
+export const starry=s=>sunPhase(s.minute,s.day).daylight<.15;
+export function wantsSun(s,random=Math.random){
+ if(restBlock(s)||seasonIndex(s.day)===3||sunPhase(s.minute,s.day).daylight<.7||s.energy<25||s.food<40||s.home.health.ill)return false;
+ if(s.living.memories.some(e=>e.ref==='sunbathe'&&e.day===s.day))return false;
+ return random()<.4;
+}
 export function wantsSwim(s,random=Math.random){
  if(swimBlock(s)||seasonIndex(s.day)===3||sunPhase(s.minute,s.day).daylight<.6||s.energy<50||s.food<45||s.food>96)return false;
  if(s.living.memories.some(e=>e.ref==='swim'&&e.day===s.day))return false;

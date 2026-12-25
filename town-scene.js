@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look32';
+import {pictureOf} from './picture.js?v=look33';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look32';
-import {createNeighbor} from './neighbor-models.js?v=look32';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look32';
-import {sunPhase} from './weather-state.js?v=look32';
-import {findPath,walkable} from './house-layout.js?v=look32';
-import {npcRoutine} from './npc-state.js?v=look32';
-import {surface,water as waterSurface} from './surfaces.js?v=look32';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look32';
+import {flagstone} from './furniture.js?v=look33';
+import {createNeighbor} from './neighbor-models.js?v=look33';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look33';
+import {sunPhase} from './weather-state.js?v=look33';
+import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look33';
+import {npcRoutine} from './npc-state.js?v=look33';
+import {surface,water as waterSurface} from './surfaces.js?v=look33';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look33';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
@@ -22,6 +22,13 @@ export function createTown(house){
  function box(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
  function ball(w,h,d,c,x,y,z,g=world){const o=new T.Mesh(new T.SphereGeometry(1,20,12),mat(c));o.position.set(x,y,z);o.scale.set(w/2,h/2,d/2);o.castShadow=true;g.add(o);return o;}
  function label(text,x,y,z,width=3,color='#65513e'){const canvas=document.createElement('canvas');canvas.width=768;canvas.height=128;const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font='500 46px Thonburi, sans-serif';c.fillText(text,384,64);const tex=pictureOf(canvas);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true}));s.position.set(x,y,z);s.scale.set(width,width/6,1);s.userData.overviewLabel=true;world.add(s);return s;}
+ // Seen from far off, every shop has its name over it on a small card, always the same size on the screen. A tap on the
+ // card is a tap on the shop.
+ const cards=[];function card(emoji,text,x,y,z,data){const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true}),q=25*Math.min(3,globalThis.devicePixelRatio||1)/68,font=`600 ${40*q}px "Noto Sans Thai",Thonburi,sans-serif`,words=emoji+' '+text;c.font=font;const w=Math.ceil(c.measureText(words).width+44*q),h=Math.round(68*q);canvas.width=w;canvas.height=h;c.fillStyle='rgba(255,250,240,.96)';c.beginPath();c.roundRect(1,1,w-2,h-2,h/2-1);c.fill();c.strokeStyle='#d9c7a6';c.lineWidth=2;c.stroke();c.font=font;c.fillStyle='#4b4034';c.textAlign='center';c.textBaseline='middle';c.fillText(words,w/2,h/2+3*q);
+  const map=pictureOf(canvas);map.minFilter=T.LinearFilter;map.generateMipmaps=false;map.colorSpace=T.SRGBColorSpace;const o=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false,fog:false,toneMapped:false}));o.center.set(.5,0);o.position.set(x,y,z);o.renderOrder=20;Object.assign(o.userData,data,{overviewLabel:true,card:w/h,y});world.add(o);targets.push(o);cards.push(o);}
+ for(const r of SHOPS)card(r.emoji,r.short??r.name,(r.x0+r.x1)/2,2.75,r.z0,{homeAction:r.action});for(const p of TOWN_PLACES)card(p.icon,p.short,p.x,p.turn?4.5:4.9,p.z,{town:p.id});
+ // `tall` is the height of the picture in points, `fov` how much of the world it takes in
+ function sizeCards(tall,fov,small){const h=(small?17:25)/tall*2*Math.tan(fov*Math.PI/360);cards.forEach((o,i)=>{o.scale.set(h*o.userData.card,h,1);o.position.y=o.userData.y+(small&&i%2&&o.userData.homeAction?1.5:0);});}
  // ---- the green in front of her house. Nothing on it is taller than a flower, so nothing ever hides the house ----
  floors.push(house.unseen(box(17,.22,11.3,'#b5c39a',0,-.17,12.8)));
  for(const x of [-.95,.95]){box(.17,1.35,.17,'#d4bd98',x,.62,7.2);box(.24,.05,.24,'#b98f62',x,1.31,7.2);const top=ball(.17,.17,.17,'#d4bd98',x,1.40,7.2);top.castShadow=true;}
@@ -40,6 +47,9 @@ export function createTown(house){
  floors.push(paved(box(20.6,.05,1.15,'#efe5d3',-19.9,-.035,6.62),'stone','#c8bfb0'));                    // the pavement along the shops
  floors.push(paved(box(1.15,.05,8.2,'#efe5d3',-27.85,-.035,11.3),'stone','#c8bfb0'));
  floors.push(paved(box(11.2,.03,4.4,'#e3d6bf',-20.6,-.045,12),'stone','#b3a794'));                       // the square
+ // the shopping street, and the ways to it
+ floors.push(house.unseen(box(25.6,.22,15.4,'#b9c69e',-20,-.17,24.8)));{const L=STREET.lane;floors.push(paved(box(L.x1-L.x0,.05,L.z1-L.z0,'#cfc0a8',(L.x0+L.x1)/2,-.047,(L.z0+L.z1)/2),'cobble','#a89c8b'),paved(box(FOOD.x1-FOOD.x0+.3,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x0+FOOD.x1)/2,-.045,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'),paved(box(FOOD.x1*-1-7.4,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x1-7.4)/2,-.046,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'));for(const w of STREET.ways)floors.push(paved(box(w.x1-w.x0,.05,w.z1-w.z0,'#cfc0a8',(w.x0+w.x1)/2,-.049,(w.z0+w.z1)/2),'cobble','#b1a593'));
+  garden.bare.push((x,z)=>x>L.x0-.1&&x<L.x1+.1&&z>L.z0-.1&&z<L.z1+.1,(x,z)=>x>FOOD.x0-.2&&x<-7.3&&z>FOOD.z1-.2&&z<FOOD.front+.1,(x,z)=>STREET.ways.some(w=>x>w.x0-.05&&x<w.x1+.05&&z>w.z0&&z<w.z1));}
  {const tile=new T.InstancedMesh(new T.BoxGeometry(1,.012,1),surface('stone','#ffffff',{scale:1.4,bump:1.2}),420),m=new T.Matrix4(),c=new T.Color();let n=0;
   const lay=(x,z,w,d,tone)=>{if(n<420){m.makeScale(w,1,d).setPosition(x,-.017,z);tile.setMatrixAt(n,m);tile.setColorAt(n++,c.set(tone));}};
    for(let i=0;i<20;i++)for(let j=0;j<7;j++)lay(-25.7+i*.54,10.25+j*.58,.505,.545,['#c9bca8','#bcae99','#d0c5b3','#b5a896'][(i*3+j*5+(i*j)%3)%4]);
@@ -74,7 +84,7 @@ export function createTown(house){
   box(2.1*k,.6,.42,'#b59879',-.85*k,.32,front+.24,g);box(2.25*k,.07,.5,'#f3e1c0',-.85*k,.65,front+.24,g);
   for(let i=0;i<5;i++){const x=(-1.62+i*.385)*k;if(place.id==='market')ball(.27,.24,.27,['#d98f6f','#a9bd83','#e6c56f'][i%3],x,.79,front+.26,g);else if(place.id==='seedShop'){box(.24,.31,.08,'#e5d7b5',x,.85,front+.26,g);ball(.11,.16,.03,'#86a274',x,.88,front+.31,g);}else{ball(.25,.2,.25,i%2?'#c98f86':'#e3c390',x,.78,front+.26,g);}}
   board(place.name,place.w*.74,.42,0,2.24,front+.075,g);
-  settle(g);const sign=label(place.name,place.x,5.6,place.z,3.4);sign.userData.town=place.id;targets.push(sign);
+  settle(g);
  }
  for(const h of TOWN_HOUSES){const g=townHouse(h,'house-'+h.id),front=h.d/2;box(1.02,1.56,.06,'#fbf3e0',-.1,.88,front+.01,g);box(.8,1.42,.07,h.roof,-.1,.82,front+.03,g);ball(.07,.07,.07,'#f7edd4',.2,.84,front+.08,g);box(1.1,.1,.5,'#d9c6a8',-.1,.05,front+.25,g);box(1.25,.08,.6,h.roof,-.1,1.78,front+.28,g);pane(.5,.62,h.w/2-.5,1.15,front+.01,g);pane(.5,.62,-h.w/2+.46,1.15,front+.01,g);board(h.name,.86,.24,-.1,1.96+.02,front+.06,g);box(.24,.3,.2,'#c98f86',h.w/2-.1,.86,front+.34,g);box(.06,.75,.06,'#a08462',h.w/2-.1,.38,front+.34,g);settle(g);}
  // The clock tower: seen from anywhere, and it tells her time.
@@ -90,7 +100,7 @@ export function createTown(house){
  for(const [x,z,turn]of BENCHES){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;street.add(g);box(1.15,.07,.4,'#b98f62',0,.36,0,g);box(1.15,.3,.06,'#b98f62',0,.6,-.19,g);for(const s of [-.45,.45])box(.07,.36,.34,'#7d7468',s,.17,0,g);}
  STALLS.forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);street.add(g);const color=['#d9a79c','#a9bfa0'][i%2];box(2,.65,.7,'#b59879',0,.33,0,g);box(2.15,.07,.85,'#f3e1c0',0,.69,0,g);for(const a of [-1,1])for(const b of [-1,1])box(.06,1.75,.06,'#a08462',a*1,.88,b*.45,g);for(let k=0;k<7;k++)for(const b of [-1,1]){const o=box(2.3/7,.06,.72,k%2?'#fff1dc':color,-1.15+(k+.5)*2.3/7,1.86,b*.3,g);o.rotation.x=b*.38;o.material=awningOf(k%2?'#f1e6d2':color);}for(let k=0;k<8;k++)ball(.25,.23,.25,i?['#f3d59d','#dda6a0','#c9b5d3','#f7eee0'][k%4]:['#d98f6f','#a9bd83','#e6c56f','#c7746a'][k%4],-.84+k*.24,.82,(k%2-.5)*.26,g);});
  for(const [a,b]of [[LAMPS[0],LAMPS[1]],[LAMPS[1],LAMPS[2]]])for(let i=1;i<13;i++){const k=i/13,o=new T.Mesh(new T.ConeGeometry(.12,.26,3),mat(['#dda6a0','#f3d59d','#a9bfa0','#b9cfd6','#c9b5d3'][i%5]));o.position.set(a[0]+(b[0]-a[0])*k,2.25-Math.sin(k*Math.PI)*.42,a[1]+(b[1]-a[1])*k);o.rotation.x=Math.PI;o.scale.z=.12;street.add(o);}
- for(let i=0;i<30;i++){const x=-31.4+i*.73;if(TREES.some(t=>Math.hypot(t[0]-x,t[1]-16.7)<.5))continue;garden.bushes.push({x,y:-.06,z:16.85+.05*Math.sin(i*2.7),r:.36+.05*Math.sin(i*1.9),h:.42});if(i%2)garden.flowers.push({x:x+.1,z:16.4,color:i%4===1?'#e58f9a':'#f2c65f',size:1.1});}
+ for(let i=0;i<30;i++){const x=-31.4+i*.73;if(TREES.some(t=>Math.hypot(t[0]-x,t[1]-16.7)<.5)||STREET.ways.some(w=>x>w.x0-.35&&x<w.x1+.35))continue;garden.bushes.push({x,y:-.06,z:16.85+.05*Math.sin(i*2.7),r:.36+.05*Math.sin(i*1.9),h:.42});if(i%2)garden.flowers.push({x:x+.1,z:16.4,color:i%4===1?'#e58f9a':'#f2c65f',size:1.1});}
  for(const [x,z]of [[-9.6,7.35],[-9.6,10.15]]){box(.3,2.5,.3,'#cdb591',x,1.2,z,street);ball(.34,.34,.34,'#faf0d8',x,2.6,z,street);}box(.16,.2,2.9,'#cdb591',-9.6,2.4,8.75,street);
  settle(street);
  for(const side of [-1,1]){const o=board('เวอร์ซาลาเต้',1.9,.48,-9.6+side*.1,2.72,8.75,world,'#1f4238','#e3c078');o.rotation.y=side*Math.PI/2;}label('เวอร์ซาลาเต้',-9.6,3.6,8.75,2.6);
@@ -120,16 +130,19 @@ export function createTown(house){
  let lastEvent='',pendingEvent=null,pendingFolk=null,folkCooldown=0,cartX=null;
  let lastTime=null,heldNeighbor=null;
  function hold(id){heldNeighbor=id;}
- function invite(id,point,seconds=120){const v=neighbors.find(v=>v.n.id===id);if(!v)return false;const path=findPath({x:v.g.position.x,z:v.g.position.z},point);if(!path)return false;v.invitation={point:{...point},until:(lastTime??0)+seconds};v.path=path;v.destination={...point};return true;}
+ function invite(id,point,seconds=120,within=0){const v=neighbors.find(v=>v.n.id===id);if(!v)return false;const path=findPath({x:v.g.position.x,z:v.g.position.z},point);if(!path)return false;let far=0,from=v.g.position;for(const p of path){far+=Math.hypot(p.x-from.x,p.z-from.z);from=p;}
+  // somebody who is expected soon comes at a run
+  v.invitation={point:{...point},until:(lastTime??0)+seconds,pace:within?T.MathUtils.clamp(far/within,.85,3.4):.85};v.path=path;v.destination={...point};return true;}
  // Somebody who has been asked in: where they sit or what they turn to is for the house to say.
  function guest(id,how){const v=neighbors.find(v=>v.n.id===id);if(!v)return;if(!how&&v.asked?.at){v.g.position.set(v.destination.x,0,v.destination.z);}v.asked=how;}
  // Whether they have got to where they were asked to come, wherever on the furniture they are by now.
  const settled=id=>{const v=neighbors.find(v=>v.n.id===id);return !!v?.invitation&&!v.path.length&&v.destination.x===v.invitation.point.x&&v.destination.z===v.invitation.point.z;};
  const pose=(v,ax,az,bx,bz)=>{v.arm.rotation.set(ax,0,az);v.otherArm.rotation.set(bx,0,bz);},mixAngle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
- function asGuest(v,how,time,walking){const {g}=v,k=how.k;if(walking||k<=0){if(how.cup)how.cup.visible=false;return;}const spot=v.destination;let yaw=g.rotation.y;
+ function asGuest(v,how,time,walking){const {g}=v,k=how.k;if(!walking)how.then?.(v,false);if(walking||k<=0){if(how.cup)how.cup.visible=false;return;}const spot=v.destination;let yaw=g.rotation.y;
   if(how.at){g.position.set(spot.x+(how.at.x-spot.x)*k,how.at.y*k,spot.z+(how.at.z-spot.z)*k);yaw=how.at.yaw;}else if(how.face)yaw=Math.atan2(how.face.x-spot.x,how.face.z-spot.z);else yaw=how.toward??yaw;
   g.rotation.y=mixAngle(g.rotation.y,yaw,k);v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)v.otherArm.rotation.set(-.2,0,(2.35+.25*Math.sin(time*9))*how.wave);v.speak(how.talk?Math.max(0,Math.sin(time*9)):0);
   if(how.cup){const on=how.cupOn;how.cup.visible=on>.05;how.cup.scale.setScalar(Math.max(.05,on));pose(v,-1.12*on-.32*how.sip,.42*on,-1.12*on-.32*how.sip,-.42*on);v.head.rotation.x-=.08*how.sip;if(how.cup.visible){g.updateWorldMatrix(true,true);const a=v.arm.hand.getWorldPosition(new T.Vector3()),b=v.otherArm.hand.getWorldPosition(new T.Vector3());how.cup.position.copy(a.add(b).multiplyScalar(.5));how.cup.position.y-=.03;how.cup.rotation.set(-.5*how.sip,g.rotation.y,0,'YXZ');}}
+  how.then?.(v,true);
  }
  function dismiss(id){const v=neighbors.find(v=>v.n.id===id);if(v)v.invitation=null;}
  function update(time,minute=480,friendship={},task=null,actor=null,state=null){
@@ -141,16 +154,17 @@ export function createTown(house){
     v.path=findPath({x:g.position.x,z:g.position.z},destination)??[];v.destination={...destination};
    }
    let walking=false;
-   if(!engaged&&v.path.length){let travel=dt*.85;walking=true;while(travel>0&&v.path.length){const p=v.path[0],dx=p.x-g.position.x,dz=p.z-g.position.z,dist=Math.hypot(dx,dz);g.rotation.y=Math.atan2(dx,dz);if(dist<=travel){g.position.x=p.x;g.position.z=p.z;v.path.shift();travel-=dist;}else{g.position.x+=dx/dist*travel;g.position.z+=dz/dist*travel;travel=0;}}}
+   const pace=v.invitation?.pace??.85,beat=pace>1.6?11:pace>1?9:7;
+   if(!engaged&&v.path.length){let travel=dt*pace;walking=true;while(travel>0&&v.path.length){const p=v.path[0],dx=p.x-g.position.x,dz=p.z-g.position.z,dist=Math.hypot(dx,dz);g.rotation.y=Math.atan2(dx,dz);if(dist<=travel){g.position.x=p.x;g.position.z=p.z;v.path.shift();travel-=dist;}else{g.position.x+=dx/dist*travel;g.position.z+=dz/dist*travel;travel=0;}}}
    const conversing=engaged&&actor&&Math.hypot(actor.position.x-g.position.x,actor.position.z-g.position.z)<2.2;
    if(conversing)g.rotation.y=Math.atan2(actor.position.x-g.position.x,actor.position.z-g.position.z);
    v.sharedBook.visible=conversing&&task?.id==='shared-read';v.sharedPad.visible=conversing&&task?.id==='shared-draw';
    const talking=conversing&&(task?.phase==='doing'||heldNeighbor===n.id);
    // At rest she breathes; walking, arms go against legs. Rotation is from the shoulder: minus is forward, and `z` away from the side.
-   g.position.y=walking?Math.abs(Math.sin(time*7))*.03:0;v.torso.scale.y=1+.012*Math.sin(time*1.7+phase);v.torso.rotation.z=walking?Math.sin(time*7)*.045:0;
+   g.position.y=walking?Math.abs(Math.sin(time*beat))*(pace>1.6?.055:.03):0;v.torso.scale.y=1+.012*Math.sin(time*1.7+phase);v.torso.rotation.z=walking?Math.sin(time*beat)*.045:0;
    head.rotation.x=talking?Math.sin(time*4+phase)*.07:Math.sin(time*.8+phase)*.025;head.rotation.y=talking?0:Math.sin(time*.45+phase)*.16;head.rotation.z=talking?.05*Math.sin(time*1.7+phase):0;
-   v.legs.forEach((l,i)=>{l.rotation.set(walking?Math.sin(time*7+i*Math.PI)*.62:0,0,0);});
-   pose(v,walking?Math.sin(time*7)*.6:talking?-.75+Math.sin(time*5+phase)*.22:.03,talking?-.35:-.2,walking?-Math.sin(time*7)*.6:talking?-.4+Math.sin(time*3+phase)*.12:.03,talking?.28:.2);
+   v.legs.forEach((l,i)=>{l.rotation.set(walking?Math.sin(time*beat+i*Math.PI)*(pace>1.6?.85:.62):0,0,0);});
+   pose(v,walking?Math.sin(time*beat)*.6:talking?-.75+Math.sin(time*5+phase)*.22:.03,talking?-.35:-.2,walking?-Math.sin(time*beat)*.6:talking?-.4+Math.sin(time*3+phase)*.12:.03,talking?.28:.2);
    if(v.sharedBook.visible)pose(v,-1.05,.22,-1.05,-.22);if(v.sharedPad.visible){pose(v,-1.05+Math.sin(time*4+phase)*.12,.2,-1,-.2);head.rotation.x=.12+Math.sin(time*2+phase)*.035;}
    v.speak(talking?Math.max(0,Math.sin(time*9+phase)):0);v.blink((time+phase*1.7)%4.3<.12);v.ears(time,phase);v.sit(0);
    if(v.asked)asGuest(v,v.asked,time,walking);
@@ -200,5 +214,5 @@ export function createTown(house){
    cart.position.y=blocked?0:Math.abs(Math.sin(time*7))*.015;
   }
  }
- return {world,targets,floors,update,hold,invite,dismiss,guest,settled,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
+ return {sizeCards,world,targets,floors,update,hold,invite,dismiss,guest,settled,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
 }

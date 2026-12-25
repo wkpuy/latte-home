@@ -1,12 +1,12 @@
-import {OUTFITS} from './outfits.js?v=look32';
-import {createWardrobe} from './clothing.js?v=look32';
-import {createAccessories} from './accessories.js?v=look32';
+import {OUTFITS} from './outfits.js?v=look33';
+import {createWardrobe} from './clothing.js?v=look33';
+import {createAccessories} from './accessories.js?v=look33';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look32';
-import {reachHand} from './character-contact.js?v=look32';
-import {createGovernor,stepsFrom} from './quality.js?v=look32';
-import {wearHerOwnLook} from './latte-world-look.js?v=look32';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look33';
+import {reachHand} from './character-contact.js?v=look33';
+import {createGovernor,stepsFrom} from './quality.js?v=look33';
+import {wearHerOwnLook} from './latte-world-look.js?v=look33';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.
@@ -61,7 +61,7 @@ let capVisor;
 function setHat(value){if(!hat)return;hat.visible=value!=='none';const baseball=value==='cap';hat.children.forEach(m=>m.material.color.set(baseball?'#729eae':value==='rose'?'#c98988':'#7a9278'));hat.children[1].visible=!baseball;if(capVisor)capVisor.visible=baseball;hat.children[0].scale.y=baseball?.75:.5;}
 const clothingOriginals=new Map();let wardrobeLayers,accessories;
 // {hat,ears,neck,face,bag}; the first three hats are the ones made here
-function setAccessories(which={}){setHat(['cap','sage','rose'].includes(which.hat)?which.hat:'none');worldLook?.under(which.hat==='straw');accessories?.wear(which);}
+function setAccessories(which={}){setHat(['cap','sage','rose'].includes(which.hat)?which.hat:'none');worldLook?.under(['straw','sunhat','cowboy'].includes(which.hat));accessories?.wear(which);}
 function setClothes(value='wonder',how){wardrobeLayers?.set(value,how);worldLook?.wear(value);const classic=['sage','rose','denim','cream'].includes(value);model?.traverse(o=>{if(!o.name.startsWith('Outfit_'))return;o.visible=classic;if(o.isMesh&&o.name==='Outfit_Overalls'){if(!clothingOriginals.has(o)){clothingOriginals.set(o,o.material);o.material=o.material.clone();}o.material.color.set({sage:'#a6b8a0',rose:'#d6a3b2',denim:'#819cba',cream:'#ead7ad'}[value]??'#a6b8a0');}});}
 document.querySelector('#outfit').onchange=e=>setHat(e.target.value);
 document.querySelector('#wardrobe').replaceChildren(...OUTFITS.map(([id,name])=>new Option(name,id)));

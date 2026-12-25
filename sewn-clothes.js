@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look32';
+import {WIDE,FOOT,TALL,TAU,cloth,print,measure,hang,hoop,worn,carried,sheet,mix,ease,mat,gold,pearl,part,cord,box,bow,button,daisy,starry,heart,roll} from './tailor.js?v=look33';
+import {boutique} from './boutique-clothes.js?v=look33';
 // Clothes made to her measure: a cut piece for her trunk and sleeves, skirts that hang and flare from
 // her waist, and what is sewn on. Her chin covers all above y .53 from the front, so that is where the
 // pretty things are kept below.
@@ -66,7 +67,8 @@ const DESIGNS={
  overcoat({trunk,arm,skirt,roll:rib,on}){
   const camel='#c79a63',edge='rgba(90,55,25,.65)',c=cloth(x=>{P.all(x,camel);collar(x,'#a97843','#74491f',{drop:.085,wide:.15,y:.555});P.shape(x,[[0,.474],[-.066,.62],[.066,.62]],'#fbf1df');P.line(x,[[-.066,.62],[0,.474],[.066,.62]],'#74491f',.0045);P.line(x,[[.0,.474],[0,.38]],edge,.004);},{bump:'twill',rough:1}),s=cloth(x=>{P.all(x,camel);hem(x,.17,edge,.012);P.line(x,[[.0,.05],[0,.46]],edge,.0045);for(const a of [-1,1]){P.shape(x,[[a*.13,.36],[a*.235,.372],[a*.235,.345],[a*.13,.333]],'#b98a53');P.line(x,[[a*.13,.36],[a*.235,.372],[a*.235,.345],[a*.13,.333],[a*.13,.36]],edge,.003);}},{bump:'twill',rough:1});
   trunk(cloth(x=>P.all(x,'#6b5a50'),{bump:'twill'}),.1,.45,.012);trunk(c,.43,.83,.028);arm(cloth(x=>{P.all(x,camel);P.band(x,.05,.425,'#b98a53');P.line(x,[[-.6,.426],[.6,.426]],edge,.0035);},{bump:'twill',rough:1}),.385,.79,.028);skirt(s,{top:.455,hem:.165,off:.032,flare:.045,legs:.6});
-  rib(mat('#a97b45',{roughness:1}),{y:.45,thick:.009,tall:.018,off:.037});for(const a of [-1,1])for(const y of [.482,.41])on.front(button(.012,'#5f4330'),a*.048,y,y<.45?.043:.035,{bone:y<.45?'Pelvis':'Spine'});const b=new T.Group();part(b,box(.036,.034,.009,.008),mat('#5f4330',{roughness:.35}));on.front(b,0,.45,.05,{bone:'Pelvis'});}
+  rib(mat('#a97b45',{roughness:1}),{y:.45,thick:.009,tall:.018,off:.037});for(const a of [-1,1])for(const y of [.482,.41])on.front(button(.012,'#5f4330'),a*.048,y,y<.45?.043:.035,{bone:y<.45?'Pelvis':'Spine'});const b=new T.Group();part(b,box(.036,.034,.009,.008),mat('#5f4330',{roughness:.35}));on.front(b,0,.45,.05,{bone:'Pelvis'});},
+ ...boutique({collar,hem,placket,pocket})
 };
 const pin2=(on,m)=>on.front(bow(.085,m,{tails:0}),0,.497,.034);
 // The sabai: a pleated strip lying across her, up over one shoulder, its end hanging down her back.

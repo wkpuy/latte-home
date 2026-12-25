@@ -1,4 +1,4 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look32';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look33';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[

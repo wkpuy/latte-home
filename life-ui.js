@@ -1,24 +1,24 @@
-import {NEEDS} from './room-state.js?v=look32';
-import {feeling,MEALS} from './daily-life-state.js?v=look32';
-import {HOBBIES} from './living-state.js?v=look32';
-import {favorite} from './home-life-state.js?v=look32';
-import {NEIGHBORS} from './town-data.js?v=look32';
-import {friendshipTier} from './npc-state.js?v=look32';
-import {skills,STAGES} from './growth-state.js?v=look32';
+import {NEEDS} from './room-state.js?v=look33';
+import {feeling,MEALS} from './daily-life-state.js?v=look33';
+import {HOBBIES} from './living-state.js?v=look33';
+import {favorite} from './home-life-state.js?v=look33';
+import {NEIGHBORS} from './town-data.js?v=look33';
+import {friendshipTier} from './npc-state.js?v=look33';
+import {skills,STAGES} from './growth-state.js?v=look33';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
 const clock=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 const el=(tag,cls,text)=>{const o=document.createElement(tag);if(cls)o.className=cls;if(text!==undefined)o.textContent=text;return o;};
-export function setupLifeUI(s,{ill=()=>null,furniture,audio,album,save,dress,togglePause}){
- const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','album','furniture','decor','sound','dress'];let page='',drawn='';
+export function setupLifeUI(s,{ill=()=>null,furniture,audio,album,save,dress,shop,togglePause}){
+ const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','album','furniture','decor','sound','dress','shop'];let page='',drawn='';
  const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',album:'สมุดภาพของลาเต้',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',dress:'แต่งตัว',sound:'เสียง'};
  for(const [id,[icon,name]]of Object.entries(NEED)){const row=el('label','need');row.append(el('span','',`${icon} ${name}`));const bar=document.createElement('progress');bar.max=100;bar.id=id+'-bar';row.append(bar);$('needs').append(row);}
  function open(id){
   if(page==='furniture'&&id!=='furniture')furniture.edit(false);
-  if(page==='dress'&&id!=='dress')dress(false);const dressing=id==='dress'&&page!=='dress';
+  if(page==='dress'&&id!=='dress')dress(false);if(page==='shop'&&id!=='shop')shop.close();const dressing=id==='dress'&&page!=='dress';
   page=id;drawn='';sheet.hidden=!id;for(const p of pages)$(p+'-page').hidden=p!==id;
-  $('sheet-back').hidden=!['album','furniture','decor','sound','dress'].includes(id);$('sheet-title').textContent=TITLE[id]??'';sheet.scrollTop=0;
+  $('sheet-back').hidden=!['album','furniture','decor','sound','dress'].includes(id);$('sheet-title').textContent=id==='shop'?shop.title():TITLE[id]??'';sheet.scrollTop=0;
   $('life-button').setAttribute('aria-expanded',String(id==='life'));$('home-button').setAttribute('aria-expanded',String(!!id&&id!=='life'));document.body.classList.toggle('sheet-open',!!id);
   if(id==='furniture')furniture.edit(true);if(dressing)dress(true);render();
  }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roll} from './surfaces.js?v=look32';
+import {roll} from './surfaces.js?v=look33';
 // Fur that has not been cut or brushed for a while: locks laid over her own coat, on the same bones. Newly clipped there are none,
 // and she is exactly as she was. `long` lets them grow, `tangle` makes them stand every which way.
 const DOWN=new T.Vector3(0,-1,0);

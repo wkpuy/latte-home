@@ -1,5 +1,5 @@
-import {remember,FRIEND_PREFS} from './living-state.js?v=look32';
-import {MEALS,FISH,feel} from './daily-life-state.js?v=look32';
+import {remember,FRIEND_PREFS} from './living-state.js?v=look33';
+import {MEALS,FISH,feel} from './daily-life-state.js?v=look33';
 // How she grows up: by doing things over and over, not by being set tasks. Nothing here is a goal to reach.
 export const SKILLS=[
  {id:'cook',name:'ทำอาหาร',icon:'🍳'},{id:'bake',name:'อบขนม',icon:'🧁'},{id:'garden',name:'ปลูกต้นไม้',icon:'🌱'},{id:'fish',name:'ตกปลา',icon:'🎣'},

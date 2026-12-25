@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,water as waterSurface} from './surfaces.js?v=look32';
-import {blades,swaying} from './scenery.js?v=look32';
-import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=look32';
-import {first} from './growth-state.js?v=look32';
+import {surface,water as waterSurface} from './surfaces.js?v=look33';
+import {blades,swaying} from './scenery.js?v=look33';
+import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=look33';
+import {first} from './growth-state.js?v=look33';
 export function setupFarm(s,house,{start,say,seeds}){
  s.farm.auto=true;   // it is her paddy: she looks after it without being told
  const views=[],materials=new Map();
