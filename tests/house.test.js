@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {START,FIXTURES,PLOTS,findPath,clearLine,walkable} from '../house-layout.js';
 import {initial,restore,advance,takeSeed,plant,water,harvest} from '../room-state.js';
 test('all furniture and six garden plots are mutually reachable without clipping walls or furniture',()=>{
- const points=[START,...FIXTURES.map(f=>f.anchor),...PLOTS.map(p=>({x:p.x,z:p.z+.7}))];
+ const points=[START,...FIXTURES.map(f=>f.anchor),...PLOTS.map(p=>p.anchor)];
  for(const a of points)for(const b of points){const path=findPath(a,b);assert(path,`${JSON.stringify(a)} -> ${JSON.stringify(b)}`);let prev=a;for(const next of path){assert(clearLine(prev,next));prev=next;}assert.deepEqual(path.at(-1),b);}
 });
-test('wall and furniture clicks do not permit invalid paths',()=>{assert.equal(findPath(START,{x:0,z:-.5}),null);assert.equal(findPath(START,{x:-3.75,z:-2.6}),null);assert.equal(findPath(START,{x:9,z:9}),null);});
+test('wall and furniture clicks do not permit invalid paths',()=>{assert.equal(findPath(START,{x:0,z:-.5}),null);assert.equal(findPath(START,{x:-3.75,z:-2.6}),null);assert.equal(findPath(START,{x:12,z:4}),null);});
 test('v1 migration retains what she wears, best score and care values',()=>{const s=restore(JSON.stringify({version:1,last:100,coins:127,food:46,joy:52,energy:22,best:11,owned:['sage','peach','lamp'],hat:'sage',rug:'peach',lamp:true}),100);assert.equal(s.version,4);assert.equal(s.food,46);assert.equal(s.best,11);assert.equal(s.hat,'sage');assert.equal(s.rug,'peach');assert.equal(s.lamp,true);assert.equal(s.seeds.carrot,3);assert(walkable(s.position));});
 test('garden lifecycle only grows when watered, consumes one seed and harvests once',()=>{const s=initial();assert(plant(s,0,'carrot'));assert.equal(s.seeds.carrot,2);assert(!plant(s,0,'carrot'));advance(s,300);assert.equal(s.plots[0].growth,0);assert(!harvest(s,0));assert(water(s,0));assert(!water(s,0));advance(s,59);assert(!harvest(s,0));advance(s,1);assert(harvest(s,0));assert(!harvest(s,0));assert.equal(s.produce.carrot,2);});
 test('seeds are free to take, and unknown crops or nonexistent plots are rejected',()=>{const s=initial();assert(takeSeed(s,'carrot'));assert.equal(s.seeds.carrot,4);assert(!takeSeed(s,'oops'));assert(!plant(s,6,'carrot'));assert(!plant(s,-1,'carrot'));assert(!plant(s,0,'oops'));});

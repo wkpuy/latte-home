@@ -6,7 +6,7 @@ export function createLivingAudio(settings){
  async function enable(){settings.enabled=!settings.enabled;if(settings.enabled){init();await ctx?.resume();}apply();return !!ctx;}
  function tone(hz,duration=.12,volume=.4,type='sine',channel=effects,end=hz){if(!ctx||ctx.state!=='running'||!settings.enabled)return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+duration);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(Math.max(.002,volume),t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(channel);o.start();o.stop(t+duration+.03);o.onended=()=>{o.disconnect();g.disconnect();};}
  function update(s,task,time,walking){if(!ctx||!settings.enabled||document.hidden){if(noiseGain)noiseGain.gain.setTargetAtTime(0,ctx.currentTime,.1);return;}
-  const doing=task?.phase==='doing',id=doing?task.id:'',outside=s.position.z>3;
+  const doing=task?.phase==='doing',id=doing?task.id:'',outside=s.position.z>3||s.position.z<-4.1;
   noiseGain.gain.setTargetAtTime(id==='shower'||id==='scrub-shower'&&task.rinse?.55:id==='sink'?.2:id==='home-blowdry'?.34:id==='care-dentist'&&task.duration-task.remaining>7.5&&task.remaining>8?.22:id==='chore-vacuum'||id==='clean-crumbs'?.42:outside&&s.day%5===0?.12:0,ctx.currentTime,.3);
   if(task?.broken&&!task.heard){task.heard=true;if(task.spill)tone(300,.3,.3,'sine',effects,90);else for(const hz of [2900,2150,3600,1700])tone(hz,.16+hz/2e4,.4,'triangle',effects,hz*.8);}
   if(id!==lastTask){lastTask=id;if(['fridge','bed','sofa','dining'].includes(id))tone(140,.16,.6,'triangle',effects,65);if(id==='fishing')tone(420,.28,.25,'sine',effects,95);}
@@ -18,5 +18,5 @@ export function createLivingAudio(settings){
  function suspend(){if(ctx)ctx.suspend();}function resume(){if(ctx&&settings.enabled)ctx.resume();}
  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
  document.addEventListener('pointerdown',()=>{if(settings.enabled){init();resume();}},{once:true});
- return {enable,apply,update,setPaused(on){if(on!==paused){paused=on;apply();}},get ready(){return !!ctx&&ctx.state==='running';}};
+ return {enable,apply,update,ring(){for(const hz of [2350,2790,2350])tone(hz,.5,.16,'sine');setTimeout(()=>tone(2790,.6,.16,'sine'),190);},setPaused(on){if(on!==paused){paused=on;apply();}},get ready(){return !!ctx&&ctx.state==='running';}};
 }

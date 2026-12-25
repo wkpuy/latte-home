@@ -13,6 +13,7 @@ export const MOMENTS=[
  {id:'swim',after:33,text:'ลอยน้ำในห่วงยาง',from:[2.1,1.7,2.4],to:[0,.12,0],world:true},
  {id:'sunbathe',after:14,text:'นอนอาบแดดริมสระ',from:[1.5,1.5,2.7],to:[.1,.45,0],world:true},
  {id:'mishap-drop',after:1.5,text:'จานหล่นแตก ตกใจหมดเลย',from:[1.2,1.25,2.9],to:[0,.5,.2]},
+ {id:'fire-spray',after:3.2,text:'ไฟลุกในกระทะ แต่ดับได้เองเลย',from:[1.5,1.5,2.7],to:[.2,.55,.6]},
  {id:'catch-celebrate',after:1.6,text:'ตกปลาได้แล้ว!',from:[.6,1.05,2.9],to:[0,.66,0]},
  {id:'hobby-stargaze',after:12,text:'นั่งดูดาวด้วยกัน',from:[1.1,.9,2.7],to:[0,.62,0]},
  {id:'hobby-sunbathe',after:12,text:'นั่งรับแดดเช้า',from:[1,1,2.8],to:[0,.5,0]},
@@ -26,6 +27,7 @@ export const MOMENTS=[
  {id:'care-dentist',after:10,text:'ไปหาหมอฟันข้าวปั้น',from:[1.5,1.5,2.9],to:[.2,.45,0]},
  {id:'care-salon',after:8,text:'ตัดขนที่ร้านฟูฟู',from:[1.2,1.2,3.1],to:[.15,.5,0]},
  {id:'move-hula',after:5,text:'หมุนฮูลาฮูปได้ตั้งนาน',from:[.6,1.1,3],to:[0,.6,0]},
+ {id:'bike',after:9,text:'ปั่นจักรยานรับลม',from:[2.0,1.1,2.2],to:[0,.45,.1]},
  {id:'move-ball',after:5.02,text:'เล่นบอลในสวน',from:[.6,1.1,3],to:[0,.6,0]}
 ];
 export const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;

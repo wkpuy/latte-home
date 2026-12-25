@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {CARE,BISTRO,FOOD,WEAR} from './house-layout.js?v=look34';
+import {CARE,BISTRO,FOOD,WEAR} from './house-layout.js?v=look35';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look34';
-import {HOUSE,POOL} from './house-layout.js?v=look34';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look35';
+import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look35';
+import {HOOD,HOMES} from './hood-data.js?v=look35';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
 /* the shops in town keep the rain out too */
-const inHouse=(x,z,pad=0)=>Math.abs(x)<HOUSE.x+.1+pad&&z>HOUSE.z0-.1-pad&&z<HOUSE.z1+.05+pad;
+const inHouse=(x,z,pad=0)=>Math.abs(x)<HOUSE.x+.1+pad&&z>HOUSE.z0-.1-pad&&z<HOUSE.z1+.05+pad||x>8&&x<GYM_WING.x1+.1+pad&&z>GYM_WING.z0-.1-pad&&z<GYM_WING.z1+.05+pad;
 // The four seasons as they look outdoors; the paler ones in weather-state belong to the badge and the calendar.
 const YEAR=[
  {ground:'#9fb56a',blade:'#a9c06e',leaf:'#9dbb5e',warm:'#ccd986',fill:1,bloom:1},
@@ -59,7 +60,7 @@ function createSky(scene){
 // ---------------------------------------------------------------- rain
 // Drops live in a box that follows where one is looking, but each keeps its own place in the world, so walking through it is walking through it.
 const roofed=(r,z1)=>`+step(${(r.x0-.1).toFixed(2)},p.x)*step(p.x,${(r.x1+.1).toFixed(2)})*step(${(r.z0-.1).toFixed(2)},p.y)*step(p.y,${z1.toFixed(2)})`;
-const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')};}`;
+const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(GYM_WING,GYM_WING.z1)}${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')}+step(${(HOOD.z-HOOD.deep-.1).toFixed(2)},p.y)*step(p.y,${(HOOD.z+HOOD.deep).toFixed(2)})*step(${(HOMES[0].x-HOOD.half).toFixed(2)},p.x)*step(p.x,${(HOMES[4].x+HOOD.half).toFixed(2)})*step(mod(p.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)}),${(HOOD.half*2).toFixed(2)});}`;
 function createRain(scene){
  const u={uFocus:{value:new T.Vector3()},uTime:{value:0},uRain:{value:0},uTone:{value:new T.Color()},uSize:{value:24}};
  const seeds=(count,s)=>{const r=roll(s),a=new Float32Array(count*4);for(let i=0;i<a.length;i++)a[i]=r();return new T.InstancedBufferAttribute(a,4);};
@@ -120,8 +121,8 @@ function growTree({x,z,size=1,seed=1,cards=300,leafSize=.42},wood,leaves,blossom
   const depth=p.distanceTo(middle)/(.86*size),under=ease(p.y-middle.y,-.7*size,.6*size);leaves.put(p,out,leafSize*size*(.75+r()*.5),mix(.42,1.12,Math.min(1,depth))*mix(.62,1.12,under)*(.88+r()*.24),r);if(blossom&&i%3===0)blossom.put(p.clone().addScaledVector(dir,.05*size),out,leafSize*.78*size,mix(.8,1.1,under),r);}
  return {x:middle.x,y:middle.y,z:middle.z,radius:.62*size};
 }
-function bush({x,y=0,z,r:w,h=w*.8,seed=1},leaves,core){const r=roll(seed*733+5),n=Math.round(26+w*70);const g=new T.IcosahedronGeometry(1,2);g.scale(w*.72,h*.72,w*.72);g.translate(x,y+h*.55,z);core.push(g);
- for(let i=0;i<n;i++){const u=r()*1.5-.5,t=r()*6.283,q=Math.sqrt(Math.max(0,1-u*u)),dir=new T.Vector3(q*Math.cos(t),u,q*Math.sin(t)),p=new T.Vector3(x+dir.x*w*.86,y+h*.55+dir.y*h*.86,z+dir.z*w*.86);leaves.put(p,dir.clone().add(new T.Vector3(0,.4,0)),.24*(.8+r()*.5)*Math.min(1.25,.75+w),mix(.6,1.1,ease(u,-.5,.8))*(.88+r()*.24),r,.6);}}
+function bush({x,y=0,z,r:w,h=w*.8,seed=1,dense=1,leaf=1},leaves,core){const r=roll(seed*733+5),n=Math.round((26+w*70)*dense);const g=new T.IcosahedronGeometry(1,2);g.scale(w*.72,h*.72,w*.72);g.translate(x,y+h*.55,z);core.push(g);
+ for(let i=0;i<n;i++){const u=r()*1.5-.5,t=r()*6.283,q=Math.sqrt(Math.max(0,1-u*u)),dir=new T.Vector3(q*Math.cos(t),u,q*Math.sin(t)),p=new T.Vector3(x+dir.x*w*.86,y+h*.55+dir.y*h*.86,z+dir.z*w*.86);leaves.put(p,dir.clone().add(new T.Vector3(0,.4,0)),.24*leaf*(.8+r()*.5)*Math.min(1.25,.75+w),mix(.6,1.1,ease(u,-.5,.8))*(.88+r()*.24),r,.6);}}
 // A blade is a bent strip, dark where it leaves the ground.
 function blades(count,height,width,seed,{lean=.5,spread=.05,dark=.45}={}){const r=roll(seed),pos=[],col=[],idx=[];
  for(let b=0;b<count;b++){const a=r()*6.283,h=height*(.6+r()*.6),l=lean*h*(.3+r()),x=(r()-.5)*spread*2,z=(r()-.5)*spread*2,dx=Math.cos(a),dz=Math.sin(a),at=pos.length/3;for(const [k,w]of [[0,1],[.5,.8],[1,0]]){const bend=l*k*k,y=h*k*(1-.12*k),s=mix(dark,1.12,k);for(const side of w?[-1,1]:[0]){pos.push(x+dx*bend-dz*side*width*w*.5,y,z+dz*bend+dx*side*width*w*.5);col.push(s,s,s*mix(.8,1,k));}}idx.push(at,at+1,at+2,at+1,at+3,at+2,at+2,at+3,at+4);}
@@ -163,7 +164,7 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
   const g=c.createLinearGradient(0,h,0,h-46);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.25,'rgba(0,0,0,.9)');g.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='destination-out';c.fillStyle=g;c.fillRect(0,h-46,w,46);c.globalCompositeOperation='source-over';});band.repeat.set(3,1);band.wrapT=T.ClampToEdgeWrapping;
  const line=quiet(new T.Mesh(new T.CylinderGeometry(128,128,15,64,1,true),new T.MeshBasicMaterial({map:band,transparent:true,side:T.BackSide,depthWrite:false,fog:false})));line.position.set(-8,5.2,6);line.renderOrder=-5;line.name='Treeline';root.add(line);
  // Grass thick by the house and the green, thinner out where nobody walks.
- const tufts=[],g=roll(131),areas=[[-9.6,9.6,-6.5,7.4,2900],[-8.4,8.4,7.4,18.2,2600],[-32,-8.6,1.8,17.2,1500],[8.4,16,11.6,18.4,900],[-22,22,-16,-5,1500],[6,20,-5,12,900],[16,24,-5,12,500],[-34,-7,17,33.5,2300],[-7,16,18,26,800]];
+ const tufts=[],g=roll(131),areas=[[-9.6,9.6,-6.5,7.4,2900],[-8.4,8.4,7.4,18.2,2600],[-32,-8.6,1.8,17.2,1500],[8.4,16,11.6,18.4,900],[-22,22,-19.5,-5,2100],[6,20,-5,12,900],[16,24,-5,12,500],[-34,-7,17,33.5,2300],[-7,16,18,26,800]];
  for(const [x0,x1,z0,z1,n]of areas)for(let i=0;i<n;i++){const x=mix(x0,x1,g()),z=mix(z0,z1,g());if(inHouse(x,z,.12)||bare(x,z))continue;tufts.push([x,z,.65+g()*.75,g()]);}
  const lawn=new T.InstancedMesh(blades(6,.095,.013,7),swaying('#ffffff',.1),tufts.length);{const m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0);tufts.forEach(([x,z,s,a],i)=>lawn.setMatrixAt(i,m.compose(new T.Vector3(x,-.06,z),q.setFromAxisAngle(Y,a*6.283),new T.Vector3(1.15*s,s,1.15*s))));}lawn.receiveShadow=true;lawn.frustumCulled=false;lawn.name='Grass';root.add(quiet(lawn));
  const paintLawn=y=>{const c=new T.Color(),a=new T.Color(y.blade);tufts.forEach(([x,z,,k],i)=>{const n=noiseAt(x*.031,z*.031),dry=ease(noiseAt(x*.093+.3,z*.093+.3,1),.5,.78);c.copy(a).multiplyScalar(mix(.50,.86,n)*(.86+k*.28));c.r*=1+.22*dry;c.b*=1-.25*dry;lawn.setColorAt(i,c);});lawn.instanceColor.needsUpdate=true;};
@@ -175,3 +176,14 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
  return {ground,season,update(v){const dull=sky.update(v);rain({focus:v.focus,time:v.time,night:v.night,rain:v.mood.rain});line.material.color.copy(lineTone).multiplyScalar(.62*(1-.86*v.night)).lerp(scene.fog.color,.50+.25*v.mood.rain);return dull;}};
 }
 export {blades,swaying,limb};
+// One thing she planted herself, as big as it has grown: low and round before the house, a tree behind it.
+const KIND={rose:{leaf:'#4f7a3c',warm:'#7ea04c',bloom:['#e2566a','#f58fa6'],low:true},jasmine:{leaf:'#5f8f4a',warm:'#8fb45e',bloom:['#ffffff','#fdf6e4'],low:true},mango:{leaf:'#3f6f34',warm:'#7f9c3e',fruit:'#e9b23c'},trumpet:{leaf:'#6f9a50',warm:'#9ab765',bloom:['#f29bbf','#fbd0df']}};
+export function lonePlant(kind,{x,z,grown=1,index=0,seed=1}){
+ const k=KIND[kind],g=new T.Group(),wood=[],core=[],leaves=new Cards(),blossom=new Cards(),r=roll(seed*91+7);g.name='Plant';
+ if(k.low){const w=.14+.22*grown;bush({x,y:-.05,z,r:w,h:w*1.45,seed,dense:3.2,leaf:.8},leaves,core);for(let i=0;i<4+grown*26;i++){const a=i*2.4+seed,u=.1+.85*r(),q=Math.sqrt(1-u*u*.8),p=new T.Vector3(x+Math.cos(a)*q*w*1.02,-.05+w*1.45*(.55+.52*u),z+Math.sin(a)*q*w*1.02);blossom.put(p,new T.Vector3(Math.cos(a)*q,u+.2,Math.sin(a)*q),(kind==='rose'?.115:.085)*(.8+.4*r()),1,r,.3);}}
+ else{const size=.30+.88*grown;growTree({x,z,size,seed:seed+40,cards:Math.round(210+240*grown),leafSize:.36},wood,leaves,k.bloom?blossom:null);
+  if(k.fruit&&grown>.8){const c=leaves.at.filter((_,i)=>i%46===3),skin=new T.MeshStandardMaterial({color:k.fruit,roughness:.45});for(const a of c){const p=new T.Vector3().setFromMatrixPosition(a.m),o=new T.Mesh(new T.SphereGeometry(.055,14,10),skin);o.scale.set(.8,1.25,.8);o.position.set(p.x,p.y-.09,p.z);o.castShadow=true;g.add(o);}}}
+ if(wood.length){const o=quiet(new T.Mesh(mergeGeometries(wood),surface('bark','#7d6a58',{axis:'y'})));o.castShadow=o.receiveShadow=true;g.add(o);}
+ if(core.length){const o=quiet(new T.Mesh(mergeGeometries(core),new T.MeshStandardMaterial({color:'#34482a',roughness:1})));o.castShadow=true;g.add(o);}
+ const crown=leaves.mesh(LEAF());leaves.tint(crown,k.leaf,k.warm);g.add(crown);if(k.bloom&&(k.low||index!==1)&&blossom.at.length){const o=blossom.mesh(PETALS());blossom.tint(o,...k.bloom);g.add(o);}
+ return g;}

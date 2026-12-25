@@ -9,7 +9,7 @@ export const RECIPES=[
 // The town lies west of her house. Its street runs from the arch by her garden to the tea house at the far end,
 // with every building on the north and west sides: from where one usually looks, none of it hides another, or her.
 export const TOWN={x0:-32.2,x1:-9.2,z0:2,z1:17,middle:{x:-20.4,z:8.6},entrance:{x:-11.2,z:8.8}};
-export const inTown=p=>p.x<-8.6;
+export const inTown=p=>p.x<-8.6&&p.z>1.5;
 export const TOWN_PLACES=[
  {id:'market',name:'ร้านของชำเลอ มาร์เช่',icon:'🛒',x:-16.7,z:4.4,w:4.5,d:3,anchor:{x:-16.1,z:6.85},color:'#adbd9e'},
  {id:'seedShop',name:'ร้านเมล็ดซันนี่',icon:'🌱',x:-21.6,z:4.4,w:4.5,d:3,anchor:{x:-21,z:6.85},color:'#e4c292'},
@@ -23,7 +23,7 @@ export const TOWN_HOUSES=[
 export const TOWER={x:-26.1,z:4.3,w:2.2,d:2.2},FOUNTAIN={x:-21.2,z:12.1},WISHES={x:-13.6,z:11.4,anchor:{x:-13.6,z:12.4}};
 export const LAMPS=[[-14.2,7.4],[-19.1,7.4],[-24.2,7.4],[-12,10.3],[-16.6,10.2],[-26.3,14.2]];
 export const BENCHES=[[-23.6,13.7,2.6],[-18.9,13.6,-2.6],[-23.9,10.7,Math.PI/2+.35]];
-export const TREES=[[-11,13.2,1],[-31,16.1,1.1],[-25,15.7,.9],[-12.9,15.8,1.1],[-21.4,16.2,1],[-30.7,5.6,1.15],[-9.7,4.2,.9]];
+export const TREES=[[-11,13.2,1],[-31,16.1,1.1],[-25,15.7,.9],[-12.9,15.8,1.1],[-21.4,16.2,1],[-30.7,5.6,1.15],[-12.3,1.5,.9]];
 export const STALLS=[[-16.4,14.6],[-19.1,15.3]];
 const block=(x,z,w,d)=>[x-w/2,x+w/2,z-d/2,z+d/2];
 // What cannot be walked through: [x0,x1,z0,z1]

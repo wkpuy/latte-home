@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look34';
+import {pictureOf} from './picture.js?v=look35';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // The bedroom as a doll's house would have it: wood with grain, cloth with a weave, no edge sharp enough to cut.
@@ -103,7 +103,7 @@ export function dressBedroom(world,{floor,walls}){
  for(const w of walls)plasterOn(w.material);
  const white=new T.MeshStandardMaterial({color:'#fff5e2',roughness:.55});
  // Skirting along the back and the outer wall.
- add(world,slab(4.9,.13,.05,.02),white,-2.5,.08,-3.875);
+ add(world,slab(3.95,.13,.05,.02),white,-3.0,.08,-3.875);
  const glass=makeWindow(world,-2.1);
  add(world,slab(.58,.5,.04,.018),woodMat('#cba27b'),-3.75,1.4,-3.885);
  // A woven rug to step out of bed onto.
@@ -111,7 +111,7 @@ export function dressBedroom(world,{floor,walls}){
  const band=clothMat('#fbf0da',[10,2],2);for(const z of [-.62,.62]){const b=add(rug,slab(.92,.008,.07,.003),band,0,.013,z);b.castShadow=false;}
  fringe(rug,new T.CylinderGeometry(.006,.009,.07,5),band,[-1,1].flatMap(z=>Array.from({length:21},(_,i)=>[-.47+i*.047,-.003,z*.782,Math.PI/2+(i%3-1)*.05]))).castShadow=false;
  const shade=(w,d,px,pz,opacity)=>contactShade(world,w,d,px,pz,opacity);
- shade(.62,.62,-.62,-3.55,.5);
+ shade(.62,.62,-2.66,-3.6,.5);
  shade(5.3,.62,-2.5,-3.84,.34);shade(.55,3.9,-4.86,-2.25,.3);
  return {glass,underBed:shade(2.25,2.65,-3.75,-2.6,.62)};
 }

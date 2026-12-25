@@ -1,7 +1,7 @@
-import {OUTFITS} from './outfits.js?v=look34';
-import {ownsIt} from './shop-goods.js?v=look34';
-import {roomOf} from './house-layout.js?v=look34';
-import {weatherFor} from './weather-state.js?v=look34';
+import {OUTFITS} from './outfits.js?v=look35';
+import {ownsIt} from './shop-goods.js?v=look35';
+import {roomOf} from './house-layout.js?v=look35';
+import {weatherFor} from './weather-state.js?v=look35';
 // She keeps on what was chosen for her all day, and changes only for what cannot be done in it: the night, the pool,
 // exercise, and the rain. Then she puts it back on. Where nothing was chosen on purpose, nothing is what she wears.
 export const NIGHT=['pajamas','moon','starpj','nightgown','berrypj'],SPORT=['sporty','hoodie','tee','tank'];
@@ -19,7 +19,7 @@ export function outfitFor(s,task,night=false){
  if(task.id==='bed'||task.id==='home-nap')return night?NIGHT.includes(chosen)?chosen:NIGHT.includes(on)?on:tonight(s):undefined;
  if(AS_IS.test(task.id))return undefined;
  if(NIGHT.includes(on)&&on!==chosen&&!outside(task.anchor)&&(s.minute>=EVENING||s.minute<MORNING&&night))return undefined;   // already in her night things: she stays in them
- if(['move-exercise','move-run'].includes(task.id))return SPORT.includes(chosen)?chosen:'sporty';
+ if(/^move-(exercise|run|yoga|lift|bounce|rings|legs|waist|arms)$/.test(task.id))return SPORT.includes(chosen)?chosen:'sporty';
  if(outside(task.anchor)&&weatherFor(s.day).rain)return 'raincoat';
  return chosen;
 }

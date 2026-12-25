@@ -1,7 +1,7 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look34';
-import {weatherFor} from './weather-state.js?v=look34';
-import {practised} from './growth-state.js?v=look34';
-import {UNHAPPY} from './face-state.js?v=look34';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look35';
+import {weatherFor} from './weather-state.js?v=look35';
+import {practised} from './growth-state.js?v=look35';
+import {UNHAPPY} from './face-state.js?v=look35';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -98,8 +98,9 @@ const WANTS={
 };
 export function wants(s){const h=s.minute/60,rain=weatherFor(s.day).rain,mood=feeling(s);return (WANTS[mood.id]??[]).filter(w=>(!w.dry||!rain)&&(!w.day||h>=8&&h<19)&&(w.kind!=='move'||s.energy>40));}
 // Exercise belongs to the morning, games to the afternoon and hoops to the evening, as they do for most people.
+const WORKOUTS={exercise:'ออกกำลังกายตอนเช้ากัน',yoga:'เช้านี้เล่นโยคะยืดตัวดีกว่า',lift:'ยกดัมเบลให้แขนแข็งแรง',bounce:'อยากไปเด้งบนลูกบอล',rings:'ไปโหนห่วงเล่นดีกว่า',legs:'วันนี้บริหารขากัน',waist:'ไปบิดเอวคลายเมื่อย',arms:'วันนี้บริหารแขนกัน'};
 export function hourMove(s,random=Math.random){const h=s.minute/60,rain=weatherFor(s.day).rain,done=id=>s.living.memories.some(e=>e.ref===id&&e.day===s.day);if(s.energy<50||UNHAPPY.includes(feeling(s).id))return null;
- if(h>=6.5&&h<10&&!done('exercise')&&random()<.5)return {id:'exercise',reason:'ออกกำลังกายตอนเช้ากัน'};
+ if(h>=6.5&&h<10&&!Object.keys(WORKOUTS).some(done)&&random()<.5){const ids=Object.keys(WORKOUTS),id=ids[Math.floor(random()*ids.length)];return {id,reason:WORKOUTS[id]};}
  if(h>=15&&h<18&&!rain){const id=random()<.5?'ball':'rope';if(!done(id)&&random()<.4)return {id,reason:id==='ball'?'อากาศดี ไปเดาะบอลเล่น':'อยากกระโดดเชือก'};}
  if(h>=18&&h<20.5&&!done('hula')&&random()<.4)return {id:'hula',reason:'เล่นฮูลาฮูปย่อยอาหารกัน'};
  return null;}

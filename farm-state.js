@@ -1,5 +1,5 @@
 export const RICE={id:'rice',name:'ข้าว',icon:'🌾',seconds:180,yield:3,color:'#d8be69',paddy:true};
-export const PADDIES=[{id:0,x:-3.15,z:4.25,anchor:{x:-1.85,z:4.25}},{id:1,x:-3.15,z:6.15,anchor:{x:-1.85,z:6.15}}];
+export const PADDIES=[{id:0,x:-3.6,z:-7,anchor:{x:-2.3,z:-7.0}},{id:1,x:-3.6,z:-8.95,anchor:{x:-2.3,z:-8.95}}];
 const count=(n,max=1000000)=>Number.isFinite(n)?Math.max(0,Math.min(max,Math.floor(n))):0;
 export function initialFarm(){return {unlocked:1,auto:false,harvested:0,paddies:[null,null]};}
 export function restoreFarm(v){const f=initialFarm();if(!v||typeof v!=='object')return f;f.unlocked=v.unlocked===2?2:1;f.auto=v.auto===true;f.harvested=count(v.harvested);f.paddies=f.paddies.map((_,i)=>{const p=v.paddies?.[i];return i<f.unlocked&&p?.crop==='rice'?{crop:'rice',growth:Number.isFinite(p.growth)?Math.max(0,Math.min(RICE.seconds,p.growth)):0,water:Number.isFinite(p.water)?Math.max(0,Math.min(90,p.water)):0}:null;});return f;}

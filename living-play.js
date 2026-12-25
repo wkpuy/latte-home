@@ -1,14 +1,14 @@
-import {favorite} from './home-life-state.js?v=look34';
-import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look34';
-import {feeling} from './daily-life-state.js?v=look34';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look34';
-import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look34';
-import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look34';
-import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look34';
-import {FISHING_POND} from './pond-layout.js?v=look34';
-import {createLivingScene} from './living-scene.js?v=look34';
-import {CHORES,wantsChore} from './mess-state.js?v=look34';
-import {createLivingAudio} from './living-audio.js?v=look34';
+import {favorite} from './home-life-state.js?v=look35';
+import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look35';
+import {feeling} from './daily-life-state.js?v=look35';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look35';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look35';
+import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look35';
+import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look35';
+import {FISHING_POND} from './pond-layout.js?v=look35';
+import {createLivingScene} from './living-scene.js?v=look35';
+import {CHORES,wantsChore} from './mess-state.js?v=look35';
+import {createLivingAudio} from './living-audio.js?v=look35';
 
 // Quiet things take a while, the way they do for anyone; chores do not.
 const LINGER={read:48,draw:42,diary:36,listen:38,watchrain:42,stargaze:44,sunbathe:36,toy:26};
@@ -16,13 +16,14 @@ export function setupLiving(s,d,house,actor,town,{chore,start,getTask,useFixture
  const scene=createLivingScene(d,house,actor),audio=createLivingAudio(s.living.audio);
  // Outdoor hours follow the season's own light, so the hour she names moves through the year with it.
  function available(id){const sun=sunPhase(s.minute,s.day);if(id==='watchrain'&&!weatherFor(s.day).rain)return 'วันนี้ฝนยังไม่ตก';if(id==='sunbathe'&&(sun.hour<sun.rise+1||sun.hour>=sun.rise+4||weatherFor(s.day).rain))return `แดดเช้าช่วงนี้ของปีอยู่ราว ${clockText(sun.rise+1)}–${clockText(sun.rise+4)} และต้องไม่มีฝน`;if(id==='stargaze'&&sun.daylight>0)return `ฤดูนี้ฟ้ามืดราว ${clockText(sun.set)} รออีกหน่อยนะ`;return '';}
- function hobby(id,manual=true,reason=''){const h=HOBBIES.find(h=>h.id===id);if(!h)return false;const blocked=available(id);if(blocked){if(manual)say(blocked);return false;}
+ // `where` is the seat one pointed at, if it is not the one she takes by herself.
+ function hobby(id,manual=true,reason='',where=''){const known=HOBBIES.find(h=>h.id===id);if(!known)return false;const h=where?{...known,where}:known;const blocked=available(id);if(blocked){if(manual)say(blocked);return false;}
   if(id in CHORES)return chore(id,manual,reason||'อยาก'+h.name);
   const waterPlot=id==='waterplants'?s.plots.findIndex(p=>p&&!p.watered):-1;if(id==='waterplants'&&waterPlot<0){if(manual)say('ต้นไม้วันนี้ได้รับน้ำครบแล้ว 🌿');return false;}
-  const sofa=FIXTURES.find(f=>f.id==='sofa');let anchor=SPOTS[h.where]?{...SPOTS[h.where].anchor}:h.where==='sofa'?sofa.anchor:h.where==='pond'?FISHING_POND.anchor:h.where==='table'?{x:1.25,z:.85}:h.where==='window'?{x:-2.1,z:-3.25}:h.where==='garden'?(waterPlot>=0?{x:PLOTS[waterPlot].x,z:PLOTS[waterPlot].z+.7}:{x:-1.3,z:4.5}):{x:-2.4,z:1.9};
+  const sofa=FIXTURES.find(f=>f.id==='sofa');let anchor=SPOTS[h.where]?{...SPOTS[h.where].anchor}:h.where==='sofa'?sofa.anchor:h.where==='pond'?FISHING_POND.anchor:h.where==='table'?{x:1.25,z:.85}:h.where==='window'?{x:-2.1,z:-3.25}:h.where==='garden'?(waterPlot>=0?{...PLOTS[waterPlot].anchor}:{x:-1.3,z:4.5}):{x:-2.4,z:1.9};
   if(!manual&&h.where==='rug'){const corners={garden:{x:-1.3,z:4.5},living:{x:-2.4,z:1.9},bedroom:{x:-2.35,z:-2.3},kitchen:{x:2.3,z:2},bathroom:{x:2.05,z:-1.25}};anchor=corners[favorite(s,'place')]??anchor;}
   const look=SPOTS[h.where]?{...SPOTS[h.where].look}:waterPlot>=0?PLOTS[waterPlot]:h.where==='pond'?FISHING_POND:h.where==='window'?{x:-2.1,z:-4}:h.where==='table'?{x:1.25,z:1.65}:{x:anchor.x,z:anchor.z+1};
-  return start({id:'hobby-'+id,fixtureId:id==='listen'?'sofa':undefined,name:h.name,action:h.name,anchor,look,mode:'Idle',emotion:feeling(s).face,duration:LINGER[id]??16,reason:reason||'อยาก'+h.name,effects:{joy:h.joy,energy:['tidy','wipe'].includes(id)?-2:3},complete:()=>{if(['tidy','wipe'].includes(id)){s.living.tidiness=Math.min(100,s.living.tidiness+35);const put=tidyTrace(s);if(put)remember(s,'tidy',`เก็บ${put.name}เข้าที่`,put.id);}else Math.random()<.4&&leaveTrace(s,id);if(waterPlot>=0)s.plots[waterPlot].watered=true;remember(s,'hobby',waterPlot>=0?`รดน้ำ${PLOTS[waterPlot].id+1}เรียบร้อย`:`ได้${h.name}`,id);return true;}},manual);
+  return start({id:'hobby-'+id,fixtureId:h.where==='sofa'?'sofa':undefined,name:h.name,action:h.name,anchor,look,mode:'Idle',emotion:feeling(s).face,duration:LINGER[id]??16,reason:reason||'อยาก'+h.name,effects:{joy:h.joy,energy:['tidy','wipe'].includes(id)?-2:3},complete:()=>{if(['tidy','wipe'].includes(id)){s.living.tidiness=Math.min(100,s.living.tidiness+35);const put=tidyTrace(s);if(put)remember(s,'tidy',`เก็บ${put.name}เข้าที่`,put.id);}else Math.random()<.4&&leaveTrace(s,id);if(waterPlot>=0)s.plots[waterPlot].watered=true;remember(s,'hobby',waterPlot>=0?`รดน้ำ${PLOTS[waterPlot].id+1}เรียบร้อย`:`ได้${h.name}`,id);return true;}},manual);
  }
  function approach(id){const p=town.neighborPosition(id);if(!p)return null;return [{x:p.x,z:p.z-1.1},{x:p.x-1.1,z:p.z},{x:p.x+1.1,z:p.z}].find(q=>walkable(q)&&findPath(s.position,q));}
  function shared(id,manual=true){const anchor=approach(id);if(!anchor)return false;const p=FRIEND_PREFS[id];return start({id:'shared-'+p.hobby,neighborId:id,name:p.name,action:p.hobbyName+'ด้วยกัน',anchor,look:town.neighborPosition(id),mode:'Idle',emotion:'Happy',duration:15,reason:'อยากใช้เวลากับ'+p.name,complete:()=>shareFriend(s,id),message:dialogue(s,id)},manual);}

@@ -1,9 +1,9 @@
-import {propExit,reachHand,before} from './character-contact.js?v=look34';
+import {propExit,reachHand,before} from './character-contact.js?v=look35';
 import * as T from 'three';
-import {makeAquarium,contactShade} from './bedroom.js?v=look34';
-import {SEAT} from './daily-life-scene.js?v=look34';
-import {SPOTS} from './house-layout.js?v=look34';
-import {FISH} from './daily-life-state.js?v=look34';
+import {makeAquarium,contactShade} from './bedroom.js?v=look35';
+import {SEAT} from './daily-life-scene.js?v=look35';
+import {SPOTS} from './house-layout.js?v=look35';
+import {FISH} from './daily-life-state.js?v=look35';
 // The desk in her study is as high as the dining table: what she does at one she can do at the other.
 const DESK={x:SPOTS.desk.anchor.x,z:.95};
 export function createLivingScene(d,house,actor){
@@ -53,7 +53,7 @@ export function createLivingScene(d,house,actor){
   if(active!==task){reset();active=task;startPos.copy(actor.position);startYaw=actor.rotation.y;d.samplePose('Idle',.2);standingBones=Object.values(d.bones).map(b=>[b,b.position.clone(),b.quaternion.clone()]);d.samplePose('Sit_Test',.65);seatedBones=standingBones.map(([b])=>[b,b.position.clone(),b.quaternion.clone()]);}const shared=task.id.startsWith('shared-'),id=task.id.slice(shared?7:6),t=task.duration-task.remaining,enter=T.MathUtils.smoothstep(t,0,.85),leave=1-T.MathUtils.smoothstep(t,Math.max(.85,task.duration-.85),task.duration),hold=enter*leave;
   const seated=['read','listen','draw','diary','toy','sunbathe','stargaze'].includes(id);d.samplePose('Idle',.2);if(seated&&!shared)standingBones.forEach(([b,p,q],i)=>{b.position.lerpVectors(p,seatedBones[i][1],hold);b.quaternion.slerpQuaternions(q,seatedBones[i][2],hold);});
   // Leisure has a visible settle-in and stand-up instead of teleporting Latte to a seat.
-  if(!shared&&['read','listen'].includes(id)){const g=id==='read'?house.wings.chair:house.fixtureGroups.sofa;workPos.copy(g.localToWorld(new T.Vector3(0,.49,.11)));actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(g.rotation.y-startYaw),Math.cos(g.rotation.y-startYaw))*hold;}
+  if(!shared&&['read','listen'].includes(id)){const g=task.fixtureId==='sofa'?house.fixtureGroups.sofa:house.wings.chair;workPos.copy(g.localToWorld(new T.Vector3(0,.49,.11)));actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(g.rotation.y-startYaw),Math.cos(g.rotation.y-startYaw))*hold;}
   else if(!shared&&['draw','diary'].includes(id)){if(d.look)workPos.set(DESK.x,SEAT.y-.02,SEAT.z+DESK.z-.13);else workPos.set(DESK.x,.22,.85+DESK.z);actor.position.lerpVectors(startPos,workPos,hold);actor.rotation.y=startYaw+Math.atan2(Math.sin(-startYaw),Math.cos(-startYaw))*hold;}
   movable.forEach(o=>o.scale.setScalar(Math.max(.04,hold)));const arm=d.bones.Arm_R,fore=d.bones.Forearm_R,head=d.bones.Head;
   if(id==='read'){place(book,0,shared?.59:.42,.43);book.rotateX(.12);book.scale.y=.25+.75*Math.min(1,task.remaining/1.2);reach('R',local(-.18,shared?.59:.42,.43));reach('L',local(.18,shared?.59:.42,.43));head.rotation.x+=.07+Math.sin(t*.8)*.025;}

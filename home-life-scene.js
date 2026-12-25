@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look34';
-import {cushion,lathe} from './furniture.js?v=look34';
-import {createSpray} from './spray.js?v=look34';
-import {bakeColours} from './rooms.js?v=look34';
-import {water as waterSurface} from './surfaces.js?v=look34';
-import {SPOTS} from './house-layout.js?v=look34';
-import {reachHand,propExit,before} from './character-contact.js?v=look34';
+import {makeCurtain,curtainRod,slab,woodMat,weave} from './bedroom.js?v=look35';
+import {cushion,lathe} from './furniture.js?v=look35';
+import {createSpray} from './spray.js?v=look35';
+import {bakeColours} from './rooms.js?v=look35';
+import {water as waterSurface} from './surfaces.js?v=look35';
+import {SPOTS} from './house-layout.js?v=look35';
+import {reachHand,propExit,before} from './character-contact.js?v=look35';
 function throwOver(){const g=new T.PlaneGeometry(1,1,44,40),p=g.attributes.position,line=new T.CatmullRomCurve3([[.33,.93],[.42,.90],[.54,.835],[.655,.745],[.70,.62],[.708,.52],[.715,.435]].map(([z,y])=>new T.Vector3(0,y,z)));
  for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=.5-p.getY(i),q=line.getPoint(v),half=.43+.05*v,x=u*half,side=Math.max(0,Math.abs(x)-.20),round=T.MathUtils.smoothstep(v,0,.35),fold=.010*Math.sin(x*34+v*3)*(.3+v),drop=Math.min(q.y-.505,2.3*side*side/.23+.12*side),down=drop*(1-T.MathUtils.smoothstep(v,.42,1.02));
   p.setXYZ(i,x*(1-.10*T.MathUtils.smoothstep(side,.08,.24)),q.y-down-.02*round*Math.cos(x*13)*(1-T.MathUtils.smoothstep(v,.5,.7))+fold*.5*(1-T.MathUtils.smoothstep(v,.5,.7)),q.z-.9*side*side*(1-round*.4)+fold*1.3*T.MathUtils.smoothstep(v,.45,.7));}
@@ -43,7 +43,7 @@ export function createHomeLifeScene(d,house,actor){
  function place(o,p){o.visible=true;o.position.copy(p);o.quaternion.copy(actor.quaternion);}
  function hold(o,side,p){reachHand(d,actor,side,p);d.model.updateWorldMatrix(true,true);place(o,d.bones['Hand_'+side].getWorldPosition(new T.Vector3()));}
  function applyDecor(s){for(const [kind,g]of Object.entries(pictures))g.visible=kind===(s.home.decor.artStyle??'flower');world.traverse(o=>{if(o.userData.decorKey)o.material.color.set(s.home.decor[o.userData.decorKey]);});}
- function update(s,task,dt,time){const washing=step(s,task,dt,time)??{},run=task?.phase==='doing'&&task.id==='move-run'?T.MathUtils.smoothstep(task.duration-task.remaining,1.2,2.4)*T.MathUtils.smoothstep(task.remaining,1.2,2.2):0;house.wings.update(dt,{...washing,belt:run*1.7,hoopInUse:task?.phase==='doing'&&task.id==='move-hula'});}
+ function update(s,task,dt,time){const washing=step(s,task,dt,time)??{},run=task?.phase==='doing'&&task.id==='move-run'?T.MathUtils.smoothstep(task.duration-task.remaining,1.2,2.4)*T.MathUtils.smoothstep(task.remaining,1.2,2.2):0;house.wings.update(dt,{...washing,belt:run*1.7,using:task?.phase==='doing'&&task.id.startsWith('move-')?task.id.slice(5):''});}
  function step(s,task,dt,time){
   blown.update(dt);
   applyDecor(s);let washing={};hanging.children.forEach(o=>o.visible=true);

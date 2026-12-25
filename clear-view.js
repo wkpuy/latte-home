@@ -1,4 +1,4 @@
-import {CARE,BISTRO,FOOD,WEAR} from './house-layout.js?v=look34';
+import {CARE,BISTRO,FOOD,WEAR} from './house-layout.js?v=look35';
 // The shops stand in two rows with their backs to the plaza. When the camera follows somebody from behind one of those
 // back walls and is not yet above it, the shop in between steps aside until the view is free again.
 const TOP=2.75;

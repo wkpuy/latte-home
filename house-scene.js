@@ -1,14 +1,16 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look34';
-import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look34';
-import {CROPS} from './room-state.js?v=look34';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look34';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look34';
-import {surface} from './surfaces.js?v=look34';
-import {createScenery} from './scenery.js?v=look34';
-import {furnishWings} from './rooms.js?v=look34';
-import {raiseShell} from './house-shell.js?v=look34';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look34';
+import {pictureOf,middled} from './picture.js?v=look35';
+import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look35';
+import {homeAt} from './hood-data.js?v=look35';
+import {CROPS} from './room-state.js?v=look35';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look35';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look35';
+import {surface} from './surfaces.js?v=look35';
+import {createScenery,swaying} from './scenery.js?v=look35';
+import {createGardens} from './gardens.js?v=look35';
+import {furnishWings} from './rooms.js?v=look35';
+import {raiseShell} from './house-shell.js?v=look35';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look35';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -23,25 +25,26 @@ export function createHouse(d){
   const tex=pictureOf(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
  }
  // What is planted round the place. The town and the pond add their own before anything is grown.
- const garden={trees:[[-9.9,-3.9,1.12],[2.4,-6.9,1.15],[10.2,-4.1,1.08]].map(([x,z,size],i)=>({x,z,size,seed:i+1})),bushes:[],flowers:[],bare:[(x,z)=>Math.abs(x+.15)<.5&&z>3&&z<7.6,(x,z)=>PLOTS.some(p=>Math.abs(x-p.x)<.55&&Math.abs(z-p.z)<.55),(x,z)=>Math.abs(x+3.15)<1.15&&(Math.abs(z-4.25)<.8||Math.abs(z-6.15)<.8)]};let scenery=null;
+ const garden={trees:[[-7.4,-8.2,1.12],[8.4,-8.4,1.15],[13.9,-5.0,1.08]].map(([x,z,size],i)=>({x,z,size,seed:i+1})),bushes:[],flowers:[],bare:[(x,z)=>Math.abs(x+.15)<.5&&z>3&&z<7.6]};let scenery=null;
  const unseen=o=>{o.material=new T.MeshBasicMaterial({visible:false});o.castShadow=o.receiveShadow=false;return o;};
  const paint=(o,key)=>{o.userData.decorKey=key;o.material=o.material.clone();return o;};
  const land=box(19,.28,13,'#acbd98',0,-.26,1.5);unseen(land);floors.push(land);
 
  // The footing the house stands on, a hand's breadth proud of the walls.
  add(world,slab(17.5,.2,7.45,.03),surface('stone','#a99d8c'),0,-.088,-.5);
- contactShade(world,18.3,8.2,0,-.5,.5,-.052);
+ add(world,slab(3.75,.2,3.95,.03),surface('stone','#a99d8c'),10.5,-.088,-2.27);
+ contactShade(world,18.3,8.2,0,-.5,.5,-.052);contactShade(world,4.6,4.7,10.4,-2.27,.45,-.0525);
  const roomFloor={};for(const r of ROOMS){const floor=roomFloor[r.id]=paint(box(r.w,.09,r.d,r.color,r.x,-.025,r.z),'floor');floors.push(floor);label(r.name,r.x,.09,r.z+1.18,.29);}
  // Fine floorboards and bathroom tiles give each room a distinct surface.
  boardFloor(roomFloor.living);boardFloor(roomFloor.kitchen);roomFloor.bathroom.material=surface('tile',roomFloor.bathroom.material.color,{share:false,scale:1.25});
  const walls=WALLS.filter(w=>w[5]!=='fence').map(([a,b,c,e,h])=>{const wall=paint(box(b-a,h,e-c,h>1?'#e8decb':'#c7b9a0',(a+b)/2,h/2,(c+e)/2),'wall');const cap=new T.Mesh(slab(b-a+.05,.07,e-c+.05,.028),material('#f9f1dd'));cap.position.set((a+b)/2,h+.012,(c+e)/2);cap.castShadow=cap.receiveShadow=true;world.add(cap);return wall;});
  const bedroom=dressBedroom(world,{floor:roomFloor.bedroom,walls});
  // Windows, artwork and two small bedside plants.
- const panes=[bedroom.glass,makeWindow(world,2.1),makeWindow(world,7.5)];
+ const panes=[bedroom.glass,makeWindow(world,2.1),makeWindow(world,7.5),makeWindow(world,10.0)];
  pottedPlant(world,-4.6,2.5,{seed:3,tall:.72,within:[-4.93,9,-9,2.9]});pottedPlant(world,.42,-3.55,{seed:5,clay:'#d8cfc0',leaf:'#5c8450',tall:.5,within:[.1,9,-3.94,9]});
- for(const [w,h,x,z]of [[4.85,.13,2.5,-3.875],[3.35,.13,-6.8,-3.875],[3.35,.13,6.8,-3.875],[.05,.13,-8.475,-2.25],[.05,.13,-8.475,1.25]]){const wide=w>1;add(world,slab(wide?w:.05,h,wide?.05:3.35,.02),material('#f6ecd9'),x,.08,z);}
+ for(const [w,h,x,z]of [[4.85,.13,2.5,-3.875],[3.35,.13,-6.8,-3.875],[6.95,.13,8.6,-3.875],[.05,.13,-8.475,-2.25],[.05,.13,-8.475,1.25]]){const wide=w>1;add(world,slab(wide?w:.05,h,wide?.05:3.35,.02),material('#f6ecd9'),x,.08,z);}
  const wardrobe=new T.Group();wardrobe.name='wardrobe';wardrobe.userData.wardrobe=true;world.add(wardrobe);targets.push(wardrobe);wardrobe.position.set(-6.9,0,-3.7);makeWardrobe(wardrobe);
- const wings=furnishWings(world,{wardrobe,floors:roomFloor});targets.push(wings.washer,wings.line,wings.run,wings.chair,wings.desk);
+ const wings=furnishWings(world,{wardrobe,floors:roomFloor});targets.push(wings.washer,wings.line,...wings.grabs,wings.chair,wings.desk);
  const shell=raiseShell(world,{walls});
  const fixtureGroups={};
  for(const f of FIXTURES){const g=new T.Group();g.position.set(f.x,0,f.z);world.add(g);g.userData.fixture=f.id;fixtureGroups[f.id]=g;targets.push(g);
@@ -66,9 +69,8 @@ export function createHouse(d){
  {const n=[];for(let x=-5.5;x<=5.5;x+=.19)if(Math.abs(x)>.95)n.push(x);const white=surface('paint','#efe9dc',{axis:'y'}),row=new T.InstancedMesh(picket(),white,n.length),m=new T.Matrix4(),q=new T.Quaternion();n.forEach((x,i)=>row.setMatrixAt(i,m.compose(new T.Vector3(x,.0,7.2),q.setFromEuler(new T.Euler(0,0,.016*Math.sin(i*5.3))),new T.Vector3(1,1+.03*Math.sin(i*3.7),1))));row.castShadow=row.receiveShadow=true;row.raycast=()=>{};world.add(row);
   const rail=surface('paint','#e9e2d4',{axis:'x'});for(const x of [-3.22,3.22])for(const y of [.12,.36])add(world,slab(4.62,.06,.035,.01),rail,x,y,7.17);for(const x of [-5.52,-3.2,3.2,5.52])add(world,slab(.09,.66,.09,.018),white,x,.2,7.13);}
  for(const [x,z,c]of [[-1.05,6.75,'#e8b9c4'],[-1.2,6.85,'#fff6ef'],[-.95,6.95,'#e8b9c4'],[.8,6.85,'#f0cf7c'],[.95,6.95,'#fff6ef'],[1.1,6.8,'#f0cf7c'],[-5.2,6.7,'#cbb7e0'],[-5.05,6.85,'#fff6ef'],[5.1,6.8,'#e8b9c4'],[5.25,6.6,'#fff6ef']])garden.flowers.push({x,z,color:c,size:1.15});
- for(const [x,z,r]of [[-9.05,2.2,.42],[-9.12,1.2,.34],[-9.05,.2,.40],[9.1,2.72,.30],[9.1,.55,.36],[9.14,-.3,.3],[-6.2,-4.7,.4],[-7.7,-4.66,.34],[6.1,-4.7,.36],[7.9,-4.68,.42],[-7.9,3.65,.34],[-7.1,3.6,.28],[-5.9,3.65,.32],[6.2,3.55,.26],[7.6,3.6,.3],[-3.4,-4.7,.42],[-2.3,-4.65,.34],[.3,-4.7,.44],[1.4,-4.72,.36],[3.6,-4.7,.42]])garden.bushes.push({x,y:-.06,z,r});
- label('L A T T E ’ S  G A R D E N',2.8,.2,3.35,.25);
- const lamp=new T.Group();world.add(lamp);lamp.position.set(-.62,0,-3.55);const lightShade=makeLamp(lamp);const glow=new T.PointLight('#ffc27a',0,6.5,1.8);glow.position.y=1.32;lamp.add(glow);
+ for(const [x,z,r]of [[-8.95,2.2,.24],[-8.97,1.2,.21],[-8.95,.2,.24],[9.1,2.72,.30],[9.1,.55,.36],[-6.2,-4.7,.4],[-7.7,-4.66,.34],[6.1,-4.7,.36],[7.9,-4.68,.42],[9.6,-4.7,.34],[11.3,-4.68,.4],[7.6,3.6,.3],[-3.4,-4.7,.42],[-2.3,-4.65,.34],[.5,-4.7,.38],[1.4,-4.72,.36],[3.6,-4.7,.42]])garden.bushes.push({x,y:-.06,z,r});
+ const lamp=new T.Group();world.add(lamp);lamp.position.set(-2.66,0,-3.6);const lightShade=makeLamp(lamp);const glow=new T.PointLight('#ffc27a',0,6.5,1.8);glow.position.y=1.32;lamp.add(glow);
  // One lamp for the whole house, and it goes where she goes: above her and a step towards whoever is looking.
  // Hung in the middle of each room it was behind her more often than not, and her face was the darkest thing there.
  const roomLight=new T.PointLight('#ffdcb2',0,9,1.6);roomLight.name='room-light';roomLight.position.set(0,2,0);world.add(roomLight);const overHer=new T.Vector3();
@@ -97,11 +99,13 @@ export function createHouse(d){
   const mood=skyMood(s.minute,s.day),index=seasonIndex(s.day);scenery.season(index);garden.verge?.color.copy(scenery.ground.material.color);
   // Under cloud the light comes from everywhere and the shadows lose their edges; rain takes more of it away.
   const dull=scenery.update({camera:d.camera,focus:look0,time,night:1-daylight,low,mood,sun:sunWay.set(Math.sin(orbit)*8.5,-.4+height*9,6.5),moon:moonWay.set(-Math.sin(orbit)*4,3+Math.max(0,-Math.cos(orbit))*5,6.5)});
-  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const indoors=roomOf(s.position)??shopAt(s.position);roomLight.intensity+=(night*(s.sleeping?0:indoors?INDOORS:OUTDOORS)-roomLight.intensity)*.12;overHer.set(d.camera.position.x-s.position.x,0,d.camera.position.z-s.position.z).setLength(1.25);overHer.x+=s.position.x;overHer.y=2;overHer.z+=s.position.z;roomLight.position.lerp(overHer,.12);}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
+  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const indoors=roomOf(s.position)??shopAt(s.position)??homeAt(s.position);roomLight.intensity+=(night*(s.sleeping?0:indoors?INDOORS:OUTDOORS)-roomLight.intensity)*.12;overHer.set(d.camera.position.x-s.position.x,0,d.camera.position.z-s.position.z).setLength(1.25);overHer.x+=s.position.x;overHer.y=2;overHer.z+=s.position.z;roomLight.position.lerp(overHer,.12);}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
   drift.visible=!!look.drift&&!weather.rain;
   if(drift.visible){drift.geometry=FALLING[look.icon]??FALLING['🍂'];drift.material.color.set(look.drift);for(let i=0;i<drift.count;i++){const seed=i*.57,x=((i*37%90)/90-.5)*15,z=i%2?-4.6-(i%5)*.6:3.4+(i%9)*.62;flakeAt.set(x+Math.sin(time*.55+seed)*.55,6.1-((time*look.fall+seed*1.9)%6.1),z);flakeEuler.set(time*1.1+seed,time*.6+seed,Math.sin(time*.7+seed));drift.setMatrixAt(i,flake.compose(flakeAt,flakeTurn.setFromEuler(flakeEuler),flakeSize));}drift.instanceMatrix.needsUpdate=true;}
   PLOTS.forEach((p,i)=>{const state=s.plots[i],v=cropGroups[i],c=CROPS.find(c=>c.id===state?.crop),stage=!state?0:state.growth>=c.seconds?3:state.growth>c.seconds*.45?2:1;const sig=`${state?.crop}:${stage}:${state?.watered}`;if(sig===v.signature)return;v.signature=sig;for(const child of [...v.crops.children]){v.crops.remove(child);child.geometry.dispose();}v.soil.material.color.set(state?.watered?'#54402f':'#7a5d45');v.soil.material.roughness=state?.watered?.62:1;if(!c||!stage)return;const kind=c.id==='lettuce'||c.id==='pumpkin'?c.id:'carrot',g=cropGeometry(kind,stage,p.id+1);add(v.crops,g.leaves,cropLeaf[kind]);if(g.stems)add(v.crops,g.stems,cropLeaf.stem);if(g.fruit)add(v.crops,g.fruit,kind==='pumpkin'?cropLeaf.gourd:cropLeaf.root);});
+  grounds.update(time,{index,night,rain:mood.rain});
   bubbles.visible=false; // Interaction-local water and foam live in activity-motion.js.
  }
- return {world,targets,floors,fixtureGroups,wings,shell,marker,garden,unseen,update};
+ const grounds=createGardens({world,targets,floors,garden,sway:swaying});
+ return {world,targets,floors,fixtureGroups,wings,shell,marker,garden,grounds,unseen,update};
 }

@@ -1,7 +1,8 @@
 import * as T from 'three';
-import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look34';
-import {sunPhase} from './weather-state.js?v=look34';
-import {FRIEND_PREFS} from './living-state.js?v=look34';
+import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look35';
+import {sunPhase} from './weather-state.js?v=look35';
+import {FRIEND_PREFS} from './living-state.js?v=look35';
+import {homeOf} from './hood-data.js?v=look35';
 // Now and then somebody takes a picture of her: one more look at the scene from a good place, kept small.
 const W=360,H=270;
 export function setupAlbum(s,d,house,actor,{friend}){
@@ -18,7 +19,7 @@ export function setupAlbum(s,d,house,actor,{friend}){
  // Called before anything moves, so what is taken is what was last on the screen.
  function update(task){
   if(!task||task.phase!=='doing'||task===done)return;const m=wanted(album,task.id,s.day);if(!m){done=task;return;}if(task.duration-task.remaining<m.after)return;done=task;
-  const image=shoot(m),id=friend();addPicture(album,{image,text:caption(m,FRIEND_PREFS[id]?.name),ref:m.id,day:s.day,date:localDate()});saveAlbum(album,localStorage);changed++;
+  const image=shoot(m),id=friend();addPicture(album,{image,text:caption(m,FRIEND_PREFS[id]?.name??homeOf(id)?.name),ref:m.id,day:s.day,date:localDate()});saveAlbum(album,localStorage);changed++;
  }
  function render(){
   if(changed===drawn)return;drawn=changed;if(!album.length){const p=document.createElement('p');p.className='note';p.textContent='ยังไม่มีรูปเลย เดี๋ยวลาเต้ค่อย ๆ เก็บมาให้ดูนะ';root.replaceChildren(p);return;}

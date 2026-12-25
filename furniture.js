@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave} from './bedroom.js?v=look34';
-import {draw,roll,surface} from './surfaces.js?v=look34';
+import {slab,woodMat,weave} from './bedroom.js?v=look35';
+import {draw,roll,surface} from './surfaces.js?v=look35';
 // The rest of the house, made the way such things are made: frames, cushions, glaze, steel.
 const V=(x,y)=>new T.Vector2(x,y);
 export function add(parent,geometry,material,x=0,y=0,z=0){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
@@ -15,7 +15,7 @@ export const lathe=(points,seg=36)=>new T.LatheGeometry(points.map(p=>V(...p)),s
 export const pipe=(points,r,seg=26)=>new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),seg,r,10,false);
 export const leg=(h,r0=.03,r1=.018)=>new T.CylinderGeometry(r0,r1,h,14);
 // A cushion is a sewn box: straight at the seams, swollen between them, dented where somebody has been sitting.
-export function cushion(w,h,d,{puff=.35,dent=0,seed=1}={}){const g=new T.BoxGeometry(2,2,2,28,10,22),p=g.attributes.position,r=roll(seed*91),a=r()*6,b=r()*6;
+export function cushion(w,h,d,{puff=.35,dent=0,seed=1,fine=1}={}){const g=new T.BoxGeometry(2,2,2,Math.round(28*fine),Math.round(10*fine),Math.round(22*fine)),p=g.attributes.position,r=roll(seed*91),a=r()*6,b=r()*6;
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),fx=1-Math.pow(Math.abs(x),6),fz=1-Math.pow(Math.abs(z),6),fy=1-Math.pow(Math.abs(y),4),full=Math.sqrt(Math.max(0,fx*fz));
   const round=1-.045*Math.pow(Math.abs(x),8)*Math.pow(Math.abs(z),8),swell=(1-puff)+puff*full,wrinkle=.0035*(Math.sin(x*11+a)*Math.sin(z*7+b)+Math.sin((x+z)*17+b))*full,sag=dent*Math.exp(-(x*x*3+z*z*3));
   p.setXYZ(i,x*w/2*round*(1+.018*fy*fz),y*h/2*swell+(y>0?wrinkle-sag*y:0),z*d/2*round*(1+.022*fy*fx));}
@@ -51,11 +51,11 @@ export function makeCounter(g){
 export function makeHob(counter){const glass=new T.MeshStandardMaterial({color:'#17191c',roughness:.1,metalness:.25});add(counter,slab(.62,.018,.62,.008),glass,.3,.897,.1);
  const ring=(x,z,r)=>{const o=add(counter,new T.RingGeometry(r-.012,r,40),new T.MeshStandardMaterial({color:'#6a6d70',roughness:.5}),x,.9075,z);o.rotation.x=-Math.PI/2;o.castShadow=false;};ring(.3,.27,.19);ring(.15,-.09,.10);ring(.45,-.09,.10);
  const kettle=add(counter,lathe([[0,0],[.088,0],[.1,.02],[.098,.07],[.07,.12],[.035,.14],[.03,.15],[.012,.155],[.012,.17],[.02,.18],[.012,.192],[0,.192]]),enamel('#b5553f'),.45,.908,-.09);add(kettle,pipe([[.08,.05,0],[.13,.075,0],[.15,.12,0]],.013),kettle.material);add(kettle,pipe([[-.07,.12,0],[-.05,.2,0],[.05,.2,0],[.07,.12,0]],.008),dark());
- const pot=new T.Group();counter.add(pot);const body=steel();add(pot,lathe([[0,.0],[.19,0],[.205,.012],[.208,.2],[.217,.206],[.214,.213],[.198,.21],[.195,.03],[0,.025]],44),body);for(const s of [-1,1])add(pot,pipe([[s*.205,.15,-.05],[s*.262,.155,-.04],[s*.262,.155,.04],[s*.205,.15,.05]],.011),body);pot.position.set(.3,.908,.27);
+ const pot=new T.Group();counter.add(pot);pot.name='Pot';const body=steel();add(pot,lathe([[0,.0],[.19,0],[.205,.012],[.208,.2],[.217,.206],[.214,.213],[.198,.21],[.195,.03],[0,.025]],44),body);for(const s of [-1,1])add(pot,pipe([[s*.205,.15,-.05],[s*.262,.155,-.04],[s*.262,.155,.04],[s*.205,.15,.05]],.011),body);pot.position.set(.3,.908,.27);
  const broth=new T.MeshStandardMaterial({color:'#c98f48',roughness:.22}),soup=add(pot,new T.CircleGeometry(.197,36),broth,0,.177,0);soup.rotation.x=-Math.PI/2;soup.castShadow=false;const r=roll(53),inPot=new T.Group();pot.add(inPot);for(let i=0;i<11;i++){const a=r()*6.3,d=Math.sqrt(r())*.16,o=add(inPot,new T.SphereGeometry(.016+r()*.012,10,8),new T.MeshStandardMaterial({color:['#d9772f','#7fa04b','#efe0b4'][i%3],roughness:.5}),Math.cos(a)*d,.179,Math.sin(a)*d);o.scale.y=.45;}
  const lid=new T.Group();pot.add(lid);lid.position.y=.21;add(lid,lathe([[0,.052],[.03,.05],[.1,.038],[.17,.016],[.214,.004],[.216,-.004],[.2,-.002],[0,.03]],44),body);add(lid,lathe([[0,0],[.012,0],[.012,.016],[.026,.024],[.026,.034],[0,.038]],22),dark(),0,.05,0);
  // the frying pan, and the bowl that dough is made in
- const pan=new T.Group();counter.add(pan);pan.position.copy(pot.position);const iron=dark();iron.side=T.DoubleSide;add(pan,lathe([[0,0],[.165,0],[.18,.008],[.214,.052],[.219,.053],[.212,.046],[.17,.012],[0,.009]],44),iron);const grip=add(pan,pipe([[-.205,.045,0],[-.26,.062,0],[-.36,.07,0],[-.44,.066,0]],.014),iron);grip.castShadow=true;
+ const pan=new T.Group();counter.add(pan);pan.name='Pan';pan.position.copy(pot.position);const iron=dark();iron.side=T.DoubleSide;add(pan,lathe([[0,0],[.165,0],[.18,.008],[.214,.052],[.219,.053],[.212,.046],[.17,.012],[0,.009]],44),iron);const grip=add(pan,pipe([[-.205,.045,0],[-.26,.062,0],[-.36,.07,0],[-.44,.066,0]],.014),iron);grip.castShadow=true;
  const bits=[];for(let i=0;i<46;i++){const a=i*2.4,d=Math.sqrt((i+.5)/46)*.14,o=add(pan,new T.SphereGeometry(.018+r()*.012,9,7),new T.MeshStandardMaterial({roughness:.45}),Math.cos(a)*d,.02,Math.sin(a)*d);o.scale.set(1.1,.6,.9);o.rotation.y=r()*6;bits.push({o,a,d,lift:r()});}
  const bowl=new T.Group();counter.add(bowl);bowl.position.copy(pot.position);add(bowl,lathe([[0,.004],[.08,.004],[.085,0],[.1,0],[.17,.07],[.196,.14],[.198,.147],[.188,.146],[.16,.075],[.09,.014],[0,.012]],44),glaze('#e9dcc3'));const dough=add(bowl,new T.SphereGeometry(1,28,16),new T.MeshStandardMaterial({color:'#f0dfb8',roughness:.8}),0,.085,0);dough.scale.set(.145,.045,.145);
  // what stands on the hob: nothing being made, something in the pot, in the pan, or a dough
@@ -107,6 +107,8 @@ export function pottedPlant(world,x,z,{seed=1,clay='#b8704e',leaf='#4f7f43',tall
  // `within`, [x0,x1,z0,z1] of the room, keeps the leaves on this side of its walls.
  if(within)for(let i=0;i<q.count;i++){const press=(v,a,b)=>v<a?a+.015*Math.sin(i):v>b?b-.015*Math.sin(i):v;q.setX(i,press(q.getX(i),within[0]-x,within[1]-x));q.setZ(i,press(q.getZ(i),within[2]-z,within[3]-z));}if(within)all.computeVertexNormals();
  add(g,all,leafMat(leaf));add(g,mergeGeometries(stems),new T.MeshStandardMaterial({color:'#7d9a58',roughness:.7}));return g;}
+// A watering can that pours forward, its handle where a hand comes down on it.
+export function wateringCan(colour='#6f9a86'){const g=new T.Group(),m=enamel(colour);add(g,lathe([[0,0],[.075,0],[.08,.015],[.07,.13],[0,.13]],26),m);add(g,pipe([[0,.03,.07],[0,.09,.15],[0,.14,.19]],.011),m);const o=add(g,new T.CylinderGeometry(.028,.012,.025,16),m,0,.15,.2);o.rotation.x=.8;add(g,pipe([[0,.12,-.06],[0,.21,-.05],[0,.22,.03],[0,.13,.06]],.008),m);return g;}
 export function raisedBed(g){const plank=surface('wood','#a87d56',{axis:'x'}),side=surface('wood','#a07650',{axis:'z'});for(const s of [-1,1]){add(g,slab(.94,.2,.045,.012),plank,0,.045,s*.445);add(g,slab(.045,.2,.86,.012),side,s*.445,.045,0);for(const q of [-1,1])add(g,slab(.06,.25,.06,.014),surface('wood','#8f6845',{axis:'y'}),s*.44,.05,q*.44);}
  const soil=new T.PlaneGeometry(.85,.85,22,22),p=soil.attributes.position,r=roll(59);for(let i=0;i<p.count;i++)p.setZ(i,.018*Math.sin(p.getY(i)*22)+.012*(r()-.5));soil.computeVertexNormals();const o=add(g,soil,surface('soil','#7a5d45',{scale:1.6,share:false}),0,.118,0);o.rotation.x=-Math.PI/2;o.castShadow=false;return o;}
 // Three plants to a bed, as they come up: seed leaves, then a plant, then something to pick.

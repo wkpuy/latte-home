@@ -1,11 +1,11 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look34';
-import {initialLiving,restoreLiving} from './living-state.js?v=look34';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look34';
-import {OUTFITS,wearable} from './outfits.js?v=look34';
-import {isGood,owns} from './shop-goods.js?v=look34';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look34';
-import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look34';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look34';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look35';
+import {initialLiving,restoreLiving} from './living-state.js?v=look35';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look35';
+import {OUTFITS,wearable} from './outfits.js?v=look35';
+import {isGood,owns} from './shop-goods.js?v=look35';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look35';
+import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look35';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look35';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];
@@ -27,7 +27,7 @@ export function syncClock(s,now=Date.now()){
  if(day!==s.day){s.day=day;s.ordersDone=[];}
  s.minute=elapsed-days*1440;
 }
-export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:1,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none',feet:'none'},owned:[],rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
+export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:2,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none',feet:'none'},owned:[],rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
 export function restore(raw,now=Date.now(),{realTime=false}={}){
  let v;try{v=JSON.parse(raw);}catch{return initial(now);}if(!v||![1,2,3,4,5].includes(v.version))return initial(now);
  const s=initial(now);s.home=restoreHome(v.home);s.daily=restoreDaily(v.daily);s.living=restoreLiving(v.living);for(const k of NEEDS)if(Number.isFinite(v[k]))s[k]=clamp(v[k]);
@@ -51,9 +51,11 @@ export function restore(raw,now=Date.now(),{realTime=false}={}){
   for(const n of NEIGHBORS){s.friendship[n.id]=clamp(count(v.friendship?.[n.id]));s.talkedDay[n.id]=Math.min(s.day,count(v.talkedDay?.[n.id]));}
   s.ordersDone=Array.isArray(v.ordersDone)?[...new Set(v.ordersDone.filter(id=>wishesFor(s.day).some(o=>o.id===id)))]:[];s.bakedTotal=count(v.bakedTotal);
  }
- if(v.version>=4){s.farm=restoreFarm(v.farm);for(const id of ['bed','sofa','shower','sink','toilet','fridge','counter']){const a=v.rotations?.[id];if(Number.isFinite(a)&&a>=0&&a<360&&a%15===0)s.rotations[id]=a;const p=v.furniture?.[id];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.angle)&&Math.abs(p.x)<=.9&&Math.abs(p.z)<=.9&&p.angle>=0&&p.angle<360&&p.angle%15===0)s.furniture[id]={x:p.x,z:p.z,angle:p.angle};}
+ if(v.version>=4){s.farm=restoreFarm(v.farm);for(const id of ['bed','sofa','shower','sink','toilet','fridge','counter']){const a=v.rotations?.[id];if(Number.isFinite(a)&&a>=0&&a<360&&a%15===0)s.rotations[id]=a;const p=v.furniture?.[id],angle=Math.abs(p?.angle-Math.round(p?.angle))<1e-6?Math.round(p.angle):NaN;if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<=.9&&Math.abs(p.z)<=.9&&angle>=0&&angle<360&&angle%15===0)s.furniture[id]={x:p.x,z:p.z,angle};}
   // Saves from before these two were turned round: turn them, unless somebody had already moved them.
-  if(!(v.arranged>=1))for(const id of Object.keys(HOME_LAYOUT)){const p=v.furniture?.[id];if(s.rotations[id]||p&&(p.x||p.z||p.angle))continue;s.furniture[id]={...HOME_LAYOUT[id]};delete s.rotations[id];}}
+  if(!(v.arranged>=1))for(const id of Object.keys(HOME_LAYOUT)){const p=v.furniture?.[id];if(s.rotations[id]||p&&(p.x||p.z||p.angle))continue;s.furniture[id]={...HOME_LAYOUT[id]};delete s.rotations[id];}
+  // For one day (2026-12-25) the game itself turned both of them back at every start, and saved them so.
+  else if(v.arranged<2){const ids=Object.keys(HOME_LAYOUT),back=id=>{const p=v.furniture?.[id];return p&&!p.x&&!p.z&&!p.angle;};if(ids.every(back))for(const id of ids){s.furniture[id]={...HOME_LAYOUT[id]};delete s.rotations[id];}}}
  const seconds=Math.min(8*3600,Math.max(0,(now-(Number.isFinite(v.last)?v.last:now))/1000));
  advance(s,seconds,realTime?{clock:false,rate:CLOCK_RATE/60}:undefined);s.last=now;s.visits++;if(realTime)syncClock(s,now);return s;
 }

@@ -1,9 +1,10 @@
 import * as T from 'three';
+import {furnishMachines} from './gym-machines.js?v=look35';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look34';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look34';
-import {draw,roll,surface,water} from './surfaces.js?v=look34';
-import {WALLS} from './house-layout.js?v=look34';
+import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look35';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look35';
+import {draw,roll,surface,water} from './surfaces.js?v=look35';
+import {WALLS} from './house-layout.js?v=look35';
 // What stands in the two wings: her dressing room and study on the left, the exercise room and the washing yard on the right.
 const kept=new Map(),keep=(key,make)=>{if(!kept.has(key))kept.set(key,make());return kept.get(key);};
 const wood=c=>keep('wood'+c,()=>woodMat(c)),paint=c=>keep('paint'+c,()=>enamel(c)),china=c=>keep('china'+c,()=>glaze(c)),metal=()=>keep('steel',steel),gold=()=>keep('brass',brass);
@@ -14,7 +15,7 @@ const mirror=()=>keep('mirror',()=>new T.MeshStandardMaterial({color:'#e9f0f0',r
 // Things that never move are drawn together: one mesh for each material.
 export function bake(group){
  group.updateMatrixWorld(true);const inverse=group.matrixWorld.clone().invert(),sets=new Map(),gone=[];
- group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.userData.moves||o.userData.decorKey)return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;const key=o.material.uuid+o.castShadow+o.receiveShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);});
+ group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.userData.moves||o.userData.decorKey)return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;const key=o.material.uuid+o.castShadow+o.receiveShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);});
  for(const list of sets.values()){if(list.length<2)continue;const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inverse.clone().multiply(o.matrixWorld));for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k)&&!(k==='color'&&o.material.vertexColors))g.deleteAttribute(k);g.morphAttributes={};return g;}),g=mergeGeometries(parts);if(!g)continue;
   const m=new T.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;gone.push(...list);group.add(m);}
  for(const o of gone)o.removeFromParent();return group;
@@ -88,25 +89,39 @@ function study(world){
  bake(desk);bake(room);return {chair,desk,shade};
 }
 
+export function dumbbell(){const g=new T.Group();add(g,new T.CylinderGeometry(.013,.013,.13,12),metal()).rotation.z=Math.PI/2;for(const s of [-1,1])add(g,new T.CylinderGeometry(.042,.042,.055,6),paint('#d98f8a'),s*.07).rotation.z=Math.PI/2;return bake(g);}
+export function dottedBall(){const g=new T.Group();add(g,new T.SphereGeometry(.135,28,20),paint('#fbf3e0'));for(let i=0;i<8;i++){const a=i*2.399,y=1-2*(i+.5)/8,r=Math.sqrt(1-y*y),dot=add(g,new T.SphereGeometry(.05,14,10),paint(['#d98f6f','#a9bfa0','#b9cfd6','#e6c56f'][i%4]));dot.castShadow=false;dot.position.set(Math.cos(a)*r,y,Math.sin(a)*r).multiplyScalar(.103);}return bake(g);}
 function gym(world){
  const room=new T.Group();room.name='Gym';world.add(room);const grey=rubber('#4a4d50'),black=rubber('#2c2e31');
  // interlocking mats, and hers unrolled on top of them
- const floor=add(room,slab(3.36,.022,3.32,.006),rubber('#6d7471'),6.8,.032,-2.27);floor.castShadow=false;for(let i=1;i<4;i++){const a=add(room,slab(3.36,.003,.012,.001),black,6.8,.0435,-3.93+i*.83);a.castShadow=false;const b=add(room,slab(.012,.003,3.32,.001),black,5.12+i*.84,.0435,-2.27);b.castShadow=false;}
+ const floor=add(room,slab(6.96,.022,3.32,.006),rubber('#6d7471'),8.6,.032,-2.27);floor.castShadow=false;for(let i=1;i<9;i++){if(i<4){const a=add(room,slab(6.96,.003,.012,.001),black,8.6,.0435,-3.93+i*.83);a.castShadow=false;}const b=add(room,slab(.012,.003,3.32,.001),black,5.12+i*.84,.0435,-2.27);b.castShadow=false;}
  const mat=add(room,slab(.68,.016,1.72,.006),cloth('#a78fb0',[30,60],.7),7.1,.052,-1.55);mat.rotation.y=.2;mat.castShadow=false;const edge=add(room,slab(.6,.004,1.62,.001),cloth('#b9a3c2',[30,60],.7),7.1,.061,-1.55);edge.rotation.y=.2;edge.castShadow=false;
- const run=at(room,5.98,-3.0,.6);run.name='Treadmill';run.userData.homeAction='treadmill';run.userData.targets=true;let belt;
+ const run=at(room,5.98,-3.0,.6);run.name='Treadmill';run.userData.targets=true;let belt;
  {const g=run,body=paint('#e9e6df');contactShade(g,.95,1.6,0,0,.55);add(g,slab(.6,.11,1.34,.035),body,0,.095,0);const track=draw('belt',64,256,(c,w,h)=>{const r=roll(77);c.fillStyle='#3b3d40';c.fillRect(0,0,w,h);for(let i=0;i<700;i++){const v=40+r()*60;c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(r()*w,r()*h,2,2);}c.fillStyle='#8f959a';c.fillRect(0,20,w,7);c.fillRect(0,148,w,7);});belt=new T.MeshStandardMaterial({map:track.clone(),roughness:.95});belt.map.repeat.set(1,1.5);belt.map.needsUpdate=true;
   const top=add(g,new T.PlaneGeometry(.44,1.2),belt,0,.153,0);top.rotation.x=-Math.PI/2;top.castShadow=false;top.userData.moves=true;for(const z of [-.62,.62]){const r=add(g,new T.CylinderGeometry(.035,.035,.46,16),black,0,.118,z);r.rotation.z=Math.PI/2;}
   // low rails and a low panel, so that one sees who is running
   for(const s of [-1,1]){add(g,pipe([[s*.29,.12,.5],[s*.3,.42,.52],[s*.3,.55,.44],[s*.3,.56,.12]],.016),metal());add(g,new T.CapsuleGeometry(.021,.14,6,14),black,s*.3,.56,.17).rotation.x=Math.PI/2;}add(g,slab(.62,.1,.05,.02),body,0,.47,.545).rotation.x=-.5;const panel=add(g,slab(.24,.055,.006,.003),new T.MeshStandardMaterial({color:'#20343a',emissive:'#7fd8c8',emissiveIntensity:.35,roughness:.3}),0,.486,.518);panel.rotation.x=-.5;bake(g);}
- {const g=at(room,8.24,-3.12,-Math.PI/2);g.name='Weights';contactShade(g,1.3,.65,0,0,.5);for(const x of [-.54,.54]){add(g,slab(.045,.62,.05,.012),grey,x,.33,-.1);add(g,slab(.05,.045,.42,.012),grey,x,.025,0);}for(const [y,z]of [[.3,.02],[.55,-.05]]){const s=add(g,slab(1.1,.03,.2,.01),grey,0,y,z);s.rotation.x=.22;}
-  const pastel=['#d98f8a','#e6c56f','#9fb7a0','#8fb0bd'];[[-.38,.3,.045],[-.12,.3,.05],[.14,.3,.055],[.4,.3,.06],[-.32,.55,.034],[0,.55,.036],[.32,.55,.04]].forEach(([x,y,r],i)=>{const m=paint(pastel[i%4]),z=y>.5?-.045:.03,b=add(g,new T.CylinderGeometry(.013,.013,.13,12),metal(),x,y+.02+r,z);b.rotation.x=Math.PI/2;for(const s of [-1,1]){const e=add(g,new T.CylinderGeometry(r,r,.055,6),m,x,y+.02+r,z+s*.07);e.rotation.set(Math.PI/2,Math.PI/6,0);}});
+ const pair=new T.Group();
+ {const g=at(room,8.95,-3.72);g.name='Weights';contactShade(g,1.3,.65,0,0,.5);for(const x of [-.54,.54]){add(g,slab(.045,.62,.05,.012),grey,x,.33,-.1);add(g,slab(.05,.045,.42,.012),grey,x,.025,0);}for(const [y,z]of [[.3,.02],[.55,-.05]]){const s=add(g,slab(1.1,.03,.2,.01),grey,0,y,z);s.rotation.x=.22;}
+  const pastel=['#d98f8a','#e6c56f','#9fb7a0','#8fb0bd'];pair.userData.moves=true;g.add(pair);for(const x of [-.32,0]){const o=dumbbell();o.position.set(x,.605,-.045);o.rotation.y=Math.PI/2;pair.add(o);}[[-.38,.3,.045],[-.12,.3,.05],[.14,.3,.055],[.4,.3,.06],[.32,.55,.04]].forEach(([x,y,r],i)=>{const m=paint(pastel[y>.5?2:i%4]),z=y>.5?-.045:.03,b=add(g,new T.CylinderGeometry(.013,.013,.13,12),metal(),x,y+.02+r,z);b.rotation.x=Math.PI/2;for(const s of [-1,1]){const e=add(g,new T.CylinderGeometry(r,r,.055,6),m,x,y+.02+r,z+s*.07);e.rotation.set(Math.PI/2,Math.PI/6,0);}});
   const bell=add(g,new T.SphereGeometry(.09,20,14),paint('#6f8a7a'),-.33,.09,.27);add(g,pipe([[-.38,.14,.27],[-.385,.23,.27],[-.275,.23,.27],[-.28,.14,.27]],.014),bell.material);}
- {const ball=add(room,new T.SphereGeometry(.27,40,28),new T.MeshStandardMaterial({color:'#8fb0bd',roughness:.45,map:draw('ribs',8,128,(c,w,h)=>{for(let y=0;y<h;y++){const v=236+18*Math.sin(y/h*Math.PI*2*13);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(0,y,w,1);}})}),8.17,.31,-1.82);contactShade(room,.6,.6,8.17,-1.82,.55,.048);}
+ const gymBall=at(room,7.56,-2.95);gymBall.userData.moves=true;
+ {const ball=add(gymBall,new T.SphereGeometry(.27,40,28),new T.MeshStandardMaterial({color:'#8fb0bd',roughness:.45,map:draw('ribs',8,128,(c,w,h)=>{for(let y=0;y<h;y++){const v=236+18*Math.sin(y/h*Math.PI*2*13);c.fillStyle=`rgb(${v},${v},${v})`;c.fillRect(0,y,w,1);}})}),0,.31,0);ball.name='GymBall';contactShade(gymBall,.6,.6,0,0,.55,.048);}
  {add(room,slab(1.1,1.18,.03,.012),wood('#cba27b'),5.75,.92,-3.98);const glass=add(room,slab(1.0,1.08,.01,.004),mirror(),5.75,.92,-3.965);glass.castShadow=false;}
  const hoop=new T.Group();hoop.userData.moves=true;room.add(hoop);['#d9a79c','#f3e1c0','#a9bfa0','#f3e1c0','#b9cfd6','#f3e1c0','#e6c56f','#f3e1c0'].forEach((c,i)=>{const o=add(hoop,new T.TorusGeometry(.5,.024,8,10,Math.PI/4),paint(c));o.rotation.z=i*Math.PI/4;});hoop.position.set(7.92,.56,-3.88);hoop.rotation.set(-.12,0,0);bake(hoop);
  for(let i=0;i<3;i++)add(room,cushion(.3,.06,.2,{puff:.4,seed:80+i}),cloth(['#f4ead8','#b9cfd6','#f4ead8'][i],[9,7]),6.75,.075+i*.05,-3.78);add(room,lathe([[0,0],[.036,0],[.038,.01],[.038,.15],[.018,.18],[.018,.2],[0,.2]],20),paint('#d98f8a'),7.02,.045,-3.78);
- bake(room);return {belt,hoop,run};
+ // a rope on its hook between the looking-glass and the window, and the ball she keeps in the air
+ const rope=at(room,6.58,-3.93);rope.userData.moves=true;{const cord=paint('#c98f86');add(rope,slab(.09,.13,.02,.01),wood('#cba27b'),0,1.12,-.02);add(rope,pipe([[0,1.13,0],[0,1.12,.05],[0,1.15,.07]],.009),metal());for(const [w,l,z]of [[.075,.27,.03],[.06,.24,.042],[.085,.30,.018]])add(rope,pipe(Array.from({length:17},(_,i)=>{const a=i/16*Math.PI*2;return [Math.sin(a)*w,1.13-l+Math.cos(a)*l,z];}),.0085,60),cord);for(const s of [-1,1]){add(rope,pipe([[s*.02,1.13,.045],[s*.065,1.0,.05],[s*.07,.62,.045]],.0085,20),cord);const grip=add(rope,new T.CylinderGeometry(.02,.023,.15,14),paint('#e6c56f'),s*.07,.55,.045);grip.castShadow=true;}bake(rope);}
+ const football=dottedBall();football.position.set(8.12,.18,-3.3);football.userData.moves=true;room.add(football);
+ bake(room);
+ // What a finger can hit: the things themselves are thin, small or low.
+ const grabs=[],grab=(what,[w,h,d],[x,y,z],turn=0,parent=world)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));o.position.set(x,y,z);o.rotation.y=turn;o.userData.homeAction='gym-'+what;o.userData.moves=true;parent.add(o);grabs.push(o);};
+ grab('treadmill',[.8,.62,1.45],[5.98,.31,-3.0],.6);grab('mat',[.84,.07,1.9],[7.1,.055,-1.55],.2);grab('weights',[1.2,.74,.6],[8.95,.37,-3.68]);
+ grab('ball',[.62,.62,.62],[0,.31,0],0,gymBall);grab('hoop',[1.06,.74,.1],[7.92,.38,-3.86]);grab('rope',[.3,.8,.16],[6.58,.82,-3.88]);grab('football',[.36,.36,.36],[8.12,.18,-3.3]);
+ const machines=furnishMachines(world);for(const [id,g]of Object.entries(machines.groups)){const [w,h,d,z]=machines.sizes[id];grab(id,[w,h,d],[0,h/2,z],0,g);}
+ return {belt,hoop,run,pair,gymBall,rope,football,machines,grabs};
 }
+
 
 function laundry(world){
  const room=new T.Group();room.name='LaundryYard';world.add(room);const white=paint('#f1f1ee'),concrete=surface('stone','#cfcac0',{scale:1.4,bump:.5});
@@ -137,6 +152,6 @@ export function furnishWings(world,{wardrobe,floors}){
  boardFloor(floors.dressing);boardFloor(floors.study);boardFloor(floors.gym);floors.laundry.material=surface('tile',floors.laundry.material.color,{share:false,scale:.95});
  dressing(world,wardrobe);const books=study(world),sport=gym(world),yard=laundry(world);let turned=0;
  // `drum` is how fast the washing turns, `open` its door, `belt` the speed underfoot in metres a second
- function update(dt,{drum=0,open=0,belt=0,hoopInUse=false}={}){turned+=dt*drum;yard.drum.rotation.z=-turned;yard.door.rotation.y=-open*1.9;sport.belt.map.offset.y=(sport.belt.map.offset.y-dt*belt*1.25)%1;sport.hoop.visible=!hoopInUse;}
+ function update(dt,{drum=0,open=0,belt=0,using=''}={}){turned+=dt*drum;yard.drum.rotation.z=-turned;yard.door.rotation.y=-open*1.9;sport.belt.map.offset.y=(sport.belt.map.offset.y-dt*belt*1.25)%1;for(const [move,thing]of [['hula',sport.hoop],['rope',sport.rope],['ball',sport.football],['lift',sport.pair]])thing.visible=using!==move;}
  return {...books,...sport,...yard,update};
 }

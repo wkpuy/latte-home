@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,water as waterSurface} from './surfaces.js?v=look34';
-import {blades,swaying} from './scenery.js?v=look34';
-import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=look34';
-import {first} from './growth-state.js?v=look34';
+import {surface,water as waterSurface} from './surfaces.js?v=look35';
+import {blades,swaying} from './scenery.js?v=look35';
+import {PADDIES,RICE,expandFarm,plantRice,waterRice,harvestRice,riceAction,nextFarmAction} from './farm-state.js?v=look35';
+import {first} from './growth-state.js?v=look35';
 export function setupFarm(s,house,{start,say,seeds}){
  s.farm.auto=true;   // it is her paddy: she looks after it without being told
  const views=[],materials=new Map();
@@ -20,7 +20,7 @@ export function setupFarm(s,house,{start,say,seeds}){
  function act(i,manual=true){const action=riceAction(s,i),p=PADDIES[i];if(action==='locked'){say('นาแปลงนี้ยังว่างอยู่ ไว้ปลูกข้าวเก่งกว่านี้ก่อนนะ');return false;}if(action==='growing'){say('ข้าวกำลังโต รอรวงเป็นสีทองก่อนนะ 🌾');return false;}if(action==='plant'&&!s.seeds.rice)return seeds(manual);
   return start({id:action,rice:true,name:`นาแปลง ${i+1}`,action:{plant:'ปักดำข้าว',water:'เติมน้ำเข้านา',harvest:'เกี่ยวข้าว'}[action],anchor:p.anchor,look:p,mode:'Idle',duration:4,complete:()=>{const ok=({plant:plantRice,water:waterRice,harvest:harvestRice}[action])(s,i);
    // After a few good harvests she wants more room, and digs the second one over by herself.
-   if(ok&&action==='harvest'&&s.farm.harvested>=9&&expandFarm(s))first(s,'paddy-2','ปลูกข้าวเก่งจนขยายนาอีกแปลง');return ok;},message:{plant:'ปักดำเสร็จแล้ว 🌱',water:'น้ำเต็มนาแล้ว 💧',harvest:'ได้ข้าวแล้ว เอาไปทำคุกกี้ข้าวหอมดีกว่า 🌾'}[action]},manual);
+   if(ok&&action==='harvest'&&s.farm.harvested>=9&&expandFarm(s))first(s,'paddy-2','ปลูกข้าวเก่งจนขยายนาอีกแปลง');return ok;},message:{plant:'ปักดำเสร็จแล้ว 🌱',water:'น้ำเต็มนาแล้ว 💧',harvest:'ได้ข้าวแล้ว เอาไปทำกับข้าวดีกว่า 🌾'}[action]},manual);
  }
  function update(time){views.forEach((v,i)=>{const p=s.farm.paddies[i],stage=!p?0:p.growth>=180?3:p.growth>=80?2:1,sig=`${stage}:${i<s.farm.unlocked}`;v.water.visible=!!p&&p.water>0;v.sign.visible=i>=s.farm.unlocked;v.water.position.y=.071+Math.sin(time)*.002;
   if(sig!==v.signature){v.signature=sig;for(const o of [...v.crops.children]){v.crops.remove(o);o.traverse(c=>c.geometry?.dispose());}if(stage){

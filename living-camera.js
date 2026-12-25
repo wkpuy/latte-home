@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {FIXTURES,SHOPS} from './house-layout.js?v=look34';
-const HINTS={...Object.fromEntries(SHOPS.map(r=>[r.action,r.emoji+' '+r.name])),caddy:'🧽 ขัดห้องน้ำ',tools:'🧹 กวาด ถู ดูดฝุ่น','mess-shards':'🧹 เก็บเศษจาน','mess-food':'🧽 ถูพื้น','mess-paws':'🧽 ถูรอยเท้า','mess-water':'🧽 เช็ดน้ำ','mess-crumbs':'🌀 ดูดเศษอาหาร',treadmill:'🏃 วิ่งบนลู่',desk:'📔 เขียนไดอารี่ วาดรูป',armchair:'📖 อ่านหนังสือ',laundry:'👕 ซักผ้า',clothesline:'🧺 ตากผ้า เก็บผ้า',window:'🪟 หน้าต่าง'};
+import {FIXTURES,SHOPS} from './house-layout.js?v=look35';
+import {HOMES} from './hood-data.js?v=look35';
+const HINTS={bike:'🚲 ปั่นจักรยาน','flowers-wall':'🌷 ดูแลสวนดอกไม้','flowers-rabbit':'🌷 ดูแลสวนดอกไม้','flowers-fountain':'🌷 ดูแลสวนดอกไม้',fountain:'⛲ ดูน้ำพุ',bench:'🪑 นั่งเล่นในสวน',scarecrow:'👒 ทักหุ่นไล่กา','garden-tools':'🌿 งานสวน',...Object.fromEntries(HOMES.map(h=>['hood-'+h.id,`${h.icon} บ้าน${h.name}`])),...Object.fromEntries(SHOPS.map(r=>[r.action,r.emoji+' '+r.name])),caddy:'🧽 ขัดห้องน้ำ',tools:'🧹 กวาด ถู ดูดฝุ่น',extinguisher:'🧯 ถังดับเพลิง','mess-shards':'🧹 เก็บเศษจาน','mess-food':'🧽 ถูพื้น','mess-paws':'🧽 ถูรอยเท้า','mess-water':'🧽 เช็ดน้ำ','mess-crumbs':'🌀 ดูดเศษอาหาร','gym-treadmill':'🏃 วิ่งบนลู่','gym-mat':'🧘 ออกกำลังกาย โยคะ','gym-weights':'🏋️ ยกดัมเบล','gym-rings':'🤸 โหนห่วง','gym-legs':'🦵 บริหารขา','gym-waist':'🌀 บิดเอว','gym-arms':'💪 บริหารแขน','gym-ball':'🔵 เด้งบนลูกบอล','gym-hoop':'⭕ เล่นฮูลาฮูป','gym-rope':'🪢 กระโดดเชือก','gym-football':'⚽ เดาะบอล',desk:'📔 เขียนไดอารี่ วาดรูป',armchair:'📖 อ่านหนังสือ',laundry:'👕 ซักผ้า',clothesline:'🧺 ตากผ้า เก็บผ้า',window:'🪟 หน้าต่าง'};
 export function setupLivingCamera(d,targets){
  const stage=document.getElementById('stage');let dragging=false,lastHover=0;
 const exit=document.createElement('button');exit.id='exit-immersive';exit.textContent='×';exit.setAttribute('aria-label','ออกจากเต็มจอและแสดงเมนู');exit.title='แสดงเมนู';exit.hidden=true;document.querySelector('.room').append(exit);

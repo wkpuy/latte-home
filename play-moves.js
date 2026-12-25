@@ -1,6 +1,8 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look34';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH} from './moves-state.js?v=look34';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look35';
+import {dumbbell,dottedBall} from './rooms.js?v=look35';
+import {onMachine} from './gym-machines.js?v=look35';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH,ASANA_NAMES,asanaAt} from './moves-state.js?v=look35';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
 // at her wardrobe: to put something on, or to put something new away
@@ -11,17 +13,23 @@ export function createPlayMoves(d,house,actor){
  const hoop=new T.Group();props.add(hoop);
  const COLORS=['#d9a79c','#f3e1c0','#a9bfa0','#f3e1c0','#b9cfd6','#f3e1c0','#e6c56f','#f3e1c0'];
  COLORS.forEach((c,i)=>{const o=new T.Mesh(new T.TorusGeometry(.56,.026,10,12,Math.PI*2/COLORS.length),mat(c));o.rotation.set(Math.PI/2,0,i*Math.PI*2/COLORS.length);o.castShadow=true;hoop.add(o);});
- const ball=new T.Group();props.add(ball);{const o=new T.Mesh(new T.SphereGeometry(.135,28,20),mat('#fbf3e0'));o.castShadow=true;ball.add(o);for(let i=0;i<8;i++){const a=i*2.399,y=1-2*(i+.5)/8,r=Math.sqrt(1-y*y),dot=new T.Mesh(new T.SphereGeometry(.05,14,10),mat(['#d98f6f','#a9bfa0','#b9cfd6','#e6c56f'][i%4]));dot.position.set(Math.cos(a)*r,y,Math.sin(a)*r).multiplyScalar(.103);ball.add(dot);}}
+ const ball=dottedBall();props.add(ball);
+ const weights={L:dumbbell(),R:dumbbell()};props.add(weights.L,weights.R);
+ const gymBall=house.wings.gymBall,ballHome=gymBall.position.clone(),rubber=gymBall.getObjectByName('GymBall');
  const STEPS=30,rope=new T.InstancedMesh(new T.CylinderGeometry(.014,.014,1,7),mat('#c98f86'),STEPS);rope.castShadow=true;rope.frustumCulled=false;props.add(rope);
  const grips=[-1,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.027,.027,.16,12),mat('#e6c56f'));o.castShadow=true;props.add(o);return o;});
- const movable=[hoop,ball,rope,...grips],exit=propExit(movable,actor),up=new T.Vector3(0,1,0),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
- let active=null,feet=null,startYaw=0,strides=0;
- function reset(){exit.reset();active=null;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
+ const movable=[hoop,ball,rope,...grips,weights.L,weights.R],exit=propExit(movable,actor),up=new T.Vector3(0,1,0),v=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
+ let active=null,sitting=null,feet=null,startYaw=0,strides=0;
+ function reset(){exit.reset();active=null;house.wings.machines.rest();gymBall.position.copy(ballHome);rubber.scale.setScalar(1);rubber.rotation.set(0,0,0);rubber.position.y=.31;for(const o of movable){o.visible=false;o.scale.setScalar(1);}}reset();
  const wave=(t,hz)=>Math.sin(t*hz*Math.PI*2),beat=(t,hz)=>.5-.5*Math.cos(t*hz*Math.PI*2);
  function update(task,cheerful=true,dt=0){
   if(!task||task.phase!=='doing'||!task.id.startsWith('move-')&&!DRESSER.includes(task.id)){if(active)reset();return;}
   const id=DRESSER.includes(task.id)?'change':task.id.slice(5),t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,0,.6)*(1-T.MathUtils.smoothstep(t,task.duration-.6,task.duration)),root=d.root,b=d.bones;
+  const seat=['bounce','legs','arms'].includes(id);if(seat&&active!==task)sitting=null;
   d.samplePose('Idle',.2);
+  if(seat){   // from standing to sitting, and back
+   if(!sitting){const bones=Object.values(b),up=bones.map(o=>[o,o.position.clone(),o.quaternion.clone()]);d.samplePose('Sit_Test',.65);sitting=up.map(([o,p,r])=>[o,p,r,o.position.clone(),o.quaternion.clone()]);}
+   const k=T.MathUtils.smoothstep(t,.3,.9)*T.MathUtils.smoothstep(task.remaining,.35,.95);for(const [o,p0,q0,p1,q1]of sitting){o.position.lerpVectors(p0,p1,k);o.quaternion.slerpQuaternions(q0,q1,k);}}
   if(active!==task){reset();active=task;startYaw=actor.rotation.y;d.model.updateWorldMatrix(true,true);feet={};for(const s of ['L','R'])feet[s]={at:actor.worldToLocal(b['Foot_'+s].getWorldPosition(new T.Vector3())),turn:actor.quaternion.clone().invert().multiply(b['Foot_'+s].getWorldQuaternion(new T.Quaternion()))};}
   const side=s=>s==='L'?1:-1;
   // move her body: `y` up from standing; the feet stay behind unless they are told otherwise
@@ -61,6 +69,26 @@ export function createPlayMoves(d,house,actor){
    const w=Math.sin(strides/L*Math.PI*2);root.position.y=.022*Math.abs(w)*go;root.rotation.x=.07*go;d.model.updateWorldMatrix(true,true);
    for(const s of ['L','R']){const swing=side(s)*w,p=new T.Vector3(side(s)*.33,.50+.05*swing,.18+.17*swing);reachHand(d,actor,s,actor.localToWorld(p.lerp(actor.worldToLocal(b['Hand_'+s].getWorldPosition(new T.Vector3())),1-go)));}
    face(t%7<4.6?'Happy':'Cheer');task.detail=go<.5&&t>task.duration/2?'พักหายใจ ฟู่ว':'วิ่ง ๆ ได้ '+Math.floor(t*2.1)+' ก้าวแล้ว';}
+  if(house.wings.machines.groups[id])onMachine(id,{task,t,d,actor,house,active,startYaw,side,face,wave,beat,reachHand});
+  if(id==='yoga'){
+   const {id:pose,k}=asanaAt(t,task.duration),in_=T.MathUtils.smoothstep(k,0,.24)*(1-T.MathUtils.smoothstep(k,.8,1)),slow=wave(t,.22);task.detail=ASANA_NAMES[pose];
+   if(pose==='breathe'){const up=in_*(.5+.5*slow);body(0,.015*up,0);for(const s of ['L','R']){foot(s,.03*in_);hand(s,.36-.3*in_+.02*up,.42+.12*in_+.03*up,.18+.26*in_);}}
+   if(pose==='tree'){body(.05*in_,.01*slow*in_,0,-.05*in_+.02*slow*in_);foot('L');foot('R',.03*in_,.10*in_,.10*in_);for(const s of ['L','R'])hand(s,.36-.31*in_,.42+.16*in_,.18+.26*in_);}
+   if(pose==='warrior'){body(.05*in_,-.07*in_,0);for(const s of ['L','R']){foot(s,side(s)*.15*in_);hand(s,.36+.22*in_,.42+.24*in_+.01*slow,.18-.04*in_);}b.Head.rotation.y+=.5*in_;}
+   if(pose==='fold'){body(0,-.05*in_,-.05*in_,0,(.34+.03*slow)*in_);for(const s of ['L','R']){foot(s,.03*in_);hand(s,.36-.14*in_,.42-.16*in_,.18+.26*in_);}}
+   face(pose==='tree'&&k>.35&&k<.6?'Perk':'Happy');}
+  if(id==='lift'){
+   // One arm and then the other, and at the end both of them over her shoulders.
+   const press=t>task.duration*.6,rep=press?Math.floor((t-task.duration*.6)*.5):Math.floor(t*.5),at={};
+   if(press){const k=T.MathUtils.smoothstep(beat(t,.5),.1,.9);body(0,-.02*(1-k),0,0,-.03*k);for(const s of ['L','R']){foot(s,.05);at[s]=hand(s,.47-.02*k,.60+.34*k,.24);}face(k>.75?'Cheer':'Perk');task.detail='ชูขึ้นสองข้าง ฮึบ!';}
+   else{const w=wave(t,.5);body(-.02*w,-.01,0,.03*w);for(const s of ['L','R']){const k=T.MathUtils.smoothstep(Math.max(0,side(s)*w),.05,.9);foot(s,.04);at[s]=hand(s,.42,.36+.27*k,.24+.14*k);}face(Math.abs(w)>.8?'Wide':'Happy');task.detail='ยกซ้าย ยกขวา นับได้ '+(rep*2+1);}
+   for(const s of ['L','R']){const o=weights[s];o.visible=true;o.scale.setScalar(Math.max(.05,on)*1.25);o.position.copy(at[s]).add(v.set(0,.015,.05).applyQuaternion(actor.quaternion));o.quaternion.copy(actor.quaternion);}}
+  if(id==='bounce'){
+   // She jumps, the ball rolls in underneath, and there she sits, up and down.
+   const roll=T.MathUtils.smoothstep(t,.35,1.05)*T.MathUtils.smoothstep(task.remaining,.25,.95),up=T.MathUtils.smoothstep(t,.15,.65)*T.MathUtils.smoothstep(task.remaining,.1,.6),going=T.MathUtils.smoothstep(t,1.3,2)*T.MathUtils.smoothstep(task.remaining,1.1,1.7),c=Math.abs(Math.sin(t*Math.PI*1.15)),air=.15*c*going,press=(1-Math.min(1,c*2.2))*going,hop=.14*(Math.sin(Math.PI*T.MathUtils.clamp((t-.15)/1.0,0,1))+Math.sin(Math.PI*T.MathUtils.clamp((1.05-task.remaining)/1.0,0,1)));
+   actor.position.y=.485*up+hop+air-.05*press;const under=actor.localToWorld(new T.Vector3(0,0,-.07));gymBall.position.set(T.MathUtils.lerp(ballHome.x,under.x,roll),0,T.MathUtils.lerp(ballHome.z,under.z,roll));rubber.rotation.z=roll*4.1;rubber.scale.set(1+.07*press,1-.13*press,1+.07*press);rubber.position.y=.31-.035*press;
+   d.model.updateWorldMatrix(true,true);const w=wave(t,.575);for(const s of ['L','R']){const p=new T.Vector3(side(s)*(.42+.08*c),.52+.26*c*going,.26);reachHand(d,actor,s,actor.localToWorld(p));}b.Head.rotation.z+=.07*w*going;d.model.updateWorldMatrix(true,true);
+   face(t%5<3?'Laugh':'Cheer');task.detail='เด้งดึ๋ง ดึ๋ง';}
   if(id==='hula'){
    const a=t*Math.PI*2*1.15,x=Math.cos(a),z=Math.sin(a);body(.055*x,-.02+.012*z,.045*z,-.05*x,.04*z);for(const s of ['L','R']){foot(s,.05);hand(s,.56,.76+.05*Math.sin(a*.5+side(s)),.24);}
    const drop=T.MathUtils.smoothstep(t,task.duration-1.2,task.duration-.6);hoop.visible=true;hoop.position.copy(actor.localToWorld(v.set(-.17*x,.36+.025*Math.sin(a*.33)-.3*drop,-.17*z+.02)));hoop.quaternion.copy(actor.quaternion).multiply(q.setFromEuler(new T.Euler(.13*z,-a*.35,-.13*x)));hoop.scale.setScalar(Math.max(.05,T.MathUtils.smoothstep(t,0,.5)));

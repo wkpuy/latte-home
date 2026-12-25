@@ -1,11 +1,11 @@
-import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look34';
-import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look34';
+import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look35';
+import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look35';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {weave,slab,woodMat} from './bedroom.js?v=look34';
-import {MEALS} from './daily-life-state.js?v=look34';
-import {makeSteam} from './food.js?v=look34';
-import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter} from './furniture.js?v=look34';
+import {weave,slab,woodMat} from './bedroom.js?v=look35';
+import {MEALS} from './daily-life-state.js?v=look35';
+import {makeSteam} from './food.js?v=look35';
+import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter,wateringCan} from './furniture.js?v=look35';
 
 // Furniture interactions own a sampled pose, props and contact points. The
 // approach position stays in the navigation state; only the visible actor moves.
@@ -49,7 +49,7 @@ export function createActivityMotion(d,house,actor){
  const bakingTray=new T.Group();counter.add(bakingTray);box(.49,.035,.38,metal,bakingTray);for(const x of [-.13,.13])ell(.19,.11,.18,mat('#ddbd88'),bakingTray,x,.07,0);bakingTray.visible=false;
  const knife=new T.Group();props.add(knife);box(.03,.18,.08,metal,knife,0,.08,0);box(.045,.13,.055,wood,knife,0,-.05,0);knife.visible=false;
  const spoon=new T.Group();props.add(spoon);box(.03,.3,.03,wood,spoon);ell(.09,.035,.13,wood,spoon,0,-.17,0);spoon.visible=false;
- const can=new T.Group();props.add(can);cylinder(.13,.2,green,can,0,0,0);const spout=box(.08,.08,.3,green,can,0,.02,.18);spout.rotation.x=-.4;can.visible=false;
+ const can=new T.Group();props.add(can);{const c=wateringCan('#86a98f');c.scale.setScalar(1.15);c.position.set(0,-.235,.05);can.add(c);}can.visible=false;
  const trowel=new T.Group();props.add(trowel);box(.06,.22,.05,wood,trowel);ell(.13,.24,.035,metal,trowel,0,-.19,0);trowel.visible=false;
  const produce=ell(.2,.22,.17,mat('#e7a45a'),props);produce.visible=false;
  const waterMaterial=new T.MeshBasicMaterial({color:'#a6e2e9',transparent:true,opacity:.62,depthWrite:false});
@@ -66,7 +66,7 @@ export function createActivityMotion(d,house,actor){
  let leaveDoor=null;let startYaw=0,active=null,start=new T.Vector3(),baseBones=new Map(),standingBones=new Map(),baseVisible=[];
  const smooth=t=>T.MathUtils.smoothstep(t,0,1),lerp=T.MathUtils.lerp;
  function sample(name,time){d.samplePose(name,time);baseBones=new Map(Object.values(d.bones).map(b=>[b,{p:b.position.clone(),q:b.quaternion.clone()}]));}
- function enter(task){active=task;start.copy(actor.position);startYaw=actor.rotation.y;baseVisible=[];d.model.traverse(o=>{if(o.name.startsWith('Outfit_'))baseVisible.push([o,o.visible]);});sample('Idle',.2);standingBones=baseBones;const seated=['sofa','toilet','plant','water','harvest'].includes(task.id);if(seated)sample('Sit_Test',.65);}
+ function enter(task){active=task;start.copy(actor.position);startYaw=actor.rotation.y;baseVisible=[];d.model.traverse(o=>{if(o.name.startsWith('Outfit_'))baseVisible.push([o,o.visible]);});sample('Idle',.2);standingBones=baseBones;const seated=['sofa','toilet','plant','water','harvest','weed'].includes(task.id);if(seated)sample('Sit_Test',.65);}
  const exit=propExit([knife,spoon,can,trowel,produce],actor);
  function reset(){leaveDoor=null;exit.reset();undoProps();active=null;const forward=new T.Vector3(0,0,1).applyQuaternion(actor.quaternion);actor.rotation.set(0,Math.atan2(forward.x,forward.z),0);d.root.rotation.set(0,0,0);for(const [o,v] of baseVisible)o.visible=v;baseVisible=[];door.rotation.y=0;foodTray.visible=true;lid.rotation.x=-1.5;hob.show();step.visible=blanket.visible=fold.visible=streams.visible=foam.visible=faucet.visible=steam.visible=knife.visible=spoon.visible=can.visible=trowel.visible=produce.visible=false;groups.bed.children[2].visible=true;d.setCookie(false);}
  const reach=(side,target)=>reachHand(d,actor,side,target);
@@ -75,7 +75,7 @@ export function createActivityMotion(d,house,actor){
  const world=(p,shift)=>new T.Vector3(p.x+shift.x,p.y,p.z+shift.z);
  function held(o,side,offset=new T.Vector3()){d.model.updateWorldMatrix(true,true);o.visible=true;o.position.copy(d.bones['Hand_'+side].getWorldPosition(new T.Vector3())).add(offset);o.quaternion.copy(actor.quaternion);}
  function updatePose(task){
-  if(!task||task.phase!=='doing'||!['bed','sofa','toilet','shower','sink','fridge','counter','plant','water','harvest','stretch','lookaround'].includes(task.id)){carrot.scale.y=1;rounds.forEach(o=>o.visible=false);if(active)reset();ovenDoor.rotation.x=0;ovenWindow.material.emissiveIntensity=0;bakingTray.visible=false;return;}if(active!==task)enter(task);
+  if(!task||task.phase!=='doing'||!['bed','sofa','toilet','shower','sink','fridge','counter','plant','water','harvest','weed','stretch','lookaround'].includes(task.id)){carrot.scale.y=1;rounds.forEach(o=>o.visible=false);if(active)reset();ovenDoor.rotation.x=0;ovenWindow.material.emissiveIntensity=0;bakingTray.visible=false;return;}if(active!==task)enter(task);
   const t=task.duration-task.remaining,inT=smooth(t/.9),outT=smooth((t-(task.duration-1))/.9),hold=inT*(1-outT);task.detail='';
   for(const [b,v] of baseBones){const rest=standingBones.get(b);b.position.lerpVectors(rest.p,v.p,hold);b.quaternion.slerpQuaternions(rest.q,v.q,hold);}
   const id=task.id,shift=shiftFor(id);
@@ -96,7 +96,7 @@ export function createActivityMotion(d,house,actor){
   if(streams.visible)pour((o,i,p,q)=>{const a=p*6.283,r=Math.sqrt(q)*.15,fall=(t*(2.3+p*.7)+q*5+i*.17)%1.8,spread=1+fall*.55;o.rotation.set(0,0,0);o.scale.set(1,.07+fall*.09,1);o.position.set(4+shift.x+Math.cos(a)*r*spread,1.93-fall,-2.9+shift.z+Math.sin(a)*r*spread);});
   if(foam.visible){foam.children.forEach((o,i)=>o.position.set(4+shift.x+Math.sin(i*2.4+t)*.3,.45+(i%4)*.19,-2.83+shift.z+Math.cos(i*2.4+t)*.22));}
   if(steam.visible)steam.userData.rise(t,.11,.6,.6);
-  if(id==='counter'&&!task.pickupOnly){const m=MEALS.find(m=>m.id===task.meal);hob.show(task.recipe?'bowl':m?.pan?'pan':'pot',m?.color??'#c98f48',t);}
+  if(id==='counter'&&!task.pickupOnly){const m=MEALS.find(m=>m.id===task.meal);hob.show(task.recipe?'bowl':m?.raw?'bowl':m?.pan?'pan':'pot',m?.color??'#c98f48',t);}
   if(id==='shower'){reach('R',local(-.23,.85+Math.sin(t*5)*.13,.29));reach('L',local(.2,.75+Math.cos(t*5)*.12,.31));}
   if(id==='sink'){reach('R',local(-.15,t%3>1.8?.92:.69,.35));reach('L',local(.12,t%3>1.8?.92:.69,.33));}
   if(id==='toilet'&&t>7){reach('L',world(new T.Vector3(1.2,.96,-1.57),shift));streams.visible=true;pour((o,i,p,q)=>{const a=t*(6+q*3)+p*6.283,r=.07+.1*q;o.rotation.set(0,-a-Math.PI/2,Math.PI/2);o.scale.set(1,.05,1);o.position.set(1+shift.x+Math.cos(a)*r*.8,.50+.1*q,-1.24+shift.z+Math.sin(a)*r);});}
@@ -110,7 +110,7 @@ export function createActivityMotion(d,house,actor){
    else if(!task.recipe||t<8){knife.visible=false;const target=world(new T.Vector3(4.1+Math.sin(t*5)*.06,1.17,2.26+Math.cos(t*5)*.06),shift);reach('R',target);held(spoon,'R');spoon.position.copy(target);spoon.rotation.x=-.3;if(t>task.duration-2&&!task.recipe&&!task.meal){reach('R',local(-.13,.86,.3));held(spoon,'R');d.setExpression('Talk');}}
   if(task.recipe){task.detail=t<4?'เตรียมส่วนผสม':t<8?'ผสมแป้งและขึ้นรูป':t<10?'นำถาดเข้าเตาอบ':t<16?'กำลังอบขนม':t<18?'นำขนมออกจากเตา':'พักขนมบนถาด';steam.visible=t>16;const transferIn=smooth((t-8)/2),transferOut=smooth((t-16)/2);ovenDoor.rotation.x=1.4*(smooth((t-7.8)/.4)*(1-smooth((t-9.6)/.4))+smooth((t-15.8)/.4)*(1-smooth((t-17.6)/.4)));ovenWindow.material.emissiveIntensity=t>10&&t<16?1.6:0;bakingTray.visible=t<10||t>16;bakingTray.position.set(.3,lerp(1.01,.43,transferIn*(1-transferOut)),lerp(.22,.64,transferIn*(1-transferOut)));if(t>=8){spoon.visible=false;knife.visible=false;if(t<10||t>16&&t<18){reach('R',world(new T.Vector3(4.1,.67,2.53),shift));reach('L',world(new T.Vector3(3.93,.67,2.5),shift));}}}
   }
-  if(['plant','water','harvest'].includes(id)){const p=local(-.18,.24,.38);reach('R',p);reach('L',local(.17,.28,.35));task.detail=task.rice?({plant:'ปักดำต้นข้าว',water:'เติมน้ำเข้านา',harvest:'เกี่ยวรวงข้าวใส่กระเป๋า'}[id]):id==='plant'?'พรวนดินและวางเมล็ด':id==='water'?'เทน้ำลงโคนต้น':'เด็ดผลผลิตใส่กระเป๋า';if(id==='plant'){held(trowel,'R');trowel.rotation.x=Math.sin(t*7)*.4;}if(id==='water'){held(can,'R');can.rotation.x=.55;streams.visible=true;streams.children.forEach((o,i)=>o.position.copy(local(-.13,.3-((t+i*.1)% .3),.55)));}if(id==='harvest'){held(produce,'R');}}
+  if(['plant','water','harvest','weed'].includes(id)){const p=local(id==='water'?-.24:-.18,id==='weed'?.20+.10*Math.abs(Math.sin(t*3.2)):id==='water'?.42:.24,id==='water'?.42:.38);reach('R',p);reach('L',local(.17,.28,.35));task.detail=task.rice?({plant:'ปักดำต้นข้าว',water:'เติมน้ำเข้านา',harvest:'เกี่ยวรวงข้าวใส่กระเป๋า'}[id]):id==='weed'?'ถอนหญ้าทีละกอ':task.tree?'ขุดหลุมแล้วลงต้นกล้า':task.flowers?'รดน้ำให้ชุ่ม':id==='plant'?'พรวนดินและวางเมล็ด':id==='water'?'เทน้ำลงโคนต้น':'เด็ดผลผลิตใส่กระเป๋า';if(id==='plant'){held(trowel,'R');trowel.rotation.x=Math.sin(t*7)*.4;}if(id==='water'){held(can,'R');can.rotation.set(.42,0,0);streams.visible=true;pour((o,i,a,b)=>{const f=(t*1.6+a)%1;o.position.copy(local(-.24+(b-.5)*.07,.27-.27*f*f-.02*f,.68+.10*f+(a-.5)*.03));o.rotation.set(0,0,0);o.scale.set(1.6,.05,1.6);});}if(id==='harvest'){held(produce,'R');}}
  }
  let transformed=null;
  const movable=[...props.children,streams,foam];

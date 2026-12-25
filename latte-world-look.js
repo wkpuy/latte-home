@@ -1,8 +1,8 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {createFurCoat} from './fur-coat.js?v=look34';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look34';
+import {createFurCoat} from './fur-coat.js?v=look35';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look35';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -199,7 +199,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  // ---- what she wears ----
  const dyedCloth={},overalls=body.overalls,brown=overalls.material;
  function dye(id){if(!DYES[id])return brown;return dyedCloth[id]??=her.overalls.dye(DYES[id]);}
- let hooded=false;
+ let hooded=false;   // her ears stay down under a hood; her coat shows round it as it is, brushed or not
  function wear(id){
   hooded=id==='raincoat';
   const painted=id==='moon';for(const [k,s]of Object.entries(sets))for(const m of Object.values(s))m.visible=k===id;
@@ -216,7 +216,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  const coat=createFurCoat({model,skeleton,parts:{head:body.head,ear_left:body.ear_left,ear_right:body.ear_right},fur:her.ear_left.material.color,ink:her.head.ink,middle:middleOfHead});
  // Under a wide brim they lift only as far as it lets them.
  const under=wide=>{brim=wide?.1:1;};
- const api={dim,trim,under,wear,look,clear,relax,stretch,byEye,mouthAt,old,fit,coat:o=>coat.set(hooded?{}:o)};
+ const api={dim,trim,under,wear,look,clear,relax,stretch,byEye,mouthAt,old,fit,coat:o=>coat.set(o)};
  wear('wonder');look();
  return api;
 }

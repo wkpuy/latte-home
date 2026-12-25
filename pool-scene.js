@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {POOL} from './house-layout.js?v=look34';
-import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look34';
-import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look34';
-import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look34';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look34';
-import {bakeColours} from './rooms.js?v=look34';
-import {createSpray} from './spray.js?v=look34';
-import {reachHand} from './character-contact.js?v=look34';
+import {POOL} from './house-layout.js?v=look35';
+import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look35';
+import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look35';
+import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look35';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look35';
+import {bakeColours} from './rooms.js?v=look35';
+import {createSpray} from './spray.js?v=look35';
+import {reachHand} from './character-contact.js?v=look35';
 
 const stripes=(a,b)=>new T.MeshStandardMaterial({roughness:.9,map:draw('stripes'+a+b,128,8,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?a:b;c.fillRect(i*w/8,0,w/8,h);}})});
 // How far the backs of the chairs are let down, and how far she lies back in one.
@@ -14,7 +14,7 @@ const LEAN=.50,RECLINE=1.04;
 export function createPool(d,house,actor){
  const {x0,x1,z0,z1,deck,loungers}=POOL,W=x1-x0,L=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,pool=new T.Group();pool.name='Pool';house.world.add(pool);
  house.garden.bare.push((x,z)=>x>deck.x0-.12&&x<deck.x1+.12&&z>deck.z0-.12&&z<deck.z1+.12,(x,z)=>x>8.6&&x<9.8&&Math.abs(z-1.78)<.34);
- for(const [x,z,r]of [[10.3,-3.55,.36],[11.5,-3.6,.42],[12.9,-3.55,.38],[14.2,-3.6,.44],[15.6,-3.55,.38],[16.75,-2.3,.4],[16.8,-.2,.34],[16.75,2.1,.42],[16.6,4.1,.38]])house.garden.bushes.push({x,y:-.06,z,r});
+ for(const [x,z,r]of [[10.2,.0,.27],[11.6,.02,.3],[13.0,-.1,.38],[14.2,-.2,.44],[15.6,-.15,.38],[16.75,1.1,.4],[16.8,3.2,.34],[16.75,5.5,.42],[16.6,7.5,.38]])house.garden.bushes.push({x,y:-.06,z,r});
  const fixed=new T.Group();pool.add(fixed);const stone=surface('tile','#ddd0ba',{share:false,scale:.62}),edge=surface('stone','#efe8da',{scale:1.6,bump:.6}),tile=surface('tile','#8fd0d6',{share:false,scale:1.7}),band=surface('tile','#4f9fb0',{share:false,scale:3.2}),chrome=steel();
  // Paving all the way round, and a rounded lip where one sits with one's feet in.
  for(const [a,b,c,e]of [[deck.x0,x0,deck.z0,deck.z1],[x1,deck.x1,deck.z0,deck.z1],[x0,x1,deck.z0,z0],[x0,x1,z1,deck.z1]]){const o=add(fixed,new T.BoxGeometry(b-a,.2,e-c),stone,(a+b)/2,-.105,(c+e)/2);o.name='PoolDeck';}
@@ -32,11 +32,11 @@ export function createPool(d,house,actor){
   for(const s of [-1,1])add(g,slab(.035,.4,.035,.01),oak,s*.27,.30,-.62).rotation.x=-.35;
   if(i){const towel=add(g,slab(.34,.05,.24,.02),stripes('#fff7ec','#f0b9a4'),0,.39,.66);towel.rotation.y=.12;}
   bakeColours(g);g.userData.homeAction='lounger-'+i;house.targets.push(g);return g;});
- {const x=15.08,z=-.62,g=new T.Group();g.position.set(x,0,z);fixed.add(g);contactShade(g,.6,.6,0,0,.5,.004);add(g,new T.CylinderGeometry(.21,.24,.07,28),stone,0,.035,0);add(g,new T.CylinderGeometry(.019,.019,1.72,12),woodMat('#a57d57'),0,.9,0);
+ {const x=15.08,z=2.78,g=new T.Group();g.position.set(x,0,z);fixed.add(g);contactShade(g,.6,.6,0,0,.5,.004);add(g,new T.CylinderGeometry(.21,.24,.07,28),stone,0,.035,0);add(g,new T.CylinderGeometry(.019,.019,1.72,12),woodMat('#a57d57'),0,.9,0);
   for(let i=0;i<8;i++){const a=i*Math.PI/4,c=add(g,new T.ConeGeometry(1.0,.34,3,1,true,a,Math.PI/4),new T.MeshStandardMaterial({color:i%2?'#fdf6e8':'#e79a86',roughness:.92,side:T.DoubleSide}),0,1.68,0);c.castShadow=true;}add(g,new T.SphereGeometry(.03,12,10),woodMat('#a57d57'),0,1.87,0);}
- {const x=15.075,z=1.42,g=new T.Group();g.position.set(x,0,z);fixed.add(g);contactShade(g,.55,.55,0,0,.45,.004);const oak=woodMat('#b98b62');add(g,new T.CylinderGeometry(.15,.15,.03,28),oak,0,.27,0);for(let i=0;i<3;i++){const l=add(g,new T.CylinderGeometry(.014,.014,.28,8),oak,Math.cos(i*2.1)*.1,.135,Math.sin(i*2.1)*.1);l.rotation.z=Math.cos(i*2.1)*.2;}
+ {const x=15.075,z=4.82,g=new T.Group();g.position.set(x,0,z);fixed.add(g);contactShade(g,.55,.55,0,0,.45,.004);const oak=woodMat('#b98b62');add(g,new T.CylinderGeometry(.15,.15,.03,28),oak,0,.27,0);for(let i=0;i<3;i++){const l=add(g,new T.CylinderGeometry(.014,.014,.28,8),oak,Math.cos(i*2.1)*.1,.135,Math.sin(i*2.1)*.1);l.rotation.z=Math.cos(i*2.1)*.2;}
   add(g,slab(.1,.02,.15,.005),new T.MeshStandardMaterial({color:'#8fb0bd',roughness:.8}),.06,.296,.03);}
- for(const [x,z,s]of [[9.9,3.45,1],[13.95,3.42,2]]){const g=new T.Group();g.position.set(x,0,z);fixed.add(g);add(g,new T.CylinderGeometry(.15,.11,.24,24),surface('stone','#c9785a'),0,.12,0);const r=roll(s*40);for(let i=0;i<16;i++){const a=r()*6.3,l=add(g,new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:i%4?'#6f9a57':'#f0b2b8',roughness:.8}),Math.cos(a)*.09*r()*1.6,.26+r()*.12,Math.sin(a)*.09*r()*1.6);l.scale.set(.05,.032,.05);}}
+ for(const [x,z,s]of [[9.9,6.85,1],[13.95,6.82,2]]){const g=new T.Group();g.position.set(x,0,z);fixed.add(g);add(g,new T.CylinderGeometry(.15,.11,.24,24),surface('stone','#c9785a'),0,.12,0);const r=roll(s*40);for(let i=0;i<16;i++){const a=r()*6.3,l=add(g,new T.SphereGeometry(1,8,6),new T.MeshStandardMaterial({color:i%4?'#6f9a57':'#f0b2b8',roughness:.8}),Math.cos(a)*.09*r()*1.6,.26+r()*.12,Math.sin(a)*.09*r()*1.6);l.scale.set(.05,.032,.05);}}
  bakeColours(fixed);for(const o of fixed.children)o.userData.homeAction='pool-side';house.floors.push(fixed);
  // light bent by the water, running over the bottom; after dark it comes from the lamps in the wall
  const lightOn={value:1},tint={value:new T.Color('#ffffff')},caustic=new T.Mesh(new T.PlaneGeometry(W,L),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uTime:air.uTime,sNoise:{value:noise()},uOn:lightOn,uTint:tint},
@@ -44,7 +44,7 @@ export function createPool(d,house,actor){
   fragmentShader:`varying vec2 vP;uniform float uTime,uOn;uniform vec3 uTint;uniform sampler2D sNoise;
    float web(vec2 p){float a=texture2D(sNoise,p*.31+uTime*vec2(.013,.009)).r,b=texture2D(sNoise,p*.27-uTime*vec2(.010,.014)).g;return pow(1.-min(1.,abs(a-b)*5.5),5.);}
    void main(){float k=web(vP)+.6*web(vP.yx*1.7+3.);gl_FragColor=vec4(uTint*k*uOn*.42,1.);}`}));caustic.rotation.x=-Math.PI/2;caustic.position.set(cx,FLOOR+.012,cz);pool.add(caustic);
- const lamps=new T.MeshStandardMaterial({color:'#f4fbf8',emissive:'#bff4ee',emissiveIntensity:0,roughness:.3});for(const z of [-.9,1.9])for(const s of [-1,1]){const o=add(pool,new T.CylinderGeometry(.09,.09,.02,24),lamps,s<0?x0+.012:x1-.012,-.55,z);o.rotation.z=Math.PI/2;o.castShadow=false;}
+ const lamps=new T.MeshStandardMaterial({color:'#f4fbf8',emissive:'#bff4ee',emissiveIntensity:0,roughness:.3});for(const z of [2.5,5.3])for(const s of [-1,1]){const o=add(pool,new T.CylinderGeometry(.09,.09,.02,24),lamps,s<0?x0+.012:x1-.012,-.55,z);o.rotation.z=Math.PI/2;o.castShadow=false;}
  const sheet=water('#3fa9b8',{opacity:.5,scale:2.2,calm:.8}),top=new T.Mesh(new T.PlaneGeometry(W,L),sheet);sheet.emissive.set('#2fb6bf');sheet.emissiveIntensity=0;top.rotation.x=-Math.PI/2;top.position.set(cx,WATER,cz);top.name='PoolWater';top.userData.homeAction='pool';top.receiveShadow=true;top.renderOrder=2;pool.add(top);house.targets.push(top);
  // things that float about by themselves
  const ring=new T.Group();pool.add(ring);['#f08c7d','#fff3e2'].forEach((c,k)=>{const m=new T.MeshStandardMaterial({color:c,roughness:.32});for(let i=k;i<10;i+=2){const o=add(ring,new T.TorusGeometry(.42,.125,18,8,Math.PI/5),m);o.rotation.set(Math.PI/2,0,i*Math.PI/5);}});
@@ -60,8 +60,8 @@ export function createPool(d,house,actor){
   const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;
   lightOn.value=.25+.75*(1-night)*(1-.7*rain)+night*1.1;tint.value.set('#fffbe8').lerp(at0.set('#7ff0e6'),night);lamps.emissiveIntensity=night*3;sheet.emissiveIntensity=night*.34;
   const w=swimming?swimAt(swimming.duration-swimming.remaining).ring:{...RING,y:WATER};ring.position.set(w.x+(swimming?0:.06*Math.sin(time*.23)),w.y+.012*Math.sin(time*1.4),w.z+(swimming?0:.07*Math.sin(time*.19+1)));ring.rotation.set(.03*Math.sin(time*1.1),time*.05,.03*Math.cos(time*.9));
-  duck.position.set(13.1+.14*Math.sin(time*.13),WATER+.01*Math.sin(time*1.7),-1.45+.22*Math.sin(time*.1+2));duck.rotation.set(.05*Math.sin(time*1.5),time*.12,.05*Math.sin(time*1.2+1));
-  ball.position.set(10.85+.1*Math.sin(time*.11),WATER+.07+.012*Math.sin(time*1.3),2.55+.13*Math.sin(time*.14));ball.rotation.set(time*.07,time*.05,.4);
+  duck.position.set(13.1+.14*Math.sin(time*.13),WATER+.01*Math.sin(time*1.7),1.95+.22*Math.sin(time*.1+2));duck.rotation.set(.05*Math.sin(time*1.5),time*.12,.05*Math.sin(time*1.2+1));
+  ball.position.set(10.85+.1*Math.sin(time*.11),WATER+.07+.012*Math.sin(time*1.3),5.95+.13*Math.sin(time*.14));ball.rotation.set(time*.07,time*.05,.4);
   drops.update(dt);
   for(const r of rings){r.age+=dt;const k=r.age/1.9;r.o.visible=k<1;if(k<1){r.o.scale.setScalar(.12+k*r.size);r.o.material.opacity=.42*(1-k);}}
  }
@@ -94,7 +94,7 @@ export function createPool(d,house,actor){
  }
  // ---- lying in the sun, or under the stars: she sits down at the foot of the chair, swings up her legs and leans back
  const juice=new T.Group();pool.add(juice);{const glass=new T.MeshStandardMaterial({color:'#ffffff',roughness:.06,transparent:true,opacity:.3,depthWrite:false});add(juice,new T.CylinderGeometry(.04,.031,.12,20,1,true),glass,0,.06,0).castShadow=false;add(juice,new T.CylinderGeometry(.036,.029,.085,20),new T.MeshStandardMaterial({color:'#f3a64f',roughness:.15}),0,.047,0);const straw=add(juice,new T.CylinderGeometry(.0045,.0045,.17,8),new T.MeshStandardMaterial({color:'#e2574c'}),.012,.11,0);straw.rotation.z=-.2;const slice=add(juice,new T.CylinderGeometry(.028,.028,.007,20),new T.MeshStandardMaterial({color:'#f7c948',roughness:.5}),-.036,.122,0);slice.rotation.z=Math.PI/2;}
- const JUICE=new T.Vector3(15.07,.29,1.36);juice.position.copy(JUICE);
+ const JUICE=new T.Vector3(15.07,.29,4.76);juice.position.copy(JUICE);
  // the towel she draws over her lap
  const wrap=(()=>{const g=new T.PlaneGeometry(1,1,34,22),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=.5-p.getY(i),e=Math.pow(Math.abs(u),3.2);p.setXYZ(i,u*.40,.385+.235*(1-e)*(1-.30*v)+.008*Math.sin(v*19+u*4)+.006*Math.sin(u*13),-.02+v*.62+.02*Math.sin(u*5));}g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide,map:draw('beach-towel',256,256,(c,w,h)=>{c.fillStyle='#fff6e6';c.fillRect(0,0,w,h);[['#7fb2b8',0,26],['#f0b9a4',44,14],['#7fb2b8',74,8],['#7fb2b8',174,8],['#f0b9a4',198,14],['#7fb2b8',230,26]].forEach(([k,y,t])=>{c.fillStyle=k;c.fillRect(0,y,w,t);});c.fillStyle='#e9b84e';for(let i=0;i<5;i++){const x=28+i*50;c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5,q=k%2?7:16;c.lineTo(x+Math.sin(a)*q,128-Math.cos(a)*q);}c.fill();}})}));o.castShadow=o.receiveShadow=true;o.visible=false;pool.add(o);return o;})();
  let resting=null,stand=[],sit=[],yaw0=0;const from0=new T.Vector3(),seatAt=new T.Vector3();

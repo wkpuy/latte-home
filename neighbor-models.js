@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look34';
-import {surface} from './surfaces.js?v=look34';
-import {bow} from './tailor.js?v=look34';
+import {lathe} from './furniture.js?v=look35';
+import {surface} from './surfaces.js?v=look35';
+import {bow} from './tailor.js?v=look35';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -20,6 +20,16 @@ const LOOKS={
  coco:{kind:'poodle',fur:'#8d7f86',pale:'#efe3e2',inner:'#6d5560',cloth:'#2f2a33',trim:'#d9b36c'},
  momo:{kind:'bunny',fur:'#ead9c6',pale:'#fffaf2',inner:'#f0b9b4',cloth:'#c9b8dc',trim:'#fff3e4'},
  dodo:{kind:'corgi',fur:'#c98348',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#7f9db0',trim:'#f6e3b4',apron:'#5d4a3d'},
+ // the one who comes to mend things
+ boon:{kind:'bear',fur:'#b98a5e',pale:'#f3dfc2',inner:'#d6a582',cloth:'#e9b44c',trim:'#f6ead0',apron:'#3f6288',cap:'#3f6288'},
+ // the one who keeps gardens
+ kla:{kind:'bunny',fur:'#cfa67c',pale:'#fbeedb',inner:'#eab59a',cloth:'#f1dfb4',trim:'#8fb27a',apron:'#6f9a5a'},
+ // those who live behind her, across the lane
+ yaifai:{kind:'cat',fur:'#d9d2cb',pale:'#fffdf8',inner:'#eab4ae',cloth:'#a98bb0',trim:'#f3e6d6'},
+ phukan:{kind:'poodle',fur:'#e9c9a4',pale:'#fff6ea',inner:'#c98f72',cloth:'#4f7f8f',trim:'#f2c45a',apron:'#f5efe2'},
+ keng:{kind:'corgi',fur:'#d98a45',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#e2584a',trim:'#fff3d8',cap:'#3f6fa8'},
+ rin:{kind:'bunny',fur:'#c9c3cf',pale:'#fffdfb',inner:'#f0b6bf',cloth:'#6a73a8',trim:'#f6e9c8'},
+ don:{kind:'bear',fur:'#7d5a41',pale:'#e9cfae',inner:'#b08562',cloth:'#7f9a5a',trim:'#f1e4c4',apron:'#9a6b48'},
  // and the customers, who come and go
  mimi:{kind:'cat',fur:'#f3eee6',pale:'#ffffff',inner:'#f2b7bb',cloth:'#e6a24f',trim:'#fff3e4'},
  bobo:{kind:'bear',fur:'#d8a45c',pale:'#f8e6c4',inner:'#b98249',cloth:'#5f86a5',trim:'#f4e6c8'},
@@ -31,7 +41,7 @@ const LOOKS={
 };
 export function createNeighbor(n){
  const c=LOOKS[n.id],g=new T.Group(),plush=k=>new T.MeshPhysicalMaterial({color:k,roughness:.95,sheen:.55,sheenRoughness:.55,sheenColor:new T.Color(k).lerp(new T.Color('#fff'),.45)}),fur=plush(c.fur),pale=plush(c.pale),inner=plush(c.inner),knit=surface('cloth',c.cloth,{scale:9,bump:.6}),trim=surface('cloth',c.trim,{scale:9,bump:.6}),bear=n.id==='milo'||c.kind==='bear',limb=c.limb?plush(c.limb):fur,sleeve=c.coat?surface('cloth',c.coat,{scale:9,bump:.35}):knit,ink=new T.MeshStandardMaterial({color:'#33231c',roughness:.16}),shine=new T.MeshBasicMaterial({color:'#ffffff'});
- const put=(parent,geometry,material,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(geometry,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;parent.add(o);return o;},round=(parent,m,x,y,z,sx,sy,sz)=>put(parent,new T.SphereGeometry(1,30,22),m,x,y,z,sx,sy,sz),joint=(parent,x,y,z)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o;};
+ const put=(parent,geometry,material,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(geometry,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;parent.add(o);return o;},round=(parent,m,x,y,z,sx,sy,sz)=>{const l=Math.max(sx,sy,sz),[a,b]=l<.022?[10,7]:l<.06?[18,13]:[26,18];return put(parent,new T.SphereGeometry(1,a,b),m,x,y,z,sx,sy,sz);},joint=(parent,x,y,z)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o;};
  // ---- legs, short, with soft feet that point forward
  const legs=[-1,1].map(s=>{const hip=joint(g,s*.125,.24,0);round(hip,limb,0,-.07,0,.098,.15,.1);round(hip,limb,0,-.165,.05,.092,.07,.135);const sole=round(hip,pale,0,-.165,.165,.055,.045,.025);sole.castShadow=false;return hip;});
  // ---- body, and what is worn over it

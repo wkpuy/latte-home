@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look34';
+import {pictureOf,middled} from './picture.js?v=look35';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look34';
-import {createNeighbor} from './neighbor-models.js?v=look34';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look34';
-import {sunPhase} from './weather-state.js?v=look34';
-import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look34';
-import {npcRoutine} from './npc-state.js?v=look34';
-import {surface,water as waterSurface} from './surfaces.js?v=look34';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look34';
+import {flagstone} from './furniture.js?v=look35';
+import {createNeighbor} from './neighbor-models.js?v=look35';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look35';
+import {sunPhase} from './weather-state.js?v=look35';
+import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look35';
+import {npcRoutine} from './npc-state.js?v=look35';
+import {surface,water as waterSurface} from './surfaces.js?v=look35';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look35';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
