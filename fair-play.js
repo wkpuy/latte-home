@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {FAIR,FAIR_SPOTS,FAIR_STOP,STROLL,TABLES,TABLE,STOOL,CART,COUNTER,POND,MOON,WHEEL,ROUNDABOUT,ARENA,JETTY,LEAF_STALL,atFair,fairPoint,fairPath,fairWalkable,stallOf} from './fair-data.js?v=look40';
-import {ACTS,aimCork,aimDart,aimNet,BOWLS,DOLLS,SNACKS,SHOT,SCOOP,THROW,RIDE,actBlock,dollName,fairNight,fairOpen,horsePlan,horseTurn,nextAct,nextDoll,scoopDucks,shootCorks,snackOf,throwDarts,wantsFair,wetFair,wheelPlan,wheelTurn,winDoll} from './fair-state.js?v=look40';
-import {krathongModel} from './krathong-scene.js?v=look40';
-import {createFair,dartModel,gunModel,netModel} from './fair-scene.js?v=look40';
-import {CABIN,DRIVER,SADDLE} from './fair-rides.js?v=look40';
-import {bowlModel,dollModel,snackModel} from './fair-goods.js?v=look40';
-import {createSpot,meets} from './touch-spot.js?v=look40';
-import {before,reachHand} from './character-contact.js?v=look40';
-import {stretch} from './staff.js?v=look40';
-import {remember} from './living-state.js?v=look40';
-import {mealKey,mealTime} from './daily-life-state.js?v=look40';
+import {FAIR,FAIR_SPOTS,FAIR_STOP,STROLL,TABLES,TABLE,STOOL,CART,COUNTER,POND,MOON,WHEEL,ROUNDABOUT,ARENA,JETTY,LEAF_STALL,atFair,fairPoint,fairPath,fairWalkable,stallOf} from './fair-data.js?v=look41';
+import {ACTS,aimCork,aimDart,aimNet,BOWLS,DOLLS,SNACKS,SHOT,SCOOP,THROW,RIDE,actBlock,dollName,fairNight,fairOpen,horsePlan,horseTurn,nextAct,nextDoll,scoopDucks,shootCorks,snackOf,throwDarts,wantsFair,wetFair,wheelPlan,wheelTurn,winDoll} from './fair-state.js?v=look41';
+import {krathongModel} from './krathong-scene.js?v=look41';
+import {createFair,dartModel,gunModel,netModel} from './fair-scene.js?v=look41';
+import {CABIN,DRIVER,SADDLE} from './fair-rides.js?v=look41';
+import {bowlModel,dollModel,snackModel} from './fair-goods.js?v=look41';
+import {createSpot,meets} from './touch-spot.js?v=look41';
+import {before,reachHand} from './character-contact.js?v=look41';
+import {stretch} from './staff.js?v=look41';
+import {remember} from './living-state.js?v=look41';
+import {mealKey,mealTime} from './daily-life-state.js?v=look41';
 // What she does at the night market, and how it looks. She comes by taxi; whatever is asked of her there she does on the spot,
 // and left to herself she eats, rides and plays her way round it until she has had enough.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),SIT=.145;

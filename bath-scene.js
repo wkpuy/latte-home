@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look40';
+import {pictureOf} from './picture.js?v=look41';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {add,lathe,pipe} from './furniture.js?v=look40';
-import {slab,contactShade} from './bedroom.js?v=look40';
-import {roll} from './surfaces.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {createSpray} from './spray.js?v=look40';
-import {reachHand,before} from './character-contact.js?v=look40';
+import {add,lathe,pipe} from './furniture.js?v=look41';
+import {slab,contactShade} from './bedroom.js?v=look41';
+import {roll} from './surfaces.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {createSpray} from './spray.js?v=look41';
+import {reachHand,before} from './character-contact.js?v=look41';
 // The bathroom going dull, and Latte putting the shine back: suds where she rubs, clear water over them, and there it gleams.
 export const CADDY={x:2.42,z:-3.66,anchor:{x:2.42,z:-3.0},look:{x:2.42,z:-3.66}};
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.5,more={})=>new T.MeshStandardMaterial({color,roughness,...more});

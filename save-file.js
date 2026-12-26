@@ -1,5 +1,5 @@
 // Her life in a file: to keep, or to carry to another tablet. No picture and no storage in here, only what goes in and comes out.
-import {restoreAlbum,KEEP} from './album-state.js?v=look40';
+import {restoreAlbum,KEEP} from './album-state.js?v=look41';
 export const MARK='latte-little-home',BEFORE_KEY='latte-little-room-before',LIMIT=24e6;
 export const fileName=(date=new Date())=>`latte-home-${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}.json`;
 const read=text=>{try{const v=JSON.parse(text);return v&&typeof v==='object'?v:null;}catch{return null;}};

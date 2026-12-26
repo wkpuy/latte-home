@@ -14,12 +14,12 @@ test('most of the time one hears nothing: a bird now and then, people hardly eve
  assert(day.n.bird>100&&day.n.crow>20&&day.n.people>15&&day.n.people<90);assert(!day.n.cricket&&!day.n.gecko);assert(night.n.cricket&&night.n.gecko&&!night.n.bird&&!night.n.people);assert(town.n.people>day.n.people*2);assert(!wet.n.bird&&!wet.n.people);
  assert(listen({place:'home',hour:6,light:.4}).n.rooster>0);
 });
-test('music only while she listens or dances, and the sound can be put out beside the clock',async()=>{const a=await read('living-audio.js'),p=await read('index.html');assert(/plays=\/\^\(hobby-listen\|move-dance\)\$\//.test(a));assert(/if\(listening\)tunes\.play/.test(a));assert(p.includes('id="sound-button"'));});
+test('music only while she listens or dances, and the sound can be put out from the house page',async()=>{const a=await read('living-audio.js'),p=await read('index.html');assert(/plays=\/\^\(hobby-listen\|move-dance\)\$\//.test(a));assert(/if\(listening\)tunes\.play/.test(a));assert(p.includes('id="go-sound"')&&p.includes('id="sound-toggle"'));});
 test('every tune is whole: each bar has a bass and chords, no two tunes alike, and it ends at home',()=>{
  for(let i=0;i<40;i++){const t=newTune();assert(ROADS.some(r=>r.every((c,k)=>c===t.road[k])));for(let n=0;n<BARS;n++){const v=bar(t,n,moodOf(i%24));assert(v.some(x=>x.kind==='bass')&&v.filter(x=>x.kind==='pad').length===4);for(const x of v)assert(x.at>=0&&x.at<4&&x.semi>=-30&&x.semi<=26&&x.vol<=.35);}assert(bar(t,BARS-1,moodOf(9)).some(x=>x.semi===12));}
  assert.notDeepEqual(newTune(),newTune());assert(moodOf(23).beat>moodOf(10).beat,'กลางคืนช้ากว่ากลางวัน');
 });
 test('sound may begin with any kind of touch, again and again',async()=>{const a=await read('living-audio.js');assert(!/once:true/.test(a));for(const k of ['pointerup','touchend','click'])assert(a.includes("'"+k+"'"));});
 test('what a scene adds to a bone does not stay for the next frame',async()=>{const m=await read('main.js');assert(/backToClip\(\);mixer\.update\(dt\*speed\);keepClip\(\);/.test(m));});
-test('time runs faster by a button, in small steps, and a new visit begins at the usual pace',async()=>{const g=await read('home-game.js'),m=await read('main.js'),p=await read('index.html');assert(p.includes('id="time-pace"'));assert(/let pace=1/.test(g)&&!/s\.pace/.test(g));assert(/Math\.ceil\(all\/STEP/.test(m));});
+test('time runs faster by a button, in small steps, and a new visit begins at the usual pace',async()=>{const g=await read('home-game.js'),m=await read('main.js'),p=await read('index.html');assert(p.includes('id="time-pace"'));assert(/PACES=\[1,3,10,20\]/.test(g));assert(/let pace=1/.test(g)&&!/s\.pace/.test(g));assert(/Math\.ceil\(all\/STEP/.test(m));});
 test('the find button always finds her',async()=>{const g=await read('home-game.js');assert(/\$\('camera-home'\)\.onclick=\(\)=>findHer\(\);/.test(g));});

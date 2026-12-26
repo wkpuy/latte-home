@@ -1,19 +1,19 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look40';
-import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look40';
-import {homeAt} from './hood-data.js?v=look40';
-import {CROPS} from './room-state.js?v=look40';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look40';
-import {skiMood} from './ski-state.js?v=look40';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look40';
-import {surface} from './surfaces.js?v=look40';
-import {createScenery,swaying} from './scenery.js?v=look40';
-import {createGardens} from './gardens.js?v=look40';
-import {atSea} from './sea-data.js?v=look40';
-import {farAt} from './far-places.js?v=look40';
-import {furnishWings} from './rooms.js?v=look40';
-import {raiseShell} from './house-shell.js?v=look40';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look40';
+import {pictureOf,middled} from './picture.js?v=look41';
+import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look41';
+import {homeAt} from './hood-data.js?v=look41';
+import {CROPS} from './room-state.js?v=look41';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look41';
+import {skiMood} from './ski-state.js?v=look41';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look41';
+import {surface} from './surfaces.js?v=look41';
+import {createScenery,swaying} from './scenery.js?v=look41';
+import {createGardens} from './gardens.js?v=look41';
+import {atSea} from './sea-data.js?v=look41';
+import {farAt} from './far-places.js?v=look41';
+import {furnishWings} from './rooms.js?v=look41';
+import {raiseShell} from './house-shell.js?v=look41';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look41';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.

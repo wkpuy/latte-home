@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {CAMP,CAMP_SPOTS,CAMP_STOP,TENT,FIRE,LOG,SIDE,MAT,SCOPE,DECK,SIGN,HAMMOCK,TABLE,FLOWERS,atCamp,campPoint,campPath,campWalkable} from './camp-data.js?v=look40';
-import {ACTS,DISHES,TOAST,actBlock,campDark,campNight,golden,mistAt,misty,nextAct,raised,toasted,wantsCamp,wetCamp} from './camp-state.js?v=look40';
-import {createCamp,dishModel,mugModel,spoonModel,stickModel} from './camp-scene.js?v=look40';
-import {sunPhase,skyMood} from './weather-state.js?v=look40';
-import {before,reachHand} from './character-contact.js?v=look40';
-import {atEase,stretch} from './staff.js?v=look40';
-import {fillBowl} from './pet-state.js?v=look40';
-import {remember} from './living-state.js?v=look40';
+import {CAMP,CAMP_SPOTS,CAMP_STOP,TENT,FIRE,LOG,SIDE,MAT,SCOPE,DECK,SIGN,HAMMOCK,TABLE,FLOWERS,atCamp,campPoint,campPath,campWalkable} from './camp-data.js?v=look41';
+import {ACTS,DISHES,TOAST,actBlock,campDark,campNight,golden,mistAt,misty,nextAct,raised,toasted,wantsCamp,wetCamp} from './camp-state.js?v=look41';
+import {createCamp,dishModel,mugModel,spoonModel,stickModel} from './camp-scene.js?v=look41';
+import {sunPhase,skyMood} from './weather-state.js?v=look41';
+import {before,reachHand} from './character-contact.js?v=look41';
+import {atEase,stretch} from './staff.js?v=look41';
+import {fillBowl} from './pet-state.js?v=look41';
+import {remember} from './living-state.js?v=look41';
 // What she does on the mountain, and how it looks. She comes in the afternoon, sleeps in her tent, and goes home the next
 // morning when the mist has lifted.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),RECLINE=1.30,WAKE=5.5,PALE=new T.Color('#fffaf2'),GOLD=new T.Color('#dd9a45'),BURNT=new T.Color('#33241d');

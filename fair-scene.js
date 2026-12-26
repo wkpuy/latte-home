@@ -1,19 +1,19 @@
 import * as T from 'three';
-import {FAIR,FAIR_STOP,COUNTER,STALLS,TABLES,CART,STOOL,TABLE,POND,MOON,WHEEL,ROUNDABOUT,ARENA,GATE,FAIR_SPOTS,JETTY,LEAF_STALL} from './fair-data.js?v=look40';
-import {createBumpers,DOLLS} from './fair-state.js?v=look40';
-import {createWheel,createRoundabout,createArena,painted,CABIN,SADDLE,DRIVER} from './fair-rides.js?v=look40';
-import {snackModel,bowlModel,dollModel} from './fair-goods.js?v=look40';
-import {createRoadside} from './roadside.js?v=look40';
-import {surface,draw,roll,noiseAt} from './surfaces.js?v=look40';
-import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look40';
-import {slab,contactShade} from './bedroom.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {lonePlant} from './scenery.js?v=look40';
-import {plainAnimal} from './shop-life.js?v=look40';
-import {atEase,stretch} from './staff.js?v=look40';
-import {signBoard} from './eatery-scene.js?v=look40';
-import {createSpray} from './spray.js?v=look40';
-import {createPond} from './krathong-scene.js?v=look40';
+import {FAIR,FAIR_STOP,COUNTER,STALLS,TABLES,CART,STOOL,TABLE,POND,MOON,WHEEL,ROUNDABOUT,ARENA,GATE,FAIR_SPOTS,JETTY,LEAF_STALL} from './fair-data.js?v=look41';
+import {createBumpers,DOLLS} from './fair-state.js?v=look41';
+import {createWheel,createRoundabout,createArena,painted,CABIN,SADDLE,DRIVER} from './fair-rides.js?v=look41';
+import {snackModel,bowlModel,dollModel} from './fair-goods.js?v=look41';
+import {createRoadside} from './roadside.js?v=look41';
+import {surface,draw,roll,noiseAt} from './surfaces.js?v=look41';
+import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look41';
+import {slab,contactShade} from './bedroom.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {lonePlant} from './scenery.js?v=look41';
+import {plainAnimal} from './shop-life.js?v=look41';
+import {atEase,stretch} from './staff.js?v=look41';
+import {signBoard} from './eatery-scene.js?v=look41';
+import {createSpray} from './spray.js?v=look41';
+import {createPond} from './krathong-scene.js?v=look41';
 // The night market: a lane of stalls towards the road, the rides behind them, and the temple it is held for at the back.
 // Its hundreds of bulbs are only bright dots; the light they give was worked out once, into a small map of the field, and
 // everything there takes it up from that map after dark.

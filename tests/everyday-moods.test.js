@@ -14,6 +14,8 @@ test('nobody picks a feeling or a pose for her: there is no button for either',a
  for(const e of Object.values(EMOTIONS))assert(!page.includes('>'+e.name+'<'));assert(!/EMOTIONS|MOVES/.test(ui));
  for(const call of game.match(/label:[^}]*run:[^}]*/g))assert(!/play\(|moment\(|feel\(/.test(call),call);
  assert((page.match(/<nav class="tools"[\s\S]*?<\/nav>/)[0].match(/<button/g)).length<=3,'ปุ่มบนจอไม่งอกกลับมา');
+ assert.equal(page.match(/<div class="aside">.*?<\/div>/)[0].match(/<button/g).length,1,'ข้างนาฬิกามีแค่ปุ่มเร่งเวลา');
+ assert(page.indexOf('id="start-show"')>page.indexOf('id="home-page"'),'โหมดโชว์อยู่ในหน้าบ้าน');
 });
 test('an ordinary day is mostly calm, and the state she is in colours it',()=>{
  assert.equal(feeling(dayOf(.4,.88)).id,'calm');assert.equal(feeling(dayOf(0,.4,{joy:80})).id,'happy');assert.equal(feeling(dayOf(.88,1)).id,'bored');const seen=[];for(let d=1;d<60;d++)seen.push(feeling(day({day:d,joy:95})).id);assert(seen.filter(m=>m==='calm').length>seen.length*.3,'วันธรรมดาต้องมีมากพอ');

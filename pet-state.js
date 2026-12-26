@@ -1,4 +1,4 @@
-import {KINDS,kindOf,kindName,BREEDS} from './dog-breeds.js?v=look40';
+import {KINDS,kindOf,kindName,BREEDS} from './dog-breeds.js?v=look41';
 // Her dogs from day to day: what they need, how they grow up and grow old, and what is kept of those who are gone.
 // Numbers only. One of her days is six real hours.
 export const MOST=3;

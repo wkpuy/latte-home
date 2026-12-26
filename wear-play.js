@@ -1,8 +1,8 @@
-import {WEAR,SPOTS} from './house-layout.js?v=look40';
-import {SHOP_ROOM} from './ski-data.js?v=look40';
-import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look40';
-import {createWearShops} from './wear-scene.js?v=look40';
-import {el,picture} from './dressing.js?v=look40';
+import {WEAR,SPOTS} from './house-layout.js?v=look41';
+import {SHOP_ROOM} from './ski-data.js?v=look41';
+import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look41';
+import {createWearShops} from './wear-scene.js?v=look41';
+import {el,picture} from './dressing.js?v=look41';
 // Tap a clothes shop: she walks there, and a page opens with everything it has. One touch puts a thing on her, the one
 // button takes it. What was taken is kept on and carried home; what was only tried on stays in the shop.
 const KIND={clothes:'ชุด',feet:'รองเท้า',hat:'หมวก',face:'แว่นตา',hands:'ถุงมือ'};

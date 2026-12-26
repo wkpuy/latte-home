@@ -1,11 +1,11 @@
-import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look40';
-import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look40';
+import {propExit,reachHand,plantFoot,before} from './character-contact.js?v=look41';
+import {BASE_FIXTURES,fixtureAngle,FIXTURES} from './house-layout.js?v=look41';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {weave,slab,woodMat} from './bedroom.js?v=look40';
-import {MEALS} from './daily-life-state.js?v=look40';
-import {makeSteam} from './food.js?v=look40';
-import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter,wateringCan} from './furniture.js?v=look40';
+import {weave,slab,woodMat} from './bedroom.js?v=look41';
+import {MEALS} from './daily-life-state.js?v=look41';
+import {makeSteam} from './food.js?v=look41';
+import {glaze,enamel,steel,pipe,makeToilet,toiletLid,makeHob,makeCarrot,makeOttoman,makeStool,makeCounter,wateringCan} from './furniture.js?v=look41';
 
 // Furniture interactions own a sampled pose, props and contact points. The
 // approach position stays in the navigation state; only the visible actor moves.

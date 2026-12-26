@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {add,cushion} from './furniture.js?v=look40';
-import {slab} from './bedroom.js?v=look40';
-import {HOME,PACKING,RESTS,isTrip,mustPack,restAt} from './suitcase-state.js?v=look40';
-import {FAR,farAt} from './far-places.js?v=look40';
-import {ownedKit} from './ski-state.js?v=look40';
-import {owns} from './shop-goods.js?v=look40';
-import {reachHand} from './character-contact.js?v=look40';
-import {remember} from './living-state.js?v=look40';
-import {STEP} from './transit-play.js?v=look40';
+import {add,cushion} from './furniture.js?v=look41';
+import {slab} from './bedroom.js?v=look41';
+import {HOME,PACKING,RESTS,isTrip,mustPack,restAt} from './suitcase-state.js?v=look41';
+import {FAR,farAt} from './far-places.js?v=look41';
+import {ownedKit} from './ski-state.js?v=look41';
+import {owns} from './shop-goods.js?v=look41';
+import {reachHand} from './character-contact.js?v=look41';
+import {remember} from './living-state.js?v=look41';
+import {STEP} from './transit-play.js?v=look41';
 // How it is packed, pulled along, put behind the taxi and unpacked again.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const W=.38,H=.46,D=.20,KEEP=/^(ride|pack|unpack|bag-\w+|sea-change|change|dress)$/;

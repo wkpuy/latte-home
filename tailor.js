@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look40';
+import {pictureOf} from './picture.js?v=look41';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // What a dressmaker needs: her measure, cloth to cut, skirts that flare, and ribbon to tie.

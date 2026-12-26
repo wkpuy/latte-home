@@ -1,4 +1,4 @@
-import {createWalk} from './walk-map.js?v=look40';
+import {createWalk} from './walk-map.js?v=look41';
 // The night market: a temple fair on a field of its own, reached by taxi like the sea. Numbers only, given from the middle
 // of the field in metres: x to the right, z from the wheel at the back (minus) to the road (plus). `FAIR.x` is where that is.
 export const FAIR={x:-300,z:0,name:'ตลาดนัดดาวพราว'};

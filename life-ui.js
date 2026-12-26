@@ -1,12 +1,12 @@
-import {NEEDS} from './room-state.js?v=look40';
-import {feeling,MEALS} from './daily-life-state.js?v=look40';
-import {HOBBIES} from './living-state.js?v=look40';
-import {favorite} from './home-life-state.js?v=look40';
-import {NEIGHBORS} from './town-data.js?v=look40';
-import {friendshipTier} from './npc-state.js?v=look40';
-import {HOMES} from './hood-data.js?v=look40';
-import {timesSeen} from './hood-state.js?v=look40';
-import {skills,STAGES} from './growth-state.js?v=look40';
+import {NEEDS} from './room-state.js?v=look41';
+import {feeling,MEALS} from './daily-life-state.js?v=look41';
+import {HOBBIES} from './living-state.js?v=look41';
+import {favorite} from './home-life-state.js?v=look41';
+import {NEIGHBORS} from './town-data.js?v=look41';
+import {friendshipTier} from './npc-state.js?v=look41';
+import {HOMES} from './hood-data.js?v=look41';
+import {timesSeen} from './hood-state.js?v=look41';
+import {skills,STAGES} from './growth-state.js?v=look41';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
@@ -28,8 +28,8 @@ export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,saves,sav
  $('life-button').onclick=()=>toggle('life');$('home-button').onclick=()=>toggle('home');$('sheet-close').onclick=()=>open('');$('sheet-back').onclick=()=>open('home');
  for(const id of ['album','save','furniture','decor','sound'])$('go-'+id).onclick=()=>open(id);
  $('go-wardrobe').onclick=()=>open('dress');$('go-pause').onclick=()=>{togglePause();render();};
- // Sound on or off: beside the clock at any time, and on its own page with how loud.
- for(const id of ['sound-toggle','sound-button'])$(id).onclick=async()=>{await audio.enable();render();save();};
+ // Sound on or off, and how loud: on its own page, which the house button leads to.
+ $('sound-toggle').onclick=async()=>{await audio.enable();render();save();};
  for(const [id,key]of [['music-volume','music'],['effects-volume','effects']]){$(id).value=s.living.audio[key];$(id).oninput=e=>{s.living.audio[key]=Number(e.target.value);s.living.audio.chosen=true;audio.apply();save();};}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&page)open('');});
  const note=(root,text)=>root.replaceChildren(el('p','note',text));
@@ -45,10 +45,9 @@ export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,saves,sav
   $('likes').replaceChildren(...[...NEIGHBORS.map(n=>`${n.id==='milo'?'🐻':'🐰'} ${n.name} · ${friendshipTier(s.friendship[n.id]).name}`),...HOMES.filter(h=>timesSeen(s,h.id)).map(h=>`${h.icon} ${h.name} · ${friendshipTier(timesSeen(s,h.id)*9).name}`),...(like.length?[`♡ ช่วงนี้ชอบ${like.join(' กับ ')}`]:[]),...(place?[`⌂ มุมโปรดคือ${place}`]:[])].map(t=>el('p','',t)));
  }
  function render(){const mood=feeling(s);$('face-icon').textContent=mood.icon;$('face-name').textContent=mood.name;
-  const sound=s.living.audio.enabled;$('sound-button').setAttribute('aria-pressed',String(sound));$('sound-button').setAttribute('aria-label',sound?'ปิดเสียง':'เปิดเสียง');
   if(page==='life')life(mood);
   if(page==='album')album.render();
-  if(page==='home')$('go-pause').lastElementChild.textContent=s.timeScale?'หยุดเวลา':'เดินเวลาต่อ';
+  if(page==='home'){$('go-sound').firstElementChild.textContent=s.living.audio.enabled?'🔊':'🔇';$('go-pause').lastElementChild.textContent=s.timeScale?'หยุดเวลา':'เดินเวลาต่อ';}
   if(page==='sound'){$('sound-toggle').textContent=s.living.audio.enabled?'ปิดเสียง':'เปิดเสียง';$('sound-toggle').setAttribute('aria-pressed',String(s.living.audio.enabled));}
  }
  return {render,open,get page(){return page;}};

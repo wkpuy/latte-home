@@ -1,11 +1,11 @@
-import {dialogue,daysApart} from './living-state.js?v=look40';
-import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look40';
-import {RECIPES,TOWN_PLACES,NEIGHBORS,WISHES,wishesFor} from './town-data.js?v=look40';
-import {canBake,bake,bringTreat,nextTreat,chat,giftPastry} from './bakery-state.js?v=look40';
-import {CROPS} from './room-state.js?v=look40';
-import {FIXTURES,walkable,findPath} from './house-layout.js?v=look40';
-import {weatherFor} from './weather-state.js?v=look40';
-import {slips} from './growth-state.js?v=look40';
+import {dialogue,daysApart} from './living-state.js?v=look41';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look41';
+import {RECIPES,TOWN_PLACES,NEIGHBORS,WISHES,wishesFor} from './town-data.js?v=look41';
+import {canBake,bake,bringTreat,nextTreat,chat,giftPastry} from './bakery-state.js?v=look41';
+import {CROPS} from './room-state.js?v=look41';
+import {FIXTURES,walkable,findPath} from './house-layout.js?v=look41';
+import {weatherFor} from './weather-state.js?v=look41';
+import {slips} from './growth-state.js?v=look41';
 const SEEDS=3;   // a trip to the seed shop leaves at least this many of each in her pocket
 export function setupTownPlay(s,{start,say,restock,followTrip,getPosition,getNeighborPosition}){
  const place=id=>TOWN_PLACES.find(p=>p.id===id),friend=id=>NEIGHBORS.find(n=>n.id===id);

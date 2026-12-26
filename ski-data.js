@@ -1,4 +1,4 @@
-import {createWalk} from './walk-map.js?v=look40';
+import {createWalk} from './walk-map.js?v=look41';
 // The ski resort, reached by taxi like the sea, the market and the mountain. There is snow all the year round. Numbers only,
 // in metres from the middle of it: x to the right, z from the top of the slope (minus) to the road (plus).
 export const SKI={x:1000,z:0,name:'ภูหิมะขนปุย'};

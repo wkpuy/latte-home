@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {WHEEL,ROUNDABOUT,ARENA} from './fair-data.js?v=look40';
-import {cabinAt,seatAt,CAR} from './fair-state.js?v=look40';
-import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look40';
-import {slab,contactShade} from './bedroom.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {signBoard} from './eatery-scene.js?v=look40';
+import {WHEEL,ROUNDABOUT,ARENA} from './fair-data.js?v=look41';
+import {cabinAt,seatAt,CAR} from './fair-state.js?v=look41';
+import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look41';
+import {slab,contactShade} from './bedroom.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {signBoard} from './eatery-scene.js?v=look41';
 // The three big rides of the night market. Each is built round its own middle and only does as it is told: how far round, how
 // high, who sits where is worked out in fair-state.js.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),TAU=Math.PI*2;

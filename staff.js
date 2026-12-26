@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {bakeColours} from './rooms.js?v=look40';
-import {createNeighbor,nightThings} from './neighbor-models.js?v=look40';
+import {bakeColours} from './rooms.js?v=look41';
+import {createNeighbor,nightThings} from './neighbor-models.js?v=look41';
 // Those who work in the shops: one of them put in place, and an arm that can stretch out to anything in the world.
 const DOWN=new T.Vector3(0,-1,0),A=new T.Vector3(),B=new T.Vector3(),Q=new T.Quaternion();
 export function hire(who,parent,[x,z,turn]){const v=createNeighbor(who.id?who:{id:who});if(who.night)v.night=nightThings(who.id).cloth;v.g.position.set(x,.02,z);v.g.rotation.y=turn;parent.add(v.g);v.home=[x,z,turn];v.g.updateMatrixWorld(true);

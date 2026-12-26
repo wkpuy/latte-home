@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {findPath} from './house-layout.js?v=look40';
-import {stretch} from './staff.js?v=look40';
+import {findPath} from './house-layout.js?v=look41';
+import {stretch} from './staff.js?v=look41';
 // Somebody other than her, walking from one place to another on their own two feet, and saying hello.
 const turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function createWalker(v,pace=1.6){

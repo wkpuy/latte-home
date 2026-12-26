@@ -1,4 +1,4 @@
-import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look40';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look41';
 // A night on the mountain: she pitches her tent, toasts marshmallows, looks at the stars, sleeps there, and in the morning the
 // valley is full of mist. No picture in here.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};

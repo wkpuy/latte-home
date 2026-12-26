@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {BREEDS,buildOf,kindOf} from './dog-breeds.js?v=look40';
-import {roll,noiseAt} from './surfaces.js?v=look40';
+import {BREEDS,buildOf,kindOf} from './dog-breeds.js?v=look41';
+import {roll,noiseAt} from './surfaces.js?v=look41';
 // A dog on four legs: one skin over its bones, grown out of soft rounded shapes that run into each other, with the coat of its
 // breed laid over it lock by lock. It looks along +z, stands on y=0, and its left is +x.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),C=c=>new T.Color(c),clamp=T.MathUtils.clamp,ease=T.MathUtils.smoothstep;

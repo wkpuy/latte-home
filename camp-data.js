@@ -1,4 +1,4 @@
-import {createWalk} from './walk-map.js?v=look40';
+import {createWalk} from './walk-map.js?v=look41';
 // The camping ground on the mountain, reached by taxi like the sea and the market, but one stays there for the night. Numbers
 // only, given in metres from the middle of it: x to the right, z from the edge over the valley (minus) to the road (plus).
 export const CAMP={x:600,z:0,name:'ดอยหมอกนุ่ม'};

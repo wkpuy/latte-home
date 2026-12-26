@@ -1,6 +1,6 @@
-import {MEALS,knows,canCook,cookedTimes,mealSlot} from './daily-life-state.js?v=look40';
-import {el} from './dressing.js?v=look40';
-import {CROPS} from './room-state.js?v=look40';
+import {MEALS,knows,canCook,cookedTimes,mealSlot} from './daily-life-state.js?v=look41';
+import {el} from './dressing.js?v=look41';
+import {CROPS} from './room-state.js?v=look41';
 // The page that opens at the stove: what there is to cook with, and a picture of everything she can make.
 // What grew here or was caught here comes first. The things she cannot make yet are at the end, faint.
 export const DISH_SHEET={cols:8};

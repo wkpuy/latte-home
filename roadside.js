@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {COAST} from './sea-data.js?v=look40';
-import {ROAD} from './road-data.js?v=look40';
-import {surface} from './surfaces.js?v=look40';
-import {add,leg} from './furniture.js?v=look40';
-import {contactShade} from './bedroom.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {picture,FONT} from './eatery-scene.js?v=look40';
-import {middled} from './picture.js?v=look40';
+import {COAST} from './sea-data.js?v=look41';
+import {ROAD} from './road-data.js?v=look41';
+import {surface} from './surfaces.js?v=look41';
+import {add,leg} from './furniture.js?v=look41';
+import {contactShade} from './bedroom.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {picture,FONT} from './eatery-scene.js?v=look41';
+import {middled} from './picture.js?v=look41';
 // The road that passes a far-off place, the pavement along it, and the sign where the taxi stops. `middle`: where the place is.
 const mat=(color,roughness=.7)=>new T.MeshStandardMaterial({color,roughness});
 export function createRoadside(g,house,{id,middle,stop}){

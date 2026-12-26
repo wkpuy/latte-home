@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {add,cushion,leg,lathe,pipe,cropGeometry} from './furniture.js?v=look40';
-import {slab} from './bedroom.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {starry} from './tailor.js?v=look40';
-import {dollModel} from './fair-goods.js?v=look40';
-import {guitar} from './instruments.js?v=look40';
-import {createDog} from './dog-model.js?v=look40';
-import {createMotion} from './dog-motion.js?v=look40';
-import {createNeighbor} from './neighbor-models.js?v=look40';
-import {createPuffs} from './puffs.js?v=look40';
-import {GUESTS} from './stay-state.js?v=look40';
-import {dreamsFor,dreamAt,morningLine} from './dream-state.js?v=look40';
+import {add,cushion,leg,lathe,pipe,cropGeometry} from './furniture.js?v=look41';
+import {slab} from './bedroom.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {starry} from './tailor.js?v=look41';
+import {dollModel} from './fair-goods.js?v=look41';
+import {guitar} from './instruments.js?v=look41';
+import {createDog} from './dog-model.js?v=look41';
+import {createMotion} from './dog-motion.js?v=look41';
+import {createNeighbor} from './neighbor-models.js?v=look41';
+import {createPuffs} from './puffs.js?v=look41';
+import {GUESTS} from './stay-state.js?v=look41';
+import {dreamsFor,dreamAt,morningLine} from './dream-state.js?v=look41';
 // A cloud over her pillow with something small going on in front of it, made of real things and with a light of its own,
 // as dreams are not lit by the lamp beside the bed. It is built the first time it is dreamt.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,TAU=Math.PI*2;

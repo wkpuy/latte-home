@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look40';
-import {SEWN,sew} from './sewn-clothes.js?v=look40';
+import {pictureOf} from './picture.js?v=look41';
+import {SEWN,sew} from './sewn-clothes.js?v=look41';
 const designs={tee:['#fff1d7','#8caec8','short','bear'],pajamas:['#c4b2dc','#c4b2dc','long','bears'],raincoat:['#f2cb63','#72989a','long','rain'],sweater:['#cc8f9d','#eee0c7','long','knit'],tank:['#9ac6b2','#f1deb1','none','plain'],skinny:['#f6eddb','#667e9c','short','stripe'],swim:['#e7a396','#e7a396','none','flower']};
 function fabric(color,pattern){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle=color;x.fillRect(0,0,512,512);x.lineWidth=3;
  if(pattern==='stripe'||pattern==='knit'){x.strokeStyle=pattern==='stripe'?'#8ca7ad':'#e3b1bb';for(let y=0;y<512;y+=pattern==='stripe'?42:18){x.beginPath();x.moveTo(0,y);x.lineTo(512,y);x.stroke();}}

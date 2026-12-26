@@ -1,9 +1,9 @@
 const play={last:-1};
-import {farAt} from './far-places.js?v=look40';
-import {inPark} from './park-data.js?v=look40';
-import {createAmbience} from './ambience.js?v=look40';
-import {createSoftMusic} from './soft-music.js?v=look40';
-import {skyMood,sunPhase} from './weather-state.js?v=look40';
+import {farAt} from './far-places.js?v=look41';
+import {inPark} from './park-data.js?v=look41';
+import {createAmbience} from './ambience.js?v=look41';
+import {createSoftMusic} from './soft-music.js?v=look41';
+import {skyMood,sunPhase} from './weather-state.js?v=look41';
 export function createLivingAudio(settings){
  const around=createAmbience();
  let paused=false,ctx,music,effects,air,noiseSource,noiseGain,tunes,listening=false,lastStep=0,lastEffect=0,lastWork=0,lastTask='',lastVocal=0;

@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {CINEMA} from './house-layout.js?v=look40';
-import {NEIGHBORS} from './town-data.js?v=look40';
-import {TICKET,SHOW,HOURS,playing,showing,feelAt,seenFilm,wantsCinema} from './cinema-state.js?v=look40';
-import {createCinema} from './cinema-scene.js?v=look40';
-import {company,someone} from './eatery-play.js?v=look40';
-import {clock} from './eatery-state.js?v=look40';
-import {before,reachHand} from './character-contact.js?v=look40';
-import {stretch} from './staff.js?v=look40';
-import {skyMood} from './weather-state.js?v=look40';
+import {CINEMA} from './house-layout.js?v=look41';
+import {NEIGHBORS} from './town-data.js?v=look41';
+import {TICKET,SHOW,HOURS,playing,showing,feelAt,seenFilm,wantsCinema} from './cinema-state.js?v=look41';
+import {createCinema} from './cinema-scene.js?v=look41';
+import {company,someone} from './eatery-play.js?v=look41';
+import {clock} from './eatery-state.js?v=look41';
+import {before,reachHand} from './character-contact.js?v=look41';
+import {stretch} from './staff.js?v=look41';
+import {skyMood} from './weather-state.js?v=look41';
 // An evening at the pictures: a ticket and a box of popcorn at the counter, then to her seat, where the film makes her
 // laugh, start or cry. It may be a friend who sits beside her.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,FACING=-1.28,BEGIN=1.6,WEST=-Math.PI/2;

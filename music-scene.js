@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look40';
-import {slab,contactShade} from './bedroom.js?v=look40';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look40';
-import {surface,draw,roll} from './surfaces.js?v=look40';
-import {bakeColours} from './rooms.js?v=look40';
-import {hire} from './staff.js?v=look40';
-import {picture,signBoard,FONT} from './eatery-scene.js?v=look40';
-import {middled} from './picture.js?v=look40';
-import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look40';
-import {createKaraokeScreen} from './karaoke-screen.js?v=look40';
-import {SONGS,openAt,songTime} from './music-state.js?v=look40';
-import {sunPhase} from './weather-state.js?v=look40';
+import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look41';
+import {slab,contactShade} from './bedroom.js?v=look41';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look41';
+import {surface,draw,roll} from './surfaces.js?v=look41';
+import {bakeColours} from './rooms.js?v=look41';
+import {hire} from './staff.js?v=look41';
+import {picture,signBoard,FONT} from './eatery-scene.js?v=look41';
+import {middled} from './picture.js?v=look41';
+import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look41';
+import {createKaraokeScreen} from './karaoke-screen.js?v=look41';
+import {SONGS,openAt,songTime} from './music-state.js?v=look41';
+import {sunPhase} from './weather-state.js?v=look41';
 // The practice room and the karaoke, side by side beyond the picture house.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),turned=(o,x=0,y=0,z=0)=>{o.rotation.set(x,y,z);return o;};
 function shell(house,C,name,{tall=2.45,inside,side,trim,floor,rough=.6}){

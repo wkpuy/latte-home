@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,STAGE,MIC} from './music-data.js?v=look40';
-import {NEIGHBORS} from './town-data.js?v=look40';
-import {INSTRUMENTS,HOURS,LEAD,INTRO,SONGS,pieceOf,lessonTime,playedAt,strokes,slip,songTime,sungAt,points,cheer,openAt,practisedNow,sangNow,wantsMusic,wantsKaraoke} from './music-state.js?v=look40';
-import {createMusic} from './music-scene.js?v=look40';
-import {KEYS,GUITAR,VIOLIN,HITS} from './instruments.js?v=look40';
-import {meets} from './touch-spot.js?v=look40';
-import {company,someone} from './eatery-play.js?v=look40';
-import {clock} from './eatery-state.js?v=look40';
-import {practised,stageFor} from './growth-state.js?v=look40';
-import {before,reachHand} from './character-contact.js?v=look40';
-import {stretch,handOf} from './staff.js?v=look40';
+import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,STAGE,MIC} from './music-data.js?v=look41';
+import {NEIGHBORS} from './town-data.js?v=look41';
+import {INSTRUMENTS,HOURS,LEAD,INTRO,SONGS,pieceOf,lessonTime,playedAt,strokes,slip,songTime,sungAt,points,cheer,openAt,practisedNow,sangNow,wantsMusic,wantsKaraoke} from './music-state.js?v=look41';
+import {createMusic} from './music-scene.js?v=look41';
+import {KEYS,GUITAR,VIOLIN,HITS} from './instruments.js?v=look41';
+import {meets} from './touch-spot.js?v=look41';
+import {company,someone} from './eatery-play.js?v=look41';
+import {clock} from './eatery-state.js?v=look41';
+import {practised,stageFor} from './growth-state.js?v=look41';
+import {before,reachHand} from './character-contact.js?v=look41';
+import {stretch,handOf} from './staff.js?v=look41';
 // Practising in the music room, and singing at the karaoke. Everyone who plays here, she herself, a friend or a
 // customer, plays the same way: a `player` says where things are in front of its body and moves its two hands.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,UP=V(0,1,0),FORE=V(0,0,1),SIDE=V(1,0,0),C4=261.63,hz=n=>C4*2**(n/12),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
