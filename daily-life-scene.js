@@ -1,13 +1,13 @@
-import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look39';
-import {FISHING_POND,BITE,pondEdge} from './pond-layout.js?v=look39';
+import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look40';
+import {FISHING_POND,BITE,pondEdge} from './pond-layout.js?v=look40';
 import * as T from 'three';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look39';
-import {surface as made,water as waterSurface,roll} from './surfaces.js?v=look39';
-import {blades,swaying} from './scenery.js?v=look39';
-import {leg,glaze,cushion} from './furniture.js?v=look39';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look40';
+import {surface as made,water as waterSurface,roll} from './surfaces.js?v=look40';
+import {blades,swaying} from './scenery.js?v=look40';
+import {leg,glaze,cushion} from './furniture.js?v=look40';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {feeling,MEALS} from './daily-life-state.js?v=look39';
-import {dish,usedPlate,makeSteam} from './food.js?v=look39';
+import {feeling,MEALS} from './daily-life-state.js?v=look40';
+import {dish,usedPlate,makeSteam} from './food.js?v=look40';
 export const DINING={x:1.25,z:.85},SEAT={y:.45,z:.77,plate:-.20},POND=FISHING_POND.anchor;
 export function createDailyScene(d,house,actor,say=()=>{}){
  const world=house.world,targets=[];const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});

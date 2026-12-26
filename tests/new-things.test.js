@@ -54,7 +54,7 @@ test('a visit goes from the door to the door, over floor that can be walked',()=
 test('her corner by the door leaves the way through the house open',()=>{for(const f of FIXTURES)assert(findPath({x:CORNER.x-.82,z:CORNER.z+.42},f.anchor),f.id);assert(findPath(SPOTS.wardrobe.anchor,POOL.anchor));});
 test('her picture book keeps to its size, and prefers what is rare',()=>{
  const pic=(ref,d)=>({ref,day:d,image:'data:image/jpeg;base64,AAAA',text:'x',date:'2026-12-24'});let album=[];assert.equal(wanted(album,'nothing',1),null);
- const plain=MOMENTS.filter(m=>!/^(company|festive)-/.test(m.id));for(const m of plain.slice(0,A_DAY)){assert(wanted(album,m.id,1));album.push(pic(m.id,1));}assert.equal(wanted(album,plain[A_DAY].id,1),null);assert(wanted(album,'festive-gift',1));assert.equal(wanted(album,plain[0].id,2),null,'not the same again tomorrow');
+ const plain=MOMENTS.filter(m=>!/^(company|festive|stay)-|^fair-krathong$/.test(m.id));for(const m of plain.slice(0,A_DAY)){assert(wanted(album,m.id,1));album.push(pic(m.id,1));}assert.equal(wanted(album,plain[A_DAY].id,1),null);assert(wanted(album,'festive-gift',1));assert.equal(wanted(album,plain[0].id,2),null,'not the same again tomorrow');
  for(let i=0;i<KEEP*2;i++)addPicture(album,pic('swim',i));assert.equal(album.length,KEEP);
 });
 test('a spoilt or strange picture book is mended, and a full browser drops the oldest first',()=>{

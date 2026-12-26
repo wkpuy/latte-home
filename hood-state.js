@@ -1,5 +1,5 @@
-import {weatherFor} from './weather-state.js?v=look39';
-import {HOMES,homeOf} from './hood-data.js?v=look39';
+import {weatherFor} from './weather-state.js?v=look40';
+import {HOMES,homeOf} from './hood-data.js?v=look40';
 // What the neighbours do with their day, what there is to say, and who has been to see whom.
 export const initialHood=()=>({seen:{},outDay:0});
 const whole=(v,top=1e6)=>Number.isFinite(v)&&v>0?Math.min(top,Math.floor(v)):0;

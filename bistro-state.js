@@ -1,6 +1,6 @@
-import {remember} from './living-state.js?v=look39';
-import {mealKey,mealTime,feel} from './daily-life-state.js?v=look39';
-import {weatherFor} from './weather-state.js?v=look39';
+import {remember} from './living-state.js?v=look40';
+import {mealKey,mealTime,feel} from './daily-life-state.js?v=look40';
+import {weatherFor} from './weather-state.js?v=look40';
 // Le Latte Bistro, in the street of shops: a proper dinner out, now and then.
 export const MAINS=[
  {id:'steak',name:'สเต๊กเนื้อซอสไวน์แดง',color:'#7a4128'},

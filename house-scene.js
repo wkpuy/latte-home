@@ -1,18 +1,19 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look39';
-import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look39';
-import {homeAt} from './hood-data.js?v=look39';
-import {CROPS} from './room-state.js?v=look39';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look39';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look39';
-import {surface} from './surfaces.js?v=look39';
-import {createScenery,swaying} from './scenery.js?v=look39';
-import {createGardens} from './gardens.js?v=look39';
-import {atSea} from './sea-data.js?v=look39';
-import {farAt} from './far-places.js?v=look39';
-import {furnishWings} from './rooms.js?v=look39';
-import {raiseShell} from './house-shell.js?v=look39';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look39';
+import {pictureOf,middled} from './picture.js?v=look40';
+import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look40';
+import {homeAt} from './hood-data.js?v=look40';
+import {CROPS} from './room-state.js?v=look40';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look40';
+import {skiMood} from './ski-state.js?v=look40';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look40';
+import {surface} from './surfaces.js?v=look40';
+import {createScenery,swaying} from './scenery.js?v=look40';
+import {createGardens} from './gardens.js?v=look40';
+import {atSea} from './sea-data.js?v=look40';
+import {farAt} from './far-places.js?v=look40';
+import {furnishWings} from './rooms.js?v=look40';
+import {raiseShell} from './house-shell.js?v=look40';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look40';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -75,7 +76,7 @@ export function createHouse(d){
  const lamp=new T.Group();world.add(lamp);lamp.position.set(-2.66,0,-3.6);const lightShade=makeLamp(lamp);const glow=new T.PointLight('#ffc27a',0,6.5,1.8);glow.position.y=1.32;lamp.add(glow);
  // One lamp for the whole house, and it goes where she goes: above her and a step towards whoever is looking.
  // Hung in the middle of each room it was behind her more often than not, and her face was the darkest thing there.
- const roomLight=new T.PointLight('#ffdcb2',0,9,1.6);roomLight.name='room-light';roomLight.position.set(0,2,0);world.add(roomLight);const overHer=new T.Vector3();
+ const roomLight=new T.PointLight('#ffdcb2',0,9,1.6);roomLight.name='room-light';roomLight.position.set(0,2,0);world.add(roomLight);const overHer=new T.Vector3(),hearth={on:false,at:new T.Vector3(),power:0};
  // Petals, leaves and snow drift past the window, so the season reaches her even when she stays indoors.
  const centred=g=>g.translate(0,-.03,0),FALLING={'🌸':centred(leafBlade(.055,.05,{curl:.5,fold:.3})),'🍂':centred(leafBlade(.115,.062,{curl:.45,fold:.25})),'❄️':new T.IcosahedronGeometry(.017,1)};
  const drift=new T.InstancedMesh(FALLING['🍂'],new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.9}),90),flake=new T.Matrix4(),flakeTurn=new T.Quaternion(),flakeAt=new T.Vector3(),flakeSize=new T.Vector3(1,1,1),flakeEuler=new T.Euler();{const c=new T.Color();for(let i=0;i<drift.count;i++)drift.setColorAt(i,c.setScalar(.78+(i*29%50)/50*.4));}
@@ -91,23 +92,23 @@ export function createHouse(d){
  const INDOORS=8,OUTDOORS=3.2;
  function update(s,time,activity,riding=null,her=null){
   // Shadows fall wherever one is looking, in whole metres so they do not swim as the camera drifts.
-  const look0=d.controls.target,shore=atSea(look0),sx=Math.round(look0.x),sz=Math.round(look0.z);sun.target.position.set(sx,0,sz);
+  const look0=d.controls.target,shore=atSea(look0)||farAt(look0)==='camp',slopes=farAt(look0)==='ski',sx=Math.round(look0.x),sz=Math.round(look0.z),sy=slopes?Math.max(0,Math.round(look0.y-1)):0;sun.target.position.set(sx,sy,sz);
   const overview=!document.body.classList.contains('immersive')&&d.camera.position.distanceTo(d.controls.target)>20;world.children.forEach(o=>{if(o.userData.overviewLabel)o.visible=overview;});
   // Tone mapping is on, so the sun does the shaping and ambient stays low; lifting both only flattens the scene again.
   const weather=weatherFor(s.day),look=seasonLook(s.day),phase=sunPhase(s.minute,s.day),daylight=phase.daylight;const orbit=phase.angle;
   // Low and golden from the left in the morning, high at noon, low again from the right; after dark the same lamp is the moon.
-  const height=Math.max(0,Math.cos(orbit)),low=1-T.MathUtils.smoothstep(height,.12,.72);sun.position.set(sx+Math.sin(orbit)*(daylight>0?8.5:-4),4.2+height*6,sz+6.5);sun.color.copy(NOON).lerp(GOLD,low).lerp(MOON,1-daylight);hemi.color.copy(SKYLIGHT).lerp(DUSK,1-daylight);
+  const height=Math.max(0,Math.cos(orbit)),low=1-T.MathUtils.smoothstep(height,.12,.72);sun.position.set(sx+Math.sin(orbit)*(daylight>0?8.5:-4),sy+4.2+height*6,sz+6.5);sun.color.copy(NOON).lerp(GOLD,low).lerp(MOON,1-daylight);hemi.color.copy(SKYLIGHT).lerp(DUSK,1-daylight);
   scenery??=createScenery(d.scene,world,{trees:garden.trees,bushes:garden.bushes,flowers:garden.flowers,bare:(x,z)=>garden.bare.some(f=>f(x,z)),floors});
-  const mood=skyMood(s.minute,s.day),index=seasonIndex(s.day);scenery.season(index);garden.verge?.color.copy(scenery.ground.material.color);
+  const mood=slopes?skiMood(skyMood(s.minute,s.day)):skyMood(s.minute,s.day),index=seasonIndex(s.day);scenery.season(index);garden.verge?.color.copy(scenery.ground.material.color);
   // Under cloud the light comes from everywhere and the shadows lose their edges; rain takes more of it away.
   const dull=scenery.update({camera:d.camera,focus:look0,time,night:1-daylight,low,mood,sun:sunWay.set(Math.sin(orbit)*8.5,-.4+height*9,shore?-9:6.5),moon:moonWay.set(-Math.sin(orbit)*4,3+Math.max(0,-Math.cos(orbit))*5,shore?-9:6.5)});
-  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const p=riding??s.position,indoors=riding??roomOf(p)??shopAt(p)??homeAt(p);const fair=farAt(p)==='fair';roomLight.intensity+=(night*(s.sleeping?0:indoors?INDOORS:fair?10:OUTDOORS)-roomLight.intensity)*.12;const at=riding??her??p;overHer.set(d.camera.position.x-at.x,0,d.camera.position.z-at.z).setLength(fair?2.2:1.25);overHer.x+=at.x;overHer.y=(fair?1.45:2)+Math.max(0,(at.y??0)-.4);overHer.z+=at.z;roomLight.position.lerp(overHer,riding?.6:.12);}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
-  drift.visible=!!look.drift&&!weather.rain;
+  hemi.intensity=.06+dull*.40+daylight*(.8-.26*dull);hemi.color.lerp(OVERCAST,dull*daylight*.7);sun.intensity=.2+dull*(1-daylight)*.1+daylight*(2.4-1.45*dull)*(1-.32*mood.rain);sun.color.lerp(OVERCAST,dull*daylight*.75);sun.shadow.intensity=1-.5*dull;sun.shadow.radius=1+3.5*dull;d.scene.environmentIntensity=.05+daylight*.22;const night=1-daylight;{const p=riding??s.position,indoors=riding??roomOf(p)??shopAt(p)??homeAt(p);const fair=farAt(p)==='fair';roomLight.intensity+=(night*(hearth.on?hearth.power:s.sleeping?0:indoors?INDOORS:fair?10:farAt(p)==='camp'?7:OUTDOORS)-roomLight.intensity)*(hearth.on?.35:.12);const at=riding??her??p;overHer.set(d.camera.position.x-at.x,0,d.camera.position.z-at.z).setLength(fair?2.2:1.25);overHer.x+=at.x;overHer.y=(fair?1.45:2)+Math.max(0,(at.y??0)-.4);overHer.z+=at.z;roomLight.position.lerp(hearth.on?hearth.at:overHer,riding?.6:.12);}{const on=s.sleeping?.3*night:T.MathUtils.smoothstep(night,.25,.8);glow.intensity=on*7;lightShade(on);wings.shade(on);shell.lit(on);for(const glass of panes){glass.emissive.set('#bfdcec').lerp(OVERCAST,dull*.6).lerp(MOON,night);glass.emissiveIntensity=.12+.35*daylight*(1-.35*mood.rain)+.1*night;}const bed=fixtureGroups.bed;bedroom.underBed.position.set(bed.position.x,.0235,bed.position.z);bedroom.underBed.rotation.z=bed.rotation.y;faceFill.intensity=.8-.35*night;d.look?.dim(night);}rug.material.color.set(s.home?.decor.rug??(s.rug==='peach'?'#e3bca8':'#c5cfb0'));
+  drift.visible=!!look.drift&&!weather.rain&&!weather.snow;
   if(drift.visible){drift.geometry=FALLING[look.icon]??FALLING['🍂'];drift.material.color.set(look.drift);for(let i=0;i<drift.count;i++){const seed=i*.57,x=((i*37%90)/90-.5)*15,z=i%2?-4.6-(i%5)*.6:3.4+(i%9)*.62;flakeAt.set(x+Math.sin(time*.55+seed)*.55,6.1-((time*look.fall+seed*1.9)%6.1),z);flakeEuler.set(time*1.1+seed,time*.6+seed,Math.sin(time*.7+seed));drift.setMatrixAt(i,flake.compose(flakeAt,flakeTurn.setFromEuler(flakeEuler),flakeSize));}drift.instanceMatrix.needsUpdate=true;}
   PLOTS.forEach((p,i)=>{const state=s.plots[i],v=cropGroups[i],c=CROPS.find(c=>c.id===state?.crop),stage=!state?0:state.growth>=c.seconds?3:state.growth>c.seconds*.45?2:1;const sig=`${state?.crop}:${stage}:${state?.watered}`;if(sig===v.signature)return;v.signature=sig;for(const child of [...v.crops.children]){v.crops.remove(child);child.geometry.dispose();}v.soil.material.color.set(state?.watered?'#54402f':'#7a5d45');v.soil.material.roughness=state?.watered?.62:1;if(!c||!stage)return;const kind=c.id==='lettuce'||c.id==='pumpkin'?c.id:'carrot',g=cropGeometry(kind,stage,p.id+1);add(v.crops,g.leaves,cropLeaf[kind]);if(g.stems)add(v.crops,g.stems,cropLeaf.stem);if(g.fruit)add(v.crops,g.fruit,kind==='pumpkin'?cropLeaf.gourd:cropLeaf.root);});
   grounds.update(time,{index,night,rain:mood.rain});
   bubbles.visible=false; // Interaction-local water and foam live in activity-motion.js.
  }
  const grounds=createGardens({world,targets,floors,garden,sway:swaying});
- return {world,targets,floors,fixtureGroups,wings,shell,marker,garden,grounds,unseen,update};
+ return {world,hearth,targets,floors,fixtureGroups,wings,shell,marker,garden,grounds,unseen,update};
 }

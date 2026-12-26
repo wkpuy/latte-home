@@ -1,26 +1,27 @@
 import * as T from 'three';
-import {FAIR,FAIR_STOP,COUNTER,STALLS,TABLES,CART,STOOL,TABLE,POND,MOON,WHEEL,ROUNDABOUT,ARENA,GATE,FAIR_SPOTS} from './fair-data.js?v=look39';
-import {createBumpers,DOLLS} from './fair-state.js?v=look39';
-import {createWheel,createRoundabout,createArena,painted,CABIN,SADDLE,DRIVER} from './fair-rides.js?v=look39';
-import {snackModel,bowlModel,dollModel} from './fair-goods.js?v=look39';
-import {createRoadside} from './roadside.js?v=look39';
-import {surface,draw,roll,noiseAt} from './surfaces.js?v=look39';
-import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look39';
-import {slab,contactShade} from './bedroom.js?v=look39';
-import {bakeColours} from './rooms.js?v=look39';
-import {lonePlant} from './scenery.js?v=look39';
-import {plainAnimal} from './shop-life.js?v=look39';
-import {atEase,stretch} from './staff.js?v=look39';
-import {signBoard} from './eatery-scene.js?v=look39';
-import {createSpray} from './spray.js?v=look39';
+import {FAIR,FAIR_STOP,COUNTER,STALLS,TABLES,CART,STOOL,TABLE,POND,MOON,WHEEL,ROUNDABOUT,ARENA,GATE,FAIR_SPOTS,JETTY,LEAF_STALL} from './fair-data.js?v=look40';
+import {createBumpers,DOLLS} from './fair-state.js?v=look40';
+import {createWheel,createRoundabout,createArena,painted,CABIN,SADDLE,DRIVER} from './fair-rides.js?v=look40';
+import {snackModel,bowlModel,dollModel} from './fair-goods.js?v=look40';
+import {createRoadside} from './roadside.js?v=look40';
+import {surface,draw,roll,noiseAt} from './surfaces.js?v=look40';
+import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look40';
+import {slab,contactShade} from './bedroom.js?v=look40';
+import {bakeColours} from './rooms.js?v=look40';
+import {lonePlant} from './scenery.js?v=look40';
+import {plainAnimal} from './shop-life.js?v=look40';
+import {atEase,stretch} from './staff.js?v=look40';
+import {signBoard} from './eatery-scene.js?v=look40';
+import {createSpray} from './spray.js?v=look40';
+import {createPond} from './krathong-scene.js?v=look40';
 // The night market: a lane of stalls towards the road, the rides behind them, and the temple it is held for at the back.
 // Its hundreds of bulbs are only bright dots; the light they give was worked out once, into a small map of the field, and
 // everything there takes it up from that map after dark.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.65)=>{const k=color+roughness;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness}));return mats.get(k);},ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,TAU=Math.PI*2;
 // ---- the light of the lamps: [x, z, how far, colour, how much]
-const FIELD={x0:-19,z0:-17,w:38,d:30};
-const LAMPS=[...STALLS.map(p=>[p.x,1.9,2.5,'#ffd9a0',.80]),[-10.6,6.4,2.4,'#ffd9a0',.7],[-6.1,6.7,2.6,'#ffd2a0',.62],[POND.x,POND.z,2.3,'#ffe2b0',.66],[MOON.x,MOON.z,2.3,'#fff0b8',.7],[GATE.x,GATE.z-.6,3.0,'#ffcf9a',.62],[0,3.4,3.6,'#ffc890',.42],[WHEEL.x,WHEEL.z+1.4,4.6,'#ffb4c0',.52],[ROUNDABOUT.x,ROUNDABOUT.z,4.2,'#ffd6a4',.80],[ARENA.x,ARENA.z,4.4,'#d8e2ff',.66],[ARENA.x,ARENA.z+2.8,2.6,'#ffd6a4',.4],[-3.8,-3.2,3.4,'#ffc890',.36],[4.6,-3.4,3.4,'#ffc890',.36]];
-function lampMap(){const w=152,h=120,p=new Uint8Array(w*h*4),k=new T.Color(),c=LAMPS.map(l=>new T.Color(l[3]));for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=FIELD.x0+(i+.5)/w*FIELD.w,z=FIELD.z0+(j+.5)/h*FIELD.d,e=Math.min(1,Math.min(i,j,w-1-i,h-1-j)/14);k.setRGB(.05,.045,.055);LAMPS.forEach((l,n)=>{const q=((x-l[0])**2+(z-l[1])**2)/(l[2]*l[2]),v=l[4]*Math.exp(-q);k.r+=c[n].r*v;k.g+=c[n].g*v;k.b+=c[n].b*v;});p.set([k.r,k.g,k.b].map(v=>Math.round(255*Math.min(1,v*.62*e))),(j*w+i)*4);p[(j*w+i)*4+3]=255;}
+const FIELD={x0:-19,z0:-17,w:46,d:30};
+const LAMPS=[...STALLS.map(p=>[p.x,1.9,2.5,'#ffd9a0',.80]),[-10.6,6.4,2.4,'#ffd9a0',.7],[-6.1,6.7,2.6,'#ffd2a0',.62],[POND.x,POND.z,2.3,'#ffe2b0',.66],[MOON.x,MOON.z,2.3,'#fff0b8',.7],[GATE.x,GATE.z-.6,3.0,'#ffcf9a',.62],[0,3.4,3.6,'#ffc890',.42],[WHEEL.x,WHEEL.z+1.4,4.6,'#ffb4c0',.52],[ROUNDABOUT.x,ROUNDABOUT.z,4.2,'#ffd6a4',.80],[ARENA.x,ARENA.z,4.4,'#d8e2ff',.66],[ARENA.x,ARENA.z+2.8,2.6,'#ffd6a4',.4],[-3.8,-3.2,3.4,'#ffc890',.36],[4.6,-3.4,3.4,'#ffc890',.36],[LEAF_STALL.x,LEAF_STALL.z+.7,2.4,'#ffd9a0',.72],[JETTY.x,-.4,2.3,'#ffb46a',.66]];
+function lampMap(){const w=184,h=120,p=new Uint8Array(w*h*4),k=new T.Color(),c=LAMPS.map(l=>new T.Color(l[3]));for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=FIELD.x0+(i+.5)/w*FIELD.w,z=FIELD.z0+(j+.5)/h*FIELD.d,e=Math.min(1,Math.min(i,j,w-1-i,h-1-j)/14);k.setRGB(.05,.045,.055);LAMPS.forEach((l,n)=>{const q=((x-l[0])**2+(z-l[1])**2)/(l[2]*l[2]),v=l[4]*Math.exp(-q);k.r+=c[n].r*v;k.g+=c[n].g*v;k.b+=c[n].b*v;});p.set([k.r,k.g,k.b].map(v=>Math.round(255*Math.min(1,v*.62*e))),(j*w+i)*4);p[(j*w+i)*4+3]=255;}
  const t=new T.DataTexture(p,w,h);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t;}
 export function createFair(house){
  const all=new T.Group(),g=new T.Group();all.name='Fair';g.position.set(FAIR.x,0,FAIR.z);all.add(g);house.world.add(all);
@@ -52,7 +53,7 @@ export function createFair(house){
   const o=new T.Mesh(painted(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5}));o.castShadow=false;back.add(o);back.lamp=o.material;
   // lights that climb the spire, and along the eaves
   bulbs(back,Array.from({length:34},(_,i)=>{const a=i*1.1,y=2.2+i*.215,q=Math.max(.10,y<5.4?1.95-.40*(y-2.2):.62-.11*(y-5.4));return [-9.5+Math.sin(a)*q,y,-25+Math.cos(a)*q,'#ffd98f'];}).concat(Array.from({length:26},(_,i)=>[X-4.8+i*.384,3.05,Z+3.05,i%2?'#ffd98f':'#ffb46a'])),{size:.075});}
- {const kinds=['mango','trumpet','mango'].map((k,i)=>lonePlant(k,{x:0,z:0,grown:1,index:1,seed:5+i*7})),spots=[[-18.6,-12,1.9],[-19.4,-4.5,1.7],[-18.8,3.4,1.5],[18.8,-12.6,1.8],[19.5,-5,1.6],[18.7,2.6,1.6],[-14.6,-19.6,2.1],[-1.2,-22,2.0],[14.6,-19.4,2.2],[-23,-18,2.5],[23,-19,2.4],[-26,-4,2.2],[27,-6,2.3],[-24,5,1.9],[24.5,5,1.8],[-3.8,-27,2.3],[17,-27,2.5],[-17.5,-27,2.4]];spots.forEach(([x,z,s],i)=>{const o=i<3?kinds[i]:kinds[i%3].clone();o.position.set(x,-.03,z);o.scale.setScalar(s);o.rotation.y=i*1.9;o.traverse(q=>{if(q.isMesh){q.castShadow=false;q.raycast=()=>{};}});g.add(o);});}
+ {const kinds=['mango','trumpet','mango'].map((k,i)=>lonePlant(k,{x:0,z:0,grown:1,index:1,seed:5+i*7})),spots=[[-18.6,-12,1.9],[-19.4,-4.5,1.7],[-18.8,3.4,1.5],[18.8,-12.6,1.8],[26.4,-9.5,1.6],[17.2,8.0,1.2],[-14.6,-19.6,2.1],[-1.2,-22,2.0],[14.6,-19.4,2.2],[-23,-18,2.5],[23,-19,2.4],[-26,-4,2.2],[29,-6,2.3],[-24,5,1.9],[27.6,4,1.8],[-3.8,-27,2.3],[17,-27,2.5],[-17.5,-27,2.4]];spots.forEach(([x,z,s],i)=>{const o=i<3?kinds[i]:kinds[i%3].clone();o.position.set(x,-.03,z);o.scale.setScalar(s);o.rotation.y=i*1.9;o.traverse(q=>{if(q.isMesh){q.castShadow=false;q.raycast=()=>{};}});g.add(o);});}
  // ---- the rides
  const rides={wheel:createWheel(g,bulbs),carousel:createRoundabout(g,bulbs),bumper:createArena(g,bulbs,4)},cars=createBumpers(4);tap('wheel',5.4,9.6,1.7,WHEEL.x,5.1,WHEEL.z);tap('carousel',5.5,3.6,5.5,ROUNDABOUT.x,1.8,ROUNDABOUT.z);tap('bumper',ARENA.w,1.5,ARENA.d,ARENA.x,.75,ARENA.z);
  for(const [q,t]of [[FAIR_SPOTS.wheel,['ชิงช้าสวรรค์','🎡','#a83252','#fff1d6',-2.3,-9.45]],[FAIR_SPOTS.carousel,['ม้าหมุน','🎠','#a83252','#fff1d6',-6.4,-3.0]]]){const [name,icon,ink,paper,x,z]=t,w=mat('#a83252'),s=new T.Group();s.position.set(x,0,z);g.add(s);add(s,leg(1.35,.03,.03),mat('#f7c659',.4),0,.68,0);const o=add(s,new T.BoxGeometry(1.25,.28,.04),[w,w,w,w,signBoard(name,icon,ink,paper),w],0,1.48,.03);o.castShadow=false;}
@@ -103,9 +104,10 @@ export function createFair(house){
  {const poles=[];for(const x of [-13.8,-2.4,2.2,13.6]){poles.push([leg(3.3,.03,.03),'#6b5a4c',x,1.65,4.3]);}for(const [x,z]of [[-4.9,-3.0],[5.4,-2.4],[-14.6,-1.2],[14.6,-1.2],[-3.6,-9.0],[4.4,-9.0]])poles.push([leg(3.5,.03,.03),'#6b5a4c',x,1.75,z]);const o=add(g,painted(poles),new T.MeshStandardMaterial({vertexColors:true,roughness:.8}));o.castShadow=false;
   string([-13.8,3.25,4.3],[-2.4,3.25,4.3],34,.42,WARM);string([-2.4,3.25,4.3],[-GATE.half,2.8,GATE.z],9,.22,WARM);string([2.2,3.25,4.3],[GATE.half,2.8,GATE.z],9,.22,WARM);string([2.2,3.25,4.3],[13.6,3.25,4.3],34,.42,WARM);string([-2.4,3.25,4.3],[-4.9,3.45,-3.0],20,.40,GAY);string([2.2,3.25,4.3],[5.4,3.45,-2.4],18,.40,GAY);string([-4.9,3.45,-3.0],[-14.6,3.45,-1.2],24,.42,WARM);string([5.4,3.45,-2.4],[14.6,3.45,-1.2],22,.42,WARM);string([-4.9,3.45,-3.0],[-3.6,3.45,-9],14,.36,GAY);string([5.4,3.45,-2.4],[4.4,3.45,-9],14,.36,GAY);
   const line=add(g,painted(wires.map(q=>[q,'#4a4038'])),o.material);line.castShadow=false;bulbs(g,hang,{size:.045});}
+ const lotus=createPond(g,house);
  // ---- those who work there
  const keep=(who,[x,z,turn],y=.02,to=g)=>{const v=plainAnimal(who);v.home=[x,z,turn];v.y=y;to.add(v.g);atEase(v);v.g.position.y=y;v.phase=r()*9;return v;};
- const staff={...Object.fromEntries(STALLS.map(p=>[p.id,keep(p.who,[p.id==='darts'?p.x-1.0:p.id==='shoot'?p.x-1.25:p.x,p.id==='shoot'?1.30:p.id==='darts'?1.05:1.02,0],.14)])),noodle:keep('sen',[CART.x,CART.z-.55,0]),ducks:keep('ped',[POND.x+1.62,POND.z-.1,-Math.PI/2+.3]),wheel:keep('mun',[-2.3,-9.9,-.1]),carousel:keep('yok',[-6.4,-3.4,-.4]),bumper:keep('bam',[4.9,-3.3,.5])};
+ const staff={...Object.fromEntries(STALLS.map(p=>[p.id,keep(p.who,[p.id==='darts'?p.x-1.0:p.id==='shoot'?p.x-1.25:p.x,p.id==='shoot'?1.30:p.id==='darts'?1.05:1.02,0],.14)])),noodle:keep('sen',[CART.x,CART.z-.55,0]),ducks:keep('ped',[POND.x+1.62,POND.z-.1,-Math.PI/2+.3]),wheel:keep('mun',[-2.3,-9.9,-.1]),carousel:keep('yok',[-6.4,-3.4,-.4]),bumper:keep('bam',[4.9,-3.3,.5]),leaf:keep('tong',[LEAF_STALL.x,LEAF_STALL.z-.62,0])};
  for(const [id,x,z]of [['wheel',-2.3,-9.9],['carousel',-6.4,-3.4],['bumper',4.9,-3.3],['duckman',POND.x+1.62,POND.z-.1]])tap(id==='duckman'?'ducks':id,.6,1.3,.6,x,.65,z);
  // ---- those who have come for the evening
  const guest=(who,at)=>{const v=keep(who,at);return {id:who,v,greet:0,face:null};},bobo=TABLES[0],guests=[guest('mimi',[-8,3.5,0]),guest('bobo',[bobo.x,bobo.z-STOOL.back,0]),guest('lulu',[0,0,0]),guest('nim',[0,0,0]),guest('kiki',[0,0,0]),guest('toto',[0,0,0]),guest('nana',[0,0,0]),guest('ton',[1.3,-1.7,Math.PI])];
@@ -131,14 +133,15 @@ export function createFair(house){
  const sway=time=>i=>.035*Math.sin(time*1.1+i*1.7),W=(x,y,z)=>V(FAIR.x+x,y,FAIR.z+z);
  // `hold`: what she is about, as fair-play.js says it: a ride taken over ({wheel:turn} or {horse:turn}), her own bumper car,
  // and whoever waits on her ({id, pose(v)}).
- function update(dt,time,{night=0,wet=false,open=true,hold={},her=null}={}){
+ function update(dt,time,{night=0,wet=false,open=true,hold={},her=null,festive=false,own=null,crumbs=null}={}){lotus.update(dt,time,{night,open,festive,own,crumbs});
   glow.value=night*(open?1:.12);clock.value=time;haloMat.opacity=.62*glow.value;bulbMat.color.setScalar(open?mix(.80,1,night):.42);moonMat.emissiveIntensity=.05+.85*glow.value;ember.emissiveIntensity=open?.8+.25*Math.sin(time*3):0;temple.emissiveIntensity=.46*night;
   const run=open&&!wet;going+=((run?1:0)-going)*Math.min(1,dt*.8);wheelTurn=hold.wheel??wheelTurn+dt*.16*going;horseTurn=hold.horse??horseTurn+dt*.55*going;
   rides.wheel.update(wheelTurn,sway(time));rides.carousel.update(horseTurn,1);cars.cars.forEach((c,i)=>{if(i)c.stop=!run;});const hit=run?cars.step(dt):null;rides.bumper.update(cars.cars,time);if(hit?.b>=0&&hit.fast>.6)for(let i=0;i<5;i++)bits.one(W(ARENA.x+hit.x,.45,ARENA.z+hit.z),V((r()-.5)*2.4,1+r()*1.6,(r()-.5)*2.4),{tint:['#ffd36a','#fff0c0'][i%2],last:.45});
   // the keepers: each at some small thing, unless she is being served
-  for(const [id,v]of Object.entries(staff)){v.g.visible=open;if(!open)continue;atEase(v);v.g.position.y=v.y;live(v,time);v.g.updateMatrixWorld(true);if(hold.serve?.id===id){hold.serve.pose(v);continue;}
+  for(const [id,v]of Object.entries(staff)){v.g.visible=open&&(id!=='leaf'||festive);if(!v.g.visible)continue;atEase(v);v.g.position.y=v.y;live(v,time);v.g.updateMatrixWorld(true);if(hold.serve?.id===id){hold.serve.pose(v);continue;}
    const n=(time*.11+v.phase)%1,p=v.g.position,front=(x,y,z)=>V(FAIR.x+p.x+x,y,FAIR.z+p.z+z);
    if(id==='wheel'||id==='carousel'||id==='bumper'||id==='ducks'){if(n<.3){v.arm.rotation.z=-2.4-.3*Math.sin(time*7);v.speak(.5*Math.abs(Math.sin(time*8)));}else if(n<.6)v.head.rotation.x=-.18;else for(const i of [0,1])stretch(v,i,v.g.localToWorld(V((i?1:-1)*(.02+.06*Math.abs(Math.sin(time*6))),.62,.34)),ease(n,.6,.63)*(1-ease(n,.96,1)));}
+   else if(id==='leaf'){for(const i of [0,1])stretch(v,i,front((i?1:-1)*(.05+.03*Math.sin(time*3)),.62+.02*Math.sin(time*4+i),.40));v.head.rotation.x=.18;}
    else if(id==='noodle'){stretch(v,1,front(-.36+.08*Math.cos(time*2.4),1.10+.02*Math.sin(time*5),.62+.06*Math.sin(time*2.4)));v.head.rotation.x=.16;}
    else if(id==='darts'||id==='shoot'){if(n<.45){v.arm.rotation.z=-2.3-.3*Math.sin(time*7);v.speak(.5*Math.abs(Math.sin(time*8)));}else v.head.rotation.y=.5*Math.sin(time*.8);}
    else{const u=(time*.30+v.phase)%1,x=({balls:-.42,squid:-.45,krok:-.52,floss:-.52}[id]??-.2)+.32*(Math.floor(time*.30+v.phase)%3-1)*.6;if(n<.78){stretch(v,1,front(x+.05,TOPY+.24+.10*Math.sin(Math.PI*ease(u,.3,.8)),COUNTER-1.02));stretch(v,0,front(x-.12,TOPY+.20,COUNTER-1.0),.7);v.head.rotation.x=.20;}else{v.arm.rotation.z=-2.3-.3*Math.sin(time*7);v.speak(.5*Math.abs(Math.sin(time*8)));}}}
@@ -155,7 +158,7 @@ export function createFair(house){
   ducks.forEach((o,i)=>{if(hold.duck===i)return;const p=duckAt(i,time);o.position.set(p.x,.325+.008*Math.sin(time*2+i),p.z);o.rotation.set(0,p.yaw,.05*Math.sin(time*2.3+i));});
   for(const p of puffs){const k=(time*.28+p.k)%1;p.o.visible=open;p.o.position.set(p.x+.10*Math.sin(time*.8+p.k*9)*k,p.y+k*.85,p.z);p.o.scale.setScalar(.16+.42*k);p.o.material.opacity=.42*Math.sin(Math.PI*Math.min(1,k*1.05))*(1-k*.4);}
   bits.update(dt);drops.update(dt);}
- return {all,g,lamplit,rides,cars,staff,guests,stalls,balloonAt,TOYS,toys,ducks,duckAt,bits,drops,moon,W,
+ return {all,g,lotus,lamplit,rides,cars,staff,guests,stalls,balloonAt,TOYS,toys,ducks,duckAt,bits,drops,moon,W,
   sway,get wheelTurn(){return wheelTurn;},get horseTurn(){return horseTurn;},pop(i){popped.add(i);setBalloons();},home(){popped.clear();setBalloons();toys.forEach((o,i)=>{o.position.set(TOYS[i].x,TOYS[i].y+.02,TOYS[i].z);o.rotation.set(0,0,0);o.visible=true;});const c=cars.cars[0];c.stop=true;},update};
 }
 const WHEEL_Y=y=>y+CABIN.seat-.13;

@@ -1,11 +1,11 @@
-import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look39';
-import {initialLiving,restoreLiving} from './living-state.js?v=look39';
-import {initialDaily,restoreDaily} from './daily-life-state.js?v=look39';
-import {OUTFITS,wearable} from './outfits.js?v=look39';
-import {isGood,owns} from './shop-goods.js?v=look39';
-import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look39';
-import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look39';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look39';
+import {initialHome,restoreHome,advanceHome} from './home-life-state.js?v=look40';
+import {initialLiving,restoreLiving} from './living-state.js?v=look40';
+import {initialDaily,restoreDaily} from './daily-life-state.js?v=look40';
+import {OUTFITS,wearable} from './outfits.js?v=look40';
+import {isGood,owns} from './shop-goods.js?v=look40';
+import {RICE,initialFarm,restoreFarm,advanceFarm} from './farm-state.js?v=look40';
+import {START,walkable,HOME_LAYOUT} from './house-layout.js?v=look40';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look40';
 export const SAVE_KEY='latte-little-room-v1';
 export const NEEDS=['food','joy','energy','hygiene','social'];
 export const CROPS=[RICE,{id:'carrot',name:'แครอท',icon:'🥕',seconds:60,yield:2,color:'#edaa5d'},{id:'lettuce',name:'ผักกาด',icon:'🥬',seconds:100,yield:2,color:'#99b66d'},{id:'pumpkin',name:'ฟักทอง',icon:'🎃',seconds:150,yield:2,color:'#d99751'}];
@@ -27,7 +27,7 @@ export function syncClock(s,now=Date.now()){
  if(day!==s.day){s.day=day;s.ordersDone=[];}
  s.minute=elapsed-days*1440;
 }
-export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:2,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none',feet:'none'},owned:[],rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
+export function initial(now=Date.now()){return {version:4,home:initialHome(),living:initialLiving(),daily:initialDaily(),clothes:'wonder',wearing:'',rotations:{},furniture:JSON.parse(JSON.stringify(HOME_LAYOUT)),arranged:2,farm:initialFarm(),food:78,joy:75,energy:82,hygiene:85,social:80,hat:'none',wear:{ears:'none',neck:'none',face:'none',bag:'none',feet:'none',hands:'none'},owned:[],rug:'sage',lamp:false,sleeping:false,last:now,best:0,visits:1,view:'low',autoLife:true,timeScale:1,minute:480,day:1,position:{...START},seeds:{rice:2,carrot:3,lettuce:1,pumpkin:1},produce:{rice:0,carrot:0,lettuce:0,pumpkin:0},plots:Array.from({length:6},()=>null),ingredients:{flour:4,butter:2,sugar:2,egg:2},pastries:Object.fromEntries(RECIPES.map(r=>[r.id,0])),friendship:Object.fromEntries(NEIGHBORS.map(n=>[n.id,0])),talkedDay:{},ordersDone:[],bakedTotal:0};}
 export function restore(raw,now=Date.now(),{realTime=false}={}){
  let v;try{v=JSON.parse(raw);}catch{return initial(now);}if(!v||![1,2,3,4,5].includes(v.version))return initial(now);
  const s=initial(now);s.home=restoreHome(v.home);s.daily=restoreDaily(v.daily);s.living=restoreLiving(v.living);for(const k of NEEDS)if(Number.isFinite(v[k]))s[k]=clamp(v[k]);

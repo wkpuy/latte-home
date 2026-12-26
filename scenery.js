@@ -1,10 +1,12 @@
 import * as T from 'three';
-import {offRoad} from './road-data.js?v=look39';
-import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look39';
+import {offRoad} from './road-data.js?v=look40';
+import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look40';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look39';
-import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look39';
-import {HOOD,HOMES} from './hood-data.js?v=look39';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look40';
+import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look40';
+import {HOOD,HOMES} from './hood-data.js?v=look40';
+import {CAMP_ROOFS} from './camp-data.js?v=look40';
+import {SKI_ROOFS} from './ski-data.js?v=look40';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
 /* the shops in town keep the rain out too */
@@ -14,7 +16,7 @@ const YEAR=[
  {ground:'#9fb56a',blade:'#a9c06e',leaf:'#9dbb5e',warm:'#ccd986',fill:1,bloom:1},
  {ground:'#93a566',blade:'#9cb066',leaf:'#86a854',warm:'#b5c56c',fill:1,bloom:0},
  {ground:'#a39a58',blade:'#b3a45c',leaf:'#c9822f',warm:'#e2b04a',fill:.86,bloom:0},
- {ground:'#b9bfae',blade:'#b5b594',leaf:'#a59a80',warm:'#d9d7cb',fill:.14,bloom:0}];
+ {ground:'#b9bfae',blade:'#b9b596',leaf:'#e4e9ee',warm:'#ffffff',fill:.20,bloom:0}];
 
 // ---------------------------------------------------------------- sky
 const SKY_VERTEX=`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -53,17 +55,17 @@ function createSky(scene){
   u.uShade.value.copy(LILAC).lerp(SLATE,dull*.8).lerp(GLOOM,rain*.8).lerp(INK,night*.95);
   u.uSunTone.value.copy(WHITE).lerp(GOLDEN,.35+low*.65);u.uSun.value.copy(sun).normalize();u.uMoon.value.copy(moon).normalize();
   u.uCover.value=mood.cover;u.uDull.value=dull;u.uNight.value=night;u.uTime.value=time;
-  scene.fog.color.copy(u.uLow.value);scene.fog.near=mix(46,16,rain);scene.fog.far=mix(165,80,rain);air.uSkyLow.value.copy(u.uLow.value).lerp(u.uTop.value,.35);
-  air.uTime.value=time;air.uWet.value=mood.wet;air.uCloud.value=.36*(1-dull)*(1-night)*ease(mood.cover,.1,.35);air.uWind.value=.4+.35*dull+.5*rain;
+  scene.fog.color.copy(u.uLow.value);{const thick=Math.max(rain,(mood.snow??0)*.55);scene.fog.near=mix(46,16,thick);scene.fog.far=mix(165,80,thick);}air.uSkyLow.value.copy(u.uLow.value).lerp(u.uTop.value,.35);
+  air.uTime.value=time;air.uWet.value=mood.wet;air.uSnow.value=mood.lie??0;air.uCloud.value=.36*(1-dull)*(1-night)*ease(mood.cover,.1,.35);air.uWind.value=.4+.35*dull+.5*rain;
   return dull;}};
 }
 
 // ---------------------------------------------------------------- rain
 // Drops live in a box that follows where one is looking, but each keeps its own place in the world, so walking through it is walking through it.
 const roofed=(r,z1)=>`+step(${(r.x0-.1).toFixed(2)},p.x)*step(p.x,${(r.x1+.1).toFixed(2)})*step(${(r.z0-.1).toFixed(2)},p.y)*step(p.y,${z1.toFixed(2)})`;
-const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(GYM_WING,GYM_WING.z1)}${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${[CINEMA,MUSIC,KARAOKE,...PET_ROW].map(r=>roofed(r,r.z1)).join('')}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')}+step(${(HOOD.z-HOOD.deep-.1).toFixed(2)},p.y)*step(p.y,${(HOOD.z+HOOD.deep).toFixed(2)})*step(${(HOMES[0].x-HOOD.half).toFixed(2)},p.x)*step(p.x,${(HOMES[4].x+HOOD.half).toFixed(2)})*step(mod(p.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)}),${(HOOD.half*2).toFixed(2)});}`;
+const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(GYM_WING,GYM_WING.z1)}${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${[CINEMA,MUSIC,KARAOKE,...PET_ROW].map(r=>roofed(r,r.z1)).join('')}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')}${[...CAMP_ROOFS,...SKI_ROOFS].map(r=>roofed(r,r.z1)).join('')}+step(${(HOOD.z-HOOD.deep-.1).toFixed(2)},p.y)*step(p.y,${(HOOD.z+HOOD.deep).toFixed(2)})*step(${(HOMES[0].x-HOOD.half).toFixed(2)},p.x)*step(p.x,${(HOMES[4].x+HOOD.half).toFixed(2)})*step(mod(p.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)}),${(HOOD.half*2).toFixed(2)});}`;
 function createRain(scene){
- const u={uFocus:{value:new T.Vector3()},uTime:{value:0},uRain:{value:0},uTone:{value:new T.Color()},uSize:{value:24}};
+ const u={uFocus:{value:new T.Vector3()},uTime:{value:0},uRain:{value:0},uSnow:{value:0},uTone:{value:new T.Color()},uSize:{value:24}};
  const seeds=(count,s)=>{const r=roll(s),a=new Float32Array(count*4);for(let i=0;i<a.length;i++)a[i]=r();return new T.InstancedBufferAttribute(a,4);};
  const quad=(count,s)=>{const g=new T.InstancedBufferGeometry(),p=new T.PlaneGeometry(1,1);g.index=p.index;g.setAttribute('position',p.attributes.position);g.setAttribute('uv',p.attributes.uv);g.setAttribute('seed',seeds(count,s));g.instanceCount=count;return g;};
  const streaks=new T.Mesh(quad(2600,51),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:`attribute vec4 seed;uniform vec3 uFocus;uniform float uTime,uRain,uSize;varying vec2 vUv;varying float vA;${HOUSE_GLSL}
@@ -82,8 +84,16 @@ function createRain(scene){
   fragmentShader:`uniform vec3 uTone;varying vec2 vUv;varying float vA,vT;void main(){float r=length(vUv),ring=smoothstep(.72,.86,r)*smoothstep(1.,.9,r),dot=smoothstep(.3,.0,r)*step(vT,.22);float a=(ring*.55+dot)*vA;if(a<.01)discard;gl_FragColor=vec4(uTone,a*.6);
   #include <colorspace_fragment>
   }`,side:T.DoubleSide}));
- for(const o of [streaks,splashes]){quiet(o);o.frustumCulled=false;o.renderOrder=5;scene.add(o);}streaks.name='Rain';splashes.name='RainSplashes';
- return ({focus,time,night,rain})=>{const on=rain>.03;streaks.visible=splashes.visible=on;if(!on)return;u.uFocus.value.copy(focus);u.uTime.value=time%600;u.uRain.value=rain;u.uTone.value.set('#e6eef2').lerp(INK,night*.55);};
+ // snow: the same box, but it takes its time, and sways on the way down
+ const flakes=new T.Mesh(quad(2200,93),new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:`attribute vec4 seed;uniform vec3 uFocus;uniform float uTime,uSnow,uSize;varying vec2 vUv;varying float vA;${HOUSE_GLSL}
+  void main(){vUv=uv*2.-1.;float speed=.55+seed.w*.5;vec2 at=uFocus.xz+(fract(seed.xz-uFocus.xz/uSize+vec2(.10,.04)*uTime/uSize*2.)-.5)*uSize;float base=uFocus.y-1.2,y=base+8.*fract(seed.y-(uTime*speed+base)/8.);
+   vec3 p=vec3(at.x+.22*sin(uTime*(.7+seed.w)+seed.x*40.),y,at.y+.18*cos(uTime*(.6+seed.z)+seed.y*40.));float far=length(cameraPosition-p);vA=step(seed.z*.999,uSnow*1.02)*(1.-min(1.,indoors(at)))*smoothstep(.7,2.2,far)*smoothstep(26.,14.,far)*(.55+.45*seed.w);
+   vec4 v=viewMatrix*vec4(p,1.);v.xy+=position.xy*max(.026+.026*seed.x,far*.0042);gl_Position=vA<=0.?vec4(2.,2.,2.,1.):projectionMatrix*v;}`,
+  fragmentShader:`uniform vec3 uTone;varying vec2 vUv;varying float vA;void main(){float a=smoothstep(1.,.25,length(vUv))*vA;if(a<.02)discard;gl_FragColor=vec4(uTone,a*.95);
+  #include <colorspace_fragment>
+  }`}));flakes.name='Snow';
+ for(const o of [streaks,splashes,flakes]){quiet(o);o.frustumCulled=false;o.renderOrder=5;scene.add(o);}streaks.name='Rain';splashes.name='RainSplashes';
+ return ({focus,time,night,rain,snow=0})=>{const on=rain>.03,white=snow>.03;streaks.visible=splashes.visible=on;flakes.visible=white;if(!on&&!white)return;u.uSnow.value=snow;u.uFocus.value.copy(focus);u.uTime.value=time%600;u.uRain.value=rain;u.uTone.value.set('#e6eef2').lerp(INK,night*.55);};
 }
 
 // ---------------------------------------------------------------- what grows
@@ -155,7 +165,7 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
  for(const t of trees){const c=growTree({cards:430,leafSize:.36,...t},wood,leaves,blossom);const proxy=new T.Mesh(new T.SphereGeometry(c.radius,10,8),new T.MeshBasicMaterial({visible:false}));proxy.position.set(c.x,c.y,c.z);proxy.name='Crown';root.add(proxy);}
  for(const t of far)growTree(t,wood,leaves,null);bushes.forEach((b,i)=>bush({seed:i+1,...b},leaves,core));
  const trunks=quiet(new T.Mesh(mergeGeometries(wood),surface('bark','#7d6a58',{axis:'y'})));trunks.name='Trunks';trunks.castShadow=trunks.receiveShadow=true;root.add(trunks);
- if(core.length){const o=quiet(new T.Mesh(mergeGeometries(core),new T.MeshStandardMaterial({color:'#34482a',roughness:1})));o.castShadow=true;root.add(o);}
+ let hearts=null;if(core.length){const o=hearts=quiet(new T.Mesh(mergeGeometries(core),new T.MeshStandardMaterial({color:'#34482a',roughness:1})));o.castShadow=true;root.add(o);}
  const crown=leaves.mesh(LEAF());crown.name='Leaves';root.add(crown);const bloom=blossom.mesh(PETALS());bloom.name='Blossom';root.add(bloom);blossom.tint(bloom,'#f6c6d4','#fff0f2');
  // The wood on the horizon: a painted band, near enough to the haze that one never looks at it twice.
  const band=draw('treeline',2048,160,(c,w,h)=>{const q=roll(83);c.clearRect(0,0,w,h);for(let layer=0;layer<3;layer++)for(let i=0;i<190;i++){const x=q()*w,s=11+q()*13,tall=1+q()*.9,y=h-26-(2-layer)*13-q()*9,base=[196,158,118][layer]+q()*26;
@@ -171,10 +181,10 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
  const paintLawn=y=>{const c=new T.Color(),a=new T.Color(y.blade);tufts.forEach(([x,z,,k],i)=>{const n=noiseAt(x*.031,z*.031),dry=ease(noiseAt(x*.093+.3,z*.093+.3,1),.5,.78);c.copy(a).multiplyScalar(mix(.50,.86,n)*(.86+k*.28));c.r*=1+.22*dry;c.b*=1-.25*dry;lawn.setColorAt(i,c);});lawn.instanceColor.needsUpdate=true;};
  const wild=new T.InstancedMesh(flowerGeometry(),swaying('#ffffff',.2),Math.max(1,flowers.length));{const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),f=roll(151),c=new T.Color();flowers.forEach(({x,y=-.06,z,color,size=1},i)=>{const s=size*(.8+f()*.45);wild.setMatrixAt(i,m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set((f()-.5)*.5,f()*6.283,(f()-.5)*.5)),new T.Vector3(s,s,s)));wild.setColorAt(i,c.set(color));});}wild.receiveShadow=true;wild.frustumCulled=false;wild.name='Flowers';root.add(quiet(wild));
  let shown=-1;const lineTone=new T.Color();
- function season(index){if(index===shown)return;shown=index;const y=YEAR[index];ground.material.color.set(y.ground);leaves.tint(crown,y.leaf,y.warm);paintLawn(y);crown.count=Math.max(1,Math.round(leaves.at.length*y.fill));bloom.visible=!!y.bloom;wild.visible=index!==3;lineTone.set(y.leaf);}
+ function season(index){if(index===shown)return;shown=index;const y=YEAR[index];ground.material.color.set(y.ground);leaves.tint(crown,y.leaf,y.warm);paintLawn(y);crown.count=Math.max(1,Math.round(leaves.at.length*y.fill));bloom.visible=!!y.bloom;wild.visible=index!==3;lineTone.set(index===3?'#aebccb':y.leaf);lawn.count=index===3?Math.round(tufts.length*.10):tufts.length;if(hearts)hearts.material.color.set(index===3?'#c9d5e0':'#34482a');}
  // Leaves fall from every tree alike, so thinning them must not strip one crown bare and leave the next one whole.
  {const s=roll(171),a=leaves.at;for(let i=a.length-1;i>0;i--){const j=Math.floor(s()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const o=crown.geometry.attributes.aOut;a.forEach((v,i)=>{crown.setMatrixAt(i,v.m);o.setXYZ(i,v.out.x,v.out.y,v.out.z);});}
- return {ground,season,update(v){const dull=sky.update(v);rain({focus:v.focus,time:v.time,night:v.night,rain:v.mood.rain});line.material.color.copy(lineTone).multiplyScalar(.62*(1-.86*v.night)).lerp(scene.fog.color,.50+.25*v.mood.rain);return dull;}};
+ return {ground,season,update(v){const dull=sky.update(v);rain({focus:v.focus,time:v.time,night:v.night,rain:v.mood.rain,snow:v.mood.snow});line.material.color.copy(lineTone).multiplyScalar(.62*(1-.86*v.night)).lerp(scene.fog.color,.50+.25*v.mood.rain);return dull;}};
 }
 export {blades,swaying,limb};
 // One thing she planted herself, as big as it has grown: low and round before the house, a tree behind it.

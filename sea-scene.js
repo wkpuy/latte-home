@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SEA,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look39';
-import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look39';
-import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look39';
-import {slab,contactShade} from './bedroom.js?v=look39';
-import {bakeColours} from './rooms.js?v=look39';
-import {limb,swaying} from './scenery.js?v=look39';
-import {deckChair} from './lying.js?v=look39';
-import {hire} from './staff.js?v=look39';
-import {plainAnimal} from './shop-life.js?v=look39';
-import {signBoard} from './eatery-scene.js?v=look39';
-import {createSpray} from './spray.js?v=look39';
-import {createRoadside} from './roadside.js?v=look39';
+import {SEA,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look40';
+import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look40';
+import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look40';
+import {slab,contactShade} from './bedroom.js?v=look40';
+import {bakeColours} from './rooms.js?v=look40';
+import {limb,swaying} from './scenery.js?v=look40';
+import {deckChair} from './lying.js?v=look40';
+import {hire} from './staff.js?v=look40';
+import {plainAnimal} from './shop-life.js?v=look40';
+import {signBoard} from './eatery-scene.js?v=look40';
+import {createSpray} from './spray.js?v=look40';
+import {createRoadside} from './roadside.js?v=look40';
 // The seaside, with nothing round it but sky: sand that runs down under the water, waves that come in over it, coconut palms,
 // a place to change, a kitchen under a thatched roof, a long-tailed boat, and islands of rock far out.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;

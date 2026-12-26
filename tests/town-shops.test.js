@@ -14,7 +14,7 @@ test('every shop stands in the town, and she can walk to each of them and home a
 test('everything in the shops can be worn, has a picture, and is sold in one place only',()=>{
  const all=Object.values(GOODS).flat();assert.equal(new Set(all).size,all.length);
  for(const key of all){const [slot,id]=key.split(':');assert.ok(isGood(key));assert.ok(nameOf(key),key);assert.ok(GOODS[shopOf(key)].includes(key));assert.ok(PICTURES.includes(slot==='clothes'?id:key),key);assert.ok((slot==='clothes'?OUTFITS:SLOTS[slot].items).some(o=>o[0]===id),key);}
- assert.deepEqual(Object.keys(GOODS).sort(),WEAR.rooms.map(r=>r.id).sort());});
+ assert.deepEqual(Object.keys(GOODS).sort(),[...WEAR.rooms.map(r=>r.id),'ski'].sort());});
 
 test('what she chose is hers for good; what she only tried on is not',()=>{
  for(const key of Object.values(GOODS).flat()){const [slot,id]=key.split(':'),s=at();assert.ok(!owns(s,key),key);putOn(s,slot,id);assert.notEqual(wornAt(back(s),slot),id,key+' was only tried on');
@@ -23,7 +23,7 @@ test('what she chose is hers for good; what she only tried on is not',()=>{
 
 test('now and then she wants something new herself, in the afternoon, and never something she has',()=>{
  const s=at({day:12,minute:HOURS[0]+300});let n=0;for(let day=1;day<400;day++){s.day=day;const key=wantsNew(s);if(!key)continue;assert.ok(!owns(s,key));takeHome(s,key);s.lastShopped=day;n++;}
- assert.equal(n,Object.values(GOODS).flat().length,'and one day she has it all');assert.ok(!shopOpen(at({minute:HOURS[1]+1})));assert.ok(!wantsNew(at({minute:HOURS[0]-60})));});
+ assert.equal(n,Object.entries(GOODS).filter(([id])=>id!=='ski').flatMap(([,all])=>all).length,'and one day she has all that the town sells');assert.ok(!shopOpen(at({minute:HOURS[1]+1})));assert.ok(!wantsNew(at({minute:HOURS[0]-60})));});
 
 test('a shop steps aside only while its back is between her and the camera',()=>{
  const dresses=WEAR.rooms[0],shoes=ROWS.find(r=>r.room==='shoes'),her={x:dresses.anchor.x,y:.7,z:dresses.anchor.z};

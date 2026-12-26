@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {slab,contactShade} from './bedroom.js?v=look39';
-import {add,pipe,cushion,enamel,steel} from './furniture.js?v=look39';
-import {SPOTS} from './house-layout.js?v=look39';
-import {bake} from './rooms.js?v=look39';
+import {slab,contactShade} from './bedroom.js?v=look40';
+import {add,pipe,cushion,enamel,steel} from './furniture.js?v=look40';
+import {SPOTS} from './house-layout.js?v=look40';
+import {bake} from './rooms.js?v=look40';
 // Four machines, made to her size: rings to hang from, one for her legs, one for her waist and one for her arms.
 // Each stands just behind the place where she stops in front of it, and looks the same way she does.
 export const SEAT=.40;

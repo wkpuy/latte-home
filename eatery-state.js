@@ -1,6 +1,6 @@
-import {remember,recordBond,metAgain,shareFriend,FRIEND_PREFS} from './living-state.js?v=look39';
-import {mealKey,mealTime,feel} from './daily-life-state.js?v=look39';
-import {weatherFor} from './weather-state.js?v=look39';
+import {remember,recordBond,metAgain,shareFriend,FRIEND_PREFS} from './living-state.js?v=look40';
+import {mealKey,mealTime,feel} from './daily-life-state.js?v=look40';
+import {weatherFor} from './weather-state.js?v=look40';
 // The four small places across the lane. `way` is how one eats there: with a spoon, out of the hand, or what one
 // cooks at the table oneself, on the coals or in the pot. The dish changes from day to day.
 export const EATERIES={

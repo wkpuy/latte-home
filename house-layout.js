@@ -1,13 +1,13 @@
-import {PADDIES} from './farm-state.js?v=look39';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look39';
-import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look39';
-import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look39';
-import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look39';
-import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look39';
-import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look39';
-import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look39';
-import {createWalk} from './walk-map.js?v=look39';
-import {FAR,farAt} from './far-places.js?v=look39';
+import {PADDIES} from './farm-state.js?v=look40';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look40';
+import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look40';
+import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look40';
+import {PARK,PARK_GROUND,PARK_PATHS,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look40';
+import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look40';
+import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look40';
+import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look40';
+import {createWalk} from './walk-map.js?v=look40';
+import {FAR,farAt} from './far-places.js?v=look40';
 export {PLOTS,MUSIC,KARAOKE,PUPPIES,PETSHOP,VET,PET_ROW};
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
@@ -76,7 +76,7 @@ export const SPOTS={
 const CARE_THINGS=[[28.77,29.93,-2.75,-.7],[27.0,27.95,-1.7,-.6],[27.0,27.75,-2.35,-1.7],[29.95,31.55,-3.9,-3.1],[26.7,27.3,-3.8,-3.1],[26.6,27.0,0,.4],[31.2,31.6,0,.4],[30.45,30.95,-2.9,-2.35],[16.3,25.2,-4,-3.9],...[16.35,19.3,22.2,25.15].map(x=>[x-.05,x+.05,-4,-.6]),
  [16.8,18.35,-3.35,-2.6],[18.55,19.2,-3.9,-3.4],[16.45,16.85,-2.2,-1.75],[20.25,21.05,-3.7,-2.0],[21.65,22.1,-3.8,-3.2],[19.4,19.85,-3.8,-3.2],[23.3,24.0,-2.95,-2.2],[24.5,25.05,-3.9,-3.4],[24.75,24.99,-.85,-.61],[22.3,22.9,-3.9,-3.4]].map(([a,b,c,e])=>[a-48.4,b-48.4,c+22.3,e+22.3]);
 const WING_THINGS=[[-7.55,-6.25,2.05,2.65],[-7.55,-6.65,-.35,.5],[-8.5,-8.05,-.35,1.05],[-6.17,-5.33,-.42,.14],
- [-7.5,-6.3,-4,-3.42],[-8.5,-7.95,-2.95,-2.0],[-7.9,-7.45,-2.7,-2.25],[-8.4,-7.85,-3.95,-3.4],[-8.5,-8.0,-1.6,-.85],[-6.05,-5.2,-4,-3.55],
+ [-7.5,-6.3,-4,-3.42],[-8.5,-7.95,-2.95,-2.0],[-7.9,-7.45,-2.7,-2.25],[-8.4,-7.85,-3.95,-3.4],[-8.5,-8.0,-1.6,-.85],[-6.05,-5.2,-4,-3.55],[-5.45,-5.1,-3.12,-2.78],
  [5.3,6.65,-3.7,-2.3],[8.4,9.5,-4,-3.55],[7.3,7.82,-3.2,-2.7],
  [9.05,10.95,-3.6,-2.95],[8.55,9.4,-2.2,-1.42],[9.65,10.55,-2.0,-1.42],[10.6,12.1,-2.2,-1.42],
  [5.2,6.0,-.42,.15],[7.4,8.06,-.42,.2],[8.06,8.5,-.42,-.1],[5.85,7.95,2.24,2.36]];
@@ -98,7 +98,15 @@ export const START={x:-1.1,z:1.55};
 const R=.23;
 // Her house and garden, the green in front, the pond, the lane, and the town: [x0,x1,z0,z1]
 const GROUNDS=[...PET_GROUND,...MUSIC_GROUND,...NEW_GROUND,...HOOD_GROUND,...PARK_GROUND,...ROAD_GROUND,[CINEMA.x0,CINEMA.x1,CINEMA.z0+R,CINEMA.front],[CINEMA.x1-1,STREET.ways[2].x1,CINEMA.z1-.4,CINEMA.front],[-5,5,-4+R,7.5],[-8.5,8.5,-4+R,3-R],[7.6,12.1,-4+R,-.43],[7.6,10.4,1.12,2.43],[POOL.deck.x0,POOL.deck.x1,POOL.deck.z0+R,POOL.deck.z1-R],[-8,8,7.5,18-R],[-8,15.4,12.5,18-R],[TOWN.x1-1.5,-6,7.6,10],[STREET.lane.x0,STREET.lane.x1,CARE.z1-.4,STREET.lane.z1],[CARE.x0,CARE.x1,CARE.z0+R,STREET.lane.z1],[BISTRO.x0+R,BISTRO.x1-R,BISTRO.z0+R,STREET.lane.z1],...STREET.ways.map(w=>[w.x0,w.x1,w.z0,w.z1]),[FOOD.x0,-7.5,FOOD.z1-.4,FOOD.front],[FOOD.x0,FOOD.x1,FOOD.z0+R,FOOD.front],...WEAR.rooms.map(r=>[r.x0,r.x1,r.z0+R,r.z1+.6]),[TOWN.x0,TOWN.x1,TOWN.z0+R,TOWN.z1-R]];
-const land=createWalk({grounds:GROUNDS,things:OBSTACLES,r:R,x0:-32.5,z0:-19,nx:205,nz:278}),{mapOut}=land;
+// The paving of the town, as it lies there: the street and the square, the shopping lane, the ways between, and the outer half
+// of the paving before every row of shops, a little off their doors. In town she and everybody else keep to these.
+export const PAVING=[[-31.2,-7.0,7.6,9.9],[-30.2,-9.6,6.05,7.6],[-28.42,-27.28,7.2,15.4],[-26.2,-15,9.9,14.2],[STREET.lane.x0,-6.1,STREET.lane.z0,STREET.lane.z1],...STREET.ways.map(w=>[w.x0,w.x1,w.z0,w.z1]),
+ [FOOD.x0,-7.4,FOOD.front-1.15,FOOD.front],[CINEMA.x0,-15.35,CINEMA.front-1.5,CINEMA.front],[-16.75,MUSIC.x1,MUSIC.front-1.4,MUSIC.front],[PUPPIES.x0,VET.x1,VET.front-1.3,VET.front],...PARK_PATHS];
+const townward=p=>p.x<-6.2&&p.z>1.5,within=(x,z,r)=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1+.25;
+function toll(from,to){
+ if(!townward(from)&&!townward(to)||Math.hypot(from.x-to.x,from.z-to.z)<2.6)return null;const mine=SHOPS.filter(r=>within(from.x,from.z,r)||within(to.x,to.z,r));
+ return (x,z)=>{if(x>-6.2||z<1.5)return 1;const shop=SHOPS.find(r=>within(x,z,r));if(shop)return mine.includes(shop)?1.3:6;let best=2.4;for(const [a,b,c,d]of PAVING)if(x>=a&&x<=b&&z>=c&&z<=d){const edge=Math.min(x-a,b-x,z-c,d-z);best=Math.min(best,edge<.34?1.22:1);if(best===1)break;}return best;};}
+const land=createWalk({grounds:GROUNDS,things:OBSTACLES,r:R,x0:-32.5,z0:-19,nx:205,nz:278,toll}),{mapOut}=land;
 // The seaside and the night market are maps of their own: from the village one gets there by car.
 export const walkable=p=>p&&farAt(p)?FAR[farAt(p)].walkable(p):land.walkable(p);
 export const clearLine=(a,b)=>farAt(a)!==farAt(b)?false:farAt(a)?FAR[farAt(a)].line(a,b):land.clearLine(a,b);

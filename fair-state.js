@@ -1,5 +1,5 @@
-import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look39';
-import {WHEEL,ROUNDABOUT,ARENA,STALLS} from './fair-data.js?v=look39';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look40';
+import {WHEEL,ROUNDABOUT,ARENA,STALLS} from './fair-data.js?v=look40';
 
 // An evening at the night market: what there is to eat, to ride and to win, and what she takes home. No picture in here, and no money.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};
@@ -32,12 +32,14 @@ export const ACTS={
  ducks:{name:'ช้อนเป็ดน้องแพ',action:'ช้อนเป็ดลุ้นรางวัล',seconds:30,joy:11,energy:-1},
  moon:{name:'พระจันทร์ถ่ายรูป',action:'นั่งพระจันทร์ถ่ายรูป',seconds:18,joy:8,energy:2,said:'ถ่ายสวย ๆ นะ หนูยิ้มแล้ว',told:'ถ่ายรูปบนพระจันทร์ที่ตลาดนัด'},
  lights:{name:'ซุ้มไฟ',action:'ยืนดูไฟระยิบระยับ',seconds:15,joy:6,energy:1,said:'ไฟเยอะเหมือนดาวตกลงมาเลย',told:'ยืนดูไฟที่ซุ้มตลาดนัด'},
+ pond:{name:'สระบัว',action:'นั่งให้อาหารปลาที่สระบัว',seconds:34,joy:8,energy:3,said:'ปลาคาร์ปมากันเต็มเลย ตัวสีส้มกินเก่งสุด',told:'นั่งให้อาหารปลาที่สระบัว'},
+ krathong:{name:'กระทงใบตองป้าตอง',action:'ลอยกระทง',seconds:49,joy:20,energy:-1,said:'หนูขอพรให้พี่ด้วยนะ ♡',told:'ลอยกระทงคืนพระจันทร์เต็มดวง'},
  hello:{name:'เพื่อนที่ตลาดนัด',action:'ทักทายเพื่อนที่ตลาดนัด',seconds:8,joy:4,social:9,said:'มาเที่ยวเหมือนกันเลย ♡',told:'เจอเพื่อนที่ตลาดนัด'}};
 export const HOURS=[600,1430];
 export const fairOpen=s=>s.minute>=HOURS[0]&&s.minute<HOURS[1];
 export const fairNight=s=>1-sunPhase(s.minute,s.day).daylight;
 export const wetFair=s=>skyMood(s.minute,s.day).rain>.2;
-export function actBlock(s,id){const a=ACTS[id];if(!a)return 'ไม่รู้จัก';if(!fairOpen(s))return s.minute<HOURS[0]?'ร้านยังไม่ตั้งเลย สิบโมงค่อยมานะ':'ดึกแล้ว งานเลิกแล้วล่ะ กลับบ้านกันเถอะ';if(a.ride&&wetFair(s))return 'ฝนตก เครื่องเล่นหยุดก่อนนะ';return '';}
+export function actBlock(s,id){const a=ACTS[id];if(!a)return 'ไม่รู้จัก';if(id==='krathong'&&fairNight(s)<.6)return 'รอฟ้ามืดก่อนนะ จะได้เห็นแสงเทียนบนน้ำ';if(!fairOpen(s))return s.minute<HOURS[0]?'ร้านยังไม่ตั้งเลย สิบโมงค่อยมานะ':'ดึกแล้ว งานเลิกแล้วล่ะ กลับบ้านกันเถอะ';if(a.ride&&wetFair(s))return 'ฝนตก เครื่องเล่นหยุดก่อนนะ';return '';}
 // Opened again on the same day, before everybody has gone home, she is still there.
 export const staysAtFair=s=>s.home.fair.came===s.day&&fairOpen(s);
 const did=(s,id)=>s.living.memories.some(e=>e.day===s.day&&e.ref==='fair-'+id);
@@ -45,10 +47,11 @@ export const doneToday=s=>Object.keys(ACTS).filter(id=>did(s,id));
 
 
 // What next, when she is left to herself; '' when she has had her evening.
-export function nextAct(s,random=Math.random){
+export function nextAct(s,random=Math.random,festive=''){
  const done=doneToday(s),late=s.minute>1335||s.minute<HOURS[0];if(late||s.energy<24||s.home.health?.ill)return '';
  if(s.food<62&&!done.includes('noodle'))return 'noodle';if(s.food<76&&!done.includes('snack'))return 'snack';
- const can=['wheel','carousel','bumper','darts','shoot','ducks','snack','moon'].filter(id=>!done.includes(id)&&!actBlock(s,id)&&!(id==='snack'&&s.food>92));
+ if(festive==='loykrathong'&&!done.includes('krathong')&&!actBlock(s,'krathong'))return 'krathong';
+ const can=['wheel','carousel','bumper','darts','shoot','ducks','snack','moon','pond'].filter(id=>!done.includes(id)&&!actBlock(s,id)&&!(id==='snack'&&s.food>92));
  if(done.length>=7||!can.length)return done.includes('lights')?'':'lights';
  if(random()<.14&&!done.includes('hello'))return 'hello';
  return can[Math.min(can.length-1,Math.floor(random()*can.length))];

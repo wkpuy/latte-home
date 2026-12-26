@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look39';
-import {pastime,strollTo} from './hood-state.js?v=look39';
-import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look39';
-import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look39';
-import {surface,draw,roll} from './surfaces.js?v=look39';
-import {bakeColours,bake} from './rooms.js?v=look39';
-import {signBoard} from './eatery-scene.js?v=look39';
-import {hire} from './staff.js?v=look39';
-import {createWalker} from './walker.js?v=look39';
-import {trackAt,lap} from './park-data.js?v=look39';
-import {bow} from './tailor.js?v=look39';
-import {sunPhase} from './weather-state.js?v=look39';
+import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look40';
+import {pastime,strollTo} from './hood-state.js?v=look40';
+import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look40';
+import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look40';
+import {surface,draw,roll} from './surfaces.js?v=look40';
+import {bakeColours,bake} from './rooms.js?v=look40';
+import {signBoard} from './eatery-scene.js?v=look40';
+import {hire} from './staff.js?v=look40';
+import {createWalker} from './walker.js?v=look40';
+import {trackAt,lap} from './park-data.js?v=look40';
+import {bow} from './tailor.js?v=look40';
+import {sunPhase} from './weather-state.js?v=look40';
 // Five small houses across the lane, open at the front, and the five who live in them.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.75,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={
@@ -118,17 +118,17 @@ export function createHood(house){
   if(how.at){g.position.set(T.MathUtils.lerp(spot.x,how.at.x,k),.02+how.at.y*k,T.MathUtils.lerp(spot.z,how.at.z,k));yaw=how.at.yaw;}else if(how.face)yaw=Math.atan2(how.face.x-spot.x,how.face.z-spot.z);
   g.rotation.y+=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y))*k;v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)w.wave(time,how.wave);w.talk(time,!!how.talk);
   if(how.cup){const on=how.cupOn;how.cup.visible=on>.05;how.cup.scale.setScalar(Math.max(.05,on));if(on>.05){g.updateMatrixWorld(true);how.cup.position.copy(g.localToWorld(P.set(0,.55+.10*how.sip,.32)));how.cup.rotation.set(-.5*how.sip,g.rotation.y,0,'YXZ');for(const e of [0,1])w.reach(e,g.localToWorld(P.set(e?.055:-.055,.60+.10*how.sip,.31)),on);}}}
- let clock=0,lit=0;
+ let clock=0,lit=0,gone=false;
  function update(s,dt,time){clock=time;if(dt<=0)return;
   for(const f of folk){const {w,v,h}=f,p=v.g.position;w.rest(time,f.i*1.3);v.sit(0);f.cup.visible=false;
    if(f.call&&time>f.call.until&&!f.how){f.call=null;f.to=null;f.w.go(inHome(h,HAUNTS.stand));f.to=inHome(h,HAUNTS.stand);f.what='back';}
    if(f.call){rise(f);if(!w.step(dt,time)&&f.how)guestPose(f,f.how,dt,time);}
    else if(f.host)f.host(f,dt,time);else ownTime(f,s,dt,time);
-   v.g.visible=true;}
+   v.g.visible=!(f.call&&f.how?.hide)&&!gone;}
   for(const id in homes){const o=homes[id],x=o.h.x+HOOD.door,z=HOOD.z+HOOD.deep,near=folk.some(f=>Math.hypot(f.v.g.position.x-x,f.v.g.position.z-z)<1.15)||o.held;o.open=T.MathUtils.damp(o.open,near?1:0,5,dt);o.door.rotation.y=1.9*o.open;const f=byId(id),k=f.what==='sleep'&&!f.call&&!f.host?ease(f.up??0,.3,1):0;o.quilt.position.y=.48+.21*k;o.quilt.scale.set(1,1+1.7*k,1);o.things.update?.(dt,time,o.playing||f.what==='own'&&!w0(f));o.playing=false;}
   const night=1-sunPhase(s.minute,s.day).daylight,want=night*(s.minute<1310&&s.minute>330?1:.12);lit=Math.abs(want-lit)<.004?want:T.MathUtils.damp(lit,want,2.5,dt);bulb.emissiveIntensity=lit*1.5;glass.emissiveIntensity=lit*.35;}
  const w0=f=>f.w.walking;
- const api={homes,folk,byId,update,sitting,rise,busy,knit,hold,send,has:id=>!!byId(id),
+ const api={away(on){gone=on;},homes,folk,byId,update,sitting,rise,busy,knit,hold,send,has:id=>!!byId(id),
   // the same few words the town uses for its own two
   invite(id,point,seconds=120){const f=byId(id);if(!f)return false;rise(f);f.call={point:{...point},until:clock+seconds};f.to=null;send(f,point);return f.w.walking||same(f.v.g.position,point);},
   settled(id){const f=byId(id);return !!f?.call&&!f.w.walking&&same(f.to,f.call.point);},

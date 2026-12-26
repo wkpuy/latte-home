@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look39';
-import {farRoadAt} from './far-places.js?v=look39';
-import {slab,contactShade} from './bedroom.js?v=look39';
-import {add,cushion,pipe,leg,steel} from './furniture.js?v=look39';
-import {surface,draw} from './surfaces.js?v=look39';
-import {bakeColours} from './rooms.js?v=look39';
-import {hire,stretch} from './staff.js?v=look39';
-import {signBoard,picture,FONT} from './eatery-scene.js?v=look39';
-import {middled} from './picture.js?v=look39';
+import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look40';
+import {farRoadAt} from './far-places.js?v=look40';
+import {slab,contactShade} from './bedroom.js?v=look40';
+import {add,cushion,pipe,leg,steel} from './furniture.js?v=look40';
+import {surface,draw} from './surfaces.js?v=look40';
+import {bakeColours} from './rooms.js?v=look40';
+import {hire,stretch} from './staff.js?v=look40';
+import {signBoard,picture,FONT} from './eatery-scene.js?v=look40';
+import {middled} from './picture.js?v=look40';
 // The road round the neighbourhood, the four places where one waits, and what drives there: a bus and two taxis, made
 // small and round like everything else, with a roof of glass, so that one sees who is sitting inside.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});

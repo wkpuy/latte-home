@@ -13,6 +13,8 @@ export const MOMENTS=[
  {id:'festive-tree',after:5,text:'ต้นคริสต์มาสของเรา',from:[2.3,1.5,3.1],to:[.35,.72,-.1],world:true},
  {id:'festive-gift',after:8,text:'ได้ของขวัญคริสต์มาส',from:[.6,1.15,2.8],to:[0,.5,0]},
  {id:'festive-sparkler',after:7,text:'คืนปีใหม่ เล่นไฟเย็น',from:[.7,1.1,3],to:[0,.62,0]},
+ {id:'festive-birthday',after:22.5,text:'วันเกิดของลาเต้ อธิษฐานก่อนเป่าเทียน',from:[.35,1.15,3.7],to:[0,.62,.5],world:true},
+ {id:'stay-film',after:20,text:'{friend}มานอนค้าง ดูหนังด้วยกัน',from:[-.6,1.5,3.2],to:[.45,.55,-.4],world:true},
  {id:'festive-splash',after:8.6,text:'สงกรานต์ปีนี้เปียกทั้งตัว',from:[.1,1.5,2.75],to:[0,.6,.15]},
  {id:'swim',after:33,text:'ลอยน้ำในห่วงยาง',from:[2.1,1.7,2.4],to:[0,.12,0],world:true},
  {id:'sunbathe',after:14,text:'นอนอาบแดดริมสระ',from:[1.5,1.5,2.7],to:[.1,.45,0],world:true},
@@ -24,12 +26,26 @@ export const MOMENTS=[
  {id:'music-piano',after:14,text:'เล่นเปียโนให้ครูโน้ตฟัง',from:[-1.7,1.5,3.5],to:[0,.4,.4],world:true},
  {id:'karaoke-sing',after:14,text:'ร้องคาราโอเกะ',from:[.7,1.0,3.7],to:[.1,.75,0],world:true},
  {id:'cinema-film',after:24,text:'ดูหนังที่ลาเต้รามา',from:[1.6,1.5,3.2],to:[-.5,.5,0],world:true},
+ {id:'ski-snowman',after:39,text:'ปั้นตุ๊กตาหิมะตัวใหญ่',from:[1.2,1.2,4.0],to:[-.45,.65,0],world:true},
+ {id:'ski-photo',after:10.8,text:'ถ่ายกับป้ายภูหิมะขนปุย',from:[.1,1.0,3.2],to:[-.5,.62,0],world:true},
+ {id:'ski-angel',after:21.5,text:'นางฟ้าหิมะของหนู',from:[.8,2.0,3.2],to:[0,.35,-.6],world:true},
+ {id:'ski-eat',after:14,text:'โกโก้ร้อน ๆ กลางหิมะ',from:[-1.0,1.2,2.9],to:[.15,.45,.2],world:true},
+ {id:'camp-pitch',after:31.2,text:'กางเต็นท์เองสำเร็จ',from:[1.9,1.3,3.9],to:[0,.7,-.7],world:true},
+ {id:'camp-fire',after:9,text:'ย่างมาร์ชเมลโลว์ที่กองไฟ',from:[1.5,.85,2.7],to:[0,.45,.4],world:true},
+ {id:'camp-stars',after:27,text:'นอนดูดาวบนดอย',from:[1.3,1.3,3.3],to:[0,1.0,-1.6],world:true},
+ {id:'camp-mist',after:26,text:'ทะเลหมอกยามเช้าที่ดอยหมอกนุ่ม',from:[1.0,1.1,3.1],to:[-.1,.6,-1.2],world:true},
+ {id:'camp-photo',after:10.8,text:'ถ่ายกับป้ายดอยหมอกนุ่ม',from:[.1,1.0,3.2],to:[-.5,.62,0],world:true},
+ {id:'camp-hammock',after:15,text:'แกว่งเปลใต้ต้นสน',from:[1.1,1.0,3.2],to:[0,.5,0],world:true},
+ {id:'camp-eat',after:12,text:'ของกินร้อน ๆ ฝีมือลุงดอย',from:[-1.0,1.2,2.9],to:[.15,.45,.2],world:true},
+ {id:'camp-flowers',after:11.6,text:'ในทุ่งดอกคอสมอส',from:[1.0,.9,2.7],to:[-.3,.5,.2],world:true},
  {id:'fair-snack',after:14,text:'เดินกินของอร่อยที่ตลาดนัด',from:[1.0,1.2,2.9],to:[0,.6,0]},
  {id:'fair-noodle',after:19,text:'นั่งกินริมถนนที่ตลาดนัด',from:[1.5,1.2,3.0],to:[0,.5,.2],world:true},
  {id:'fair-wheel',after:28,text:'บนชิงช้าสวรรค์',from:[1.0,.9,3.4],to:[0,.5,0],world:true},
  {id:'fair-carousel',after:20,text:'ขี่ม้าหมุน',from:[1.6,1.1,2.6],to:[0,.45,0]},
  {id:'fair-bumper',after:18,text:'ขับรถบัมป์',from:[1.1,1.6,2.9],to:[0,.4,0]},
  {id:'fair-shoot',after:29.5,text:'ได้ตุ๊กตาจากซุ้มยิงปืน',from:[.7,1.1,2.7],to:[0,.6,0]},
+ {id:'fair-krathong',after:20,text:'ลอยกระทง ขอพรใต้พระจันทร์เต็มดวง',from:[1.5,1.0,3.3],to:[0,.55,.1],world:true},
+ {id:'fair-pond',after:14,text:'ให้อาหารปลาที่สระบัว',from:[1.8,1.2,3.2],to:[0,.45,.3],world:true},
  {id:'fair-moon',after:8.4,text:'ถ่ายรูปบนพระจันทร์',from:[.2,1.3,3.9],to:[0,.7,0],world:true},
  {id:'sea-swim',after:19,text:'เล่นน้ำทะเลในห่วงยาง',from:[1.9,1.5,2.9],to:[0,.5,0]},
  {id:'sea-castle',after:33.6,text:'ปราสาททรายของลาเต้',from:[1.2,1.3,3.1],to:[0,.4,.4],world:true},
@@ -61,7 +77,7 @@ export const MOMENTS=[
 export const localDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // The rare ones always; an everyday one only when there has not been one like it lately.
 export function wanted(album,id,day){
- const m=MOMENTS.find(m=>m.id===id);if(!m)return null;const today=album.filter(p=>p.day===day);const rare=/^(company|festive)-/.test(id);if(!rare&&today.length>=A_DAY||today.some(p=>p.ref===id))return null;
+ const m=MOMENTS.find(m=>m.id===id);if(!m)return null;const today=album.filter(p=>p.day===day);const rare=/^(company|festive|stay)-|^fair-krathong$/.test(id);if(!rare&&today.length>=A_DAY||today.some(p=>p.ref===id))return null;
  return rare||!album.some(p=>p.ref===id&&day-p.day>=0&&day-p.day<REST)?m:null;
 }
 export const caption=(m,friend='')=>m.text.replace('{friend}',friend||'เพื่อน');

@@ -1,9 +1,9 @@
 const play={last:-1};
-import {farAt} from './far-places.js?v=look39';
-import {inPark} from './park-data.js?v=look39';
-import {createAmbience} from './ambience.js?v=look39';
-import {createSoftMusic} from './soft-music.js?v=look39';
-import {skyMood,sunPhase} from './weather-state.js?v=look39';
+import {farAt} from './far-places.js?v=look40';
+import {inPark} from './park-data.js?v=look40';
+import {createAmbience} from './ambience.js?v=look40';
+import {createSoftMusic} from './soft-music.js?v=look40';
+import {skyMood,sunPhase} from './weather-state.js?v=look40';
 export function createLivingAudio(settings){
  const around=createAmbience();
  let paused=false,ctx,music,effects,air,noiseSource,noiseGain,tunes,listening=false,lastStep=0,lastEffect=0,lastWork=0,lastTask='',lastVocal=0;
@@ -23,7 +23,7 @@ export function createLivingAudio(settings){
   if(listening)tunes.play(s.minute/60,rain);
   noiseGain.gain.setTargetAtTime(id==='shower'||id==='scrub-shower'&&task.rinse?.55:id==='sink'?.2:id==='home-blowdry'?.34:id==='care-dentist'&&task.duration-task.remaining>7.5&&task.remaining>8?.22:id==='chore-vacuum'||id==='clean-crumbs'?.42:id==='water'||id==='yard-water'?.16:id==='counter'&&task.remaining<task.duration*.6?.13:place==='sea'?.26+.17*Math.sin(time*.62)+.05*Math.sin(time*1.7):rain*(outside?.34:.18),ctx.currentTime,.3);
   const heard=around.step(time,{light,rain,outside,place,hour:s.minute/60});if(heard)surround(heard,outside||place!=='home'?1:.6);
-  if(time-lastWork>(id==='yard-mow'?.13:id==='swim'||id==='sea-swim'?.85:.42)){lastWork=time;if(id==='yard-mow')burst('bandpass',1500,.07,.20);else if(id==='swim'||id==='sea-swim')burst('lowpass',900,.32,.42);else if(id==='counter'&&task.remaining>task.duration*.6)tone(230,.06,.34,'triangle',effects,120);else if(id==='move-rope')tone(180,.07,.3,'triangle',effects,80);else if(id==='bike')burst('highpass',5200,.02,.12);}
+  if(time-lastWork>(id==='yard-mow'?.13:id==='swim'||id==='sea-swim'?.85:.42)){lastWork=time;if(id==='yard-mow')burst('bandpass',1500,.07,.20);else if(id==='swim'||id==='sea-swim')burst('lowpass',900,.32,.42);else if(id==='counter'&&task.remaining>task.duration*.6)tone(230,.06,.34,'triangle',effects,120);else if(id==='move-rope')tone(180,.07,.3,'triangle',effects,80);else if(id==='bike')burst('highpass',5200,.02,.12);else if((id==='camp-fire'||id==='camp-hello')&&Math.random()<.7)burst('highpass',2400+2600*Math.random(),.012+.02*Math.random(),.10+.12*Math.random());}
   if(task?.broken&&!task.heard){task.heard=true;if(task.spill)tone(300,.3,.3,'sine',effects,90);else for(const hz of [2900,2150,3600,1700])tone(hz,.16+hz/2e4,.4,'triangle',effects,hz*.8);}
   if(id!==lastTask){lastTask=id;if(['fridge','bed','sofa','dining'].includes(id))tone(140,.16,.6,'triangle',effects,65);if(id==='fishing')tone(420,.28,.25,'sine',effects,95);}
   if(walking&&time-lastStep>(s.energy<35?.55:.37)){lastStep=time;tone(outside?95:155,.075,outside?.22:.35,'triangle',effects,55);}

@@ -1,8 +1,8 @@
-import {COURTS,PITCH} from './park-data.js?v=look39';
-import {weatherFor,sunPhase} from './weather-state.js?v=look39';
-import {HOMES} from './hood-data.js?v=look39';
-import {asleep} from './hood-state.js?v=look39';
-import {practised} from './growth-state.js?v=look39';
+import {COURTS,PITCH} from './park-data.js?v=look40';
+import {weatherFor,sunPhase} from './weather-state.js?v=look40';
+import {HOMES} from './hood-data.js?v=look40';
+import {asleep} from './hood-state.js?v=look40';
+import {practised} from './growth-state.js?v=look40';
 // The games in the park, played out in numbers: who runs where, where the ball is, who scores. Nothing is drawn here.
 export const GAMES={
  tennis:{name:'เทนนิส',action:'ตีเทนนิส',icon:'🎾',seconds:64,energy:-13,joy:15,food:-6},

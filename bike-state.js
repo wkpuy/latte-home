@@ -1,6 +1,6 @@
-import {findPath,walkable} from './house-layout.js?v=look39';
-import {LANE,BIKE_STAND} from './grounds.js?v=look39';
-import {weatherFor,sunPhase} from './weather-state.js?v=look39';
+import {findPath,walkable} from './house-layout.js?v=look40';
+import {LANE,BIKE_STAND} from './grounds.js?v=look40';
+import {weatherFor,sunPhase} from './weather-state.js?v=look40';
 // Where the bicycle goes, worked out before she sets off: the whole way with its bends, her speed and how far she leans.
 export const STEP=.05,MOUNT=1.5,OFF=.7;
 const round=LANE.filter((_,i)=>i%6===0).map(({x,z})=>[x,z]);

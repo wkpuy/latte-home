@@ -22,7 +22,7 @@ export const swing=(time,shot)=>shot.face?0:Math.sin(time*.21)*.95;
 export const garden=time=>Math.sin(time*.05)*.6;
 const TURN=.09,HANDS_OFF=20;   // radians a second, for the shots that do go all the way round; seconds after a touch before the camera is its own again
 
-export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.15}),floor=()=>false,riding=()=>false}={}){
+export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.15}),floor=()=>false,riding=()=>false,dreaming=()=>false}={}){
  const stage=document.getElementById('stage'),bubble=document.getElementById('bubble'),canvas=d.renderer.domElement;
  const button=document.getElementById('start-show');
  let on=false,time=0,touched=0,held=false,checkIn=0,polar=1.1,side=0,sway=0,follow=1.6,lock=null,wantFull=false,solid=[],solidIn=0;
@@ -40,7 +40,7 @@ export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.
  function clear(theta,phi,distance){way.setFromSphericalCoords(1,phi,theta);ray.set(at,way);ray.near=.3;ray.far=distance;return !ray.intersectObjects(solid,false).some(h=>shown(h.object));}
  function update(dt){
   if(!on||dt<=0)return;time+=dt;if(held||time-touched<HANDS_OFF)return;
-  const now=shotAt(time),aboard=riding(),down=!now.wide&&!now.open&&floor(),shot=aboard?{...now,face:false,wide:false,open:false,front:true,distance:Math.max(4.6,Math.min(now.distance,6.4)),polar:1.0,lift:.35}:down?{...now,face:false,front:true,distance:Math.max(4.7,Math.min(now.distance,6)),polar:1.02,lift:.42}:now,middle=center(),target=d.controls.target,aspect=stage.clientWidth/stage.clientHeight,distance=shot.distance*(shot.wide?1.1:1)*stepBack(shot,aspect),far=Math.min(27,distance);
+  const now=shotAt(time),aboard=riding(),level=aboard==='level',dream=!now.wide&&!now.open&&dreaming(),down=!now.wide&&!now.open&&floor(),shot=dream?{...now,face:false,front:true,distance:Math.max(4.4,Math.min(now.distance,6)),polar:1.14,lift:.82}:aboard?{...now,face:false,wide:false,open:false,front:true,distance:Math.max(4.6,Math.min(now.distance,6.4)),polar:level?1.27:1.0,lift:level?.5:.35}:down?{...now,face:false,front:true,distance:Math.max(4.7,Math.min(now.distance,6)),polar:1.02,lift:.42}:now,middle=center(),target=d.controls.target,aspect=stage.clientWidth/stage.clientHeight,distance=shot.distance*(shot.wide?1.1:1)*stepBack(shot,aspect),far=Math.min(27,distance);
   at.set(shot.wide?middle.x:actor.position.x,shot.wide?.2:actor.position.y+(shot.lift??(shot.face?.92:.75)),shot.wide?middle.z:actor.position.z);
   // She has gone a long way in a moment: the camera with her, and not across the land between.
   if(target.distanceTo(at)>60){const by=at.clone().sub(target);target.add(by);d.camera.position.add(by);solidIn=checkIn=0;}
@@ -48,7 +48,7 @@ export function setupShowMode(d,actor,view,{started=()=>{},center=()=>({x:0,z:1.
   if((solidIn-=dt)<=0){gather();solidIn=8;}
   if((checkIn-=dt)<=0){checkIn=.4;const facing=actor.rotation.y;
    sway=aboard?.7+.25*Math.sin(time*.21):swing(time,shot);side=aboard?0:shot.front?[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9].find(a=>clear(facing+a+sway,shot.polar,far))??0:0;
-   polar=shot.polar;const theta=shot.open?garden(time):shot.front?facing+side+sway:ball.theta+.12;while(polar>.4&&!clear(theta,polar,far))polar-=.12;}
+   polar=shot.polar;const theta=shot.open?garden(time):shot.front?facing+side+sway:ball.theta+.12;while(polar>(level?1.05:.4)&&!clear(theta,polar,far))polar-=.12;}
   const ease=k=>1-Math.exp(-dt*k);
   // Up close she would walk out of the picture before a slow camera had noticed.
   follow+=((riding()?16:shot.face?4.5:1.6)-follow)*ease(riding()?4:.8);target.lerp(at,ease(follow));ball.radius+=(far-ball.radius)*ease(.55);ball.phi+=(polar-ball.phi)*ease(.9);

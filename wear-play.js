@@ -1,16 +1,17 @@
-import {WEAR,SPOTS} from './house-layout.js?v=look39';
-import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look39';
-import {createWearShops} from './wear-scene.js?v=look39';
-import {el,picture} from './dressing.js?v=look39';
+import {WEAR,SPOTS} from './house-layout.js?v=look40';
+import {SHOP_ROOM} from './ski-data.js?v=look40';
+import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look40';
+import {createWearShops} from './wear-scene.js?v=look40';
+import {el,picture} from './dressing.js?v=look40';
 // Tap a clothes shop: she walks there, and a page opens with everything it has. One touch puts a thing on her, the one
 // button takes it. What was taken is kept on and carried home; what was only tried on stays in the shop.
-const KIND={clothes:'ชุด',feet:'รองเท้า',hat:'หมวก',face:'แว่นตา'};
+const KIND={clothes:'ชุด',feet:'รองเท้า',hat:'หมวก',face:'แว่นตา',hands:'ถุงมือ'};
 export function setupWearShops(s,d,house,actor,{root,start,say,followTrip,open,equip,changed}){
  const scene=createWearShops(d,house,actor),grid=el('div','dress-grid'),take=el('button','shop-take');root.append(grid,take);let shop='',held='',before=null,got=[];
- const room=id=>WEAR.rooms.find(r=>r.id===id),slotOf=key=>key.split(':'),SLOT_LIST=['clothes','feet','hat','face'];
+ const room=id=>id==='ski'?SHOP_ROOM:WEAR.rooms.find(r=>r.id===id),slotOf=key=>key.split(':'),SLOT_LIST=['clothes','feet','hat','face','hands'];
  const snapshot=()=>Object.fromEntries(SLOT_LIST.map(slot=>[slot,wornAt(s,slot)]));
  const putBack=slot=>putOn(s,slot,before[slot]),drop=()=>{for(const slot of SLOT_LIST)if(!owns(s,slot+':'+wornAt(s,slot)))putBack(slot);};
- function draw(){const at=root.parentElement?.scrollTop??0,parts=[];let kind='';for(const key of GOODS[shop]){const [slot,id]=slotOf(key);if(slot!==kind&&shop==='shoes'){kind=slot;parts.push(el('h3','',KIND[slot]));}const b=el('button');b.append(picture(key),el('span','',nameOf(key)));if(owns(s,key))b.classList.add('mine');b.setAttribute('aria-pressed',String(wornAt(s,slot)===id));b.onclick=()=>touch(key);parts.push(b);}
+ function draw(){const at=root.parentElement?.scrollTop??0,parts=[];let kind='';for(const key of GOODS[shop]){const [slot,id]=slotOf(key);if(slot!==kind&&['shoes','ski'].includes(shop)){kind=slot;parts.push(el('h3','',KIND[slot]));}const b=el('button');b.append(picture(key),el('span','',nameOf(key)));if(owns(s,key))b.classList.add('mine');b.setAttribute('aria-pressed',String(wornAt(s,slot)===id));b.onclick=()=>touch(key);parts.push(b);}
   grid.replaceChildren(...parts);take.disabled=!held||owns(s,held);take.textContent=!held?'แตะลองใส่ก่อนได้เลย':owns(s,held)?'✓ อยู่ในตู้แล้ว':'🛍️ ซื้อชิ้นนี้';if(root.parentElement)root.parentElement.scrollTop=at;}
  function touch(key){const [slot,id]=slotOf(key);if(wornAt(s,slot)===id){putOn(s,slot,before[slot]===id?'none':before[slot]);if(slot==='clothes'&&s.clothes==='none')putBack(slot);held='';}else{putOn(s,slot,id);held=key;}equip();draw();}
  take.onclick=()=>{if(!held||!takeHome(s,held))return;got.push(held);before[slotOf(held)[0]]=slotOf(held)[1];s.lastShopped=s.day;say(`ได้${nameOf(held)}แล้ว ♡`);changed();draw();};
@@ -25,7 +26,7 @@ export function setupWearShops(s,d,house,actor,{root,start,say,followTrip,open,e
  return {...scene,go,auto,name:id=>room(id)?.name??'',
   begin(id){shop=id;held='';got=[];before=snapshot();draw();},
   // what goes into a save while she is still trying things on
-  kept(){const wear={...s.wear};for(const slot of ['feet','face'])if(!owns(s,slot+':'+wear[slot]))wear[slot]=before[slot];return {clothes:owns(s,'clothes:'+s.clothes)?s.clothes:before.clothes,hat:owns(s,'hat:'+s.hat)?s.hat:before.hat,wear};},
+  kept(){const wear={...s.wear};for(const slot of ['feet','face','hands'])if(!owns(s,slot+':'+wear[slot]))wear[slot]=before[slot];return {clothes:owns(s,'clothes:'+s.clothes)?s.clothes:before.clothes,hat:owns(s,'hat:'+s.hat)?s.hat:before.hat,wear};},
   // shut the page: gives what was bought, if anything
   end(){drop();equip();const list=got;got=[];shop='';return list;},putAway,
   update(task2,dt,time){scene.update(s,task2,dt,time);if(task2?.tries&&task2.phase==='doing')task2.tries(task2.remaining);}};

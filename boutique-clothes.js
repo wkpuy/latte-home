@@ -1,4 +1,4 @@
-import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look39';
+import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look40';
 import * as T from 'three';
 // What hangs in the two clothes shops in town. Cut the same way as the clothes she came with (see sewn-clothes.js,
 // which hands over its collars, hems and pockets), and hers only once she has been there to choose them.
@@ -54,6 +54,24 @@ export const boutique=({collar,hem,placket,pocket})=>{
   skirt(s,{hem:.185,off:.03,flare:.115,folds:14,deep:.014});trunk(cloth(x=>{fruit(x,2);P.band(x,.555,.9,'#fffdf4');},{bump:'plain'}),.43,.655,.018);
   // two ribbons tied over her shoulders
   arm(cloth(x=>{fruit(x,9);ruffle(x,.735,'#a9cbd9',.02,.01);},{bump:'plain'}),.725,.79,.036);rib(mat('#a9cbd9',{roughness:.7}),{y:WAIST,thick:.009,tall:.017,off:.03});on.front(bow(.11,mat('#a9cbd9',{roughness:.7})),.10,WAIST+.002,.05,{bone:'Pelvis'});},
+ // ---------------------------------------------------------- for the snow
+ skisuit({trunk,arm,roll:rib,on,her,add,body}){
+  const red='#d8503f',cream='#fff4e0',navy='#2f4a6b',pant=cloth(x=>{P.all(x,navy);P.band(x,.05,.118,'#24394f');for(const s of [-1,1])P.line(x,[[s*.24,.05],[s*.24,.46]],cream,.016);},{bump:'twill',rough:.55}),c=cloth(x=>{P.all(x,red);P.band(x,.565,.9,cream);P.line(x,[[-.6,.562],[.6,.562]],navy,.010);for(const y of [.475,.52])P.line(x,[[-.6,y],[.6,y]],'rgba(90,15,15,.38)',.005);P.line(x,[[0,.36],[0,.62]],'#fffdf6',.007);for(const s of [-1,1])P.line(x,[[s*.10,.425],[s*.155,.485]],navy,.009);},{bump:'twill',rough:.5});
+  trunk(pant,.085,.45,.024);trunk(c,.395,.83,.036);arm(cloth(x=>{P.all(x,red);P.band(x,.50,.545,cream);P.line(x,[[-.6,.548],[.6,.548]],navy,.007);P.band(x,.05,.425,navy);for(const y of [.60,.66])P.line(x,[[-.6,y],[.6,y]],'rgba(90,15,15,.38)',.005);},{bump:'twill',rough:.5}),.385,.79,.038);
+  rib(mat(navy,{roughness:.8}),{y:.402,thick:.014,tall:.022,off:.036});add(hoop(her,body,mat(cream,{roughness:1}),{y:.592,thick:.026,tall:.032,off:.03,slope:.03,flat:1,wobble:.05}));const zip=new T.Group();part(zip,box(.008,.022,.005,.002),mat('#d8dcd9',{metalness:.8,roughness:.3}));on.front(zip,0,.512,.044);},
+ puffer({trunk,arm,roll:rib,on,her,add,body}){
+  const sky='#8fbfdd',down=mat('#9ccae6',{roughness:.5}),pant=cloth(x=>{P.all(x,'#f3ead9');P.band(x,.05,.12,'#dccdb2');P.line(x,[[0,.1],[0,.45]],'rgba(120,90,60,.35)',.004);},{bump:'twill'});
+  trunk(pant,.085,.45,.018);trunk(cloth(x=>{P.all(x,sky);P.line(x,[[0,.36],[0,.62]],'#ffffff',.007);},{rough:.5,bump:'plain'}),.40,.83,.030);for(const y of [.412,.450,.488,.526])rib(down,{y,thick:.017,tall:.026,off:.032});
+  arm(cloth(x=>{P.all(x,sky);for(const y of [.46,.51,.56,.61,.66,.71]){P.line(x,[[-.6,y],[.6,y]],'rgba(40,85,120,.45)',.006);P.line(x,[[-.6,y+.012],[.6,y+.012]],'rgba(255,255,255,.35)',.008);}P.band(x,.05,.42,'#6da3c4');},{rough:.5,bump:'plain'}),.385,.79,.046);add(hoop(her,body,mat('#fffaf4',{roughness:1}),{y:.592,thick:.030,tall:.036,off:.032,slope:.03,flat:1,wobble:.07}));const zip=new T.Group();part(zip,box(.008,.024,.006,.002),mat('#fffdf6',{roughness:.4}));on.front(zip,0,.505,.056);},
+ nordic({trunk,arm,roll:rib,on,her,add,body}){
+  const base='#3f5f7f',ink='#fdf6e8',flake=(x,a,y,r)=>{for(let i=0;i<3;i++){const t=i*Math.PI/3+Math.PI/6;P.line(x,[[a-Math.cos(t)*r,y-Math.sin(t)*r],[a+Math.cos(t)*r,y+Math.sin(t)*r]],ink,.0052);}},row=(x,y,gap,r,color=ink)=>{x.fillStyle=color;for(let i=0;i*gap<WIDE+gap;i++){x.beginPath();x.arc(-WIDE/2+i*gap,y,r,0,TAU);x.fill();}},band=(x,y)=>{P.band(x,y-.048,y-.040,'#c8504a');P.band(x,y+.040,y+.048,'#c8504a');for(let i=0;i*.068<WIDE+.07;i++)flake(x,-WIDE/2+i*.068,y,.024);row(x,y,.068,.004);};
+  trunk(cloth(x=>{P.all(x,'#e6d9c3');P.line(x,[[0,.1],[0,.45]],'rgba(120,90,60,.35)',.004);P.band(x,.05,.125,'#cdbb9c');},{bump:'rib',rough:1}),.085,.45,.016);trunk(cloth(x=>{P.all(x,base);band(x,.512);row(x,.440,.030,.0048);P.band(x,.36,.412,'#2f4a66');},{bump:'knit',rough:1}),.38,.83,.034);arm(cloth(x=>{P.all(x,base);band(x,.565);row(x,.49,.030,.0048);row(x,.65,.030,.0048);P.band(x,.05,.425,'#2f4a66');},{bump:'knit',rough:1}),.385,.79,.034);
+  rib(mat('#2f4a66',{roughness:1}),{y:.390,thick:.013,tall:.022,off:.034});add(hoop(her,body,mat('#2f4a66',{roughness:1}),{y:.588,thick:.018,tall:.030,off:.028,slope:.03,flat:1}));},
+ duffle({trunk,arm,skirt,roll:rib,on,her,add,body}){
+  const red='#b8433f',edge='rgba(70,15,15,.55)',c=cloth(x=>{P.all(x,red);P.line(x,[[.03,.36],[.03,.62]],edge,.004);},{bump:'twill',rough:1}),k=cloth(x=>{P.all(x,red);P.line(x,[[.03,.05],[.03,.46]],edge,.004);hem(x,.268,edge,.012);for(const a of [-1,1])pocket(x,a*.17,.375,.080,.062,edge);},{bump:'twill',rough:1});
+  trunk(cloth(x=>P.all(x,'#5a4a44'),{bump:'rib'}),.085,.45,.014);trunk(c,.40,.83,.030);skirt(k,{top:.455,hem:.262,off:.036,flare:.050,legs:.6});arm(cloth(x=>{P.all(x,red);P.band(x,.05,.425,'#9c3533');P.line(x,[[-.6,.426],[.6,.426]],edge,.0035);},{bump:'twill',rough:1}),.385,.79,.032);
+  for(const y of [.525,.470,.400,.335]){const g=new T.Group(),cordy=mat('#f1e2c4',{roughness:.9}),wood=mat('#8a5a34',{roughness:.5});for(const s of [-1,1])part(g,new T.CapsuleGeometry(.0042,.034,4,8).rotateZ(Math.PI/2),cordy,s*.030,0,0);const t=part(g,new T.CapsuleGeometry(.0088,.030,6,12).rotateZ(Math.PI/2),wood,0,0,.008);void t;on.front(g,.03,y,y<.37?.082:y<.45?.066:.036,{bone:y<.45?'Pelvis':'Spine'});}
+  add(hoop(her,body,mat('#fff6e8',{roughness:1}),{y:.590,thick:.032,tall:.038,off:.030,slope:.03,flat:1,wobble:.08}));},
  // ---------------------------------------------------------- to stay in, and to sleep in
  starpj(k){pyjama(k,'#51608f',x=>scatter(x,{gap:.052,seed:12,wild:.7},(c,r,i)=>{c.rotate(r()*3);if(i%5===2){c.fillStyle='#fbe7ae';c.beginPath();c.arc(0,0,.013,0,TAU);c.fill();c.fillStyle='#51608f';c.beginPath();c.arc(.006,.004,.011,0,TAU);c.fill();}else star5(c,.006+.005*r(),'#fbe7ae');}),'#dfe4f4','#fbe7ae');},
  berrypj(k){pyjama(k,'#fff3ee',x=>scatter(x,{gap:.066,seed:5,wild:.35},(c,r)=>{c.rotate((r()-.5)*.9);berry(c,.0135);}),'#f0a7a6','#e0605c');},

@@ -1,6 +1,6 @@
-import {nowOf} from './fur-state.js?v=look39';
-import {weatherFor} from './weather-state.js?v=look39';
-import {GARDEN_SPOTS,FLOWER_BEDS,SHRUBS} from './grounds.js?v=look39';
+import {nowOf} from './fur-state.js?v=look40';
+import {seasonIndex,weatherFor} from './weather-state.js?v=look40';
+import {GARDEN_SPOTS,FLOWER_BEDS,SHRUBS} from './grounds.js?v=look40';
 // The grass grows, the flowers get thirsty and weeds come up between them, whether anybody looks after it or not.
 // Kept in days, like her coat: when each was last seen to.
 const KEPT=['front','back','water','weed'];
@@ -17,9 +17,11 @@ export function restoreYard(v){const y=initialYard();if(!v||typeof v!=='object')
  return y;}
 // Nobody has counted yet on an old save: then it was all done this morning.
 const since=(s,k)=>{const y=s.home.yard,now=nowOf(s);if(!y[k]||y[k]>now)y[k]=now;return now-y[k];};
-export const tall=(s,part)=>ramp(since(s,part),1,6);
-export const thirst=s=>weatherFor(s.day).rain?(since(s,'water'),0):ramp(since(s,'water'),1.5,4.5);
-export const weeds=s=>ramp(since(s,'weed'),2,7);
+// Under the snow nothing grows, and nobody mows or weeds.
+const asleep=s=>seasonIndex(s.day)===3;
+export const tall=(s,part)=>asleep(s)?0:ramp(since(s,part),1,6);
+export const thirst=s=>asleep(s)?0:weatherFor(s.day).rain?(since(s,'water'),0):ramp(since(s,'water'),1.5,4.5);
+export const weeds=s=>asleep(s)?0:ramp(since(s,'weed'),2,7);
 export const wildness=s=>Math.max(tall(s,'front'),tall(s,'back'),weeds(s));
 export function tended(s,k){s.home.yard[k]=nowOf(s);return true;}
 export const rained=s=>{if(weatherFor(s.day).rain)s.home.yard.water=nowOf(s);};

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look39';
-import {surface} from './surfaces.js?v=look39';
-import {bow} from './tailor.js?v=look39';
+import {lathe} from './furniture.js?v=look40';
+import {surface} from './surfaces.js?v=look40';
+import {bow} from './tailor.js?v=look40';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -44,11 +44,21 @@ const LOOKS={
  maen:{kind:'corgi',fur:'#8d6a4f',pale:'#f8ead4',inner:'#dba28c',cloth:'#4d62b5',trim:'#ffd766',apron:'#ffd766'},
  ped:{kind:'bunny',fur:'#fbe3a8',pale:'#fffdf4',inner:'#f3b98a',cloth:'#5fb0d0',trim:'#fff6d8',apron:'#fff6d8'},
  mun:{kind:'bear',fur:'#8b6b9a',pale:'#eadff0',inner:'#b48cc4',cloth:'#f2c14e',trim:'#fff6df',cap:'#d8513f'},
+ tong:{kind:'bunny',fur:'#c9ab8c',pale:'#fdf3e2',inner:'#eab59a',cloth:'#6da556',trim:'#fdf8e2',apron:'#fdf8e2',band:'#e86a9a'},
  yok:{kind:'poodle',fur:'#e6c6a0',pale:'#fff6ea',inner:'#b98a66',cloth:'#7fc3b4',trim:'#fff6df'},
  bam:{kind:'cat',fur:'#e0a35c',pale:'#fff3df',inner:'#eda695',cloth:'#3f5577',trim:'#ffd766',cap:'#ffd766'},
  // and three who have come for the evening
  nim:{kind:'bunny',fur:'#f1d9d0',pale:'#fffdfb',inner:'#f3aeb4',cloth:'#f2b84a',trim:'#fff6df'},
  ton:{kind:'corgi',fur:'#b9793f',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#6fae8d',trim:'#fdf3d8'},
+ // on the mountain: the one who keeps the camping ground, and two who have come up with a guitar
+ doi:{kind:'bear',fur:'#8a6a52',pale:'#ead3b4',inner:'#b98a68',cloth:'#4f6d58',trim:'#e7b04c',apron:'#c9743f',cap:'#4f6d58'},
+ son:{kind:'corgi',fur:'#c98a4a',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#b5533f',trim:'#f3dfb4'},
+ // and those at the ski resort
+ nuan:{kind:'bunny',fur:'#f3e6dc',pale:'#ffffff',inner:'#f3b3b8',cloth:'#c8504a',trim:'#fff4e0',band:'#fff4e0'},
+ popo:{kind:'bear',fur:'#f4f1ea',pale:'#ffffff',inner:'#c9bfb6',cloth:'#6b4331',trim:'#ffd166',apron:'#c8504a',cap:'#6b4331'},
+ kitto:{kind:'corgi',fur:'#d58f4c',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#4aa3c9',trim:'#ffd166',cap:'#e2473f'},
+ praew:{kind:'cat',fur:'#a7a3ab',pale:'#ffffff',inner:'#eba9a4',cloth:'#f3b04a',trim:'#fff4e0',band:'#e2596b'},
+ fa:{kind:'bunny',fur:'#dfe0e6',pale:'#ffffff',inner:'#f0b6bf',cloth:'#5f8fb5',trim:'#fdf3dc'},
  // and those who drive
  busdriver:{kind:'bear',fur:'#a87a54',pale:'#f1dcbd',inner:'#cf9a78',cloth:'#4f7f8f',trim:'#fbf2df',cap:'#2f5563'},
  taxipink:{kind:'bunny',fur:'#e9ddd0',pale:'#ffffff',inner:'#f0b6bf',cloth:'#7a86b8',trim:'#fff3e0'},
@@ -72,8 +82,11 @@ const LOOKS={
  toto:{kind:'bear',fur:'#8f8a88',pale:'#ece8e2',inner:'#6d6765',cloth:'#c9564a',trim:'#f6dfb0'},
  poppy:{fur:'#ecdccb',pale:'#fffaf2',inner:'#f0b9b4',cloth:'#dc9c9f',trim:'#fff3e4'}
 };
+// Whoever stays the night brings something soft to sleep in.
+const PYJAMAS=[['#a9c3df','#fdf6ea'],['#e7b3bd','#fff6ee'],['#b9d3b4','#fdf8e8'],['#cdbbe2','#fdf6ee'],['#f0cf9a','#fff8ea']];
+export const nightThings=id=>{const [cloth,trim]=PYJAMAS[[...id].reduce((n,c)=>n+c.charCodeAt(0),0)%PYJAMAS.length];return {cloth,trim};};
 export function createNeighbor(n){
- const c=LOOKS[n.id],g=new T.Group(),plush=k=>new T.MeshPhysicalMaterial({color:k,roughness:.95,sheen:.55,sheenRoughness:.55,sheenColor:new T.Color(k).lerp(new T.Color('#fff'),.45)}),fur=plush(c.fur),pale=plush(c.pale),inner=plush(c.inner),knit=surface('cloth',c.cloth,{scale:9,bump:.6}),trim=surface('cloth',c.trim,{scale:9,bump:.6}),bear=n.id==='milo'||c.kind==='bear',limb=c.limb?plush(c.limb):fur,sleeve=c.coat?surface('cloth',c.coat,{scale:9,bump:.35}):knit,ink=new T.MeshStandardMaterial({color:'#33231c',roughness:.16}),shine=new T.MeshBasicMaterial({color:'#ffffff'});
+ const c=n.night?{...LOOKS[n.id],...nightThings(n.id),coat:undefined,apron:undefined,cap:undefined,band:undefined,toque:undefined}:LOOKS[n.id],g=new T.Group(),plush=k=>new T.MeshPhysicalMaterial({color:k,roughness:.95,sheen:.55,sheenRoughness:.55,sheenColor:new T.Color(k).lerp(new T.Color('#fff'),.45)}),fur=plush(c.fur),pale=plush(c.pale),inner=plush(c.inner),knit=surface('cloth',c.cloth,{scale:9,bump:.6}),trim=surface('cloth',c.trim,{scale:9,bump:.6}),bear=n.id==='milo'||c.kind==='bear',limb=c.limb?plush(c.limb):fur,sleeve=c.coat?surface('cloth',c.coat,{scale:9,bump:.35}):knit,ink=new T.MeshStandardMaterial({color:'#33231c',roughness:.16}),shine=new T.MeshBasicMaterial({color:'#ffffff'});
  const put=(parent,geometry,material,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(geometry,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=o.receiveShadow=true;parent.add(o);return o;},round=(parent,m,x,y,z,sx,sy,sz)=>{const l=Math.max(sx,sy,sz),[a,b]=l<.022?[10,7]:l<.06?[18,13]:[26,18];return put(parent,new T.SphereGeometry(1,a,b),m,x,y,z,sx,sy,sz);},joint=(parent,x,y,z)=>{const o=new T.Group();o.position.set(x,y,z);parent.add(o);return o;};
  // ---- legs, short, with soft feet that point forward
  const legs=[-1,1].map(s=>{const hip=joint(g,s*.125,.24,0);round(hip,limb,0,-.07,0,.098,.15,.1);round(hip,limb,0,-.165,.05,.092,.07,.135);const sole=round(hip,pale,0,-.165,.165,.055,.045,.025);sole.castShadow=false;return hip;});

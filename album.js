@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look39';
-import {sunPhase} from './weather-state.js?v=look39';
-import {FRIEND_PREFS} from './living-state.js?v=look39';
-import {homeOf} from './hood-data.js?v=look39';
+import {ALBUM_KEY,wanted,caption,addPicture,restoreAlbum,saveAlbum,localDate} from './album-state.js?v=look40';
+import {sunPhase} from './weather-state.js?v=look40';
+import {FRIEND_PREFS} from './living-state.js?v=look40';
+import {homeOf} from './hood-data.js?v=look40';
 // Now and then somebody takes a picture of her: one more look at the scene from a good place, kept small.
 const W=360,H=270;
 export function setupAlbum(s,d,house,actor,{friend}){
@@ -26,5 +26,5 @@ export function setupAlbum(s,d,house,actor,{friend}){
   root.replaceChildren(...[...album].reverse().map((p,i)=>{const b=document.createElement('button'),img=document.createElement('img'),t=document.createElement('strong'),when=document.createElement('small');b.className='photo';b.type='button';b.setAttribute('aria-pressed','false');img.src=p.image;img.alt='';img.width=W;img.height=H;t.textContent=p.text;when.textContent=new Date(p.date+'T12:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});b.append(img,t,when);b.style.setProperty('--lean',`${((p.day*7+i*5)%5-2)*.5}deg`);
    b.onclick=()=>{const big=b.getAttribute('aria-pressed')!=='true';for(const o of root.children)o.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed',String(big));b.scrollIntoView({block:'nearest',behavior:'smooth'});};return b;}));
  }
- return {update,render,get count(){return album.length;}};
+ return {update,render,get all(){return album;},get count(){return album.length;}};
 }

@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look39';
+import {pictureOf,middled} from './picture.js?v=look40';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look39';
-import {createNeighbor} from './neighbor-models.js?v=look39';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look39';
-import {sunPhase} from './weather-state.js?v=look39';
-import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look39';
-import {npcRoutine} from './npc-state.js?v=look39';
-import {surface,water as waterSurface} from './surfaces.js?v=look39';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look39';
+import {flagstone} from './furniture.js?v=look40';
+import {createNeighbor} from './neighbor-models.js?v=look40';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look40';
+import {sunPhase} from './weather-state.js?v=look40';
+import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look40';
+import {npcRoutine} from './npc-state.js?v=look40';
+import {surface,water as waterSurface} from './surfaces.js?v=look40';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look40';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
@@ -123,17 +123,17 @@ export function createTown(house){
  for(const side of [-1,1])ball(.16,.2,.12,'#a89377',side*.14,1.18,.34,puller);
  const wheels=[-.72,.72].map(x=>{const w=new T.Mesh(new T.CylinderGeometry(.33,.33,.1,18),mat('#7d6750'));w.position.set(x,.34,-.1);w.rotation.z=Math.PI/2;w.castShadow=true;cart.add(w);return w;});
  let lastEvent='',pendingEvent=null,pendingFolk=null,folkCooldown=0,cartX=null;
- let lastTime=null,heldNeighbor=null;
+ let lastTime=null,heldNeighbor=null,elsewhere=false;
  function hold(id){heldNeighbor=id;}
  function invite(id,point,seconds=120,within=0){const v=neighbors.find(v=>v.n.id===id);if(!v)return false;const path=findPath({x:v.g.position.x,z:v.g.position.z},point);if(!path)return false;let far=0,from=v.g.position;for(const p of path){far+=Math.hypot(p.x-from.x,p.z-from.z);from=p;}
   // somebody who is expected soon comes at a run
   v.invitation={point:{...point},until:(lastTime??0)+seconds,pace:within?T.MathUtils.clamp(far/within,.85,3.4):.85};v.path=path;v.destination={...point};return true;}
  // Somebody who has been asked in: where they sit or what they turn to is for the house to say.
- function guest(id,how){const v=neighbors.find(v=>v.n.id===id);if(!v)return;if(!how&&v.asked?.at){v.g.position.set(v.destination.x,0,v.destination.z);}v.asked=how;}
+ function guest(id,how){const v=neighbors.find(v=>v.n.id===id);if(!v)return;if(!how)v.g.visible=true;if(!how&&v.asked?.at){v.g.position.set(v.destination.x,0,v.destination.z);}v.asked=how;}
  // Whether they have got to where they were asked to come, wherever on the furniture they are by now.
  const settled=id=>{const v=neighbors.find(v=>v.n.id===id);return !!v?.invitation&&!v.path.length&&v.destination.x===v.invitation.point.x&&v.destination.z===v.invitation.point.z;};
  const pose=(v,ax,az,bx,bz)=>{v.arm.rotation.set(ax,0,az);v.otherArm.rotation.set(bx,0,bz);},mixAngle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
- function asGuest(v,how,time,walking){const {g}=v,k=how.k;if(!walking)how.then?.(v,false);if(walking||k<=0){if(how.cup)how.cup.visible=false;return;}const spot=v.destination;let yaw=g.rotation.y;
+ function asGuest(v,how,time,walking){const {g}=v,k=how.k;g.visible=!how.hide&&!elsewhere;if(!walking)how.then?.(v,false);if(walking||k<=0){if(how.cup)how.cup.visible=false;return;}const spot=v.destination;let yaw=g.rotation.y;
   if(how.at){g.position.set(spot.x+(how.at.x-spot.x)*k,how.at.y*k,spot.z+(how.at.z-spot.z)*k);yaw=how.at.yaw;}else if(how.face)yaw=Math.atan2(how.face.x-spot.x,how.face.z-spot.z);else yaw=how.toward??yaw;
   g.rotation.y=mixAngle(g.rotation.y,yaw,k);v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)v.otherArm.rotation.set(-.2,0,(2.35+.25*Math.sin(time*9))*how.wave);v.speak(how.talk?Math.max(0,Math.sin(time*9)):0);
   if(how.cup){const on=how.cupOn;how.cup.visible=on>.05;how.cup.scale.setScalar(Math.max(.05,on));pose(v,-1.12*on-.32*how.sip,.42*on,-1.12*on-.32*how.sip,-.42*on);v.head.rotation.x-=.08*how.sip;if(how.cup.visible){g.updateWorldMatrix(true,true);const a=v.arm.hand.getWorldPosition(new T.Vector3()),b=v.otherArm.hand.getWorldPosition(new T.Vector3());how.cup.position.copy(a.add(b).multiplyScalar(.5));how.cup.position.y-=.03;how.cup.rotation.set(-.5*how.sip,g.rotation.y,0,'YXZ');}}
@@ -209,5 +209,5 @@ export function createTown(house){
    cart.position.y=blocked?0:Math.abs(Math.sin(time*7))*.015;
   }
  }
- return {world,targets,floors,update,hold,invite,dismiss,guest,settled,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
+ return {away(on){elsewhere=on;for(const v of neighbors)v.g.visible=!on;},world,targets,floors,update,hold,invite,dismiss,guest,settled,consumeEvent(){const e=pendingEvent;pendingEvent=null;return e;},consumeFolk(){const f=pendingFolk;pendingFolk=null;return f;},folkPosition:id=>{const v=folk.find(v=>v.f.id===id);return v&&v.g.visible?{x:v.g.position.x,z:v.g.position.z}:null;},neighborPosition:id=>{const n=neighbors.find(x=>x.n.id===id);return n?{x:n.g.position.x,z:n.g.position.z}:null}};
 }

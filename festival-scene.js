@@ -1,12 +1,14 @@
 import * as T from 'three';
-import {roll,draw,surface,air} from './surfaces.js?v=look39';
-import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look39';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look39';
-import {bake,bakeColours} from './rooms.js?v=look39';
-import {bow,starry,daisy} from './tailor.js?v=look39';
-import {CORNER} from './house-layout.js?v=look39';
-import {createSpray} from './spray.js?v=look39';
-import {reachHand} from './character-contact.js?v=look39';
+import {roll,draw,surface,air} from './surfaces.js?v=look40';
+import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look40';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look40';
+import {bake,bakeColours} from './rooms.js?v=look40';
+import {bow,starry,daisy} from './tailor.js?v=look40';
+import {CORNER} from './house-layout.js?v=look40';
+import {createSpray} from './spray.js?v=look40';
+import {reachHand} from './character-contact.js?v=look40';
+import {krathongModel} from './krathong-scene.js?v=look40';
+import {createParty} from './party-scene.js?v=look40';
 
 // A sprig of fir, drawn once: everything green at Christmas is made of these.
 const SPRIG=()=>draw('fir-sprig',256,256,(c,w,h)=>{const r=roll(73);c.clearRect(0,0,w,h);c.lineCap='round';
@@ -15,7 +17,7 @@ const SPRIG=()=>draw('fir-sprig',256,256,(c,w,h)=>{const r=roll(73);c.clearRect(
 const BULBS=['#ff6b57','#ffd36b','#7ee08a','#6db8ff','#ffa7d1'];
 const glowMap=()=>draw('soft-glow',64,64,(c,w)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);});
 
-export function createFestival(d,house,actor){
+export function createFestival(d,house,actor,{note=()=>{},away=()=>{}}={}){
  const root=new T.Group();root.name='Festival';house.world.add(root);const corner=new T.Vector3(CORNER.x,0,CORNER.z),V=(x,y,z)=>new T.Vector3(x,y,z);
  // Every other day a small round table stands in that corner, with something from the garden on it.
  const plain=new T.Group();plain.position.copy(corner);root.add(plain);
@@ -30,7 +32,25 @@ export function createFestival(d,house,actor){
  function wire(points,colour='#4c6b45'){return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*3,.0045,5,false),new T.MeshStandardMaterial({color:colour,roughness:.8}));}
  const swag=(x0,x1,y,z,n,drop)=>Array.from({length:n+1},(_,i)=>{const k=i/n;return V(x0+(x1-x0)*k,y-drop*(1-Math.pow(2*((k*Math.max(1,Math.round(Math.abs(x1-x0)/1.4)))%1)-1,2)),z);});
  function gift(g,w,h,l,paper,ribbon,x,z,turn,y=.02){const b=new T.Group();b.position.set(x,y,z);b.rotation.y=turn;g.add(b);const p=new T.MeshStandardMaterial({color:paper,roughness:.55}),r=new T.MeshStandardMaterial({color:ribbon,roughness:.4});add(b,slab(w,h,l,.008),p,0,h/2,0);add(b,slab(w+.004,h+.004,.035,.003),r,0,h/2,0);add(b,slab(.035,h+.004,l+.004,.003),r,0,h/2,0);const k=bow(Math.min(w,l)*.8,r,{tails:0});k.position.y=h+.02;k.rotation.x=-Math.PI/2+.5;b.add(k);return b;}
+ // The present she opens, and the bear that is in it.
+ function present(g){const box=new T.Group();box.userData.moves=true;g.add(box);{const p=new T.MeshStandardMaterial({color:'#c8403a',roughness:.55}),r=new T.MeshStandardMaterial({color:'#f7e7c4',roughness:.4}),tissue=new T.MeshStandardMaterial({color:'#fff6ea',roughness:1,side:T.DoubleSide});
+    add(box,slab(.3,.012,.26,.004),p,0,.006,0);for(const s of [-1,1]){add(box,slab(.3,.17,.012,.004),p,0,.085,s*.124);add(box,slab(.012,.17,.26,.004),p,s*.144,.085,0);add(box,slab(.035,.171,.014,.003),r,0,.085,s*.1245);add(box,slab(.014,.171,.035,.003),r,s*.1445,.085,0);}
+    for(let i=0;i<9;i++){const a=i/9*6.283,o=add(box,new T.PlaneGeometry(.1,.09,3,2),tissue,Math.cos(a)*.105,.155,Math.sin(a)*.085);o.rotation.set(.3*Math.sin(a*3),-a+Math.PI/2,.35*Math.cos(a*2));}
+    const lid=new T.Group();box.add(lid);add(lid,slab(.32,.045,.28,.006),p,0,0,0);add(lid,slab(.324,.048,.035,.003),r,0,0,0);add(lid,slab(.035,.048,.284,.003),r,0,0,0);const k=bow(.21,r,{tails:0});k.position.y=.045;k.rotation.x=-Math.PI/2+.5;lid.add(k);lid.userData.moves=true;box.userData.lid=lid;bakeColours(lid);bakeColours(box);}
+   box.visible=false;box.name='Gift';const doll=new T.Group();doll.visible=false;doll.userData.moves=true;g.add(doll);{const m=surface('cloth','#e9cda0',{scale:4});const b=add(doll,new T.SphereGeometry(.075,20,14),m,0,.07,0);b.scale.set(1,1.1,.85);add(doll,new T.SphereGeometry(.07,20,14),m,0,.2,0);for(const s of [-1,1]){const e=add(doll,new T.SphereGeometry(.032,14,10),m,s*.065,.225,0);e.scale.set(.6,1.5,.5);e.rotation.z=s*.5;add(doll,new T.SphereGeometry(.028,12,8),m,s*.075,.1,.02);add(doll,new T.SphereGeometry(.03,12,8),m,s*.04,.0,.04);add(doll,new T.SphereGeometry(.007,8,6),new T.MeshStandardMaterial({color:'#33241c'}),s*.025,.21,.065);}const t=bow(.09,new T.MeshStandardMaterial({color:'#c23c38'}),{tails:0});t.position.set(0,.135,.065);doll.add(t);}bakeColours(doll);return {box,doll};}
  const MAKE={
+  // The full moon of the twelfth month: a krathong of her own on the table, and little lamps along the walls.
+  loykrathong(){const g=new T.Group(),bulbs=[],oak=woodMat('#b98b62'),t=new T.Group();t.position.copy(corner);g.add(t);contactShade(t,.8,.8,0,0,.5);add(t,new T.CylinderGeometry(.3,.3,.035,40),oak,0,.52,0);add(t,lathe([[0,0],[.17,0],[.175,.025],[.05,.06],[.03,.12],[.028,.42],[.07,.5],[0,.5]],28),oak);for(const [x,z,k,s]of [[-.06,.03,0,1.15],[.16,-.10,1,.8]]){const o=krathongModel(k);o.position.set(x,.56,z);o.scale.setScalar(s);t.add(o);}
+   const leaf=surface('paint','#5c9a48');for(let i=0;i<3;i++){const o=add(t,slab(.20,.004,.07,.002),leaf,.13,.541+i*.005,.15);o.rotation.y=.4+i*.3;}bakeColours(t);
+   const line=(x0,x1,y,z,drop)=>{const n=Math.round((x1-x0)/.24),p=swag(x0,x1,y,z,n,drop);g.add(wire(p,'#5d7a45'));p.forEach((q,i)=>i%2&&bulbs.push(q.clone().add(V(0,-.03,.02))));};line(-8.35,-5.3,1.55,-3.9,.14);line(-4.85,-1.12,1.55,-3.9,.14);line(.25,4.8,1.55,-3.9,.14);line(5.2,8.35,1.55,-3.9,.14);line(8.75,11.9,1.55,-3.9,.14);line(-8.4,-1.1,.27,3.05,.03);line(1.1,5,.27,3.05,.03);const l=lamps(bulbs,.026,['#ffc46b','#ffdf9a','#ffb050']);g.add(l.o,l.soft);
+   return {g,update(time,night){l.twinkle(time*.5,night);}};},
+  // Her own day: balloons and presents indoors, and the table out on the green.
+  birthday(){const g=new T.Group(),bulbs=[],oak=woodMat('#b98b62'),party=createParty(house,actor,d,{gift,note,away});g.add(party.g);
+   const t=new T.Group();t.position.copy(corner);g.add(t);contactShade(t,.8,.8,0,0,.5);add(t,new T.CylinderGeometry(.3,.3,.035,40),oak,0,.52,0);add(t,lathe([[0,0],[.17,0],[.175,.025],[.05,.06],[.03,.12],[.028,.42],[.07,.5],[0,.5]],28),oak);gift(t,.24,.15,.2,'#f28ba0','#fff6e6',-.05,.02,.3,.54);gift(t,.15,.1,.13,'#7fc3d8','#ffd35a',-.03,.02,-.2,.69);gift(t,.13,.16,.12,'#ffd35a','#f28ba0',.17,.07,.5,.54);bakeColours(t);
+   const sway=[];for(const [i,c]of ['#f28ba0','#ffd35a','#7fc3d8','#c3a4e0'].entries()){const s=new T.Group();s.userData.moves=true;s.position.set(corner.x-.3+i*.17,0,corner.z-.22);const y=1.18+(i%2)*.2,o=add(s,new T.SphereGeometry(.12,26,20),new T.MeshStandardMaterial({color:c,roughness:.18}),0,y,0);o.scale.y=1.16;add(s,new T.ConeGeometry(.016,.025,10),o.material,0,y-.148,0);s.add(wire([V(0,y-.16,0),V(.01,.7,.01),V(0,.1,0)],'#efe6d4'));bakeColours(s);g.add(s);sway.push(s);}
+   const flags=[],line=(x0,x1,y,z,drop)=>{const n=Math.round((x1-x0)/.2),p=swag(x0,x1,y,z,n,drop);g.add(wire(p,'#fff4dc'));p.forEach((q,i)=>i%2?flags.push(q):bulbs.push(q.clone().add(V(0,-.025,.02))));};line(-8.35,-5.3,1.55,-3.9,.16);line(-4.85,-1.12,1.55,-3.9,.16);line(.25,4.8,1.55,-3.9,.16);line(5.2,8.35,1.55,-3.9,.16);line(8.75,11.9,1.55,-3.9,.16);line(-8.4,-1.1,.27,3.05,.03);line(1.1,5,.27,3.05,.03);
+   pennants(g,flags,['#f28ba0','#fff3df','#ffd35a','#7fc3d8','#9ccf8f']);const l=lamps(bulbs,.018,['#ffd36b','#ffc4d0','#fff1c4']);g.add(l.o,l.soft);
+   return {g,party,...present(g),leave:()=>party.show(false),enter:()=>party.show(true),update(time,night,dt){l.twinkle(time,night);sway.forEach((s,i)=>s.rotation.set(.03*Math.sin(time*.7+i),0,.04*Math.sin(time*.6+i*2)));party.update(dt,time,night);}};},
   christmas(){const g=new T.Group(),r=roll(37),green=[],bulbs=[],balls=[],H=1.62,wide=y=>.47*Math.pow(1-(y-.2)/(H-.16),.86)+.012;
    // The tree: boughs in uneven rings, longer below, each hanging a little and turned up at its end.
    const sprig=(p,way,size,shade)=>{const x=way.clone().normalize(),up=V(0,1,0),side=up.clone().cross(x).normalize(),n=x.clone().cross(side).normalize().negate(),m=new T.Matrix4().makeBasis(side.multiplyScalar(size),x.multiplyScalar(size),n.multiplyScalar(size)).setPosition(p);green.push([m,shade]);};
@@ -58,14 +78,8 @@ export function createFestival(d,house,actor){
     const nose=add(s,new T.ConeGeometry(.02,.13,12),new T.MeshStandardMaterial({color:'#e2782f',roughness:.7}),0,.895,.2);nose.rotation.x=Math.PI/2;for(const e of [-1,1])add(s,pipe([[e*.18,.63,0],[e*.33,.72,.02],[e*.44,.82,.03]],.011,8),surface('bark','#6d5440'));
     const scarf=new T.MeshStandardMaterial({color:'#c23c38',roughness:.95}),round=add(s,new T.TorusGeometry(.135,.035,12,30),scarf,0,.765,0);round.rotation.x=Math.PI/2;add(s,slab(.075,.2,.022,.008),scarf,.08,.665,.17).rotation.z=.12;add(s,new T.CylinderGeometry(.17,.17,.018,28),coal,0,1.02,0);add(s,new T.CylinderGeometry(.11,.115,.15,28),coal,0,1.1,0);add(s,new T.CylinderGeometry(.117,.119,.032,28),scarf,0,1.045,0);bakeColours(s);}
    const l=lamps(bulbs);g.add(l.o,l.soft);const roof=[];for(let i=0;i<=62;i++)roof.push(V(-5.2+i*10.4/62,2.12-.05*(i%2),3.5));for(let i=0;i<=22;i++)roof.push(V(-8.75+i*3.4/22,1.99-.05*(i%2),3.5));const eave=lamps(roof,.024);const up=new T.Group();up.userData.moves=true;up.add(eave.o,eave.soft);house.shell.top.add(up);
-   // the one that is opened
-   // the one she opens: a box with nothing on top once its lid is off, and tissue paper in it
-   const box=new T.Group();box.userData.moves=true;g.add(box);{const p=new T.MeshStandardMaterial({color:'#c8403a',roughness:.55}),r=new T.MeshStandardMaterial({color:'#f7e7c4',roughness:.4}),tissue=new T.MeshStandardMaterial({color:'#fff6ea',roughness:1,side:T.DoubleSide});
-    add(box,slab(.3,.012,.26,.004),p,0,.006,0);for(const s of [-1,1]){add(box,slab(.3,.17,.012,.004),p,0,.085,s*.124);add(box,slab(.012,.17,.26,.004),p,s*.144,.085,0);add(box,slab(.035,.171,.014,.003),r,0,.085,s*.1245);add(box,slab(.014,.171,.035,.003),r,s*.1445,.085,0);}
-    for(let i=0;i<9;i++){const a=i/9*6.283,o=add(box,new T.PlaneGeometry(.1,.09,3,2),tissue,Math.cos(a)*.105,.155,Math.sin(a)*.085);o.rotation.set(.3*Math.sin(a*3),-a+Math.PI/2,.35*Math.cos(a*2));}
-    const lid=new T.Group();box.add(lid);add(lid,slab(.32,.045,.28,.006),p,0,0,0);add(lid,slab(.324,.048,.035,.003),r,0,0,0);add(lid,slab(.035,.048,.284,.003),r,0,0,0);const k=bow(.21,r,{tails:0});k.position.y=.045;k.rotation.x=-Math.PI/2+.5;lid.add(k);lid.userData.moves=true;box.userData.lid=lid;bakeColours(lid);bakeColours(box);}
-   box.visible=false;box.name='Gift';const doll=new T.Group();doll.visible=false;doll.userData.moves=true;g.add(doll);{const m=surface('cloth','#e9cda0',{scale:4});const b=add(doll,new T.SphereGeometry(.075,20,14),m,0,.07,0);b.scale.set(1,1.1,.85);add(doll,new T.SphereGeometry(.07,20,14),m,0,.2,0);for(const s of [-1,1]){const e=add(doll,new T.SphereGeometry(.032,14,10),m,s*.065,.225,0);e.scale.set(.6,1.5,.5);e.rotation.z=s*.5;add(doll,new T.SphereGeometry(.028,12,8),m,s*.075,.1,.02);add(doll,new T.SphereGeometry(.03,12,8),m,s*.04,.0,.04);add(doll,new T.SphereGeometry(.007,8,6),new T.MeshStandardMaterial({color:'#33241c'}),s*.025,.21,.065);}const t=bow(.09,new T.MeshStandardMaterial({color:'#c23c38'}),{tails:0});t.position.set(0,.135,.065);doll.add(t);}
-   bakeColours(doll);star.traverse(o=>{o.userData.moves=true;});bakeColours(g);return {g,extra:up,box,doll,update(time,night){l.twinkle(time,night);eave.twinkle(time+3,night);star.material.emissiveIntensity=.6+1.6*night+.3*Math.sin(time*2)*night;}};},
+   const {box,doll}=present(g);
+   star.traverse(o=>{o.userData.moves=true;});bakeColours(g);return {g,extra:up,box,doll,update(time,night){l.twinkle(time,night);eave.twinkle(time+3,night);star.material.emissiveIntensity=.6+1.6*night+.3*Math.sin(time*2)*night;}};},
   newyear(){const g=new T.Group(),bulbs=[],oak=woodMat('#b98b62'),gold=new T.MeshStandardMaterial({color:'#e3b04b',roughness:.3,metalness:.55});
    const t=new T.Group();t.position.copy(corner);g.add(t);contactShade(t,.8,.8,0,0,.5);add(t,new T.CylinderGeometry(.3,.3,.035,40),oak,0,.52,0);add(t,lathe([[0,0],[.17,0],[.175,.025],[.05,.06],[.03,.12],[.028,.42],[.07,.5],[0,.5]],28),oak);
    // a basket of good things to give away, tied with a ribbon
@@ -91,14 +105,14 @@ export function createFestival(d,house,actor){
  };
  function pennants(g,points,colours){const s=new T.Shape();s.moveTo(-.06,0);s.lineTo(.06,0);s.lineTo(0,-.14);s.closePath();const o=new T.InstancedMesh(new T.ShapeGeometry(s),new T.MeshStandardMaterial({roughness:.85,side:T.DoubleSide}),points.length),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color();points.forEach((p,i)=>{o.setMatrixAt(i,M.compose(p,q.setFromEuler(e.set(.1*Math.sin(i),.18*Math.sin(i*2.1),0)),V(1,1,1)));o.setColorAt(i,c.set(colours[i%colours.length]));});o.castShadow=true;o.frustumCulled=false;g.add(o);}
  const sparks=createSpray(root,{count:260,size:.03,gravity:.9,life:1.6,glow:true,drag:1.5}),drops=createSpray(root,{count:120,size:.02}),sky=createSpray(root,{count:170,size:.1,gravity:.7,glow:true,drag:1.5,tail:6});let last=null,nextFire=0;
- function show(id){if(id===shown)return;for(const m of Object.values(made)){m.g.visible=false;if(m.extra)m.extra.visible=false;}shown=id;plain.visible=!id;if(!id)return;const m=made[id]??=MAKE[id]();if(!m.g.parent)root.add(m.g);m.g.visible=true;if(m.extra)m.extra.visible=true;}
- function update(time,night,hour){const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;sparks.update(dt);drops.update(dt);sky.update(dt);if(!shown)return;light=night;made[shown].update(time,night);
+ function show(id){if(id===shown||active||made[shown]?.party?.busy)return;for(const m of Object.values(made)){m.g.visible=false;m.leave?.();if(m.extra)m.extra.visible=false;}shown=id;plain.visible=!id;if(!id)return;const m=made[id]??=MAKE[id]();if(!m.g.parent)root.add(m.g);m.g.visible=true;m.enter?.();if(m.extra)m.extra.visible=true;}
+ function update(time,night,hour){const dt=last===null?0:Math.min(.1,Math.max(0,time-last));last=time;sparks.update(dt);drops.update(dt);sky.update(dt);if(!shown)return;light=night;made[shown].update(time,night,dt);
   // Over the roofs on new year's nights, low enough to be seen from above.
   if(shown==='newyear'&&night>.9&&(hour>=18||hour<.5)&&(nextFire-=dt)<0){nextFire=1.1+Math.random()*2.6;const at=V(-12+Math.random()*26,4+Math.random()*3,-6.5-Math.random()*4),tint=['#ffae2b','#ff4a68','#3fb9ff','#6fe25c','#c468ff'][Math.floor(Math.random()*5)],v=V(0,0,0);for(let i=0;i<52;i++){const u=Math.random()*2-1,a=Math.random()*6.283,q=Math.sqrt(1-u*u),k=3.6+Math.random()*1;sky.one(at,v.set(Math.cos(a)*q*k,u*k,Math.sin(a)*q*k),{last:1.6+Math.random()*.8,tint:i%6?tint:'#ffffff'});}}}
  // ---- what she does about it
  let active=null,yaw=0;const at=new T.Vector3(),way=new T.Vector3();
  function reset(){active=null;for(const m of Object.values(made))for(const o of [m.box,m.doll,m.stick,m.ember,m.dipper])if(o)o.visible=false;}
- function pose(task,dt){
+ function pose(task,dt){made[shown]?.party?.pose(task);if(task?.id==='festive-birthday')return;
   if(!task||task.phase!=='doing'||!task.id.startsWith('festive-')){if(active)reset();return;}if(active!==task){active=task;yaw=actor.rotation.y;}
   const id=task.id.slice(8),m=made[shown],t=task.duration-task.remaining,on=T.MathUtils.smoothstep(t,.1,.8)*(1-T.MathUtils.smoothstep(t,task.duration-.7,task.duration)),b=d.bones;if(!m)return;
   const sat=id==='gift';d.samplePose(sat?'Sit_Test':'Idle',sat?.65:.2);if(sat)actor.position.y=0;d.model.updateWorldMatrix(true,true);

@@ -1,11 +1,11 @@
-import {BATH,splash,soil,dull,wantsScrub,scrubbed,MESSES,CHORES,RACK,PACE,messes,mishap,spill,cleaned,footprint,landing,standBy,rows,alongPrints,wayLength,PRINT_STEP,PRINTS} from './mess-state.js?v=look39';
-import {FIXTURES,roomOf,findPath} from './house-layout.js?v=look39';
-import {remember,pickFresh,tidyTrace} from './living-state.js?v=look39';
-import {MEALS} from './daily-life-state.js?v=look39';
-import {DINING} from './daily-life-scene.js?v=look39';
-import {weatherFor} from './weather-state.js?v=look39';
-import {createMessScene} from './mess-scene.js?v=look39';
-import {createBathScene,CADDY} from './bath-scene.js?v=look39';
+import {BATH,splash,soil,dull,wantsScrub,scrubbed,MESSES,CHORES,RACK,PACE,messes,mishap,spill,cleaned,footprint,landing,standBy,rows,alongPrints,wayLength,PRINT_STEP,PRINTS} from './mess-state.js?v=look40';
+import {FIXTURES,roomOf,findPath} from './house-layout.js?v=look40';
+import {remember,pickFresh,tidyTrace} from './living-state.js?v=look40';
+import {MEALS} from './daily-life-state.js?v=look40';
+import {DINING} from './daily-life-scene.js?v=look40';
+import {weatherFor} from './weather-state.js?v=look40';
+import {createMessScene} from './mess-scene.js?v=look40';
+import {createBathScene,CADDY} from './bath-scene.js?v=look40';
 // Dropping, spilling, treading mud in, and putting it right again: she fetches what she needs, cleans, and hangs it back.
 export function setupChores(s,d,house,actor,{start,say,getTask}){
  const scene=createMessScene(s,d,house,actor),bath=createBathScene(s,d,house,actor);let mud=0,last=null;

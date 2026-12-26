@@ -1,7 +1,7 @@
-import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look39';
-import {COAST} from './sea-data.js?v=look39';
-import {FAR,isFar} from './far-places.js?v=look39';
-import {weatherFor,sunPhase} from './weather-state.js?v=look39';
+import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look40';
+import {COAST} from './sea-data.js?v=look40';
+import {FAR,isFar} from './far-places.js?v=look40';
+import {weatherFor,sunPhase} from './weather-state.js?v=look40';
 // What drives round the ring: a bus that calls at every stop, and two taxis that stop for whoever waves.
 export const FLEET=[{id:'bus',kind:'bus',length:4.4,pace:4.6,u:.06},{id:'pink',kind:'taxi',length:2.6,pace:5.4,u:.42},{id:'green',kind:'taxi',length:2.6,pace:5.2,u:.78}];
 // Where one can be taken from here: only a taxi goes as far as the sea, or the fair.

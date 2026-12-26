@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look39';
-import {CARE,BISTRO,FOOD,WEAR,WEAR_ROOFS,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look39';
-import {HOOD,HOMES} from './hood-data.js?v=look39';
+import {pictureOf} from './picture.js?v=look40';
+import {CARE,BISTRO,FOOD,WEAR,WEAR_ROOFS,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look40';
+import {HOOD,HOMES} from './hood-data.js?v=look40';
 // What things outside and in are made of. Each material carries its own small drawn texture and lays it by where a
 // surface stands in the world, so a merged street needs no unwrapping, and all of them get wet in the same rain.
 export const roll=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-export const air={uTime:{value:0},uWet:{value:0},uCloud:{value:0},uWind:{value:.5},uSkyLow:{value:new T.Color('#c3cacd')}};
+export const air={uTime:{value:0},uWet:{value:0},uSnow:{value:0},uCloud:{value:0},uWind:{value:.5},uSkyLow:{value:new T.Color('#c3cacd')}};
 
 // One tile of noise serves the clouds, their shadows, the puddles and the patches in the grass.
 const N=256;let noiseData=null,noiseTexture=null;
@@ -26,6 +26,8 @@ function wrapped(c,w,h,x,y,r,f){for(const dx of [-w,0,w])for(const dy of [-h,0,h
 function speckle(c,w,h,r,count,size,strength){for(let i=0;i<count;i++){const v=r()<.5?0:255;c.fillStyle=`rgba(${v},${v},${v},${r()*strength})`;const s=size*(.4+r());c.fillRect(r()*w,r()*h,s,s);}}
 function blotches(c,w,h,r,count,size,strength,tone='60,45,30'){for(let i=0;i<count;i++){const s=size*(.4+r()),a=r()*strength;wrapped(c,w,h,r()*w,r()*h,s,()=>{const g=c.createRadialGradient(0,0,0,0,0,s);g.addColorStop(0,`rgba(${tone},${a})`);g.addColorStop(1,`rgba(${tone},0)`);c.fillStyle=g;c.fillRect(-s,-s,s*2,s*2);});}}
 const PAINT={
+ // trodden and wind-blown: soft hollows in blue, and a grain so fine that it only glitters
+ snow:[512,512,(c,w,h)=>{const r=roll(11);c.fillStyle='#fbfcff';c.fillRect(0,0,w,h);for(let i=0;i<90;i++){const x=r()*w,y=r()*h,q=18+r()*46,b=i%2;for(const dx of [-w,0,w])for(const dy of [-h,0,h]){const g=c.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,q);g.addColorStop(0,b?'rgba(196,212,238,.20)':'rgba(255,255,255,.5)');g.addColorStop(1,b?'rgba(196,212,238,0)':'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x+dx-q,y+dy-q,q*2,q*2);}}for(let i=0;i<5200;i++){c.fillStyle=i%3?'rgba(178,198,230,.22)':'rgba(255,255,255,.9)';c.fillRect(r()*w,r()*h,1+r()*1.4,1+r()*1.4);}}],
  plaster:[512,512,(c,w,h)=>{const r=roll(3);c.fillStyle='#f3efe8';c.fillRect(0,0,w,h);blotches(c,w,h,r,60,70,.10);speckle(c,w,h,r,9000,2.2,.07);for(let i=0;i<120;i++){c.strokeStyle=`rgba(70,55,40,${r()*.06})`;c.lineWidth=1+r()*2;c.beginPath();const x=r()*w,y=r()*h;c.arc(x,y,12+r()*50,r()*6,r()*6+.9);c.stroke();}}],
  wood:[256,512,(c,w,h)=>{const r=roll(41);c.fillStyle='#f3e9dc';c.fillRect(0,0,w,h);for(let i=0;i<150;i++){const x=r()*w,k=1+Math.floor(r()*2),sway=3+r()*7;c.strokeStyle=`rgba(80,48,20,${.05+r()*.16})`;c.lineWidth=.6+r()*2;wrapped(c,w,h,x,h/2,20,()=>{c.beginPath();for(let y=0;y<=h;y+=16)c.lineTo(Math.sin(y/h*Math.PI*2*k+i)*sway,y-h/2);c.stroke();});}for(let i=0;i<4;i++)wrapped(c,w,h,r()*w,r()*h,24,()=>{for(let q=6;q>0;q--){c.strokeStyle='rgba(70,38,14,.16)';c.lineWidth=1.3;c.beginPath();c.ellipse(0,0,q*1.7,q*3.6,.1,0,7);c.stroke();}});speckle(c,w,h,r,1500,1.6,.06);}],
  bark:[256,512,(c,w,h)=>{const r=roll(17);c.fillStyle='#cfc4b6';c.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=r()*w,y=r()*h,l=30+r()*90;c.lineWidth=1.5+r()*5;c.strokeStyle=r()<.6?`rgba(40,28,18,${.18+r()*.4})`:`rgba(255,245,230,${r()*.25})`;wrapped(c,w,h,x,y,l,()=>{c.beginPath();c.moveTo(0,-l/2);c.quadraticCurveTo((r()-.5)*16,0,(r()-.5)*6,l/2);c.stroke();});}}],
@@ -44,10 +46,12 @@ const PAINT={
  paint:[256,256,(c,w,h)=>{const r=roll(43);c.fillStyle='#f7f4ee';c.fillRect(0,0,w,h);for(let i=0;i<160;i++){c.strokeStyle=`rgba(90,75,55,${r()*.055})`;c.lineWidth=1+r()*2;const x=r()*w;c.beginPath();c.moveTo(x,0);c.lineTo(x+(r()-.5)*3,h);c.stroke();}}],
 };
 // tiles per metre across and along, depth of the relief, roughness, metalness
-const KIND={plaster:[.5,.5,.5,.95],wood:[1.5,.7,.35,.68],bark:[2.2,1.2,1.6,.95],roof:[.55,.55,1.5,.82],cobble:[.62,.62,1.4,.82],stone:[.7,.7,.7,.86],brick:[1.1,1.1,.9,.92],soil:[1.1,1.1,2.2,1],grass:[.62,.62,1.3,1],tile:[.72,.72,.35,.3],sand:[.55,.55,1.1,1],cloth:[7,7,.35,1],metal:[2,2,.05,.38,.75],paint:[1.2,1.2,.12,.6]};
+const KIND={snow:[.5,.5,.5,.9],plaster:[.5,.5,.5,.95],wood:[1.5,.7,.35,.68],bark:[2.2,1.2,1.6,.95],roof:[.55,.55,1.5,.82],cobble:[.62,.62,1.4,.82],stone:[.7,.7,.7,.86],brick:[1.1,1.1,.9,.92],soil:[1.1,1.1,2.2,1],grass:[.62,.62,1.3,1],tile:[.72,.72,.35,.3],sand:[.55,.55,1.1,1],cloth:[7,7,.35,1],metal:[2,2,.05,.38,.75],paint:[1.2,1.2,.12,.6]};
 
-const HEAD=`uniform sampler2D sTex,sNoise;uniform vec2 sScale;uniform float sBump,sGround,uWet,uTime,uCloud;uniform vec3 sAxis,uSkyLow;varying vec3 vWp,vWn;
-vec2 sUv;float sPud,sWet;
+// how readily snow stays on it; what is walked on is swept now and then
+const SNOW={roof:1,grass:1,soil:1,brick:.9,bark:.8,cobble:.66,stone:.72,wood:.6};
+const HEAD=`uniform sampler2D sTex,sNoise;uniform vec2 sScale;uniform float sBump,sGround,sSnow,uSnow,uWet,uTime,uCloud;uniform vec3 sAxis,uSkyLow;varying vec3 vWp,vWn;
+vec2 sUv;float sPud,sWet,sLie;
 float sHeight(vec2 uv){return dot(texture2D(sTex,uv).rgb,vec3(.333));}
 // The house has no roof to look at, but it has one: nothing inside its walls gets wet.
 // Dry under a roof: her own house, and the shops in town.
@@ -62,9 +66,10 @@ const COLOUR=`{vec3 sn=normalize(vWn),sv=sAxis,st;
  float open=sOpen(),up=smoothstep(.45,.95,sn.y);
  diffuseColor.rgb*=1.-uCloud*open*smoothstep(.46,.66,texture2D(sNoise,vWp.xz*.016+uTime*vec2(.0035,.0012)).r);
  sWet=uWet*open*(.35+.65*up);sPud=step(vWp.y,.09)*step(.97,sn.y)*open*smoothstep(.672,.71,texture2D(sNoise,vWp.xz*.17+.11).g*.8+texture2D(sNoise,vWp.xz*.6).r*.2)*smoothstep(.35,.9,uWet)*smoothstep(38.,16.,distance(vWp,cameraPosition));
- diffuseColor.rgb*=1.-.40*sWet;diffuseColor.rgb*=1.-.35*sPud;}
+ diffuseColor.rgb*=1.-.40*sWet;diffuseColor.rgb*=1.-.35*sPud;
+ sLie=0.;if(uSnow*sSnow>.01&&abs(vWp.x)<150.){float a=texture2D(sNoise,vWp.xz*.11+.2).g,b=texture2D(sNoise,vWp.xz*.021).r;sLie=open*smoothstep(.22,.55,sn.y)*smoothstep(.0,.34,uSnow*sSnow*1.55-.55-.42*a*(1.6-sSnow));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.73,.85)*(.80+.16*a+.26*b),sLie*.97);}}
 `;
-const RELIEF=`{float k=sBump*(1.-sPud)*.02;vec2 dx=dFdx(sUv),dy=dFdy(sUv);float h=sHeight(sUv);vec2 dH=vec2(sHeight(sUv+dx)-h,sHeight(sUv+dy)-h)*k;
+const RELIEF=`{float k=sBump*(1.-sPud)*(1.-.72*sLie)*.02;vec2 dx=dFdx(sUv),dy=dFdy(sUv);float h=sHeight(sUv);vec2 dH=vec2(sHeight(sUv+dx)-h,sHeight(sUv+dy)-h)*k;
  vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;
  normal=normalize(abs(det)*normal-sign(det)*(dH.x*r1+dH.y*r2));}
 `;
@@ -75,7 +80,7 @@ export function surface(kind,color='#ffffff',{axis=null,scale=1,bump=1,roughness
  const key=share&&[kind,color,axis,scale,bump,roughness,metalness,ground].join('|');if(key&&made.has(key))return made.get(key);
  const [u,v,b,rough,metal=0]=KIND[kind],[w,h,paint]=PAINT[kind];
  const m=new T.MeshStandardMaterial({color,roughness:roughness??rough,metalness:metalness??metal,...more});
- const own={sTex:{value:draw('surface-'+kind,w,h,paint)},sNoise:{value:noise()},sScale:{value:new T.Vector2(u*scale,v*scale)},sBump:{value:b*bump},sGround:{value:ground?1:0},sAxis:{value:new T.Vector3(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0)}};
+ const own={sTex:{value:draw('surface-'+kind,w,h,paint)},sNoise:{value:noise()},sScale:{value:new T.Vector2(u*scale,v*scale)},sBump:{value:b*bump},sGround:{value:ground?1:0},sSnow:{value:SNOW[kind]??0},sAxis:{value:new T.Vector3(axis==='x'?1:0,axis==='y'?1:0,axis==='z'?1:0)}};
  m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,own,air);
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vWn;').replace('#include <project_vertex>',`#include <project_vertex>
    {vec4 wp=vec4(transformed,1.);vec3 wn=objectNormal;

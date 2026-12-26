@@ -1,25 +1,26 @@
 import * as T from 'three';
-import {FAIR,FAIR_SPOTS,FAIR_STOP,STROLL,TABLES,TABLE,STOOL,CART,COUNTER,POND,MOON,WHEEL,ROUNDABOUT,ARENA,atFair,fairPoint,fairPath,fairWalkable,stallOf} from './fair-data.js?v=look39';
-import {ACTS,aimCork,aimDart,aimNet,BOWLS,DOLLS,SNACKS,SHOT,SCOOP,THROW,RIDE,actBlock,dollName,fairNight,fairOpen,horsePlan,horseTurn,nextAct,nextDoll,scoopDucks,shootCorks,snackOf,throwDarts,wantsFair,wetFair,wheelPlan,wheelTurn,winDoll} from './fair-state.js?v=look39';
-import {createFair,dartModel,gunModel,netModel} from './fair-scene.js?v=look39';
-import {CABIN,DRIVER,SADDLE} from './fair-rides.js?v=look39';
-import {bowlModel,dollModel,snackModel} from './fair-goods.js?v=look39';
-import {createSpot,meets} from './touch-spot.js?v=look39';
-import {before,reachHand} from './character-contact.js?v=look39';
-import {stretch} from './staff.js?v=look39';
-import {remember} from './living-state.js?v=look39';
-import {mealKey,mealTime} from './daily-life-state.js?v=look39';
+import {FAIR,FAIR_SPOTS,FAIR_STOP,STROLL,TABLES,TABLE,STOOL,CART,COUNTER,POND,MOON,WHEEL,ROUNDABOUT,ARENA,JETTY,LEAF_STALL,atFair,fairPoint,fairPath,fairWalkable,stallOf} from './fair-data.js?v=look40';
+import {ACTS,aimCork,aimDart,aimNet,BOWLS,DOLLS,SNACKS,SHOT,SCOOP,THROW,RIDE,actBlock,dollName,fairNight,fairOpen,horsePlan,horseTurn,nextAct,nextDoll,scoopDucks,shootCorks,snackOf,throwDarts,wantsFair,wetFair,wheelPlan,wheelTurn,winDoll} from './fair-state.js?v=look40';
+import {krathongModel} from './krathong-scene.js?v=look40';
+import {createFair,dartModel,gunModel,netModel} from './fair-scene.js?v=look40';
+import {CABIN,DRIVER,SADDLE} from './fair-rides.js?v=look40';
+import {bowlModel,dollModel,snackModel} from './fair-goods.js?v=look40';
+import {createSpot,meets} from './touch-spot.js?v=look40';
+import {before,reachHand} from './character-contact.js?v=look40';
+import {stretch} from './staff.js?v=look40';
+import {remember} from './living-state.js?v=look40';
+import {mealKey,mealTime} from './daily-life-state.js?v=look40';
 // What she does at the night market, and how it looks. She comes by taxi; whatever is asked of her there she does on the spot,
 // and left to herself she eats, rides and plays her way round it until she has had enough.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),SIT=.145;
-export function setupFair(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{},tune=()=>{},ride,place}){
+export function setupFair(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{},tune=()=>{},ride,place,festival=()=>''}){
  const scene=createFair(house),b=d.bones,{W,rides,cars}=scene;place.add('fair',scene.all);
  let active=null,start0=V(),yaw=0,stand=[],sit=[],checked=-1,beat=-1,hold={},walk=null;
  // ---- things for her hands
- const hand_=g=>{g.visible=false;scene.all.add(g);scene.lamplit(g);return g;},snacks=Object.fromEntries(Object.values(SNACKS).flat().map(f=>[f.id,hand_(snackModel(f.id))])),bowls=Object.fromEntries(BOWLS.map(f=>[f.id,hand_(bowlModel(f.id))])),dolls=Object.fromEntries(DOLLS.map(f=>[f.id,hand_(dollModel(f.id))])),dart=hand_(dartModel()),gun=hand_(gunModel()),net=hand_(netModel());
+ const hand_=g=>{g.visible=false;scene.all.add(g);scene.lamplit(g);return g;},snacks=Object.fromEntries(Object.values(SNACKS).flat().map(f=>[f.id,hand_(snackModel(f.id))])),bowls=Object.fromEntries(BOWLS.map(f=>[f.id,hand_(bowlModel(f.id))])),dolls=Object.fromEntries(DOLLS.map(f=>[f.id,hand_(dollModel(f.id))])),dart=hand_(dartModel()),gun=hand_(gunModel()),net=hand_(netModel()),leafy=hand_(krathongModel(2)),crumb=Array.from({length:7},()=>hand_(new T.Mesh(new T.SphereGeometry(.012,7,5),new T.MeshStandardMaterial({color:'#e7bd7c',roughness:.9}))));let mine_=null,crumbs=null;
  const cork=hand_(new T.Mesh(new T.CylinderGeometry(.013,.016,.03,12).rotateX(Math.PI/2),new T.MeshStandardMaterial({color:'#d9a86c',roughness:.9}))),sticks=hand_(new T.Group());{const m=new T.MeshStandardMaterial({color:'#e2c08a',roughness:.7});for(const e of [-1,1]){const o=new T.Mesh(new T.CylinderGeometry(.0045,.003,.22,8),m);o.position.set(e*.010,-.05,0);o.rotation.z=e*.06;sticks.add(o);}}
- const props=[...Object.values(snacks),...Object.values(bowls),...Object.values(dolls),dart,gun,net,cork,sticks];
- function reset(){shelve();spot.hide();cars.cars[0].to=null;if(!active)return;active=null;for(const o of Object.values(kept))o.visible=true;hold={};walk=null;scene.home();tune(0);for(const g of props)g.visible=false;for(const g of Object.values(snacks))g.scale.setScalar(1);for(const g of Object.values(bowls))g.rest.scale.setScalar(1);}
+ const props=[...Object.values(snacks),...Object.values(bowls),...Object.values(dolls),dart,gun,net,cork,sticks,...crumb];
+ function reset(){shelve();spot.hide();cars.cars[0].to=null;if(!active)return;active=null;crumbs=null;if(mine_&&!mine_.free){mine_=null;leafy.visible=false;}for(const o of Object.values(kept))o.visible=true;hold={};walk=null;scene.home();tune(0);for(const g of props)g.visible=false;for(const g of Object.values(snacks))g.scale.setScalar(1);for(const g of Object.values(bowls))g.rest.scale.setScalar(1);}
  // ---- what she has won sits on a shelf under her bedroom window; a tap on one, and she goes and hugs it
  const SHELF={x:-1.72,y:.40,z:-3.86,w:1.32,step:.16},shelf=new T.Group();shelf.name='Dolls';shelf.visible=false;house.world.add(shelf);{const wood=new T.MeshStandardMaterial({color:'#d9a56c',roughness:.6}),add=(w,h,l,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,l),wood);o.position.set(SHELF.x+x,SHELF.y+y,SHELF.z+z);o.receiveShadow=true;shelf.add(o);};add(SHELF.w,.03,.26,0,-.015,0);for(const e of [-1,1])add(.03,.12,.20,e*(SHELF.w/2-.14),-.09,-.02);}
  const kept={};function shelve(){for(const [i,q]of DOLLS.entries()){if(!s.home.fair.dolls.includes(q.id)||kept[q.id])continue;const o=dollModel(q.id);o.userData.homeAction='doll-'+q.id;o.position.set(SHELF.x+(i-3.5)*SHELF.step,SHELF.y,SHELF.z+.02);o.rotation.y=.18*Math.sin(i*2.3);o.scale.setScalar(.86);shelf.add(o);house.targets.push(o);kept[q.id]=o;}shelf.visible=s.home.fair.dolls.length>0;}
@@ -40,15 +41,15 @@ export function setupFair(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>
   const settle=task=>{const D=a.seconds+(got.won?7:2.5),more=D-task.duration;task.duration=D;task.remaining+=more;task.doll=got.won?prize.doll:'';task.message=got.won?`ได้${dollName(prize.doll)}มาแล้ว! เอากลับไปไว้ที่บ้านนะ ♡`:id==='darts'?got.hits?`โดนตั้ง ${got.hits} ลูกแน่ะ คราวหน้าเอาใหม่!`:'ไม่โดนสักลูกเลย ฮ่า ๆ เอาใหม่นะ':'ไม่เป็นไร สนุกดี!';};
   return act(id,{manual,reason,got,prize,settle,doll:'',duration:a.seconds+2.5,complete(){if(got.won){winDoll(s,prize.doll);shelve();}remember(s,'fair',got.won?`${by}ได้${dollName(prize.doll)}`:`${by}ที่ตลาดนัด`,'fair-'+id);return true;}});}
  function hello(i,manual=true,reason=''){const p=scene.guests[i],q=p.v.g.position;for(const [x,z]of [[-1.02,.42],[1.02,.42],[0,1.05],[1.1,-.4],[0,-1.05]]){const at=fairPoint(q.x+x,q.z+z);if(!fairWalkable(at)||!fairPath(atFair(actor.position)?actor.position:FAIR_STOP.at,at))continue;p.greet=40;p.face=Math.atan2(x,z);return act('hello',{manual,reason,guest:i,anchor:at,look:fairPoint(q.x,q.z)});}return false;}
- const plain=id=>(m,r)=>act(id,{manual:m,reason:r}),DO={snack:(m,r)=>snack('',m,r),noodle:(m,r)=>noodle('',m,r),wheel:plain('wheel'),carousel:plain('carousel'),bumper:plain('bumper'),moon:plain('moon'),lights:plain('lights'),darts:(m,r)=>game('darts',m,r),shoot:(m,r)=>game('shoot',m,r),ducks:(m,r)=>game('ducks',m,r),hello:(m,r)=>hello(pick([0,1,7]),m,r)};
+ const plain=id=>(m,r)=>act(id,{manual:m,reason:r}),DO={snack:(m,r)=>snack('',m,r),noodle:(m,r)=>noodle('',m,r),wheel:plain('wheel'),carousel:plain('carousel'),bumper:plain('bumper'),moon:plain('moon'),lights:plain('lights'),pond:plain('pond'),krathong:plain('krathong'),darts:(m,r)=>game('darts',m,r),shoot:(m,r)=>game('shoot',m,r),ducks:(m,r)=>game('ducks',m,r),hello:(m,r)=>hello(pick([0,1,7]),m,r)};
  function tapped(a){if(a.startsWith('doll-')){cuddle(a.slice(5));return true;}if(!a.startsWith('fair-'))return false;const id=a.slice(5);
   if(SNACKS[id])menu(stallOf(id).name,SNACKS[id].map(f=>({label:`${f.icon} ${f.name}`,run:()=>snack(f.id)})));
   else if(id==='noodle')menu(ACTS.noodle.name,BOWLS.map(f=>({label:`${f.icon} ${f.name}`,run:()=>noodle(f.id)})));
-  else if(id.startsWith('guest'))hello(Number(id.slice(5)));else DO[id]?.(true,'');return true;}
- const REASON={snack:'กลิ่นหอมจังเลย ซื้ออะไรเดินกินดีกว่า',noodle:'หิวแล้ว นั่งกินริมถนนกัน',wheel:'อยากขึ้นไปดูไฟจากข้างบน!',carousel:'ม้าหมุน! ไปขี่กัน',bumper:'รถบัมป์! ต้องเล่นให้ได้เลย',darts:'ลูกโป่งเยอะเลย ลองปาดูดีกว่า',shoot:'อยากได้ตุ๊กตาตัวนั้นจัง',ducks:'เป็ดน้อยลอยเต็มเลย',moon:'พระจันทร์นั่งได้ด้วย ถ่ายรูปกัน',lights:'ขอดูไฟอีกแป๊บนะ',hello:'เจอเพื่อนด้วยแหละ'};
+  else if(id.startsWith('guest'))hello(Number(id.slice(5)));else if(id==='pond'&&festival()==='loykrathong'&&!actBlock(s,'krathong'))DO.krathong(true,'');else DO[id]?.(true,'');return true;}
+ const REASON={pond:'ไปนั่งเล่นที่สระบัวดีกว่า',krathong:'คืนนี้พระจันทร์เต็มดวง ไปลอยกระทงกัน!',snack:'กลิ่นหอมจังเลย ซื้ออะไรเดินกินดีกว่า',noodle:'หิวแล้ว นั่งกินริมถนนกัน',wheel:'อยากขึ้นไปดูไฟจากข้างบน!',carousel:'ม้าหมุน! ไปขี่กัน',bumper:'รถบัมป์! ต้องเล่นให้ได้เลย',darts:'ลูกโป่งเยอะเลย ลองปาดูดีกว่า',shoot:'อยากได้ตุ๊กตาตัวนั้นจัง',ducks:'เป็ดน้อยลอยเต็มเลย',moon:'พระจันทร์นั่งได้ด้วย ถ่ายรูปกัน',lights:'ขอดูไฟอีกแป๊บนะ',hello:'เจอเพื่อนด้วยแหละ'};
  function auto(){
   if(!s.autoLife)return false;
-  if(atFair(actor.position)){const id=nextAct(s);if(id&&DO[id](false,REASON[id]))return true;return ride('home',{manual:false,reason:s.minute>1335?'ดึกแล้ว กลับบ้านกันเถอะ':s.energy<24?'ง่วงแล้ว กลับบ้านกันนะ':'เที่ยวเต็มอิ่มแล้ว กลับบ้านกัน'});}
+  if(atFair(actor.position)){const id=nextAct(s,Math.random,festival());if(id&&DO[id](false,REASON[id]))return true;return ride('home',{manual:false,reason:s.minute>1335?'ดึกแล้ว กลับบ้านกันเถอะ':s.energy<24?'ง่วงแล้ว กลับบ้านกันนะ':'เที่ยวเต็มอิ่มแล้ว กลับบ้านกัน'});}
   const now=Math.floor((s.day*1440+s.minute)/40);if(now===checked)return false;checked=now;if(s.home.fair.dolls.length&&Math.random()<.05&&!s.living.memories.some(e=>e.day===s.day&&e.ref==='doll-hug'))return cuddle(pick(s.home.fair.dolls),false,'คิดถึงตุ๊กตาจัง ขอกอดหน่อย');return wantsFair(s)&&ride('fair',{manual:false,reason:'คืนนี้มีตลาดนัด ไปเที่ยวกันเถอะ!'});}
  // ---- taking part: whoever watches may touch what she plays with, and she does it there. Left alone, she plays by herself.
  const TIP={darts:'แตะลูกโป่งที่อยากให้หนูปาได้นะ',shoot:'อยากได้ตัวไหน แตะบอกหนูได้เลย',ducks:'แตะเป็ดที่อยากให้หนูช้อนได้นะ',bumper:'ลากนิ้วบนสนาม พาหนูขับรถได้เลย!',snack:'แตะพื้นพาหนูเดินไปดูตรงไหนก็ได้นะ',moon:'แตะที่พระจันทร์แล้วหนูจะเปลี่ยนท่าให้',carousel:'แตะที่หนู แล้วหนูจะโบกมือให้',wheel:'แตะที่หนู แล้วหนูจะโบกมือให้'};
@@ -143,11 +144,34 @@ export function setupFair(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>
   moon(task,t){
    const D=task.duration,k=ease(t,.4,2.0)*(1-ease(t,D-1.8,D-.4)),up=ease(k,0,.4),on=ease(k,.4,1),out=t>D-2;seated(on);if(k>0&&k<.4)strides(t,.8);actor.position.lerpVectors(start0,W(MOON.x,.28,MOON.z+.42),up).lerp(W(MOON.x+.07,.86-SIT,MOON.z+.06),on);actor.position.y+=.14*Math.sin(Math.PI*on);actor.rotation.set(0,(out?0:Math.PI)*(1-on),0);if(k===0&&!out)actor.rotation.y=yaw;if(task.wave&&task.wave!==task.seen){task.seen=task.wave;const nth=Math.floor(t/4.6);task.shift=(task.shift??0)+(nth*4.6+3.15-t<0?(nth+1)*4.6+3.15-t:nth*4.6+3.15-t);}t+=task.shift??0;const c=t%4.6;b.Head.rotation.z+=.16*on*Math.sin(Math.floor(t/4.6)*2.4+1);fresh();if(on>.6){const a=Math.floor(t/4.6)%3;reach('R',a===1?local(-.36-.06*Math.sin(t*9),.94,.16):local(-.24,.44,.24),on);reach('L',a===2?own(.20,.62,.30,.03):local(.24,.44,.24),on);}if(on>.98&&c>3.2&&task.flash!==Math.floor(t/4.6)){task.flash=Math.floor(t/4.6);sound('shutter');}d.setExpression(['Cheer','Laugh','Love'][Math.floor(t/4.6)%3]);task.detail=on<.9?'ปีนขึ้นพระจันทร์':c>3.2?'แชะ!':'ยิ้มหน่อย หนึ่ง สอง…';},
   lights(task,t){d.samplePose('Idle',.2);const k=ease(t,.4,1.4)*(1-ease(t,task.duration-1.4,task.duration-.4)),point=ease(t,6,6.6)*(1-ease(t,9.4,10.2));b.Head.rotation.x-=.22*k;b.Head.rotation.y+=.34*Math.sin(t*.6)*k;actor.rotation.y=yaw+turned(yaw,.15)*k*0;fresh();if(point)reach('R',local(-.26,1.0,.40),point);d.setExpression(point>.5?'Wide':t%9<6?'Fascinated':'Love');task.detail='ไฟดวงเล็กดวงน้อยเต็มไปหมด';},
+  // Out along the jetty, down on its edge with her feet over the water, and back again at the end.
+  jetty(task,t,off,end){
+   const x=JETTY.x,rim=JETTY.z1-.10,line=task.line??=lineTo([{x:start0.x,z:start0.z},...(off>1?[W(x,0,JETTY.z0-.62)]:[]),W(x,0,rim-.12)]),pace=.98,there=off+line.far/pace,back=lineTo([W(x,0,rim-.12),W(x,0,JETTY.z0-.45)]),D=task.duration,high=z=>JETTY.high*ease(z-FAIR.z,JETTY.z0-.30,JETTY.z0+.02);
+   const down=ease(t,there,there+1.2)*(1-ease(t,end,end+1.1)),going=t>=off&&t<there,home=t>end+1.1,p=home?back.at((t-end-1.1)*pace):line.at(Math.max(0,t-off)*pace);
+   if(going||home&&(t-end-1.1)*pace<back.far){strides(t);actor.rotation.set(0,actor.rotation.y+turned(actor.rotation.y,p.yaw)*Math.min(1,(task.step??.05)*7),0);}else{seated(down);if(t>=there&&!home)actor.rotation.y+=turned(actor.rotation.y,0)*Math.min(1,(task.step??.05)*6);}
+   actor.position.set(p.x,high(p.z),p.z);if(down>0&&!home){actor.position.z=mix(p.z,FAIR.z+rim,down);actor.position.y=mix(JETTY.high,JETTY.high-SIT+.02,down)+.08*Math.sin(Math.PI*down);}
+   if(t>off&&!task.moved){task.moved=true;task.anchor=fairPoint(x,JETTY.z0-.45);}void D;fresh();return {there,down,home};},
+  pond(task,t,dt){task.step=dt;const {there,down}=POSE.jetty(task,t,.3,task.duration-5.6),D=task.duration,u=t-there-1.6,c=u>0&&t<D-6.4?(u%4.6)/4.6:0,throwing=ease(c,.10,.22)*(1-ease(c,.34,.46));crumbs=u>.6&&t<D-5.8?{x:JETTY.x,z:JETTY.z1+.95}:null;
+   b.Head.rotation.x+=.16*down*(1-throwing);b.Head.rotation.z+=.06*Math.sin(t*.9)*down;fresh();reach('L',own(.13,.30,.34),down*.9);reach('R',own(-.10,.34,.36).lerp(local(-.20,.58,.50),throwing),down);
+   const k=c>.24?(c-.24)/.20:-1,n=Math.floor(u/4.6);crumb.forEach((o,i)=>{o.visible=k>=0&&k<1;if(!o.visible)return;const a=local(-.20,.55,.52),q=W(JETTY.x-.3+.6*((i*7+n*3)%7)/7,.01,JETTY.z1+.75+.4*((i*5)%7)/7);o.position.lerpVectors(a,q,k);o.position.y+=.32*Math.sin(Math.PI*k);});if(k>=1&&task.splash!==n){task.splash=n;for(let i=0;i<3;i++)scene.lotus.ring(JETTY.x-.3+.3*i,JETTY.z1+.8+.15*(i%2),.35);}
+   if(u>0&&!task.seen){task.seen=true;look([JETTY.x-.1,.42,.2],[JETTY.x+2.2,1.55,4.9]);}d.setExpression(t<there?'Perk':throwing>.4?'Happy':t%9<5?'Fascinated':'Laugh');task.detail=t<there?'เดินไปที่ท่าน้ำ':'โปรยอาหารให้ปลา';},
+  krathong(task,t,dt){task.step=dt;
+   const D=task.duration,off=4.9,{there,down}=POSE.jetty(task,t,off,D-5.4),st=LEAF_STALL,lit=there+2.4,wish=there+4.2,low=there+10.2,free=low+2.2;if(t<.2||!mine_){mine_={x:0,y:0,z:0,lit:false,free:false};leafy.visible=false;}
+   const over=W(st.x,.60,st.z+.30),chest=own(0,.46,.40),brow=own(0,.53,.44),water=W(JETTY.x-.02,.016,JETTY.z1+.42),q=over.clone().lerp(chest,ease(t,2.6,3.6)).lerp(brow,ease(t,wish,wish+1)*(1-ease(t,low-.9,low))).lerp(water,ease(t,low,free-.3));
+   if(t>=free){const u=t-free,go=1-Math.exp(-u*.075);q.set(FAIR.x+JETTY.x-.02-.75*go+.05*Math.sin(u*.5),.016+.004*Math.sin(t*1.6),FAIR.z+JETTY.z1+.42+2.3*go);if(!mine_.free){mine_.free=true;scene.lotus.ring(JETTY.x,JETTY.z1+.45,.8);sound('splash');}}
+   leafy.visible=t>1.2;leafy.position.copy(q);leafy.rotation.y=t<free?actor.rotation.y:.3*(t-free)*.2;leafy.scale.setScalar(ease(t,1.1,1.6));mine_.x=q.x-FAIR.x;mine_.y=q.y;mine_.z=q.z-FAIR.z;mine_.lit=t>lit;
+   const have=ease(t,2.4,3.1)*(1-ease(t,free-.3,free+.5));if(have>0)for(const [side,e]of [['L',1],['R',-1]])reach(side,q.clone().add(V(e*.105,-.035,0).applyAxisAngle(V(0,1,0),actor.rotation.y)),have);
+   d.root.rotation.x=.20*ease(t,low,low+1)*(1-ease(t,free,free+.9));const pray=ease(t,wish,wish+1)*(1-ease(t,low-.9,low)),bye=ease(t,free+2.4,free+3)*(1-ease(t,free+6.4,free+7));b.Head.rotation.x+=.10*pray+.10*ease(t,free,free+1)*down;fresh();
+   if(bye)reach('R',local(-.50-.06*Math.sin(t*7),.74,.30),bye);else if(t>free+.6)for(const [side,e]of [['L',1],['R',-1]])reach(side,own(e*.10,.30,.32),down*ease(t,free+.6,free+1.4));
+   if(t<4.4)hold.serve={id:'leaf',pose(v){const k=ease(t,1.0,1.6)*(1-ease(t,3.0,3.6));for(const i of [0,1])stretch(v,i,q.clone().add(V((i?1:-1)*.10,-.02,-.04)),k);v.head.rotation.x=.06;v.speak(t<1.4||t>3.4?.5*Math.abs(Math.sin(t*9)):0);}};else hold.serve=null;
+   if(t>1&&!task.asked){task.asked=true;say('ป้าตอง: อันนี้ป้าเพิ่งพับเสร็จเลย ขอพรดี ๆ นะลูก');}
+   if(t>there-1.2&&!task.seen){task.seen=true;look([JETTY.x+.1,.62,-.1],[JETTY.x+1.75,1.35,4.0]);}if(t>free+1&&!task.far){task.far=true;look([JETTY.x-.1,.50,.7],[JETTY.x+2.5,2.0,6.6]);}
+   d.setExpression(t<2?'Perk':t<there?'Fascinated':t<wish?'Happy':t<low?'Happy':t<free+1?'Fascinated':bye>.4?'Laugh':t%9<5?'Love':'Fascinated');task.detail=t<4.4?'เลือกกระทงใบตอง':t<there?'ถือกระทงไปที่ท่าน้ำ':t<wish?'จุดเทียนกับธูป':t<low?'หลับตา อธิษฐาน':t<free?'ค่อย ๆ วางลงน้ำ':bye>.4?'ลอยไปไกล ๆ นะ':'ดูกระทงลอยไป';},
   hello(task,t){const p=scene.guests[task.guest],q=p.v.g.getWorldPosition(V());p.greet=Math.max(p.greet,.3);p.face=Math.atan2(actor.position.x-q.x,actor.position.z-q.z);d.samplePose('Idle',.2);actor.rotation.set(0,Math.atan2(q.x-actor.position.x,q.z-actor.position.z),0);fresh();const w=ease(t,.2,.7)*(1-ease(t,5.4,6));reach('R',local(-.40-.06*Math.sin(t*8),.98,.18),w);d.setExpression(t%4<2?'Happy':'Laugh');if(t>1&&!task.said){task.said=true;say({mimi:'มีมี่: สายไหมร้านป้าฟูฟูที่สุดเลย!',bobo:'โบโบ้: ผัดไทยร้านนี้อร่อยนะ ลองสิ',ton:'ต้น: พี่เขาปาแม่นมากเลย!'}[p.id]??'สวัสดีจ้า!');}task.detail='โบกมือให้เพื่อน';}
  };
  // On a telephone held upright: from higher up over the stalls before the cars, and square to what she aims at.
  const TALL={bumper:[[9.5,.3,-6.4],[8.9,4.6,-1.4]],darts:[[7.4,.95,1.4],[8.92,1.8,6.06]],shoot:[[11.6,1.0,1.5],[14.22,1.62,4.19]]};
- const EYE={noodle:[[-6.1,.75,6.6],[-4.3,2.0,10.9]],wheel:[[.2,1.5,-10.2],[2.2,2.6,-3.6]],carousel:[[-9.4,1.15,-5.6],[-7.4,2.3,-.4]],bumper:[[9.4,.45,-6],[7.5,2.35,-.6]],darts:[[7.6,1.05,1.5],[9.3,1.6,5.2]],shoot:[[11.8,1.05,1.5],[13.5,1.6,5.0]],ducks:[[5.3,.55,5.9],[2.4,2.2,8.9]],doll:null,moon:[[10.95,1.25,6.1],[10.3,1.6,11.0]],lights:[[.1,1.45,6.2],[-1.2,1.15,1.6]]};
+ const EYE={krathong:[[LEAF_STALL.x+.15,.85,LEAF_STALL.z+.6],[LEAF_STALL.x+2.7,1.55,LEAF_STALL.z+3.6]],pond:[[JETTY.x-.1,.5,-2.2],[JETTY.x+2.8,1.8,3.6]],noodle:[[-6.1,.75,6.6],[-4.3,2.0,10.9]],wheel:[[.2,1.5,-10.2],[2.2,2.6,-3.6]],carousel:[[-9.4,1.15,-5.6],[-7.4,2.3,-.4]],bumper:[[9.4,.45,-6],[7.5,2.35,-.6]],darts:[[7.6,1.05,1.5],[9.3,1.6,5.2]],shoot:[[11.8,1.05,1.5],[13.5,1.6,5.0]],ducks:[[5.3,.55,5.9],[2.4,2.2,8.9]],doll:null,moon:[[10.95,1.25,6.1],[10.3,1.6,11.0]],lights:[[.1,1.45,6.2],[-1.2,1.15,1.6]]};
  // In a ride of her own: where the camera looks from when one asks for her.
  function watch(){const w=innerWidth<innerHeight?1.35:1;if(active?.id==='fair-wheel'){const p=actor.position.clone().add(V(0,.55,0));view(p,p.clone().add(V(3.3*w,.9*w,4.2*w)));}}
  function update(task,dt,time){
@@ -158,7 +182,7 @@ export function setupFair(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>
    if(mine.byHand&&TIP[kind]&&!mine.told&&mine.duration-mine.remaining>(kind==='bumper'?2.6:kind==='snack'?6:kind==='wheel'?5:kind==='carousel'?5:.2)){mine.told=true;say(TIP[kind]);}
    POSE[kind]?.(mine,mine.duration-mine.remaining,dt,time);
   }else if(active&&mine?.phase!=='exiting')reset();
-  if(here||place.there==='fair')scene.update(dt,time,{night:fairNight(s),wet:wetFair(s),open:fairOpen(s),hold,her:here?p:null});
+  if(here||place.there==='fair')scene.update(dt,time,{night:fairNight(s),wet:wetFair(s),open:fairOpen(s),hold,her:here?p:null,festive:festival()==='loykrathong',own:mine_&&leafy.visible?mine_:null,crumbs});
  }
  function arrived(){s.home.fair.came=s.day;s.home.fair.hour=s.minute;}
  shelve();

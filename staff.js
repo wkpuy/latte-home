@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {bakeColours} from './rooms.js?v=look39';
-import {createNeighbor} from './neighbor-models.js?v=look39';
+import {bakeColours} from './rooms.js?v=look40';
+import {createNeighbor,nightThings} from './neighbor-models.js?v=look40';
 // Those who work in the shops: one of them put in place, and an arm that can stretch out to anything in the world.
 const DOWN=new T.Vector3(0,-1,0),A=new T.Vector3(),B=new T.Vector3(),Q=new T.Quaternion();
-export function hire(who,parent,[x,z,turn]){const v=createNeighbor({id:who});v.g.position.set(x,.02,z);v.g.rotation.y=turn;parent.add(v.g);v.home=[x,z,turn];v.g.updateMatrixWorld(true);
+export function hire(who,parent,[x,z,turn]){const v=createNeighbor(who.id?who:{id:who});if(who.night)v.night=nightThings(who.id).cloth;v.g.position.set(x,.02,z);v.g.rotation.y=turn;parent.add(v.g);v.home=[x,z,turn];v.g.updateMatrixWorld(true);
  // One mesh for each colour on a joint; the joints themselves stay free to turn.
  for(const j of [v.head,v.torso,v.arm,v.otherArm,...v.legs])j.userData.moves=true;v.head.children.forEach(o=>{if(o.isGroup||o.scale.y<.001)o.userData.moves=true;});for(const j of [v.head,v.torso,v.arm,v.otherArm,...v.legs])bakeColours(j);
  v.rests=[v.arm,v.otherArm].map(a=>a.rotation.clone());return v;}

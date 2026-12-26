@@ -1,32 +1,32 @@
-import {NEEDS} from './room-state.js?v=look39';
-import {feeling,MEALS} from './daily-life-state.js?v=look39';
-import {HOBBIES} from './living-state.js?v=look39';
-import {favorite} from './home-life-state.js?v=look39';
-import {NEIGHBORS} from './town-data.js?v=look39';
-import {friendshipTier} from './npc-state.js?v=look39';
-import {HOMES} from './hood-data.js?v=look39';
-import {timesSeen} from './hood-state.js?v=look39';
-import {skills,STAGES} from './growth-state.js?v=look39';
+import {NEEDS} from './room-state.js?v=look40';
+import {feeling,MEALS} from './daily-life-state.js?v=look40';
+import {HOBBIES} from './living-state.js?v=look40';
+import {favorite} from './home-life-state.js?v=look40';
+import {NEIGHBORS} from './town-data.js?v=look40';
+import {friendshipTier} from './npc-state.js?v=look40';
+import {HOMES} from './hood-data.js?v=look40';
+import {timesSeen} from './hood-state.js?v=look40';
+import {skills,STAGES} from './growth-state.js?v=look40';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
 const clock=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 const el=(tag,cls,text)=>{const o=document.createElement(tag);if(cls)o.className=cls;if(text!==undefined)o.textContent=text;return o;};
-export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,save,dress,shop,pet,togglePause}){
- const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','album','furniture','decor','sound','dress','shop','pet','cook'];let page='',drawn='';
- const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',album:'สมุดภาพของลาเต้',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',dress:'แต่งตัว',sound:'เสียง',cook:'วันนี้ทำอะไรกินดี'};
+export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,saves,save,dress,shop,pet,togglePause}){
+ const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','album','save','furniture','decor','sound','dress','shop','pet','cook'];let page='',drawn='';
+ const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',album:'สมุดภาพของลาเต้',save:'เก็บเซฟ',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',dress:'แต่งตัว',sound:'เสียง',cook:'วันนี้ทำอะไรกินดี'};
  for(const [id,[icon,name]]of Object.entries(NEED)){const row=el('label','need');row.append(el('span','',`${icon} ${name}`));const bar=document.createElement('progress');bar.max=100;bar.id=id+'-bar';row.append(bar);$('needs').append(row);}
  function open(id){
   if(page==='furniture'&&id!=='furniture')furniture.edit(false);
   if(page==='dress'&&id!=='dress')dress(false);if(page==='shop'&&id!=='shop')shop.close();if(page==='pet'&&id!=='pet')pet.close();const dressing=id==='dress'&&page!=='dress';
   page=id;drawn='';sheet.hidden=!id;for(const p of pages)$(p+'-page').hidden=p!==id;
-  $('sheet-back').hidden=!['album','furniture','decor','sound','dress'].includes(id);$('sheet-title').textContent=id==='shop'?shop.title():id==='pet'?pet.title():TITLE[id]??'';sheet.scrollTop=0;
+  $('sheet-back').hidden=!['album','save','furniture','decor','sound','dress'].includes(id);$('sheet-title').textContent=id==='shop'?shop.title():id==='pet'?pet.title():TITLE[id]??'';sheet.scrollTop=0;
   $('life-button').setAttribute('aria-expanded',String(id==='life'));$('home-button').setAttribute('aria-expanded',String(!!id&&id!=='life'));document.body.classList.toggle('sheet-open',!!id);
-  if(id==='furniture')furniture.edit(true);if(dressing)dress(true);if(id==='cook')cook.draw();render();
+  if(id==='furniture')furniture.edit(true);if(id==='save')saves.open();if(dressing)dress(true);if(id==='cook')cook.draw();render();
  }
  const toggle=id=>open(page&&(id==='life')===(page==='life')?'':id);
  $('life-button').onclick=()=>toggle('life');$('home-button').onclick=()=>toggle('home');$('sheet-close').onclick=()=>open('');$('sheet-back').onclick=()=>open('home');
- for(const id of ['album','furniture','decor','sound'])$('go-'+id).onclick=()=>open(id);
+ for(const id of ['album','save','furniture','decor','sound'])$('go-'+id).onclick=()=>open(id);
  $('go-wardrobe').onclick=()=>open('dress');$('go-pause').onclick=()=>{togglePause();render();};
  // Sound on or off: beside the clock at any time, and on its own page with how loud.
  for(const id of ['sound-toggle','sound-button'])$(id).onclick=async()=>{await audio.enable();render();save();};

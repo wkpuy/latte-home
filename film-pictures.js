@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {middled,upright} from './picture.js?v=look39';
-import {roll} from './surfaces.js?v=look39';
+import {middled,upright} from './picture.js?v=look40';
+import {roll} from './surfaces.js?v=look40';
 // What is seen on the screen of the picture house: five small films, painted a few times a second on one small canvas.
 const W=256,H=144,TAU=Math.PI*2,FONT='Thonburi, "Noto Sans Thai", sans-serif',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);},mix=(a,b,t)=>a+(b-a)*t;
 const oval=(c,x,y,rx,ry,color,turn=0)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),turn,0,TAU);c.fill();},bar=(c,x,y,w,h,color,r=0)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};

@@ -1,8 +1,8 @@
-import {createWalk} from './walk-map.js?v=look39';
+import {createWalk} from './walk-map.js?v=look40';
 // The seaside: a long way from the village, with a road of its own. Numbers only. Everything is given from the middle of the
 // beach, in metres: x to the right, z from the sea (minus) back to the road (plus); `SEA.x` is where that middle is in the world.
 export const SEA={x:300,z:0,name:'หาดทรายนุ่ม'};
-export const atSea=p=>p.x>SEA.x-120;
+export const atSea=p=>p.x>SEA.x-120&&p.x<SEA.x+150;
 export const seaPoint=(x,z)=>({x:SEA.x+x,z:SEA.z+z});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=(v,a,b)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k);};
 // ---- the lie of the sand, and the water on it. The same sums are done again on the graphics card (sea-scene.js).

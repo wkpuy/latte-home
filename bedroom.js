@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look39';
+import {pictureOf} from './picture.js?v=look40';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // The bedroom as a doll's house would have it: wood with grain, cloth with a weave, no edge sharp enough to cut.
@@ -32,7 +32,7 @@ const plaster=()=>drawn('plaster',256,256,(c,w,h)=>{const random=roll(3);c.fillS
 const contact=()=>drawn('contact',128,128,(c,w,h)=>{const d=c.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=n=>Math.min(1,Math.min(n,127-n)/30),s=t=>t*t*(3-2*t),i=(y*w+x)*4;d.data[i]=62;d.data[i+1]=42;d.data[i+2]=26;d.data[i+3]=255*s(e(x))*s(e(y));}c.putImageData(d,0,0);});
 
 const woodMat=color=>new T.MeshStandardMaterial({color,map:wood(),roughness:.62});
-const clothMat=(color,repeat,bump=1.1)=>new T.MeshStandardMaterial({color,roughness:1,bumpMap:weave(repeat),bumpScale:bump});
+export const clothMat=(color,repeat,bump=1.1)=>new T.MeshStandardMaterial({color,roughness:1,bumpMap:weave(repeat),bumpScale:bump});
 function add(parent,geometry,material,x=0,y=0,z=0){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 const slab=(w,h,d,r=.03,steps=3)=>new RoundedBoxGeometry(w,h,d,steps,Math.min(r,w/2.01,h/2.01,d/2.01));
 // Fringe is many threads but one thing to draw.

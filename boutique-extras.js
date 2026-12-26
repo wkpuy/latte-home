@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {pictureOf} from './picture.js?v=look39';
-import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look39';
-import {shell} from './clothing.js?v=look39';
+import {pictureOf} from './picture.js?v=look40';
+import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look40';
+import {shell} from './clothing.js?v=look40';
 // From the shop with shoes, hats and glasses. Shoes are cut from the shape of her own feet, so they go where her feet go;
 // she is not lifted by the soles, they stand round her.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -33,6 +33,7 @@ export function shoemaker(body,cloth){
   rainboots(){const wet=mat('#f1c33e',{roughness:.2}),edge=mat('#d99f22',{roughness:.25});return [upper(wet,.215,.026),...toe(wet,{h:.07}),...sole(edge,.032,.036),...welt(edge,.213,.024,.009,.012),...welt(mat('#fff4cf',{roughness:.3}),.185,.026,.003,.008),...front(()=>{const g=new T.Group();const d=daisy(.026);d.position.z=.004;g.add(d);return g;},.14,.030)];},
   maryjane(){const black=mat('#2f2a30',{roughness:.18}),sock=mat('#fffdf8',{roughness:1});return [upper(sock,.155,.012),...welt(sock,.158,.018,.013,.009),...welt(sock,.150,.022,.012,.006),upper(black,.066,.020),...toe(black,{h:.056}),...sole(mat('#1f1b20',{roughness:.5}),.022),...strap(black,.098,.026,.0085,-1.75,1.75,.004),...both(s=>{const g=new T.SphereGeometry(.012,14,10);const q=ring(s,.10).at(s*.95,.036);g.translate(q.x,q.y,q.z);return ride(g,gold(),false);})];},
   bunny(){const pink=fluff('#f6cdd3'),white=fluff('#fffaf4'),eye=mat('#5b4336');return [upper(pink,.075,.026),...toe(white,{h:.078,w:.135,d:.10,y:.046}),...sole(fluff('#f0b4bf'),.026,.036),...welt(white,.080,.022,.020,.018),...front(()=>{const g=new T.Group();for(const s of [-1,1]){const e=part(g,new T.CapsuleGeometry(.019,.062,8,16),white,s*.036,.052,.052);e.rotation.set(-.35,0,-s*.28);e.scale.z=.6;const i=part(g,new T.CapsuleGeometry(.010,.046,6,12),fluff('#f0a9b6'),s*.037,.052,.061);i.rotation.copy(e.rotation);i.scale.z=.5;part(g,new T.SphereGeometry(.0075,12,10),eye,s*.036,-.010,.094);}part(g,new T.SphereGeometry(.0085,12,10),mat('#e58a98'),0,-.022,.101);return g;},.08,.0)];},
+  snowboots(){const tan=mat('#c48a55',{roughness:.75}),cream=fluff('#fffaf0'),dark=mat('#4b3a30',{roughness:.85});return [upper(mat('#e9d9c2',{roughness:.95}),.235,.034),...toe(tan,{w:.140,h:.074,d:.096,y:.050}),...sole(dark,.044,.044),...welt(tan,.062,.034,.012,.018),...welt(cream,.240,.026,.032,.028),...laces(mat('#d1483f'),[.125,.155,.185],.044,.36),...welt(tan,.105,.034,.005,.006)];},
   sandals(){const tan=mat('#b9824f',{roughness:.7}),cork=mat('#d9b27c',{roughness:.95});return [...sole(cork,.030,.034),...welt(mat('#8a5c38',{roughness:.8}),.032,.026,.006,.005),...strap(tan,.055,.014,.013,-1.5,1.5,.012),...strap(tan,.090,.010,.011,-3.0,3.0,.006),...front(()=>{const g=new T.Group(),d=daisy(.032);d.position.set(0,.004,.012);g.add(d);return g;},.072,.018)];},
   flats(){const glitter=new T.MeshStandardMaterial({roughness:.34,metalness:.35,map:spread(128,128,(x,w,h)=>{x.fillStyle='#e7a9b9';x.fillRect(0,0,w,h);let n=77;const r=()=>(n=(n*1664525+1013904223)>>>0)/4294967296;for(let i=0;i<520;i++){x.fillStyle=['#fff3ef','#f7cfa0','#d47f98','#fbdbe5'][i%4];x.fillRect(r()*w,r()*h,2.2,2.2);}},[9,9])});return [upper(glitter,.064,.019),...toe(glitter,{h:.054}),...sole(mat('#c98a9b',{roughness:.6}),.016,.026),...welt(mat('#f7dfe5',{roughness:.6}),.066,.016,.006,.006),...front(()=>{const g=new T.Group(),b=bow(.085,mat('#fff2ee',{roughness:.5}),{tails:0});b.position.set(0,-.004,.055);g.add(b);return g;},.072,.018)];}
  };

@@ -30,6 +30,7 @@ progress{--bar:#8fa983;display:block;width:100%;height:10px;overflow:hidden;bord
 #likes p{padding:3px 0;font-size:14px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{display:grid;justify-items:center;gap:4px;padding:16px 6px;border:1px solid var(--line);border-radius:20px;background:#f8f0e0}.tiles span{font-size:30px;line-height:1.2}.tiles strong{font-size:15px;font-weight:500}
 #sheet label:not(.need){display:block;margin:12px 0;font-size:15px}#sheet select{display:block;width:100%;min-height:46px;margin-top:6px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}#sheet input[type=range]{display:block;width:100%;height:34px;accent-color:var(--leaf)}
+#save-page{display:grid;gap:12px}#save-page[hidden]{display:none}#save-page .shop-take{position:static;box-shadow:none}
 #sound-toggle,.move-buttons button,.furniture-history button,.dress-any{min-height:48px;border:1px solid var(--line);border-radius:14px;background:#f3ecdc}#sound-toggle,.dress-any{width:100%}#sound-toggle[aria-pressed=true]{background:var(--leaf);color:#fff}
 .move-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.move-buttons button{font-size:21px}.furniture-history{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0 10px}
 #decor-colors{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}#sheet #decor-colors label{display:flex;align-items:center;justify-content:space-between;margin:4px 0}#decor-colors input{width:46px;height:40px;padding:0;border:0;background:none}

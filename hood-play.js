@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {lathe,enamel} from './furniture.js?v=look39';
-import {reachHand,before} from './character-contact.js?v=look39';
-import {remember} from './living-state.js?v=look39';
-import {first} from './growth-state.js?v=look39';
-import {createHood} from './hood-scene.js?v=look39';
-import {HOMES,HOOD,PLACES,SEATS,homeOf,homeAt,inHome} from './hood-data.js?v=look39';
-import {callPlan,DOING,LINES,asleep,visited,timesSeen,wantsCall} from './hood-state.js?v=look39';
+import {lathe,enamel} from './furniture.js?v=look40';
+import {reachHand,before} from './character-contact.js?v=look40';
+import {remember} from './living-state.js?v=look40';
+import {first} from './growth-state.js?v=look40';
+import {createHood} from './hood-scene.js?v=look40';
+import {HOMES,HOOD,PLACES,SEATS,homeOf,homeAt,inHome} from './hood-data.js?v=look40';
+import {callPlan,DOING,LINES,asleep,visited,timesSeen,wantsCall} from './hood-state.js?v=look40';
 // Going to see a neighbour: a knock, a hello, a look round, a seat and something hot, the thing they like best, goodbye.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-export function setupHood(s,d,house,actor,{start,say,menu,getTask,followTrip,invite}){
+export function setupHood(s,d,house,actor,{start,say,menu,getTask,followTrip,invite,stay=()=>false}){
  const scene=createHood(house),plan=callPlan();let call=null,active=null,checked=-1,greeted=-99;
  const mug=(()=>{const g=new T.Group(),m=enamel('#e79a86'),o=new T.Mesh(lathe([[0,0],[.045,0],[.055,.012],[.057,.1],[.05,.1],[.047,.02],[0,.018]],28),m),h=new T.Mesh(new T.TorusGeometry(.03,.009,10,22),m),c=new T.Mesh(new T.CircleGeometry(.05,24),new T.MeshStandardMaterial({color:'#8a5b38',roughness:.35}));h.position.set(.066,.052,0);c.rotation.x=-Math.PI/2;c.position.y=.088;o.castShadow=true;g.add(o,h,c);g.visible=false;house.world.add(g);return g;})();
  const needles=(()=>{const g=new T.Group(),m=new T.MeshStandardMaterial({color:'#f1dfbf',roughness:.5}),y=new T.MeshStandardMaterial({color:'#d98a94',roughness:1,side:T.DoubleSide});for(const e of [-1,1]){const o=new T.Mesh(new T.CylinderGeometry(.006,.004,.26,8),m);o.position.set(e*.03,.03,0);o.rotation.z=e*1.0;g.add(o);}const w=new T.Mesh(new T.PlaneGeometry(.13,.17),y);w.position.y=-.06;g.add(w);g.visible=false;house.world.add(g);return g;})();
@@ -26,7 +26,7 @@ export function setupHood(s,d,house,actor,{start,say,menu,getTask,followTrip,inv
  function visit(id,manual=true,reason=''){const h=homeOf(id),f=scene.byId(id);if(asleep(id,s.minute)&&!f.call){if(manual)say(`${h.name}หลับแล้ว ไว้พรุ่งนี้ค่อยมานะ`);return false;}if(f.call){if(manual)say(`${h.name}อยู่บ้านเราแล้วไง`);return false;}
   const ok=step(id,0,manual,reason);if(ok&&manual)followTrip();return ok;}
  // Asking them over: they walk to her door by themselves.
- function ask(id){const h=homeOf(id);menu('บ้าน'+h.name,[{label:'ไปเยี่ยม',run:()=>visit(id)},{label:'ชวนมาบ้าน',run:()=>bring(id)}]);}
+ function ask(id){const h=homeOf(id);menu('บ้าน'+h.name,[{label:'ไปเยี่ยม',run:()=>visit(id)},{label:'ชวนมาบ้าน',run:()=>bring(id)},{label:'ชวนมานอนค้าง',run:()=>stay(id)}]);}
  function bring(id){const h=homeOf(id);if(asleep(id,s.minute)){say(`${h.name}หลับแล้ว ไว้พรุ่งนี้ค่อยชวนนะ`);return false;}
   return start({id:'repair-call',name:h.name,action:`โทรชวน${h.name}`,inPlace:true,anchor:{...s.position},look:{x:s.position.x+.35,z:s.position.z+2},mode:'Idle',emotion:'',duration:5,onBegin(){say(`ฮัลโหล ${h.name} มาเล่นบ้านเราไหม`);},complete:()=>invite(id),message:`${h.name}บอกว่าเดี๋ยวเดินมานะ`},true);}
  const tapped=a=>{if(!a.startsWith('hood-'))return false;ask(a.slice(5));return true;};

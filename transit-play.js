@@ -1,27 +1,30 @@
 import * as T from 'three';
-import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look39';
-import {COAST} from './sea-data.js?v=look39';
-import {FAR,farAt,isFar} from './far-places.js?v=look39';
-import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look39';
-import {createTransit} from './transit-scene.js?v=look39';
-import {before,reachHand} from './character-contact.js?v=look39';
-import {remember} from './living-state.js?v=look39';
-import {skyMood} from './weather-state.js?v=look39';
+import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look40';
+import {COAST} from './sea-data.js?v=look40';
+import {FAR,farAt,isFar} from './far-places.js?v=look40';
+import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look40';
+import {createTransit} from './transit-scene.js?v=look40';
+import {before,reachHand} from './character-contact.js?v=look40';
+import {remember} from './living-state.js?v=look40';
+import {skyMood} from './weather-state.js?v=look40';
 // Out by bus or by taxi. She waits at the stop, waves for the taxi, gets in, looks out of the window, and gets off where she
 // wanted to go. Nothing is paid. Whoever calls her away on the road lets her off at the next stop first.
-const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),STEP=1.7,KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
+export const STEP=1.7;
 const stopOf=id=>FAR[id]?.stop??ringStop(id),nearestStop=p=>FAR[farAt(p)]?.stop??nearestOnRing(p);
 // To the sea or the fair is far: a little way along the road the picture goes dark, and she is nearly there. Seconds, and metres.
 const VEIL=.55,BEFORE=17,AWAY=20,SHORT=26;
 const ON_ROAD=['ลมเย็นดีจัง','บ้านเพื่อนบ้านอยู่ตรงนั้นไง','ต้นไม้ข้างทางสวยจัง','นั่งรถแบบนี้เพลินดีจัง'];
-export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=>{},followTrip,sound=()=>{},veil=()=>{},carry=()=>{},arrived=()=>{}}){
+export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=>{},followTrip,sound=()=>{},veil=()=>{},carry=()=>{},arrived=()=>{},before:ready=()=>false,after=()=>null}){
  const traffic=createTraffic(),scene=createTransit(house),b=d.bones;let ride=null,checked=-1,stood=[],sat=[];
  // ---- where to, and with what
- function go(kind,to,{from='',car='',manual=true,reason='',then=null}={}){
+ function go(kind,to,{from='',car='',manual=true,reason='',then=null,packed=false}={}){
   const off=farAt(actor.position);if(off){from=off;kind='taxi';if(to===ROUNDTRIP||to===off)to='home';}else if(isFar(from))from='';if(isFar(to))kind='taxi';const far=FAR[to]?.words;
   const refused=rideRefusal(s,from);if(refused){if(manual)say(refused);return false;}
+  // A journey begins with the suitcase: she packs it, or fetches it, and only then goes to the stop.
+  if(!packed&&kind==='taxi'&&ready(to,{manual,reason},()=>go(kind,to,{car,manual,reason:'',then,packed:true})))return true;
   const here=stopOf(from)??nearestStop(actor.position),back=to===ROUNDTRIP||to===here.id,there=back?here:stopOf(to);
-  const ok=start({id:'ride',ride:kind,car,from:here.id,to:there.id,round:back,name:back?'รอบหมู่บ้าน':there.name,action:back?`นั่ง${KIND[kind]}ชมวิว`:`นั่ง${KIND[kind]}${there.go}`,anchor:{...here.at},look:{x:here.at.x,z:here.at.z+.01},mode:'Idle',emotion:'',duration:60,reason,effects:{joy:back?8:4,energy:2},validate:()=>!rideRefusal(s,here.id),next:then?()=>start(then,true):undefined,
+  const ok=start({id:'ride',ride:kind,car,from:here.id,to:there.id,round:back,name:back?'รอบหมู่บ้าน':there.name,action:back?`นั่ง${KIND[kind]}ชมวิว`:`นั่ง${KIND[kind]}${there.go}`,anchor:{...here.at},look:{x:here.at.x,z:here.at.z+.01},mode:'Idle',emotion:'',duration:60,reason,effects:{joy:back?8:4,energy:2},validate:()=>!rideRefusal(s,here.id),next:then?()=>start(then,true):after(to,manual),
    hold(callback){return leaveAt(this,callback);},complete(){if(far){remember(s,'trip',far.came,'trip-'+to);arrived(to);return true;}remember(s,'trip',off?FAR[off].words.home:back?`นั่ง${KIND[kind]}ชมวิวรอบหมู่บ้าน`:`นั่ง${KIND[kind]}ไป${there.name}`,'ride');return true;},message:back?'ชมวิวรอบหมู่บ้านครบแล้ว เพลินมาก ♡':far?far.there:`ถึง${there.name}แล้ว ขอบคุณนะคนขับ`},manual);
   if(ok&&manual)followTrip();return ok;}
  const where=(kind,from,car='')=>{const refused=rideRefusal(s,from);if(refused){say(refused);return;}menu(`นั่ง${KIND[kind]}ไปไหนดี`,ridesFrom(kind,from).map(p=>({label:p.label,run:()=>go(kind,p.id,{from,car})})));};
@@ -81,5 +84,5 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
  // The stop farthest round, so that a taxi has somewhere to head for before it turns for home.
  const far=car=>STOPS.filter(p=>p.id!==ride.task.from).reduce((a,p)=>((p.u-car.u+ROUND)%ROUND)>((a.u-car.u+ROUND)%ROUND)?p:a).id;
  const nearRoad=stop=>stop.id==='home'||isFar(stop.id)?0:stop.id==='park'?-Math.PI/2:stop.id==='cinema'?0:Math.PI/2;
- return {scene,traffic,go,where,tapped,auto,update,reset:letGo,watch(){if(ride)watch(ride.car.id);},get riding(){return ride?.phase==='on';}};
+ return {scene,traffic,go,where,tapped,auto,update,reset:letGo,watch(){if(ride)watch(ride.car.id);},get riding(){return ride?.phase==='on';},get trip(){return ride&&{phase:ride.phase,t:ride.t,car:scene.fleet[ride.car.id].g};}};
 }

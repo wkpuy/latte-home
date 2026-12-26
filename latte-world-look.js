@@ -1,8 +1,8 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {createFurCoat} from './fur-coat.js?v=look39';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look39';
+import {createFurCoat} from './fur-coat.js?v=look40';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look40';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -71,6 +71,7 @@ const FEELINGS={
  Love:{eye:'glad',blush:1.35},
  Fascinated:{eye:'star',size:1.06,blush:1.15},
  Sleepy:{eye:'low',droop:-.04},
+ Asleep:{eye:'shut',droop:-.05},
  Bored:{eye:'side',mouth:'humph',droop:-.03},
  Greed:{eye:'star',size:1.16,blush:1.15,ears:.9},
  Ill:{eye:'low',brow:.35,mouth:'frown',blush:1.2,droop:-.05},
