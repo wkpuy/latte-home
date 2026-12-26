@@ -1,5 +1,5 @@
-import {weatherFor} from './weather-state.js?v=look35';
-import {HOMES,homeOf} from './hood-data.js?v=look35';
+import {weatherFor} from './weather-state.js?v=look36';
+import {HOMES,homeOf} from './hood-data.js?v=look36';
 // What the neighbours do with their day, what there is to say, and who has been to see whom.
 export const initialHood=()=>({seen:{},outDay:0});
 const whole=(v,top=1e6)=>Number.isFinite(v)&&v>0?Math.min(top,Math.floor(v)):0;
@@ -9,8 +9,10 @@ export function visited(s,id){const e=s.home.hood.seen[id]??={times:0,day:0};e.t
 // ---- their day. Early risers and late ones differ by an hour or so; every few minutes they turn to something else.
 const DAY=[[0,['sleep']],[6.5,['kitchen','stand']],[8,['garden','own','garden']],[10,['own','stroll','sit']],[12,['kitchen','sit']],[14,['own','sit','own']],[16.5,['garden','stroll','garden']],[18.5,['kitchen','sit']],[19.5,['sit','own','sit']],[21.8,['sleep']]];
 const LATE={yaifai:-.6,phukan:.8,keng:-.3,rin:.5,don:0};
-const INDOORS={garden:'own',stroll:'sit'};
-export function pastime(id,minute,day=1){const hour=(minute/60-(LATE[id]??0)+24)%24,list=(DAY.findLast(([from])=>hour>=from)??DAY[0])[1],turn=Math.floor(minute/14)+HOMES.findIndex(h=>h.id===id),what=list[turn%list.length];return weatherFor(day).rain?INDOORS[what]??what:what;}
+const INDOORS={garden:'own',stroll:'sit',park:'sit'};
+// Round the track in the park before breakfast or at the end of the afternoon: not everybody, and not every day.
+const jogs=(i,hour,day)=>(day+i)%2===0&&hour>=16.9&&hour<18.2||(day+i)%3===0&&hour>=6.9&&hour<7.9;
+export function pastime(id,minute,day=1){const hour=(minute/60-(LATE[id]??0)+24)%24,list=(DAY.findLast(([from])=>hour>=from)??DAY[0])[1],turn=Math.floor(minute/14)+HOMES.findIndex(h=>h.id===id),what=jogs(HOMES.findIndex(h=>h.id===id),hour,day)?'park':list[turn%list.length];return weatherFor(day).rain?INDOORS[what]??what:what;}
 export const asleep=(id,minute)=>pastime(id,minute)==='sleep';
 // Which part of the lane they walk to, so that no two of them stand in the same place.
 export const strollTo=(id,minute)=>{const i=HOMES.findIndex(h=>h.id===id),k=Math.floor(minute/14);return {x:Math.max(-6.4,Math.min(14.2,homeOf(id).x+[1.7,-1.7,3.0][(k+i)%3])),z:-12.02};};

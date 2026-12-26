@@ -1,4 +1,4 @@
-import {weatherFor,sunPhase} from './weather-state.js?v=look35';
+import {weatherFor,sunPhase} from './weather-state.js?v=look36';
 // The days the house is dressed up for go by the calendar on the wall of whoever is looking, not by hers.
 // [name, first day, last day] as month*100+day; the new year runs over the end of one.
 const DAYS=[['christmas',1201,1226],['newyear',1227,1231],['newyear',101,105],['songkran',411,417]];

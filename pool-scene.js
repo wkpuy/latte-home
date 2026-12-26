@@ -1,16 +1,14 @@
 import * as T from 'three';
-import {POOL} from './house-layout.js?v=look35';
-import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look35';
-import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look35';
-import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look35';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look35';
-import {bakeColours} from './rooms.js?v=look35';
-import {createSpray} from './spray.js?v=look35';
-import {reachHand} from './character-contact.js?v=look35';
+import {POOL} from './house-layout.js?v=look36';
+import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look36';
+import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look36';
+import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look36';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look36';
+import {bakeColours} from './rooms.js?v=look36';
+import {createLying,deckChair} from './lying.js?v=look36';
+import {createSpray} from './spray.js?v=look36';
+import {reachHand} from './character-contact.js?v=look36';
 
-const stripes=(a,b)=>new T.MeshStandardMaterial({roughness:.9,map:draw('stripes'+a+b,128,8,(c,w,h)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?a:b;c.fillRect(i*w/8,0,w/8,h);}})});
-// How far the backs of the chairs are let down, and how far she lies back in one.
-const LEAN=.50,RECLINE=1.04;
 export function createPool(d,house,actor){
  const {x0,x1,z0,z1,deck,loungers}=POOL,W=x1-x0,L=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,pool=new T.Group();pool.name='Pool';house.world.add(pool);
  house.garden.bare.push((x,z)=>x>deck.x0-.12&&x<deck.x1+.12&&z>deck.z0-.12&&z<deck.z1+.12,(x,z)=>x>8.6&&x<9.8&&Math.abs(z-1.78)<.34);
@@ -27,10 +25,7 @@ export function createPool(d,house,actor){
  for(let i=0;i<3;i++){const y=-.24*(i+1);add(fixed,slab(1.16,y-FLOOR,.29,.02),surface('tile','#c8e9ea',{share:false,scale:1.7}),x0+.6,(y+FLOOR)/2,z0+.145+i*.285);}
  for(const x of [x0+.12,x0+1.12])add(fixed,pipe([[x,0,z0-.32],[x,.44,z0-.3],[x,.5,z0-.2],[x,.42,z0+.1],[x,-.05,z0+.72],[x,-.62,z0+.78]],.018),chrome);
  // what lies about on the edge
- const beds=loungers.map((l,i)=>{const g=new T.Group();g.position.set(l.x,0,l.z);pool.add(g);const oak=woodMat('#b98b62');contactShade(g,1.0,1.95,0,0,.5,.004);for(const s of [-1,1]){add(g,slab(.05,.06,1.5,.015),oak,s*.31,.25,.12);for(const z of [-.5,.78])add(g,slab(.05,.24,.05,.012),oak,s*.31,.12,z);}
-  const cloth=stripes('#f6efe0',i?'#e9a59a':'#7fb2b8'),back=new T.Group();add(g,cushion(.64,.09,1.06,{puff:.3,seed:91+i}),cloth,0,.32,.34);back.position.set(0,.29,-.16);back.rotation.x=LEAN;g.add(back);add(back,cushion(.64,.09,.74,{puff:.3,seed:93+i}),cloth,0,.05,-.36);add(back,slab(.66,.03,.76,.012),oak,0,-.01,-.36);add(back,cushion(.42,.08,.2,{puff:.45,seed:95+i}),new T.MeshStandardMaterial({color:i?'#7fb2b8':'#e79a86',roughness:.9}),0,.12,-.62);
-  for(const s of [-1,1])add(g,slab(.035,.4,.035,.01),oak,s*.27,.30,-.62).rotation.x=-.35;
-  if(i){const towel=add(g,slab(.34,.05,.24,.02),stripes('#fff7ec','#f0b9a4'),0,.39,.66);towel.rotation.y=.12;}
+ const beds=loungers.map((l,i)=>{const g=new T.Group();g.position.set(l.x,0,l.z);pool.add(g);deckChair(g,i);
   bakeColours(g);g.userData.homeAction='lounger-'+i;house.targets.push(g);return g;});
  {const x=15.08,z=2.78,g=new T.Group();g.position.set(x,0,z);fixed.add(g);contactShade(g,.6,.6,0,0,.5,.004);add(g,new T.CylinderGeometry(.21,.24,.07,28),stone,0,.035,0);add(g,new T.CylinderGeometry(.019,.019,1.72,12),woodMat('#a57d57'),0,.9,0);
   for(let i=0;i<8;i++){const a=i*Math.PI/4,c=add(g,new T.ConeGeometry(1.0,.34,3,1,true,a,Math.PI/4),new T.MeshStandardMaterial({color:i%2?'#fdf6e8':'#e79a86',roughness:.92,side:T.DoubleSide}),0,1.68,0);c.castShadow=true;}add(g,new T.SphereGeometry(.03,12,10),woodMat('#a57d57'),0,1.87,0);}
@@ -68,8 +63,8 @@ export function createPool(d,house,actor){
  const at0=new T.Color();let swimming=null;
  // ---- and her in it
  function pose(task,dt){
-  if(task?.phase==='doing'&&task.id==='sunbathe'){rest(task,dt);return;}
-  if(!task||task.phase!=='doing'||task.id!=='swim'){if(active||resting&&task?.phase!=='exiting')reset();return;}
+  if(task?.phase==='doing'&&task.id==='sunbathe'){resting.pose(task,dt);return;}
+  if(!task||task.phase!=='doing'||task.id!=='swim'){if(active||resting.busy&&task?.phase!=='exiting')reset();return;}
   const t=task.duration-task.remaining,p=swimAt(t),b=d.bones,root=d.root;active=swimming=task;
   const walking=p.stage==='in'&&t>.3&&t<3.4||p.stage==='out'&&t<48.9;stroke+=dt;
   d.samplePose(walking?'Walk_Test':'Idle',walking?(stroke*.72)%d.clips.Walk_Test.getClip().duration:.2);
@@ -92,32 +87,9 @@ export function createPool(d,house,actor){
   task.detail={in:'ค่อย ๆ ลงน้ำ',swim:'ว่ายท่าลูกหมา ตุ๋ม ๆ',climb:'ปีนขึ้นห่วงยาง',float:'ลอยตัวดูฟ้า',back:'ว่ายกลับเข้าฝั่ง',out:'ขึ้นจากน้ำ',turn:'ขึ้นจากน้ำ',shake:'สะบัดน้ำ บรื๋อ'}[p.stage];
   d.setExpression({in:t>2.4?'Wide':'Happy',swim:t%9<6?'Happy':'Cheer',climb:'Wide',float:t%8<5.5?'Shy':'Happy',back:'Happy',out:'Happy',turn:'Happy',shake:t<52.4?'':'Cheer'}[p.stage]);
  }
- // ---- lying in the sun, or under the stars: she sits down at the foot of the chair, swings up her legs and leans back
  const juice=new T.Group();pool.add(juice);{const glass=new T.MeshStandardMaterial({color:'#ffffff',roughness:.06,transparent:true,opacity:.3,depthWrite:false});add(juice,new T.CylinderGeometry(.04,.031,.12,20,1,true),glass,0,.06,0).castShadow=false;add(juice,new T.CylinderGeometry(.036,.029,.085,20),new T.MeshStandardMaterial({color:'#f3a64f',roughness:.15}),0,.047,0);const straw=add(juice,new T.CylinderGeometry(.0045,.0045,.17,8),new T.MeshStandardMaterial({color:'#e2574c'}),.012,.11,0);straw.rotation.z=-.2;const slice=add(juice,new T.CylinderGeometry(.028,.028,.007,20),new T.MeshStandardMaterial({color:'#f7c948',roughness:.5}),-.036,.122,0);slice.rotation.z=Math.PI/2;}
- const JUICE=new T.Vector3(15.07,.29,4.76);juice.position.copy(JUICE);
- // the towel she draws over her lap
- const wrap=(()=>{const g=new T.PlaneGeometry(1,1,34,22),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=.5-p.getY(i),e=Math.pow(Math.abs(u),3.2);p.setXYZ(i,u*.40,.385+.235*(1-e)*(1-.30*v)+.008*Math.sin(v*19+u*4)+.006*Math.sin(u*13),-.02+v*.62+.02*Math.sin(u*5));}g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({roughness:.95,side:T.DoubleSide,map:draw('beach-towel',256,256,(c,w,h)=>{c.fillStyle='#fff6e6';c.fillRect(0,0,w,h);[['#7fb2b8',0,26],['#f0b9a4',44,14],['#7fb2b8',74,8],['#7fb2b8',174,8],['#f0b9a4',198,14],['#7fb2b8',230,26]].forEach(([k,y,t])=>{c.fillStyle=k;c.fillRect(0,y,w,t);});c.fillStyle='#e9b84e';for(let i=0;i<5;i++){const x=28+i*50;c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5,q=k%2?7:16;c.lineTo(x+Math.sin(a)*q,128-Math.cos(a)*q);}c.fill();}})}));o.castShadow=o.receiveShadow=true;o.visible=false;pool.add(o);return o;})();
- let resting=null,stand=[],sit=[],yaw0=0;const from0=new T.Vector3(),seatAt=new T.Vector3();
- function rest(task,dt){
-  const b=d.bones,l=loungers[task.chair],t=task.duration-task.remaining,D=task.duration,ease=(a,c)=>T.MathUtils.smoothstep(t,a,c);
-  if(resting!==task){resting=task;from0.copy(actor.position);yaw0=actor.rotation.y;d.samplePose('Idle',.2);stand=Object.values(b).map(o=>[o,o.position.clone(),o.quaternion.clone()]);d.samplePose('Sit_Test',.65);sit=stand.map(([o])=>[o,o.position.clone(),o.quaternion.clone()]);}
-  d.samplePose('Idle',.2);const a=ease(.2,1.3)*(1-ease(D-1.2,D-.2)),back=ease(1.8,3.6)*(1-ease(D-3,D-1.6));
-  stand.forEach(([o,p,q],i)=>{o.position.lerpVectors(p,sit[i][1],a);o.quaternion.slerpQuaternions(q,sit[i][2],a);});
-  seatAt.set(l.x,.40-.03*back,l.z+T.MathUtils.lerp(.62,.22,back));actor.position.lerpVectors(from0,seatAt,a);actor.position.y+=.12*Math.sin(Math.PI*a);actor.rotation.set(0,yaw0+Math.atan2(Math.sin(-yaw0),Math.cos(-yaw0))*a,0);
-  d.root.rotation.set(-RECLINE*back,0,0);d.root.position.set(0,0,0);
-  for(const [s,k]of [['L',1],['R',-1]]){b['Leg_'+s].rotation.x+=(RECLINE*.95+.03*Math.sin(t*1.1+k))*back;b['Shin_'+s].rotation.x-=.05*back;}
-  b.Head.rotation.x+=.20*back;b.Head.rotation.z+=.05*Math.sin(t*.5)*back;b.Head.rotation.y+=(l.x<15?-.10:.10)*back+.1*Math.sin(t*.35)*back;d.model.updateWorldMatrix(true,true);
-  // a drink from the table between the chairs, with the hand that is nearest to it
-  const near=l.x<JUICE.x?'L':'R',other=near==='L'?'R':'L',side=near==='L'?1:-1,sip=[8,21].reduce((n,q)=>Math.max(n,ease(q+.9,q+1.8)*(1-ease(q+4,q+4.9))),0),hold=[8,21].reduce((n,q)=>Math.max(n,ease(q,q+.8)*(1-ease(q+5.1,q+5.9))),0);
-  const lap=s=>d.bones['Hand_'+s].getWorldPosition(new T.Vector3()).lerp(actor.localToWorld(at.set((s==='L'?.13:-.13),.36,.30)).clone(),back);
-  reachHand(d,actor,other,lap(other));
-  if(hold>.01){const mouth=b.Head.getWorldPosition(new T.Vector3()).add(new T.Vector3(side*.06,.04,.42)),p=JUICE.clone().lerp(mouth,sip);p.y+=.12*Math.sin(Math.PI*sip);reachHand(d,actor,near,b['Hand_'+near].getWorldPosition(new T.Vector3()).lerp(p.clone().add(at.set(-side*.02,.05,.03)),hold));juice.position.copy(hold>.85?p:JUICE);juice.rotation.set(-.3*sip,0,-side*.2*sip);}
-  else{reachHand(d,actor,near,lap(near));juice.position.copy(JUICE);juice.rotation.set(0,0,0);}
-  d.setExpression(sip>.6?'Shy':task.stars?(t%12<7?'Fascinated':'Happy'):t>27&&t<34?'Sleepy':t%10<6?'Happy':'Shy');
-  wrap.visible=back>.35;wrap.position.set(l.x,0,l.z+.06+.3*(1-ease(2.4,4)));wrap.scale.set(1,Math.max(.2,back),1);
-  task.detail=back<.3?'เอนตัวลงบนเก้าอี้ผ้าใบ':sip>.3?'จิบน้ำส้มเย็น ๆ':task.stars?'นอนนับดาวริมสระ':'นอนอาบแดด อุ่นสบาย';
- }
- function reset(){active=swimming=resting=null;wrap.visible=false;juice.position.copy(JUICE);juice.rotation.set(0,0,0);}
+ const resting=createLying(d,actor,pool,loungers.map(l=>({...l,foot:1})),{drink:juice,at:[15.07,.29,4.76],words:['จิบน้ำส้มเย็น ๆ','นอนอาบแดด อุ่นสบาย','นอนนับดาวริมสระ']});
+ function reset(){active=swimming=null;resting.reset();}
  scene(0,0,0);last=null;
  return {update:scene,pose,reset,top};
 }

@@ -1,8 +1,13 @@
-import {PADDIES} from './farm-state.js?v=look35';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look35';
-import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look35';
-import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look35';
-export {PLOTS};
+import {PADDIES} from './farm-state.js?v=look36';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look36';
+import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look36';
+import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look36';
+import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look36';
+import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look36';
+import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look36';
+import {createWalk} from './walk-map.js?v=look36';
+import {SEA,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look36';
+export {PLOTS,MUSIC,KARAOKE};
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
 export const ROOMS=[{id:'bedroom',name:'ห้องนอน',x:-2.5,z:-2.25,w:5,d:3.5,color:'#e8d9d2'},{id:'bathroom',name:'ห้องน้ำ',x:2.5,z:-2.25,w:5,d:3.5,color:'#d7e6df'},{id:'living',name:'ห้องนั่งเล่น',x:-2.5,z:1.25,w:5,d:3.5,color:'#e9dcc3'},{id:'kitchen',name:'ห้องครัว',x:2.5,z:1.25,w:5,d:3.5,color:'#e3e5ce'},
@@ -25,7 +30,7 @@ export const POOL={x0:10.5,x1:13.5,z0:1.4,z1:6.4,deck:{x0:9.6,x1:16.2,z0:.45,z1:
 // who works there is always to be seen. First row: the doctor, the dentist, the groomer, the bistro and two dress shops.
 export const STREET={x0:-32.4,x1:-7.4,z0:18.3,lane:{x0:-32.2,x1:-7.5,z0:22.6,z1:24.2},
  // down from the square between two shops, up from the green before her house, and on to the second row
- ways:[{x0:-23.35,x1:-21.85,z0:16.4,z1:22.8},{x0:-8.9,x1:-7.4,z0:16.6,z1:24.2},{x0:-16.75,x1:-15.35,z0:24,z1:31.6},{x0:-8.9,x1:-7.4,z0:24,z1:31.6}]};
+ ways:[{x0:-23.35,x1:-21.85,z0:16.4,z1:22.8},{x0:-8.9,x1:-7.4,z0:16.6,z1:24.2},{x0:-16.75,x1:-15.35,z0:24,z1:41.4},{x0:-8.9,x1:-7.4,z0:24,z1:31.6}]};
 export const CARE={x0:-32,x1:-23.3,z0:18.4,z1:21.75,z:20.1,lane:STREET.lane,rooms:[
  {id:'doctor',x:-30.55,name:'คลินิกหมอมะลิ',anchor:{x:-30.8,z:21.05},look:{x:-29.9,z:20.1}},
  {id:'dentist',x:-27.65,name:'หมอฟันข้าวปั้น',anchor:{x:-27.75,z:21.35},look:{x:-27,z:20}},
@@ -42,16 +47,20 @@ export const WEAR={front:31.5,rooms:[
  {id:'cosy',name:'นุ่มนิ่ม ชุดอยู่บ้าน',x0:-12.5,x1:-9,z0:18.4,z1:21.75,x:-10.75,z:20.1,anchor:{x:-10.5,z:20.8},look:{x:-9.6,z:23.8}},
  {id:'shoes',name:'ก๊อกแก๊ก รองเท้า หมวก แว่น',x0:-15,x1:-9.2,z0:26.7,z1:29.7,x:-12.1,z:28.2,anchor:{x:-12.0,z:28.6},look:{x:-11.1,z:31.6}}]};
 export const WEAR_ROOFS=WEAR.rooms;
+// Third row, by itself: the picture house. Seats and screen on the left, tickets and popcorn on the right.
+export const CINEMA={id:'cinema',name:'ลาเต้รามา',x0:-31,x1:-18.6,z0:33.4,z1:38.6,front:41.4,x:-24.8,z:36,anchor:{x:-20.6,z:35.7},look:{x:-18.6,z:35.7},seat:{x:-26.0,z:35.8},aisle:{x:-26.0,z:36.75},friend:{x:-26.0,z:34.0},friendSeat:{x:-26.0,z:34.95},queue:{x:-20.75,z:36.75}};
 // Every shop, as the light, the map and the signs want them.
-const ICON={doctor:['🩺','care-doctor'],dentist:['🦷','care-dentist'],salon:['✂️','care-salon'],bistro:['🍽️','bistro'],icecream:['🍦','eat-icecream'],burger:['🍔','eat-burger'],grill:['🍖','eat-grill'],shabu:['🍲','eat-shabu'],dresses:['👗','shop-dresses'],cosy:['🌙','shop-cosy'],shoes:['👟','shop-shoes']};
+const ICON={doctor:['🩺','care-doctor'],dentist:['🦷','care-dentist'],salon:['✂️','care-salon'],bistro:['🍽️','bistro'],icecream:['🍦','eat-icecream'],burger:['🍔','eat-burger'],grill:['🍖','eat-grill'],shabu:['🍲','eat-shabu'],dresses:['👗','shop-dresses'],cosy:['🌙','shop-cosy'],shoes:['👟','shop-shoes'],cinema:['🎬','cinema'],music:['🎵','music'],karaoke:['🎤','karaoke']};
 export const SHOPS=[...CARE.rooms.map(r=>({...r,x0:r.x-1.45,x1:r.x+1.45,z0:CARE.z0,z1:CARE.z1,kind:'care'})),{id:'bistro',...BISTRO,x:-19.3,z:20.6,kind:'food'},
- ...FOOD.rooms.map(r=>({...r,x0:r.x-1.9,x1:r.x+1.9,z0:FOOD.z0,z1:FOOD.z1,kind:'food'})),...WEAR.rooms.map(r=>({...r,kind:'wear'}))].map(r=>{const [emoji,action]=ICON[r.id];return {...r,emoji,action};});
+ ...FOOD.rooms.map(r=>({...r,x0:r.x-1.9,x1:r.x+1.9,z0:FOOD.z0,z1:FOOD.z1,kind:'food'})),...WEAR.rooms.map(r=>({...r,kind:'wear'})),{...CINEMA,kind:'film'},{...MUSIC,kind:'music'},{...KARAOKE,kind:'music'}].map(r=>{const [emoji,action]=ICON[r.id];return {...r,emoji,action};});
 export const shopAt=p=>SHOPS.find(r=>p.x>r.x0&&p.x<r.x1&&p.z>r.z0-.2&&p.z<r.z1+.25);
-export const onStreet=p=>p.x<-7.2&&p.z>17.2;
+export const onStreet=p=>p.x<-7.2&&p.z>17.2||p.x<-6.5&&p.z>33;
 const FOOD_THINGS=[[FOOD.x0-.05,FOOD.x1+.05,FOOD.z0-.1,FOOD.z0],...[0,1,2,3,4].map(i=>[FOOD.x0+i*3.825-.05,FOOD.x0+i*3.825+.05,FOOD.z0,FOOD.z1-.3]),...[1,2,3].map(i=>[FOOD.x0+i*3.825-.2,FOOD.x0+i*3.825+.2,FOOD.z1+.1,FOOD.z1+.5]),
  ...FOOD.rooms.flatMap(r=>[[r.x+.46,r.x+1.54,r.z-1.06,r.z-.70],[r.x-1.04,r.x+1.04,r.z-.6,r.z+.66]])];
 // Of each: the back wall, the two sides, a rail of clothes along the back, a table of folded things, the looking-glass.
 const WEAR_THINGS=WEAR.rooms.flatMap(r=>[[r.x0-.05,r.x1+.05,r.z0-.1,r.z0],[r.x0-.05,r.x0+.05,r.z0,r.z1-.5],[r.x1-.05,r.x1+.05,r.z0,r.z1-.5],[r.x0+.1,r.x1-.1,r.z0,r.z0+.62]]);
+// Walls behind, at the left, between hall and foyer, at the right; three rows of two; the counter; posters on a stand.
+const CINEMA_THINGS=[[-6.25,6.25,-.1,0],[-6.25,-6.15,0,4.6],[2.15,2.25,0,3.05],[6.15,6.25,0,4.6],[-6.2,-4.6,.1,3.5],...[-2.35,-1.2,-.05].map(x=>[x-.34,x+.34,1.05,2.9]),[4.95,5.5,.75,3.55],[2.6,3.4,.1,.5]].map(([a,b,c,e])=>[a+CINEMA.x,b+CINEMA.x,c+CINEMA.z0,e+CINEMA.z0]);
 // The corner of the living room that is kept free: a small table on ordinary days, and whatever the season brings.
 export const CORNER={x:-.58,z:.03};
 // Where she stands for the things in the two wings, and what she turns to.
@@ -85,41 +94,21 @@ export const BASE_FIXTURES=JSON.parse(JSON.stringify(FIXTURES));
 export const HOME_LAYOUT={toilet:{x:-.45,z:.3,angle:90},counter:{x:-.35,z:.5,angle:180}};
 export const OBSTACLES=[...PADDIES.map(p=>[p.x-1,p.x+1,p.z-.65,p.z+.65]),...WALLS,...FIXTURES.map(f=>[f.x-f.w/2,f.x+f.w/2,f.z-f.d/2,f.z+f.d/2]),...PLOTS.map(p=>[p.x-.43,p.x+.43,p.z-.43,p.z+.43]),[POOL.x0,POOL.x1,POOL.z0,POOL.z1],[POOL.loungers[0].x-.38,POOL.loungers[1].x+.38,POOL.loungers[0].z-.95,POOL.loungers[0].z+.85],[CORNER.x-.36,CORNER.x+.4,CORNER.z-.46,CORNER.z+.46],...TOWN_BLOCKS,[-5,-.85,7.1,7.3],[.85,5,7.1,7.3]];
 export const START={x:-1.1,z:1.55};
-const R=.23,STEP=.25,MINX=-32.5,MINZ=-19,NX=205,NZ=205;
+const R=.23;
 // Her house and garden, the green in front, the pond, the lane, and the town: [x0,x1,z0,z1]
-const GROUNDS=[...NEW_GROUND,...HOOD_GROUND,[-5,5,-4+R,7.5],[-8.5,8.5,-4+R,3-R],[7.6,12.1,-4+R,-.43],[7.6,10.4,1.12,2.43],[POOL.deck.x0,POOL.deck.x1,POOL.deck.z0+R,POOL.deck.z1-R],[-8,8,7.5,18-R],[-8,15.4,12.5,18-R],[TOWN.x1-1.5,-6,7.6,10],[STREET.lane.x0,STREET.lane.x1,CARE.z1-.4,STREET.lane.z1],[CARE.x0,CARE.x1,CARE.z0+R,STREET.lane.z1],[BISTRO.x0+R,BISTRO.x1-R,BISTRO.z0+R,STREET.lane.z1],...STREET.ways.map(w=>[w.x0,w.x1,w.z0,w.z1]),[FOOD.x0,-7.5,FOOD.z1-.4,FOOD.front],[FOOD.x0,FOOD.x1,FOOD.z0+R,FOOD.front],...WEAR.rooms.map(r=>[r.x0,r.x1,r.z0+R,r.z1+.6]),[TOWN.x0,TOWN.x1,TOWN.z0+R,TOWN.z1-R]];
-// With the shops the map has some two hundred things on it, so each piece of ground knows only of those near it.
-const TILE=2,tiles=new Map(),tileOf=(x,z)=>Math.floor(x/TILE)*1000+Math.floor(z/TILE);
-function mapOut(){tiles.clear();for(const o of OBSTACLES)for(let x=Math.floor((o[0]-R)/TILE);x<=Math.floor((o[1]+R)/TILE);x++)for(let z=Math.floor((o[2]-R)/TILE);z<=Math.floor((o[3]+R)/TILE);z++){const k=x*1000+z;if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(o);}
- valid=new Set(Array.from({length:NX*NZ},(_,i)=>i).filter(i=>walkable(point(i))));steps.clear();}
-export function walkable(p){return Number.isFinite(p?.x)&&Number.isFinite(p?.z)&&GROUNDS.some(([a,b,c,d])=>p.x>=a+R&&p.x<=b-R&&p.z>=c&&p.z<=d)&&!(tiles.get(tileOf(p.x,p.z))??[]).some(([a,b,c,d])=>p.x>a-R&&p.x<b+R&&p.z>c-R&&p.z<d+R);}
-export function clearLine(a,b){const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.07);for(let i=0;i<=n;i++){const t=n?i/n:0;if(!walkable({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}))return false;}return true;}
-const point=i=>({x:MINX+(i%NX)*STEP,z:MINZ+Math.floor(i/NX)*STEP});
-let valid=new Set();
-// The town made the map three times as long: look at the squares around her before looking at every one there is.
-function nearestOf(p,squares,limit=Infinity){let best=-1,dist=limit;for(const i of squares){if(!valid.has(i))continue;const q=point(i),d=(p.x-q.x)**2+(p.z-q.z)**2;if(d<dist&&clearLine(p,q)){best=i;dist=d;}}return best;}
-function nearest(p){const col=Math.round((p.x-MINX)/STEP),row=Math.round((p.z-MINZ)/STEP),around=[];for(let z=Math.max(0,row-3);z<=Math.min(NZ-1,row+3);z++)for(let x=Math.max(0,col-3);x<=Math.min(NX-1,col+3);x++)around.push(z*NX+x);const best=nearestOf(p,around,(STEP*2.5)**2);return best<0?nearestOf(p,valid):best;}
-const steps=new Map();
-function stepClear(a,b){const key=a*4+(b===a-NX?0:b===a+NX?1:b<a?2:3);let ok=steps.get(key);if(ok===undefined)steps.set(key,ok=clearLine(point(a),point(b)));return ok;}
-export function findPath(from,to){
- if(!walkable(from)||!walkable(to))return null;if(clearLine(from,to))return [{...to}];
- const start=nearest(from),goal=nearest(to);if(start<0||goal<0)return null;
- const q=point(goal),far=i=>{const p=point(i);return Math.hypot(p.x-q.x,p.z-q.z);},heap=[[far(start),start]],came=new Map(),g=new Map([[start,0]]),closed=new Set();
- const push=e=>{let i=heap.push(e)-1;while(i){const up=i-1>>1;if(heap[up][0]<=e[0])break;heap[i]=heap[up];i=up;}heap[i]=e;};
- const pop=()=>{const top=heap[0],e=heap.pop(),n=heap.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&heap[k+1][0]<heap[k][0])k++;if(heap[k][0]>=e[0])break;heap[i]=heap[k];i=k;}heap[i]=e;}return top[1];};
- while(heap.length){let current=pop();if(closed.has(current))continue;
-  if(current===goal){const path=[{...to},point(current)];while(came.has(current)){current=came.get(current);path.push(point(current));}path.reverse();const smooth=[];let origin=from;for(let i=0;i<path.length;){let j=path.length-1;while(j>i&&!clearLine(origin,path[j]))j--;smooth.push(path[j]);origin=path[j];i=j+1;}return smooth;}
-  closed.add(current);
-  for(const offset of [-NX,NX,-1,1]){const next=current+offset;if(!valid.has(next)||closed.has(next)||!stepClear(current,next))continue;const cost=g.get(current)+STEP;if(cost<(g.get(next)??Infinity)){came.set(next,current);g.set(next,cost);push([cost+far(next),next]);}}
- }return null;
-}
-export function roomAt(p){const near=homeAt(p)??plotAt(p);if(near)return 'บ้าน'+near.name;if(onStreet(p))return shopAt(p)?.name??(p.z>25?FOOD.name:'ถนนร้านค้า');if(inTown(p))return 'เมืองเวอร์ซาลาเต้';if(p.z<-4.1)return 'สวนครัวหลังบ้าน';if(p.x>8.7&&p.z>-.43&&p.z<7.6)return 'สระว่ายน้ำ';if(p.z>7.3)return p.x>7&&p.z>11?'บ่อตกปลา':'ลานหน้าบ้าน';if(p.z>3)return 'สวนหน้าบ้าน';return roomOf(p)?.name??'อยู่บ้าน';}
+const GROUNDS=[...MUSIC_GROUND,...NEW_GROUND,...HOOD_GROUND,...PARK_GROUND,...ROAD_GROUND,[CINEMA.x0,CINEMA.x1,CINEMA.z0+R,CINEMA.front],[CINEMA.x1-1,STREET.ways[2].x1,CINEMA.z1-.4,CINEMA.front],[-5,5,-4+R,7.5],[-8.5,8.5,-4+R,3-R],[7.6,12.1,-4+R,-.43],[7.6,10.4,1.12,2.43],[POOL.deck.x0,POOL.deck.x1,POOL.deck.z0+R,POOL.deck.z1-R],[-8,8,7.5,18-R],[-8,15.4,12.5,18-R],[TOWN.x1-1.5,-6,7.6,10],[STREET.lane.x0,STREET.lane.x1,CARE.z1-.4,STREET.lane.z1],[CARE.x0,CARE.x1,CARE.z0+R,STREET.lane.z1],[BISTRO.x0+R,BISTRO.x1-R,BISTRO.z0+R,STREET.lane.z1],...STREET.ways.map(w=>[w.x0,w.x1,w.z0,w.z1]),[FOOD.x0,-7.5,FOOD.z1-.4,FOOD.front],[FOOD.x0,FOOD.x1,FOOD.z0+R,FOOD.front],...WEAR.rooms.map(r=>[r.x0,r.x1,r.z0+R,r.z1+.6]),[TOWN.x0,TOWN.x1,TOWN.z0+R,TOWN.z1-R]];
+const land=createWalk({grounds:GROUNDS,things:OBSTACLES,r:R,x0:-32.5,z0:-19,nx:205,nz:245}),{mapOut}=land;
+// The seaside is a map of its own: from the village one gets there by car.
+export const walkable=p=>p&&atSea(p)?seaWalkable(p):land.walkable(p);
+export const clearLine=(a,b)=>atSea(a)!==atSea(b)?false:atSea(a)?seaLine(a,b):land.clearLine(a,b);
+export const findPath=(from,to)=>!from||!to||atSea(from)!==atSea(to)?null:atSea(from)?seaPath(from,to):land.findPath(from,to);
+export function roomAt(p){if(atSea(p))return SEA.name;const near=homeAt(p)??plotAt(p);if(near)return 'บ้าน'+near.name;if(inPark(p))return PARK.name;if(onStreet(p))return shopAt(p)?.name??(p.z>33?p.x>-15.4?'หน้าห้องดนตรี':'หน้าโรงหนัง':p.z>25?FOOD.name:'ถนนร้านค้า');if(inTown(p))return 'เมืองเวอร์ซาลาเต้';if(p.z<-4.1)return 'สวนครัวหลังบ้าน';if(p.x>8.7&&p.z>-.43&&p.z<7.6)return 'สระว่ายน้ำ';if(p.z>7.3)return p.x>7&&p.z>11?'บ่อตกปลา':'ลานหน้าบ้าน';if(p.z>3)return 'สวนหน้าบ้าน';return roomOf(p)?.name??'อยู่บ้าน';}
 // Which of the rooms a place is in, garden and town left out.
 export const roomOf=p=>p.z>3||p.z<-4.1?undefined:ROOMS.find(r=>Math.abs(p.x-r.x)<=r.w/2&&(r.z<-.5)===(p.z<-.5));
 
 export function rotatePoint(p,f,angle){const c=Math.cos(angle),s=Math.sin(angle),x=p.x-f.x,z=p.z-f.z;return {...p,x:f.x+x*c+z*s,z:f.z-x*s+z*c};}
 export function fixtureAngle(id){return FIXTURES.find(f=>f.id===id)?.angle??0;}
-OBSTACLES.push(...GROUND_THINGS,...HOOD_BLOCKS,...CARE_THINGS,...FOOD_THINGS,...WEAR_THINGS,...WING_THINGS,[.75,1.75,1.1,2.2],[8.9,14.95,13.05,17.6]);mapOut();
+OBSTACLES.push(...GROUND_THINGS,...HOOD_BLOCKS,...CARE_THINGS,...FOOD_THINGS,...WEAR_THINGS,...CINEMA_THINGS,...MUSIC_THINGS,...PARK_THINGS,...ROAD_THINGS,...WING_THINGS,[.75,1.75,1.1,2.2],[8.9,14.95,13.05,17.6]);mapOut();
 const fixedObstacles=OBSTACLES.filter((_,i)=>i<2+WALLS.length||i>=2+WALLS.length+FIXTURES.length);
 function installLayout(layout){
  for(let i=0;i<FIXTURES.length;i++){const f=FIXTURES[i],b=BASE_FIXTURES[i],v=layout?.[b.id],angle=((typeof v==='number'?v:v?.angle)??0)*Math.PI/180,dx=typeof v==='object'?(v.x??0):0,dz=typeof v==='object'?(v.z??0):0;Object.assign(f,b,{x:b.x+dx,z:b.z+dz,angle,anchor:rotatePoint({x:b.anchor.x+dx,z:b.anchor.z+dz},{x:b.x+dx,z:b.z+dz},angle),look:rotatePoint({x:b.look.x+dx,z:b.look.z+dz},{x:b.x+dx,z:b.z+dz},angle)});}
@@ -133,7 +122,7 @@ function installAngles(angles){installLayout(angles);}
 function validateLayout(layout,actor){
  const rects=OBSTACLES.slice(-FIXTURES.length),overlap=(a,b)=>a[0]<b[1]-.005&&a[1]>b[0]+.005&&a[2]<b[3]-.005&&a[3]>b[2]+.005;
  const collision=rects.some((r,i)=>r[0]<-5||r[1]>5||r[2]<-4||r[3]>3||fixedObstacles.some(b=>overlap(r,b))||rects.some((q,j)=>i<j&&overlap(r,q)));
- const anchors=[...FIXTURES.map(f=>f.anchor),...PLOTS.map(p=>({x:p.x,z:p.z+.7})),...PADDIES.map(p=>p.anchor),...Object.values(SPOTS).map(p=>p.anchor),...SHOPS.map(r=>r.anchor),{x:0,z:8.1},TOWN.entrance];
+ const anchors=[...FIXTURES.map(f=>f.anchor),...PLOTS.map(p=>({x:p.x,z:p.z+.7})),...PADDIES.map(p=>p.anchor),...Object.values(SPOTS).map(p=>p.anchor),...SHOPS.map(r=>r.anchor),...Object.values(PARK_SPOTS),...BENCH_SPOTS.map(b=>b.anchor),...Object.values(PLACES_TO_PLAY).map(p=>p.anchor),STAGE.friend,STAGE.sofa.way,...STOPS.map(b=>b.at),{x:0,z:8.1},TOWN.entrance];
  return !collision&&walkable(actor)&&findPath(actor,START)&&anchors.every(p=>findPath(START,p));
 }
 export function setFurnitureAngles(angles,actor=START){

@@ -1,7 +1,8 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look35';
-import {weatherFor} from './weather-state.js?v=look35';
-import {practised} from './growth-state.js?v=look35';
-import {UNHAPPY} from './face-state.js?v=look35';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look36';
+import {weatherFor} from './weather-state.js?v=look36';
+import {practised} from './growth-state.js?v=look36';
+import {UNHAPPY} from './face-state.js?v=look36';
+import {FILMS} from './cinema-state.js?v=look36';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -20,6 +21,25 @@ const AFTER={
  'festive-sparkler':[[1,'happy','ไฟเย็นสวยมาก ขออีกอันได้ไหม'],[1,'fascinated','พลุดอกเมื่อกี้ใหญ่มากเลย']],
  'festive-splash':[[2,'laugh','เปียกหมดทั้งตัว แต่สนุกมาก'],[1,'happy','เย็นชื่นใจ']],
  swim:[[2],[3,'happy','น้ำเย็นสบาย ว่ายแล้วสดชื่นสุด ๆ'],[1.5,'laugh','น้ำเข้าจมูก จั๊กจี้จนขำ'],[1,'sleepy','ลอยน้ำเพลินจนง่วงเลย'],[.4,'angry','น้ำเข้าหู ยังไม่ออกเลย']],
+ 'music-drums':[[1],[3,'happy','ตีกลองดัง ๆ แล้วโล่งไปทั้งตัว'],[1.5,'laugh','หูยังวิ้ง ๆ อยู่เลย']],
+ 'music-guitar':[[1.5],[2.5,'happy','เพลงเมื่อกี้ยังติดอยู่ในหัวเลย'],[1.5,'fascinated','สายกีตาร์สั่นแล้วมีเสียงได้ยังไงนะ']],
+ 'music-violin':[[1.5],[2.5,'love','เสียงไวโอลินเพราะจนขนลุก'],[1.5,'happy','คันชักลื่นขึ้นเยอะเลย']],
+ 'music-piano':[[1.5],[2.5,'love','อยากเล่นเปียโนให้พี่ฟังจัง'],[1.5,'happy','นิ้วเริ่มจำทางได้เองแล้ว']],
+ 'music-sing':[[1.5],[2.5,'happy','ครูโน้ตชมว่าเสียงใส'],[1.5,'shy','ร้องต่อหน้าครู เขินเหมือนกันนะ']],
+ 'karaoke-sing':[[.6],[3,'happy','ร้องเพลงสุดเสียงแล้วสบายใจ'],[2,'laugh','เมื่อกี้หนูเต้นไปด้วยได้ยังไงเนี่ย'],[1.2,'love','คะแนนเยอะเลย พี่ภูมิใจไหม']],
+ 'sea-swim':[[1],[3,'happy','น้ำทะเลเย็น คลื่นพาลอยขึ้นลอยลง'],[2,'laugh','โดนคลื่นซัดหน้า เค็มปี๋เลย']],
+ 'sea-castle':[[1],[3,'happy','ปราสาททรายของหนูมีธงด้วยนะ'],[1.5,'fascinated','ปั้นไปปั้นมา ลืมเวลาเลย']],
+ 'sea-shell':[[2],[2,'fascinated','เปลือกหอยแต่ละอันลายไม่เหมือนกันเลย']],
+ 'sea-kite':[[1],[3,'laugh','ว่าวเกือบพาหนูลอยไปด้วย'],[1.5,'happy','ลมทะเลเย็นดีจัง']],
+ 'sea-lie':[[2],[2,'sleepy','เสียงคลื่นกล่อมจนตาจะปิด'],[1.5,'happy','ลมทะเลพัดเย็นสบาย']],
+ 'sea-sit':[[1],[2.5,'fascinated','ทะเลกว้างจัง มองไม่เห็นอีกฝั่งเลย'],[1.5,'love','อยากให้พี่มานั่งด้วยกันตรงนี้']],
+ 'sea-crab':[[1],[3,'laugh','ปูวิ่งข้างได้ไวขนาดนั้น ขำเลย']],
+ ride:[[2],[2,'happy','นั่งรถเล่นแล้วลมเย็นสบาย'],[1.5,'fascinated','มองจากในรถแล้วหมู่บ้านเราสวยจัง']],
+ 'park-tennis':[[2],[3,'happy','ตีเทนนิสเหงื่อท่วม แต่สนุกมาก'],[1.5,'laugh','เหวี่ยงไม้แรงจนหมุนไปรอบหนึ่ง ขำเลย']],
+ 'park-badminton':[[2],[3,'happy','ตีโต้กันได้หลายทีเลยวันนี้'],[1.5,'laugh','ลูกแบดตกใส่หัวตัวเอง ขำไม่หยุด']],
+ 'park-football':[[1],[3,'happy','เตะบอลกับเพื่อนบ้านครบทีม สนุกที่สุด'],[1.5,'laugh','ลุงดอนพุ่งรับลูกแล้วกลิ้งไปเลย ขำมาก'],[1,'love','มีเพื่อนบ้านดี ๆ แบบนี้ดีจัง']],
+ 'park-running':[[3],[2,'happy','วิ่งเสร็จแล้วตัวเบาเลย']],
+ 'park-bench':[[4],[1.5,'happy','ลมพัดเย็น นั่งเพลินเลย'],[1,'sleepy','ลมเย็นจนตาจะปิด']],
  'hobby-sunbathe':[[3],[2,'happy','แดดอุ่นกำลังดี'],[1.5,'sleepy','แดดอุ่นจนตาจะปิด']],
  'mishap-drop':[[3,'regret','ทำอาหารหล่นหมดเลย เสียดายจัง'],[1.5,'crying','จานใบโปรดแตกไปแล้ว'],[1,'angry','ซุ่มซ่ามอีกแล้วเรา']],
  'mishap-plate':[[3,'regret','จานลื่นหลุดมือ แตกไปหนึ่งใบ'],[1,'laugh','มือลื่นเป็นปลาเลย ขำตัวเอง']],
@@ -72,6 +92,7 @@ export function afterwards(s,task,random=Math.random){
  }
  if(task.slip)return set(s,...(s.joy<50||random()<.25?['angry',SLIP[task.slip]+' หงุดหงิดจัง']:random()<.6?['laugh',SLIP[task.slip]+' ขำตัวเอง']:['regret',SLIP[task.slip]+' ไว้ลองใหม่']));
  if(task.id==='fishing'&&s.daily.emotion?.id==='regret'){const missed=s.living.memories.filter(e=>e.kind==='fish-miss'&&e.day===s.day&&s.minute-e.minute<240).length;if(missed>1)return set(s,missed>2?'furious':'angry',missed>2?'ปลาหลุดไปสามตัวแล้วนะ':'ปลาหลุดอีกแล้ว');return feeling(s);}
+ if(task.id==='cinema-film')return set(s,...FILMS.find(f=>f.id===task.film).after);
  if(task.id.startsWith('move-'))return random()<.5?set(s,'happy','ได้ขยับตัวแล้วสดชื่น'):null;
  const lines=AFTER[task.id.startsWith('shared-')?'shared':task.id];if(!lines)return null;
  // One thing at a time: while something is still on her mind, the next small thing seldom moves her.

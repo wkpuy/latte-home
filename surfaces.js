@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look35';
-import {CARE,BISTRO,FOOD,WEAR,WEAR_ROOFS} from './house-layout.js?v=look35';
-import {HOOD,HOMES} from './hood-data.js?v=look35';
+import {pictureOf} from './picture.js?v=look36';
+import {CARE,BISTRO,FOOD,WEAR,WEAR_ROOFS,CINEMA,MUSIC,KARAOKE} from './house-layout.js?v=look36';
+import {HOOD,HOMES} from './hood-data.js?v=look36';
 // What things outside and in are made of. Each material carries its own small drawn texture and lays it by where a
 // surface stands in the world, so a merged street needs no unwrapping, and all of them get wet in the same rain.
 export const roll=seed=>()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
@@ -36,13 +36,15 @@ const PAINT={
  brick:[512,512,(c,w,h)=>{const r=roll(15),rows=12,rh=h/rows,cw=w/6;c.fillStyle='#d8cfc2';c.fillRect(0,0,w,h);for(let y=0;y<rows;y++)for(let x=-1;x<=6;x++){const q=roll(500+y*13+((x+6)%6)*3),v=178+q()*60;c.fillStyle=grey(v,8);c.fillRect(x*cw+(y%2)*cw/2+2.5,y*rh+2.5,cw-5,rh-5);}speckle(c,w,h,r,9000,2.2,.14);}],
  soil:[512,512,(c,w,h)=>{const r=roll(19);c.fillStyle='#9d8f80';c.fillRect(0,0,w,h);for(let i=0;i<1500;i++){const s=2+r()*9,v=90+r()*150;wrapped(c,w,h,r()*w,r()*h,s,()=>{const g=c.createRadialGradient(-s*.3,-s*.3,0,0,0,s);g.addColorStop(0,grey(v+25,6));g.addColorStop(1,grey(v*.5,6));c.fillStyle=g;c.beginPath();c.ellipse(0,0,s,s*(.6+r()*.4),r()*3,0,7);c.fill();});}}],
  grass:[512,512,(c,w,h)=>{const r=roll(23);c.fillStyle='#a9b090';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const l=6+r()*15,a=-Math.PI/2+(r()-.5)*1.9,v=120+r()*135,x=r()*w,y=r()*h,t=r();c.strokeStyle=t<.12?`rgba(${v+20},${v*.95},${v*.6},.6)`:`rgba(${v*.88},${v},${v*.66},.55)`;c.lineWidth=.8+r()*1.3;wrapped(c,w,h,x,y,l,()=>{c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(Math.cos(a)*l*.6,Math.sin(a)*l*.5,Math.cos(a)*l,Math.sin(a)*l*.9);c.stroke();});}}],
+ // Sand: grains of three colours, and the low ridges the wind leaves.
+ sand:[512,512,(c,w,h)=>{const r=roll(29);c.fillStyle='#ece6da';c.fillRect(0,0,w,h);for(let i=0;i<26;i++){const y=i*h/26,a=.05+r()*.05;wrapped(c,w,h,w/2,y,w,()=>{for(const [k,tone]of [[0,`rgba(90,70,45,${a})`],[7,`rgba(255,252,240,${a*1.6})`]]){c.strokeStyle=tone;c.lineWidth=5;c.beginPath();for(let x=-w/2;x<=w/2;x+=16)c.lineTo(x,k+Math.sin(x/w*Math.PI*4+i)*6+Math.sin(x/w*Math.PI*10+i*2)*2);c.stroke();}});}blotches(c,w,h,r,40,50,.05,'120,90,55');speckle(c,w,h,r,26000,1.8,.20);}],
  tile:[512,512,(c,w,h)=>{const r=roll(27),n=4,s=w/n;c.fillStyle='#b9b4aa';c.fillRect(0,0,w,h);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=238+r()*14;const g=c.createLinearGradient(x*s,y*s,x*s+s,y*s+s);g.addColorStop(0,grey(v,1));g.addColorStop(1,grey(v-9,1));c.fillStyle=g;c.beginPath();c.roundRect(x*s+3,y*s+3,s-6,s-6,7);c.fill();}for(let i=0;i<26;i++){c.strokeStyle=`rgba(120,125,125,${r()*.09})`;c.lineWidth=1+r()*3;let x=r()*w,y=r()*h;c.beginPath();c.moveTo(x,y);for(let k=0;k<5;k++)c.lineTo(x+=(r()-.3)*60,y+=(r()-.3)*60);c.stroke();}}],
  cloth:[128,128,(c,w,h)=>{const r=roll(31);c.fillStyle='#ece7df';c.fillRect(0,0,w,h);for(let y=0;y<32;y++)for(let x=0;x<32;x++){const over=(x+y)%2,v=216+r()*34;c.fillStyle=grey(over?v:v-34,2);c.fillRect(x*4+.4,y*4+.4,3.4,3.4);}}],
  metal:[128,128,(c,w,h)=>{const r=roll(37);c.fillStyle='#eeeeee';c.fillRect(0,0,w,h);for(let i=0;i<300;i++){c.fillStyle=`rgba(${r()<.5?'0,0,0':'255,255,255'},${r()*.05})`;c.fillRect(0,r()*h,w,1);}}],
  paint:[256,256,(c,w,h)=>{const r=roll(43);c.fillStyle='#f7f4ee';c.fillRect(0,0,w,h);for(let i=0;i<160;i++){c.strokeStyle=`rgba(90,75,55,${r()*.055})`;c.lineWidth=1+r()*2;const x=r()*w;c.beginPath();c.moveTo(x,0);c.lineTo(x+(r()-.5)*3,h);c.stroke();}}],
 };
 // tiles per metre across and along, depth of the relief, roughness, metalness
-const KIND={plaster:[.5,.5,.5,.95],wood:[1.5,.7,.35,.68],bark:[2.2,1.2,1.6,.95],roof:[.55,.55,1.5,.82],cobble:[.62,.62,1.4,.82],stone:[.7,.7,.7,.86],brick:[1.1,1.1,.9,.92],soil:[1.1,1.1,2.2,1],grass:[.62,.62,1.3,1],tile:[.72,.72,.35,.3],cloth:[7,7,.35,1],metal:[2,2,.05,.38,.75],paint:[1.2,1.2,.12,.6]};
+const KIND={plaster:[.5,.5,.5,.95],wood:[1.5,.7,.35,.68],bark:[2.2,1.2,1.6,.95],roof:[.55,.55,1.5,.82],cobble:[.62,.62,1.4,.82],stone:[.7,.7,.7,.86],brick:[1.1,1.1,.9,.92],soil:[1.1,1.1,2.2,1],grass:[.62,.62,1.3,1],tile:[.72,.72,.35,.3],sand:[.55,.55,1.1,1],cloth:[7,7,.35,1],metal:[2,2,.05,.38,.75],paint:[1.2,1.2,.12,.6]};
 
 const HEAD=`uniform sampler2D sTex,sNoise;uniform vec2 sScale;uniform float sBump,sGround,uWet,uTime,uCloud;uniform vec3 sAxis,uSkyLow;varying vec3 vWp,vWn;
 vec2 sUv;float sPud,sWet;
@@ -50,7 +52,7 @@ float sHeight(vec2 uv){return dot(texture2D(sTex,uv).rgb,vec3(.333));}
 // The house has no roof to look at, but it has one: nothing inside its walls gets wet.
 // Dry under a roof: her own house, and the shops in town.
 float sIn(vec4 r){return step(r.x,vWp.x)*step(vWp.x,r.y)*step(r.z,vWp.z)*step(vWp.z,r.w)*step(vWp.y,1.6);}
-float sOpen(){if(vWp.x<-8.9&&vWp.z>18.&&${[CARE,BISTRO,FOOD,...WEAR_ROOFS].map(r=>`sIn(vec4(${[r.x0,r.x1,r.z0,r.z1].map(v=>v.toFixed(3)).join(',')}))`).join('+')}>.5)return 0.;if(vWp.z<${(HOOD.z+HOOD.deep).toFixed(2)}&&vWp.z>${(HOOD.z-HOOD.deep).toFixed(2)}&&vWp.y<1.6&&vWp.x>${(HOMES[0].x-HOOD.half).toFixed(2)}&&vWp.x<${(HOMES[4].x+HOOD.half).toFixed(2)}&&mod(vWp.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)})<${(HOOD.half*2).toFixed(2)})return 0.;vec2 a=smoothstep(vec2(8.62,3.06),vec2(8.9,3.3),vec2(abs(vWp.x),vWp.z));return max(max(max(a.x,a.y),smoothstep(4.12,4.35,-vWp.z)),step(2.24,vWp.y));}
+float sOpen(){if(vWp.x<-6.5&&vWp.z>18.&&${[CARE,BISTRO,FOOD,CINEMA,MUSIC,KARAOKE,...WEAR_ROOFS].map(r=>`sIn(vec4(${[r.x0,r.x1,r.z0,r.z1].map(v=>v.toFixed(3)).join(',')}))`).join('+')}>.5)return 0.;if(vWp.z<${(HOOD.z+HOOD.deep).toFixed(2)}&&vWp.z>${(HOOD.z-HOOD.deep).toFixed(2)}&&vWp.y<1.6&&vWp.x>${(HOMES[0].x-HOOD.half).toFixed(2)}&&vWp.x<${(HOMES[4].x+HOOD.half).toFixed(2)}&&mod(vWp.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)})<${(HOOD.half*2).toFixed(2)})return 0.;vec2 a=smoothstep(vec2(8.62,3.06),vec2(8.9,3.3),vec2(abs(vWp.x),vWp.z));return max(max(max(a.x,a.y),smoothstep(4.12,4.35,-vWp.z)),step(2.24,vWp.y));}
 `;
 const COLOUR=`{vec3 sn=normalize(vWn),sv=sAxis,st;
  if(dot(sv,sv)<.5){st=abs(sn.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),sn));sv=cross(sn,st);}else{st=cross(sv,sn);st=length(st)<.15?vec3(.7,.1,.7):normalize(st);}

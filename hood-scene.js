@@ -1,15 +1,16 @@
 import * as T from 'three';
-import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look35';
-import {pastime,strollTo} from './hood-state.js?v=look35';
-import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look35';
-import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look35';
-import {surface,draw,roll} from './surfaces.js?v=look35';
-import {bakeColours,bake} from './rooms.js?v=look35';
-import {signBoard} from './eatery-scene.js?v=look35';
-import {hire} from './staff.js?v=look35';
-import {createWalker} from './walker.js?v=look35';
-import {bow} from './tailor.js?v=look35';
-import {sunPhase} from './weather-state.js?v=look35';
+import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look36';
+import {pastime,strollTo} from './hood-state.js?v=look36';
+import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look36';
+import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look36';
+import {surface,draw,roll} from './surfaces.js?v=look36';
+import {bakeColours,bake} from './rooms.js?v=look36';
+import {signBoard} from './eatery-scene.js?v=look36';
+import {hire} from './staff.js?v=look36';
+import {createWalker} from './walker.js?v=look36';
+import {trackAt,lap} from './park-data.js?v=look36';
+import {bow} from './tailor.js?v=look36';
+import {sunPhase} from './weather-state.js?v=look36';
 // Five small houses across the lane, open at the front, and the five who live in them.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.75,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={
@@ -89,11 +90,14 @@ export function createHood(house){
  const rise=f=>{if(!f.down)return;f.v.g.position.set(f.down.x,.02,f.down.z);f.v.g.rotation.x=0;f.down=null;};
  // An ordinary moment of an ordinary day.
  function ownTime(f,s,dt,time){
-  const {w,v,h,i}=f,g=v.g,what=pastime(h.id,s.minute,s.day),to=what==='stroll'?strollTo(h.id,s.minute):inHome(h,HAUNTS[what]);
+  const {w,v,h,i}=f,g=v.g,what=pastime(h.id,s.minute,s.day),lane=1+i%2,to=what==='park'?trackAt(4+i*8,lane):what==='stroll'?strollTo(h.id,s.minute):inHome(h,HAUNTS[what]);
   if(!f.to){f.to=to;g.position.set(to.x,.02,to.z);w.stop();}
-  if(what!==f.what){f.up=0;rise(f);}f.what=what;send(f,to);if(w.step(dt,time)){f.up=0;return;}
+  if(what!==f.what){f.up=0;f.lap=null;rise(f);}f.what=what;send(f,to);if(w.step(dt,time)){f.up=0;return;}
   f.up=Math.min(1,(f.up??0)+dt*.9);const t=time+i*5.3,k=ease(f.up,0,1);
   if(what==='sleep'){f.down??={x:g.position.x,z:g.position.z};g.rotation.set(-Math.PI/2*k,0,0);g.position.set(T.MathUtils.lerp(f.down.x,h.x-1.82,k),.02+.70*k,T.MathUtils.lerp(f.down.z,HOOD.z-.80,k));v.blink(true);if(h.id==='rin')v.head.children.forEach(o=>{if(o.name==='Ear')o.rotation.x=1.25*k;});v.torso.scale.y=1+.018*Math.sin(t*1.1);return;}
+  // Their rounds: each joins in where the others leave room, so nobody runs into anybody.
+  if(what==='park'){const pace=1.9,round=lap(lane),now=(time*pace%round+round)%round;if(f.lap===null&&Math.min(now,round-now)<pace*dt*1.6)f.lap=true;if(!f.lap){w.face(g.position.x+4,g.position.z,dt);v.torso.rotation.z=.16*Math.sin(t*1.6);w.swing(0,-.4);w.swing(1,-.4);return;}
+   const p=trackAt(4+i*8+time*pace,lane);g.position.x=p.x;g.position.z=p.z;g.rotation.y=p.yaw;w.legs(t*1.15);w.swing(0,.8*Math.sin(t*1.15*9+Math.PI));w.swing(1,.8*Math.sin(t*1.15*9));v.torso.rotation.x=.08;return;}
   if(what==='sit'){sitting(f,SEATS.alone,k,dt);if(h.id==='yaifai')knit(f,t,k);else{f.cup.visible=k>.9;const sip=ease(Math.sin(t*.5),.75,.95);hold(f,sip);}v.head.rotation.y=.25*Math.sin(t*.35);return;}
   if(what==='own'){w.face(h.x+1.16,HOOD.z+2,dt);busy(f,t,k);return;}
   if(what==='kitchen'){w.face(h.x+1.8,HOOD.z-1.7,dt);g.updateMatrixWorld(true);w.reach(0,P.set(h.x+1.66+.05*Math.sin(t*3),.86,HOOD.z-1.46+.04*Math.cos(t*3)),k);v.head.rotation.x=.12;return;}

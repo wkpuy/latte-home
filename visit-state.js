@@ -1,7 +1,7 @@
-import {weatherFor} from './weather-state.js?v=look35';
-import {SPOTS,CORNER} from './house-layout.js?v=look35';
-import {GUEST_LINES,timesSeen} from './hood-state.js?v=look35';
-import {HOMES} from './hood-data.js?v=look35';
+import {weatherFor} from './weather-state.js?v=look36';
+import {SPOTS,CORNER} from './house-layout.js?v=look36';
+import {GUEST_LINES,timesSeen} from './hood-state.js?v=look36';
+import {HOMES} from './hood-data.js?v=look36';
 // A friend's call, from the door to the door: what the two of them do, one thing after another, and where each stands for it.
 export const DOOR={x:-.95,z:1.35},SOFA={x:-3.7,z:.36};
 const greet={id:'greet',name:'รับเพื่อนที่ประตู',seconds:6,friend:{...DOOR},her:{x:-1.95,z:1.45}};

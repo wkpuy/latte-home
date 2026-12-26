@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look35';
-import {add,pipe,lathe,enamel,steel,leg} from './furniture.js?v=look35';
-import {surface} from './surfaces.js?v=look35';
-import {plantFoot,reachHand} from './character-contact.js?v=look35';
-import {remember} from './living-state.js?v=look35';
-import {practised} from './growth-state.js?v=look35';
-import {BIKE_STAND} from './grounds.js?v=look35';
-import {TRIPS,MOUNT,OFF,planRide,rideAt,beside,atHome,rideBlock,wantsRide} from './bike-state.js?v=look35';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look36';
+import {add,pipe,lathe,enamel,steel,leg} from './furniture.js?v=look36';
+import {surface} from './surfaces.js?v=look36';
+import {plantFoot,reachHand} from './character-contact.js?v=look36';
+import {remember} from './living-state.js?v=look36';
+import {practised} from './growth-state.js?v=look36';
+import {BIKE_STAND} from './grounds.js?v=look36';
+import {TRIPS,MOUNT,OFF,planRide,rideAt,beside,atHome,rideBlock,wantsRide} from './bike-state.js?v=look36';
 // Her bicycle: made to her size, with a basket in front. It stands by the bench, and where she gets off it, there it stays.
 const V=(x,y,z)=>new T.Vector3(x,y,z),R=.19,WHEELS=[-.40,.40],SEAT=.445,CRANK=V(0,.235,.015),GRIP=V(.27,.665,.20),REACH=.058;
 export function makeBike(house){const {world}=house;

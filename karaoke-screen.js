@@ -1,0 +1,26 @@
+import * as T from 'three';
+import {middled,upright} from './picture.js?v=look36';
+import {roll} from './surfaces.js?v=look36';
+import {SONGS,sungAt,cheer} from './music-state.js?v=look36';
+// The big screen behind the singer: the words, filled in as they are sung, over a moving picture for each song.
+const W=512,H=288,TAU=Math.PI*2,FONT='Thonburi, "Noto Sans Thai", sans-serif',EMOJI='"Apple Color Emoji","Noto Color Emoji",sans-serif';
+const oval=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill();};
+function star(c,x,y,s,color){c.fillStyle=color;c.beginPath();for(let i=0;i<10;i++){const r=i%2?s*.45:s,a=i*Math.PI/5-Math.PI/2;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}c.fill();}
+const BEHIND={
+ umbrella(c,t){const r=roll(5);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2;for(let i=0;i<60;i++){const x=r()*W,y=(r()*H+t*190)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+15);c.stroke();}const y=226+4*Math.sin(t*2);c.fillStyle='#e8566a';c.beginPath();c.arc(256,y,58,Math.PI,0);for(let i=0;i<4;i++)c.arc(256+58-14.5-i*29,y,14.5,0,Math.PI,true);c.fill();c.fillStyle='#fff';c.fillRect(254,y,4,46);for(const [e,f]of [[-1,'#f0c288'],[1,'#fff3e6']]){oval(c,256+e*20,y+44,17,16,f);for(const k of [-1,1])oval(c,256+e*20+k*6,y+42,2,2.6,'#3a2b2b');}},
+ milktea(c,t){for(let i=0;i<14;i++)oval(c,(i*71)%W,H-((t*26+i*47)%(H+30)),9+i%5,9+i%5,'rgba(60,32,24,.55)');for(const [x,s]of [[70,1],[442,-1]]){const a=.10*Math.sin(t*4*s);c.save();c.translate(x,238);c.rotate(a);c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(-30,-54);c.lineTo(30,-54);c.lineTo(22,34);c.lineTo(-22,34);c.fill();c.fillStyle='#c98f5e';c.beginPath();c.moveTo(-27,-38);c.lineTo(27,-38);c.lineTo(21,30);c.lineTo(-21,30);c.fill();for(let i=0;i<7;i++)oval(c,-14+(i%4)*9,24-Math.floor(i/4)*9,4.5,4.5,'#38201a');c.fillStyle='#e8566a';c.fillRect(4,-84,6,60);c.restore();}},
+ home(c,t){const r=roll(8);for(let i=0;i<46;i++)oval(c,r()*W,r()*150,1.6,1.6,`rgba(255,250,225,${.4+.5*Math.sin(t*2+i)})`);oval(c,256,330,330,90,'#2f3b3a');c.fillStyle='#4a3340';c.fillRect(212,196,88,58);c.fillStyle='#7a4552';c.beginPath();c.moveTo(200,198);c.lineTo(256,160);c.lineTo(312,198);c.fill();const g=c.createRadialGradient(256,226,4,256,226,90);g.addColorStop(0,`rgba(255,214,130,${.75+.1*Math.sin(t*3)})`);g.addColorStop(1,'rgba(255,214,130,0)');c.fillStyle=g;c.fillRect(150,130,212,158);c.fillStyle='#ffd98a';c.fillRect(224,214,22,20);c.fillRect(264,214,22,40);},
+ jump(c,t){const r=roll(3);for(let i=0;i<46;i++){c.fillStyle=['#fff27a','#7ce0d2','#ffffff','#ff8fb4'][i%4];c.fillRect((r()*W+18*Math.sin(t*2+i))%W,(r()*H+t*70)%H,9,6);}for(let i=0;i<5;i++){const x=60+i*98,y=254-34*Math.abs(Math.sin(t*5+i*.7));oval(c,x,y,24,21,['#f0c288','#fff3e6','#b9b2ae','#e8a860','#d98a45'][i]);for(const k of [-1,1]){oval(c,x+k*8,y-3,2.6,3.4,'#33262a');oval(c,x+k*17,y-19,7,11,['#d9a56a','#fff3e6','#8f8985','#d18f48','#c67833'][i]);}}},
+ star(c,t){const r=roll(12);for(let i=0;i<70;i++){const s=1+r()*3.4;star(c,r()*W,r()*H,s*(1+.4*Math.sin(t*2.4+i)),`rgba(255,246,214,${.35+.5*Math.abs(Math.sin(t+i))})`);}star(c,440,226,30+3*Math.sin(t*3),'#ffe27a');for(const k of [-1,1])oval(c,440+k*9,224,2.6,3.6,'#5b4a35');oval(c,256,340,350,86,'#14163a');}};
+export function createKaraokeScreen(){
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const c=canvas.getContext('2d',{willReadFrequently:true}),texture=new T.DataTexture(new Uint8Array(W*H*4),W,H);texture.magFilter=texture.minFilter=T.LinearFilter;texture.colorSpace=T.SRGBColorSpace;
+ const words=(text,y,size,color,filled=0,ink='#fff')=>{c.font=`600 ${size}px ${FONT}`;const l=c.measureText(text).width;if(l>W-40){size*=(W-40)/l;c.font=`600 ${size}px ${FONT}`;}const w=c.measureText(text).width,x=(W-w)/2;c.lineJoin='round';c.lineWidth=size*.20;c.strokeStyle='rgba(20,14,30,.72)';c.textAlign='left';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);if(filled>0){c.save();c.beginPath();c.rect(x-4,y-size*1.4,(w+8)*filled,size*2.1);c.clip();c.fillStyle=ink;c.fillText(text,x,y);c.restore();}};
+ function show(song,t,{score=0,wait=false}={}){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,song.sky[0]);g.addColorStop(1,song.sky[1]);c.fillStyle=g;c.fillRect(0,0,W,H);BEHIND[song.id](c,t);
+  const at=wait?null:sungAt(song,t);
+  if(!at||at.part==='intro'){c.font='52px '+EMOJI;c.fillStyle='#fff';middled(c,song.emoji,W/2,92);words(song.name,146,44,'#ffffff',at?1:0,song.ink);if(at)for(let i=0;i<3;i++)oval(c,W/2-34+i*34,174,9,9,at.left>i*.8+.3?song.ink:'rgba(255,255,255,.28)');else words('แตะไมค์แล้วมาร้องกัน',178,22,'#fff');}
+  else if(at.part==='song'){words(song.lines[at.line],112,41,'#ffffff',Math.min(1,at.k*1.08),song.ink);const next=song.lines[at.line+1];if(next)words(next,158,25,'rgba(255,255,255,.82)');}
+  else{words(cheer(score),92,34,'#ffffff',1,song.ink);const n=Math.round(score*Math.min(1,at.since/1.3));words(`${n} คะแนน`,150,54,'#ffffff');for(let i=0;i<5;i++)star(c,W/2-88+i*44,184,at.since>.3+i*.2?15:5,'#ffe27a');}
+  texture.image.data.set(upright(c.getImageData(0,0,W,H).data,W,H));texture.needsUpdate=true;}
+ show(SONGS[0],0,{wait:true});return {texture,show};
+}

@@ -1,6 +1,6 @@
-import {remember,recordBond,metAgain,shareFriend,FRIEND_PREFS} from './living-state.js?v=look35';
-import {mealKey,mealTime,feel} from './daily-life-state.js?v=look35';
-import {weatherFor} from './weather-state.js?v=look35';
+import {remember,recordBond,metAgain,shareFriend,FRIEND_PREFS} from './living-state.js?v=look36';
+import {mealKey,mealTime,feel} from './daily-life-state.js?v=look36';
+import {weatherFor} from './weather-state.js?v=look36';
 // The four small places across the lane. `way` is how one eats there: with a spoon, out of the hand, or what one
 // cooks at the table oneself, on the coals or in the pot. The dish changes from day to day.
 export const EATERIES={
@@ -36,6 +36,6 @@ export function ateAt(s,id,dishId,name,friend=''){
 export function together(s,friend,what,where){const f=FRIEND_PREFS[friend];if(!f)return false;shareFriend(s,friend);recordBond(s,friend,`ได้ไปกิน${what}ด้วยกันที่${where}`,'meal');metAgain(s,friend);return true;}
 // What the friend says over the food, once.
 export const TABLE_TALK={
- milo:{icecream:'รสนี้อร่อยมาก ขอชิมของลาเต้คำหนึ่งนะ',burger:'กัดคำแรกก็ซอสเลอะจมูกเลย',grill:'ชิ้นนั้นสุกแล้ว รีบคีบเร็ว',shabu:'น้ำซุปร้อน ๆ แบบนี้แหละที่คิดถึง',bistro:'หรูจัง เราแต่งตัวมาพอดีเลยไหม'},
- poppy:{icecream:'ถ่ายรูปก่อนละลายดีไหม น่ารักมากเลย',burger:'เฟรนช์ฟรายส์แบ่งกันคนละครึ่งนะ',grill:'เราย่างให้เองนะ ลาเต้กินเยอะ ๆ',shabu:'ใส่ผักเยอะ ๆ ด้วยนะ อร่อยดี',bistro:'เชฟมูสส์ทำสวยจนไม่กล้ากินเลย'}
+ milo:{icecream:'รสนี้อร่อยมาก ขอชิมของลาเต้คำหนึ่งนะ',burger:'กัดคำแรกก็ซอสเลอะจมูกเลย',grill:'ชิ้นนั้นสุกแล้ว รีบคีบเร็ว',shabu:'น้ำซุปร้อน ๆ แบบนี้แหละที่คิดถึง',bistro:'หรูจัง เราแต่งตัวมาพอดีเลยไหม',cinema:'ป๊อปคอร์นเหลือครึ่งกล่องแล้วเหรอ',music:'เราเป็นวงดนตรีกันแล้วนะ',karaoke:'ท่อนนี้เธอร้อง ท่อนหน้าเราเอง'},
+ poppy:{icecream:'ถ่ายรูปก่อนละลายดีไหม น่ารักมากเลย',burger:'เฟรนช์ฟรายส์แบ่งกันคนละครึ่งนะ',grill:'เราย่างให้เองนะ ลาเต้กินเยอะ ๆ',shabu:'ใส่ผักเยอะ ๆ ด้วยนะ อร่อยดี',bistro:'เชฟมูสส์ทำสวยจนไม่กล้ากินเลย',cinema:'นั่งใกล้ ๆ กันนะ เราขี้ตกใจ',music:'ลาเต้เล่นเก่งจัง เราตามไม่ทันเลย',karaoke:'เพลงนี้เราชอบที่สุดเลย'}
 };

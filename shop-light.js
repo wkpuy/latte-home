@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {sunPhase} from './weather-state.js?v=look35';
-import {shopOpen} from './shop-goods.js?v=look35';
-// After dark the shops are lit from inside for as long as they are open. A real lamp in each of eleven rooms would be
+import {sunPhase} from './weather-state.js?v=look36';
+import {shopOpen} from './shop-goods.js?v=look36';
+// After dark the shops are lit from inside for as long as they are open. A real lamp in each of twelve rooms would be
 // far too much work for a small screen, so their floors, walls and signs give a little of their own colour instead.
-const ROOMS=['CareRooms','Bistro','Eateries','WearShops','Hood'],WARM=new T.Color('#ffe0b4');
+const ROOMS=['CareRooms','Bistro','Eateries','WearShops','Cinema','Music','Karaoke','Hood'],WARM=new T.Color('#ffe0b4');
 export function setupShopLight(world){
  const inside=new Set(),homes=new Set(),outside=new Set(),groups=ROOMS.map(n=>world.getObjectByName(n));
  const each=(o,f)=>o.traverse(m=>{if(m.isMesh)for(const x of [m.material].flat())f(x);});

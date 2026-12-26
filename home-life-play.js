@@ -1,10 +1,10 @@
-import {needsToilet,HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer} from './home-life-state.js?v=look35';
-import {furLook,lazyEvening} from './fur-state.js?v=look35';
-import {FIXTURES,SPOTS,roomOf} from './house-layout.js?v=look35';
-import {TOWN_PLACES} from './town-data.js?v=look35';
+import {needsToilet,HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer} from './home-life-state.js?v=look36';
+import {furLook,lazyEvening} from './fur-state.js?v=look36';
+import {FIXTURES,SPOTS,roomOf} from './house-layout.js?v=look36';
+import {TOWN_PLACES} from './town-data.js?v=look36';
 const market=TOWN_PLACES.find(p=>p.id==='market');
-import {remember,HOBBIES} from './living-state.js?v=look35';
-import {createHomeLifeScene} from './home-life-scene.js?v=look35';
+import {remember,HOBBIES} from './living-state.js?v=look36';
+import {createHomeLifeScene} from './home-life-scene.js?v=look36';
 export function setupHomeLife(s,d,house,actor,{start,say,save,bathe,relieve}){
  const scene=createHomeLifeScene(d,house,actor),$=id=>document.getElementById(id);
  $('decor-page').innerHTML='<label>ธีม <select id="home-theme"></select></label><label>รูปภาพ <select id="home-art-style"><option value="flower">ดอกไม้</option><option value="sun">ดวงอาทิตย์</option><option value="mountains">ภูเขา</option></select></label><div id="decor-colors"></div>';
@@ -17,7 +17,7 @@ export function setupHomeLife(s,d,house,actor,{start,say,save,bathe,relieve}){
   const f=FIXTURES.find(f=>f.id===a.where)??SPOTS[a.where],anchor=f?.anchor??(a.where==='garden'?{x:-1.3,z:4.5}:a.where==='market'?market.anchor:{x:-2.1,z:-3.25}),look=f?.look??(a.where==='garden'?{x:-1.3,z:5.1}:a.where==='market'?market:{x:-2.1,z:-4});
   return start({id:'home-'+id,fixtureId:f?.id,anchor:{...anchor},look:{...look},name:a.name,action:a.name,mode:'Idle',duration:a.duration,emotion:id==='nap'?'':'Happy',validate:()=>!homeBlock(s,id),effects:a.effect,reason:id==='blowdry'?'ขนยังเปียกอยู่เลย ไปเป่าให้แห้งดีกว่า':'',next:id==='blowdry'&&(manual||!lazyEvening(s.day))?()=>act('brush',manual):undefined,complete:()=>{const ok=doHome(s,id);if(ok){remember(s,'home',a.name+'เรียบร้อย',id);if(id==='mail')say(s.home.mailText);}return ok;}},manual);
  }
- function completed(task){const h=s.home;if(task.id==='toilet')h.wc=s.day*1440+s.minute;if(task.id==='bed'){h.bedMess=1;h.laundry=Math.min(6,h.laundry+1);}if(task.id==='swim')h.wetFur=1;if(task.id==='shower'){h.wet=h.wetFur=1;h.laundry=Math.min(6,h.laundry+1);}if(task.neighborId)prefer(s,'friend',task.neighborId);if(task.id.startsWith('hobby-'))prefer(s,'hobby',task.id.slice(6));if(['sofa','bed','home-nap','home-mail','home-brush'].includes(task.id)||task.id.startsWith('hobby-'))prefer(s,'place',task.anchor.z>3?'garden':roomOf(task.anchor)?.id??'living');}
+ function completed(task){const h=s.home;if(task.id==='toilet')h.wc=s.day*1440+s.minute;if(task.id==='bed'){h.bedMess=1;h.laundry=Math.min(6,h.laundry+1);}if(task.id==='swim'||task.id==='sea-swim')h.wetFur=1;if(task.id==='sea-lie')h.wetFur=0;if(task.id==='shower'){h.wet=h.wetFur=1;h.laundry=Math.min(6,h.laundry+1);}if(task.neighborId)prefer(s,'friend',task.neighborId);if(task.id.startsWith('hobby-'))prefer(s,'hobby',task.id.slice(6));if(['sofa','bed','home-nap','home-mail','home-brush'].includes(task.id)||task.id.startsWith('hobby-'))prefer(s,'place',task.anchor.z>3?'garden':roomOf(task.anchor)?.id??'living');}
  function auto(){const h=s.minute/60;if(needsToilet(s)&&relieve?.())return true;if(s.energy<35)return false;if(s.home.wetFur>.3&&!s.home.mess.water)return act('blowdry',false);if(s.food<45&&s.home.provisions===0&&!homeBlock(s,'restock'))return act('restock',false);if(s.energy>45&&s.food>50&&s.social>25&&s.hygiene>40){const id=s.home.dryClothes?'collect':s.home.laundry>=2?'laundry':s.home.bedMess?'makebed':null;if(id&&!homeBlock(s,id))return act(id,false);
   // The post comes in the morning; in the evening she does her coat, as one brushes one's teeth.
   if(h>=9&&h<12&&!homeBlock(s,'mail'))return act('mail',false);if(h>=19.5&&h<21.5){if(!s.living.memories.some(e=>e.ref==='shower'&&e.day===s.day))return bathe('อาบน้ำก่อนนอนกัน');const care=['brush','ears'].filter(id=>id!=='brush'||!lazyEvening(s.day)).find(id=>!s.living.memories.some(e=>e.ref===id&&e.day===s.day));if(care)return act(care,false);}}return false;}

@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {createNeighbor} from './neighbor-models.js?v=look35';
-import {slab} from './bedroom.js?v=look35';
-import {add,cushion,lathe,leg,steel} from './furniture.js?v=look35';
-import {bakeColours} from './rooms.js?v=look35';
-import {atEase,stretch,handOf} from './staff.js?v=look35';
-import {STREET,findPath} from './house-layout.js?v=look35';
+import {createNeighbor} from './neighbor-models.js?v=look36';
+import {slab} from './bedroom.js?v=look36';
+import {add,cushion,lathe,leg,steel} from './furniture.js?v=look36';
+import {bakeColours} from './rooms.js?v=look36';
+import {atEase,stretch,handOf} from './staff.js?v=look36';
+import {STREET,findPath} from './house-layout.js?v=look36';
 // Nobody stands about in an empty shop. Whoever keeps one goes from one small job to the next all day, and half a dozen
 // customers go from shop to shop, sit down, are seen to, and move on. When Latte comes, she is the customer.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -38,7 +38,7 @@ export function plainAnimal(id){
  v.home=[0,0,0];v.rests=[new T.Euler(.03,0,-.16),new T.Euler(.03,0,.16)];return v;}
 export function createShopLife(house,shops){
  const world=new T.Group();world.name='ShopLife';house.world.add(world);const byId=Object.fromEntries(shops.map(o=>[o.id,o]));
- const keepers=shops.map((o,i)=>({o,v:o.v,i:i%o.jobs.length,t:0,seconds:6+i%4,path:[],x:o.v.home[0],z:o.v.home[1],tools:{},served:false,seed:i*1.7}));
+ const keepers=shops.filter(o=>o.v).map((o,i)=>({o,v:o.v,i:i%o.jobs.length,t:0,seconds:6+i%4,path:[],x:o.v.home[0],z:o.v.home[1],tools:{},served:false,seed:i*1.7}));
  const tool=(k,name,p,turn)=>{let g=k.tools[name];if(!g){g=k.tools[name]=new T.Group();TOOLS[name](g);bakeColours(g);world.add(g);}g.visible=true;if(p)g.position.copy(p);if(turn)g.rotation.set(...turn);return g;},putAway=k=>{for(const g of Object.values(k.tools))g.visible=false;};
  const stay=(k,time)=>{const v=k.v;v.torso.scale.y=1+.012*Math.sin(time*1.9+k.seed);v.head.rotation.set(.03*Math.sin(time*.7+k.seed),.16*Math.sin(time*.4+k.seed*2),.03*Math.sin(time*.5+k.seed));v.blink(Math.sin(time*1.1+k.seed)>.985);v.speak(0);v.ears(time,k.seed);v.torso.rotation.set(0,0,0);};
  // ---- one small job
@@ -61,7 +61,7 @@ export function createShopLife(house,shops){
   wear(k,g,t,time){const y=.62+.05*Math.sin(time*1.6);g.head.rotation.set(-.03,.25*Math.sin(time*.9),.10*Math.sin(time*1.4));g.g.rotation.y+=.5*Math.sin(time*.8);if(t%10<6){DO.fold(k,{point:k.v.g.localToWorld(V(0,y,.36))},time);}else DO.greet(k,null,time);g.arm.rotation.set(-.5,0,-.5+.2*Math.sin(time*2));g.otherArm.rotation.set(-.5,0,.5-.2*Math.sin(time*2));}
  };
  function keep(k,s,dt,time,guest,near){
-  const {o,v}=k,open=o.open(s),mine=o.busy();v.g.visible=open||mine;
+  const {o,v}=k,open=o.open(s),mine=o.busy()||!!o.tends?.();v.g.visible=open||mine;
   // where Latte is the customer and nothing else is done for her, whoever keeps the place stands by and tells her how it looks
   if(mine&&o.serve){k.t=99;k.path=[];putAway(k);stay(k,time);if(walkTo(k,[o.serve],dt,time))return;v.legs.forEach(l=>l.rotation.x=0);v.g.position.y=.02;v.g.rotation.y=o.serve[2];v.g.updateMatrixWorld(true);const u=(time+k.seed)%15;if(u<3.4)DO.greet(k,null,time);else if(u<8)DO.fold(k,{point:v.g.localToWorld(V(0,.60,.36))},time);else if(u<11.5){for(const i of [0,1])stretch(v,i,v.g.localToWorld(V((i?1:-1)*(.02+.06*Math.abs(Math.sin(time*6))),.62,.34)));v.head.rotation.z=.10*Math.sin(time*3);v.speak(.5*Math.abs(Math.sin(time*8)));}else v.head.rotation.x=.16*Math.abs(Math.sin(time*2.6));return;}
   if(mine||!v.g.visible){if(!k.served){k.served=true;putAway(k);}return;}
@@ -103,6 +103,8 @@ export function createShopLife(house,shops){
  }
  function update(s,task,dt,time,actor){
   if(dt<=0)return;hers=task?.id??'';for(const p of people)live(p,s,dt,time);world.updateMatrixWorld(true);
+  // a seat nobody has to serve: whoever sits there sees to themselves
+  for(const p of people)if(p.phase==='sit'&&!p.shop.v)p.shop.guest?.(p.v,p.t,s.day,time);
   for(const k of keepers){const guest=people.find(p=>p.shop===k.o&&p.phase==='sit'),w=k.o.way??k.o.stand,near=!!w&&Math.hypot(actor.position.x-w.x,actor.position.z-w.z)<3.4;keep(k,s,dt,time,guest,near);}
  }
  return {update,people,keepers,byId};

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look35';
+import {pictureOf} from './picture.js?v=look36';
 // Soft round things in the air: smoke, flames, the powder out of an extinguisher. Each has its own way, size and colour, and thins out.
 let soft;
 const blob=()=>soft??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d',{willReadFrequently:true}),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.62)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return pictureOf(c);})();

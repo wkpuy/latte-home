@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look35';
-import {surface} from './surfaces.js?v=look35';
-import {bow} from './tailor.js?v=look35';
+import {lathe} from './furniture.js?v=look36';
+import {surface} from './surfaces.js?v=look36';
+import {bow} from './tailor.js?v=look36';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -20,6 +20,18 @@ const LOOKS={
  coco:{kind:'poodle',fur:'#8d7f86',pale:'#efe3e2',inner:'#6d5560',cloth:'#2f2a33',trim:'#d9b36c'},
  momo:{kind:'bunny',fur:'#ead9c6',pale:'#fffaf2',inner:'#f0b9b4',cloth:'#c9b8dc',trim:'#fff3e4'},
  dodo:{kind:'corgi',fur:'#c98348',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#7f9db0',trim:'#f6e3b4',apron:'#5d4a3d'},
+ // at the picture house: tickets, and popcorn
+ film:{kind:'poodle',fur:'#d9b48c',pale:'#fff3e2',inner:'#b98563',cloth:'#a2303f',trim:'#f0c878'},
+ corn:{kind:'corgi',fur:'#c9803f',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#fff6e4',trim:'#d2453a',apron:'#d2453a',cap:'#d2453a'},
+ // the one who teaches music, and the one who keeps the karaoke
+ notnoi:{kind:'poodle',fur:'#b9a58f',pale:'#f6ead9',inner:'#8f7560',cloth:'#4a6b79',trim:'#f2c65f'},
+ pleng:{kind:'cat',fur:'#6b5f6c',pale:'#f6ecf1',inner:'#e3a0b8',cloth:'#e0568a',trim:'#ffe07a'},
+ // by the sea: she cooks, and he takes the boat out
+ kluen:{kind:'cat',fur:'#f1ddc0',pale:'#fffdf8',inner:'#eda695',cloth:'#4fa3a8',trim:'#fff3dc',apron:'#f6c25a',band:'#e2675a'},
+ // and those who drive
+ busdriver:{kind:'bear',fur:'#a87a54',pale:'#f1dcbd',inner:'#cf9a78',cloth:'#4f7f8f',trim:'#fbf2df',cap:'#2f5563'},
+ taxipink:{kind:'bunny',fur:'#e9ddd0',pale:'#ffffff',inner:'#f0b6bf',cloth:'#7a86b8',trim:'#fff3e0'},
+ taxigreen:{kind:'cat',fur:'#8f8781',pale:'#f6f0e8',inner:'#e0a9a4',cloth:'#e2b04a',trim:'#fff6df',cap:'#4d7f58'},
  // the one who comes to mend things
  boon:{kind:'bear',fur:'#b98a5e',pale:'#f3dfc2',inner:'#d6a582',cloth:'#e9b44c',trim:'#f6ead0',apron:'#3f6288',cap:'#3f6288'},
  // the one who keeps gardens

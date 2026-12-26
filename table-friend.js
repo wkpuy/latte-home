@@ -1,6 +1,6 @@
-import {FRIEND_PREFS} from './living-state.js?v=look35';
-import {findPath} from './house-layout.js?v=look35';
-import {TABLE_TALK} from './eatery-state.js?v=look35';
+import {FRIEND_PREFS} from './living-state.js?v=look36';
+import {findPath} from './house-layout.js?v=look36';
+import {TABLE_TALK} from './eatery-state.js?v=look36';
 // Going out to eat with somebody. The friend sets out when she does, sits down beside her, and gets up again when she does.
 // A task says so with `company`: {id, spot: where they walk to, at: where they sit, talk: which place it is}.
 const PATIENCE=45,SPEED=1.7;
@@ -20,7 +20,7 @@ export function setupTableFriend(town,{say,free}){
   now.act=null;seat(c,t);
   return {id:c.id,name,here:now.k>.6,waiting:!here&&now.k===0,eat:f=>{now.act=f;}};
  }
- function seat(c,t=0){const mine=now;town.guest(c.id,{k:mine.k,at:c.at,sit:mine.k,talk:mine.said&&t-mine.said<4&&mine.k>.5,wave:0,turn:mine.said&&t-mine.said<4?c.turn??-.5:0,
+ function seat(c,t=0){const mine=now;town.guest(c.id,{k:mine.k,at:c.at,sit:c.at.stands?0:mine.k,talk:mine.said&&t-mine.said<4&&mine.k>.5,wave:0,turn:mine.said&&t-mine.said<4?c.turn??-.5:0,
   then(v,here){mine.v=v;if(!here){v.arm.scale.set(1,1,1);v.otherArm.scale.set(1,1,1);}else mine.act?.(v);}});}
  return {update,reset:end};
 }

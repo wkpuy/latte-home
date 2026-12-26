@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {slab,woodMat,plasterOn} from './bedroom.js?v=look35';
-import {add,pipe,enamel,brass} from './furniture.js?v=look35';
-import {surface} from './surfaces.js?v=look35';
-import {bake} from './rooms.js?v=look35';
-import {WALLS} from './house-layout.js?v=look35';
-import {BACK_DOOR} from './grounds.js?v=look35';
+import {slab,woodMat,plasterOn} from './bedroom.js?v=look36';
+import {add,pipe,enamel,brass} from './furniture.js?v=look36';
+import {surface} from './surfaces.js?v=look36';
+import {bake} from './rooms.js?v=look36';
+import {WALLS} from './house-layout.js?v=look36';
+import {BACK_DOOR} from './grounds.js?v=look36';
 // The house can be looked at three ways: with its walls down, with them up, and with its roof on.
 export const VIEWS=[{id:'low',name:'ลดกำแพง'},{id:'full',name:'กำแพงเต็ม'},{id:'roof',name:'ใส่หลังคา'}];
 export const WALL_TOP=2.2,STEP=.22,LINTEL=1.74,SILL=.74,HEAD=1.56;

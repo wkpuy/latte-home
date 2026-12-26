@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {plantFoot,propExit,reachHand} from './character-contact.js?v=look35';
-import {dumbbell,dottedBall} from './rooms.js?v=look35';
-import {onMachine} from './gym-machines.js?v=look35';
-import {DRILL_NAMES,drillAt,ballAt,TOUCH,ASANA_NAMES,asanaAt} from './moves-state.js?v=look35';
+import {plantFoot,propExit,reachHand} from './character-contact.js?v=look36';
+import {dumbbell,dottedBall} from './rooms.js?v=look36';
+import {onMachine} from './gym-machines.js?v=look36';
+import {DRILL_NAMES,drillAt,ballAt,TOUCH,ASANA_NAMES,asanaAt} from './moves-state.js?v=look36';
 // Whole-body play. Every frame starts from her standing pose: first her body is put somewhere, then her feet
 // are planted, then her hands reach. Positions are in her own frame: x to her left, y up, z in front.
 // at her wardrobe: to put something on, or to put something new away
