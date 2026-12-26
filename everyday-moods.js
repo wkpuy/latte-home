@@ -1,8 +1,8 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look38';
-import {weatherFor} from './weather-state.js?v=look38';
-import {practised} from './growth-state.js?v=look38';
-import {UNHAPPY} from './face-state.js?v=look38';
-import {FILMS} from './cinema-state.js?v=look38';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look39';
+import {weatherFor} from './weather-state.js?v=look39';
+import {practised} from './growth-state.js?v=look39';
+import {UNHAPPY} from './face-state.js?v=look39';
+import {FILMS} from './cinema-state.js?v=look39';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -31,6 +31,16 @@ const AFTER={
  'music-piano':[[1.5],[2.5,'love','อยากเล่นเปียโนให้พี่ฟังจัง'],[1.5,'happy','นิ้วเริ่มจำทางได้เองแล้ว']],
  'music-sing':[[1.5],[2.5,'happy','ครูโน้ตชมว่าเสียงใส'],[1.5,'shy','ร้องต่อหน้าครู เขินเหมือนกันนะ']],
  'karaoke-sing':[[.6],[3,'happy','ร้องเพลงสุดเสียงแล้วสบายใจ'],[2,'laugh','เมื่อกี้หนูเต้นไปด้วยได้ยังไงเนี่ย'],[1.2,'love','คะแนนเยอะเลย พี่ภูมิใจไหม']],
+ 'fair-snack':[[1],[3,'happy','เดินกินไปดูไฟไป มีความสุขจัง'],[1.5,'laugh','เลอะจมูกอีกแล้ว ฮ่า ๆ']],
+ 'fair-noodle':[[1],[3,'happy','นั่งกินริมถนนนี่อร่อยกว่าที่บ้านอีก'],[1.5,'love','คราวหน้ามากินด้วยกันนะ']],
+ 'fair-wheel':[[1],[3,'fascinated','ข้างบนลมเย็น เห็นไฟเหมือนดาวอยู่ข้างล่าง'],[2,'love','อยากให้พี่ขึ้นมานั่งข้าง ๆ หนูจัง']],
+ 'fair-carousel':[[1],[3,'happy','ม้าของหนูชื่อสายรุ้ง ตั้งเองเมื่อกี้เลย'],[1.5,'laugh','หมุนจนมึนนิด ๆ แต่สนุก!']],
+ 'fair-bumper':[[1],[3,'laugh','ชนกันทีนึงหูกระดกเลย!'],[1.5,'happy','หนูขับเก่งแล้วนะ เห็นไหม']],
+ 'fair-darts':[[1],[2.5,'happy','เสียงลูกโป่งแตกตกใจทุกทีเลย']],
+ 'fair-shoot':[[1],[3,'love','ตุ๊กตาตัวนี้หนูยิงได้เองเลยนะ']],
+ 'fair-ducks':[[1],[2.5,'happy','เป็ดลอยหนีเก่งมากเลย']],
+ 'fair-moon':[[1],[2.5,'happy','รูปต้องออกมาสวยแน่ ๆ']],
+ 'fair-lights':[[2],[2,'fascinated','ไฟสวยจนลืมเวลาเลย']],
  'sea-swim':[[1],[3,'happy','น้ำทะเลเย็น คลื่นพาลอยขึ้นลอยลง'],[2,'laugh','โดนคลื่นซัดหน้า เค็มปี๋เลย']],
  'sea-castle':[[1],[3,'happy','ปราสาททรายของหนูมีธงด้วยนะ'],[1.5,'fascinated','ปั้นไปปั้นมา ลืมเวลาเลย']],
  'sea-shell':[[2],[2,'fascinated','เปลือกหอยแต่ละอันลายไม่เหมือนกันเลย']],

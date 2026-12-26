@@ -1,16 +1,17 @@
 import * as T from 'three';
-import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look38';
-import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look38';
-import {createSea,foodModel,shellModel} from './sea-scene.js?v=look38';
-import {createLying} from './lying.js?v=look38';
-import {before,reachHand} from './character-contact.js?v=look38';
-import {stretch} from './staff.js?v=look38';
-import {remember} from './living-state.js?v=look38';
+import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look39';
+import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look39';
+import {createSea,foodModel,shellModel} from './sea-scene.js?v=look39';
+import {createLying} from './lying.js?v=look39';
+import {before,reachHand} from './character-contact.js?v=look39';
+import {stretch} from './staff.js?v=look39';
+import {remember} from './living-state.js?v=look39';
 // What she does by the sea, and how it looks. She goes there by taxi; whatever is asked of her there she does on the spot, and
 // left to herself she fills her own day and goes home when it is over.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),HUTTING=5.6,SHELL_WAY=[[-7.2,0],[-5.6,.05],[-3.7,-.05],[-1.7,.04]];
-export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{},ride}){
+export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{},ride,place}){
  const scene=createSea(house),b=d.bones,at=p=>({x:p.x-SEA.x,z:p.z-SEA.z});let active=null,start0=V(),yaw=0,stand=[],sit=[],checked=-1,splash=0,beat=-1,drawn=0;
+ place.add('sea',scene.all);
  // ---- things for her hands
  const foods=Object.fromEntries(FOODS.map(f=>{const g=foodModel(f.id);g.visible=false;scene.all.add(g);return [f.id,g];})),shells=Object.fromEntries(SHELLS.map(k=>{const g=shellModel(k.id);g.scale.setScalar(1.5);g.visible=false;scene.all.add(g);return [k.id,g];}));
  const reel=new T.Mesh(new T.CylinderGeometry(.035,.035,.14,16).rotateZ(Math.PI/2),new T.MeshStandardMaterial({color:'#c98f5a',roughness:.6}));reel.visible=false;scene.all.add(reel);
@@ -21,7 +22,7 @@ export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{
  function act(id,{manual=true,reason='',anchor,look,...more}={}){
   const a=ACTS[id],blocked=actBlock(s,id);if(blocked){if(manual)say(blocked);return false;}
   const spot=SEA_SPOTS[id==='lie'?'chair'+(more.chair??0):id==='eat'?'stall':id];
-  return start({id:'sea-'+id,name:a.name,action:a.action,anchor:{...(anchor??spot.anchor)},look:{...(look??spot.look)},mode:'Idle',emotion:'',duration:a.seconds,reason,effects:{joy:a.joy??0,energy:a.energy??0,food:a.food??0,social:a.social??0,hygiene:a.wet?-14:0},validate:()=>!actBlock(s,id),
+  return start({id:'sea-'+id,byHand:manual,name:a.name,action:a.action,anchor:{...(anchor??spot.anchor)},look:{...(look??spot.look)},mode:'Idle',emotion:'',duration:a.seconds,reason,effects:{joy:a.joy??0,energy:a.energy??0,food:a.food??0,social:a.social??0,hygiene:a.wet?-14:0},validate:()=>!actBlock(s,id),
    complete:()=>{remember(s,'sea',a.told,'sea-'+id);return true;},message:a.said,...more},manual);}
  const eat=(food,manual=true,reason='')=>{const f=FOODS.find(f=>f.id===food)??FOODS[(s.day+Math.floor(s.minute))%FOODS.length];return act('eat',{manual,reason,food:f.id,action:'กิน'+f.name,complete:()=>{remember(s,'sea',`กิน${f.name}ที่ครัวริมเลป้าคลื่น`,'sea-eat');return true;}});};
  const lie=(chair=0,manual=true,reason='')=>{const stars=seaDark(s);return act('lie',{manual,reason,chair,stars,action:stars?'นอนดูดาวริมทะเล':'นอนเล่นใต้ร่ม',complete:()=>{remember(s,'sea',stars?'นอนนับดาวริมทะเล':ACTS.lie.told,'sea-lie');return true;}});};
@@ -94,10 +95,10 @@ export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{
    d.setExpression(up>.6?'Fascinated':u<go?'Happy':'Perk');task.detail=up>.6?`เจอ${task.got[i].name}!`:'เดินมองหาเปลือกหอยริมน้ำ';task.anchor={x:actor.position.x,z:actor.position.z};},
   kite(task,t,dt,time){
    const D=task.duration,up=ease(t,1.2,6)*(1-ease(t,D-4,D-.8)),{kite,line}=scene;d.samplePose('Idle',.2);actor.position.copy(start0);const tug=Math.sin(t*1.7)+.5*Math.sin(t*2.9);actor.rotation.y=yaw+.12*Math.sin(t*.6);actor.position.y=sandAt(at(start0).x,at(start0).z)+.025*Math.max(0,tug)*up;b.Head.rotation.x-=.24*up;b.Head.rotation.y+=.12*Math.sin(t*.5);fresh();
-   const home=V(5.9,.10,.3),sky=V(8.6+.95*Math.sin(time*.7),3.5+.42*Math.sin(time*1.13)+.2*Math.sin(time*2.3),-5.4+.6*Math.cos(time*.6));kite.position.lerpVectors(home,sky,up);kite.scale.setScalar(mix(.72,1.15,up));kite.rotation.set(mix(-Math.PI/2+.12,-.25,up),-.25*up,.5+(-.5+.30*Math.cos(time*.7))*up);
+   const home=V(5.9,.10,.3),sky=V(8.6+.95*Math.sin(time*.7),3.5+.42*Math.sin(time*1.13)+.2*Math.sin(time*2.3),-5.4+.6*Math.cos(time*.6));if(task.to){task.held=Math.max(0,(task.held??0)-dt);task.pull=Math.min(1,Math.max(0,(task.pull??0)+dt*(task.held>0?1.6:-.7)));(task.wind??=task.to.clone()).lerp(task.to,1-Math.exp(-dt*3.2));sky.lerp(task.wind,ease(task.pull,0,1));if(!task.pull)task.to=task.wind=null;}kite.position.lerpVectors(home,sky,up);kite.scale.setScalar(mix(.72,1.15,up));kite.rotation.set(mix(-Math.PI/2+.12,-.25,up),-.25*up,.5+(-.5+.30*Math.cos(time*.7))*up);
    const r=actor.localToWorld(V(-.10,.60+.05*tug*up,.36)),l=actor.localToWorld(V(.10,.56-.04*tug*up,.36));reach('R',r);reach('L',l);reel.visible=true;reel.position.copy(r).lerp(l,.5);reel.rotation.set(t*3*up,actor.rotation.y,0);
    line.visible=up>.02;const p=line.geometry.attributes.position,to=kite.getWorldPosition(V());for(let i=0;i<13;i++){const k=i/12;p.setXYZ(i,mix(reel.position.x,to.x,k),mix(reel.position.y,to.y,k)-Math.sin(Math.PI*k)*.35*up,mix(reel.position.z,to.z,k));}p.needsUpdate=true;
-   d.setExpression(up<.9?'Perk':t%10<4?'Laugh':'Fascinated');task.detail=t>D-4?'ม้วนเชือกเก็บว่าว':up<.95?'ปล่อยว่าวขึ้นฟ้า':'ว่าวขึ้นสูงแล้ว!';},
+   if(task.byHand&&!task.told&&t>5){task.told=true;say('จับว่าวลากไปมาได้เลยนะ!');}d.setExpression(task.pull>.5?'Laugh':up<.9?'Perk':t%10<4?'Laugh':'Fascinated');task.detail=t>D-4?'ม้วนเชือกเก็บว่าว':up<.95?'ปล่อยว่าวขึ้นฟ้า':'ว่าวขึ้นสูงแล้ว!';},
   lie(task,t,dt){lying.pose(task,dt);if(!task.stars&&t<3)task.detail='เอนตัวลงใต้ร่ม';},
   eat(task,t){
    const D=task.duration,g=foods[task.food],drink=task.food==='coconut',name=FOODS.find(f=>f.id===task.food).name,given=ease(t,3.6,4.6);d.samplePose('Idle',.2);actor.position.copy(start0);fresh();
@@ -117,6 +118,11 @@ export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{
   ball(task,t){const D=task.duration,k=ease(t,.6,1.4)*(1-ease(t,D-1.4,D-.6)),c=((t-1.4)%1.5)/1.5,fly=t>1.4&&t<D-1.5?Math.sin(Math.PI*c):0,home=W(ballHome.x,ballHome.y,ballHome.z);d.samplePose('Idle',.2);actor.position.copy(start0);actor.position.y=.05*Math.max(0,Math.sin(Math.PI*Math.min(1,c*3)))*(fly?1:0);b.Head.rotation.x-=.34*fly;fresh();const held=own(0,.56,.42,.10),p=home.lerp(held,k);p.y+=1.35*fly;ball.position.set(p.x-SEA.x,p.y,p.z-SEA.z);ball.rotation.x=t*3;const low=held.y+.16*Math.min(1,fly*3);for(const [side,e]of [['L',1],['R',-1]])reach(side,actor.localToWorld(V(e*.17,0,.40)).setY(k<1?ball.position.y:low),Math.max(k,ease(t,.1,.5)*(1-ease(t,D-.6,D-.2))));if(fly&&c<.05&&beat!==Math.floor(t)){beat=Math.floor(t);sound('pass');}d.setExpression(t%6<3?'Laugh':'Cheer');task.detail='โยนลูกบอลชายหาด';},
   change(task,t){const inside=ease(t,.5,1.3)*(1-ease(t,4.4,5.2)),shut=ease(t,1.3,1.8)*(1-ease(t,3.9,4.4)),x=HUT.x,out=SEA_SPOTS.hut.anchor.z-SEA.z;if(inside>0&&inside<1)strides(t);else d.samplePose('Idle',.2);put(x,mix(out,HUT.z+.1,inside));actor.position.y=.026*ease(inside,.3,.5);actor.rotation.set(0,t<2.8?yaw+turned(yaw,Math.PI)*ease(t,0,.4):Math.PI*(1-ease(t,2.9,3.5)),0);scene.curtain(shut);if(t>2.8&&!task.done){task.done=true;task.dressed();task.wore?.();}d.setExpression(t>4?'Cheer':'Happy');task.detail=shut>.5?'กำลังเปลี่ยนชุด':task.action;}
  };
+ // A finger on the kite pulls it about the sky
+
+ function touched(kind,ray){const task=active;if(task?.id!=='sea-kite'||kind==='tap')return false;if(kind==='up'){if(task.to)task.held=2.5;return true;}
+  const t=task.duration-task.remaining,k=(SEA.z-5.4-ray.origin.z)/ray.direction.z;if(t<4||task.remaining<5||!(k>0))return false;if(kind==='down'&&ray.distanceToPoint(scene.kite.getWorldPosition(V()))>1.1)return false;
+  const p=ray.origin.clone().addScaledVector(ray.direction,k);task.held=1e6;task.to=V(Math.max(4.6,Math.min(12,p.x-SEA.x)),Math.max(1.7,Math.min(5.4,p.y)),-5.4);return true;}
  const EYE={swim:[[.6,.2,-5.4],[3.4,4.3,3.4]],sit:[[-.5,.75,-3.2],[-2.9,1.75,2.7]],castle:[[2.2,.35,-1],[3.2,2.2,3.1]],kite:[[6.4,1.6,-2.4],[3.2,2.4,5.6]],lie:[[-4,.55,.9],[-6.4,2.5,-3.4]],eat:[[6.4,.9,3.2],[3.9,2.3,8.2]],change:[[HUT.x,.9,4.6],[HUT.x+1.8,2.6,10.2]]};
  function update(task,dt,time,{night=0}={}){
   const mine=task?.id?.startsWith('sea-')?task:null,p=actor.position,here=atSea(p);
@@ -125,15 +131,9 @@ export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{
    mine.serving=null;POSE[kind]?.(mine,mine.duration-mine.remaining,dt,time);
   }else if(active&&mine?.phase!=='exiting')reset();
   if(here&&task?.phase!=='doing'&&!task?.carry){const q=at(p);p.y=sandAt(q.x,q.z);}
-  if(here||place.there)scene.update(s,dt,time,{night,stage:active?.id==='sea-castle'?drawn:castleStage(s),castleGrow:active?.grow??1,hold:{serving:active?.serving},her:here?p:null});
+  if(here||place.there==='sea')scene.update(s,dt,time,{night,stage:active?.id==='sea-castle'?drawn:castleStage(s),castleGrow:active?.grow??1,hold:{serving:active?.serving},her:here?p:null});
  }
- // ---- which of the two places is drawn: the one that is looked at. The other is taken out of the picture altogether; what has
- // a lamp in it stays, for taking a lamp away makes every surface be worked out anew.
- const elsewhere=new T.Group();elsewhere.name='Elsewhere';const lit=o=>{let l=false;o.traverse(q=>l||=q.isLight);return l;};scene.all.removeFromParent();
- // What is still on its way when the game opens, the meadow first of all, is put aside too when it comes.
- let held=-1;const aside=()=>{if(house.world.children.length===held)return;for(const o of [...house.world.children])if(!place.stay.has(o)&&!lit(o))elsewhere.add(o);held=house.world.children.length;};
- const place={there:false,stay:new Set(),show(there){if(there===place.there){if(there)aside();return false;}place.there=there;held=-1;if(there){house.world.add(scene.all);aside();}else{scene.all.removeFromParent();for(const o of [...elsewhere.children])house.world.add(o);}return true;}};
  // She has come, or gone home again.
  function arrived(){s.home.sea.came=s.day;s.home.sea.hour=s.minute;}
- return {scene,place,act,tapped,auto,update,reset,changeFirst,arrived,do:DO,eat,lie,crab,hello,change,leave(a){if(active&&a>.4){for(const g of Object.values(foods))g.visible=false;}},get active(){return active;}};
+ return {scene,hand:touched,act,tapped,auto,update,reset,changeFirst,arrived,do:DO,eat,lie,crab,hello,change,leave(a){if(active&&a>.4){for(const g of Object.values(foods))g.visible=false;}},get active(){return active;}};
 }

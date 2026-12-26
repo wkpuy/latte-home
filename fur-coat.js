@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roll} from './surfaces.js?v=look38';
+import {roll} from './surfaces.js?v=look39';
 // Fur that has not been cut or brushed for a while: locks laid over her own coat, on the same bones. Newly clipped there are none,
 // and she is exactly as she was. `long` lets them grow, `tangle` makes them stand every which way.
 const DOWN=new T.Vector3(0,-1,0);
@@ -33,9 +33,9 @@ export function createFurCoat({model,skeleton,parts,fur,ink,middle}){
    vSide=lock.y;vAlongLock=t;vShade=comb.w;}
   #include <skinning_vertex>`);
   s.fragmentShader='uniform vec3 uInk;varying float vSide,vAlongLock,vShade;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vShade*(.95+.09*vAlongLock);')
-   .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
+   .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);if(dot(normal,vViewPosition)<0.)normal=-normal;vec3 nonPerturbedNormal=normal;')
    .replace('#include <opaque_fragment>','{float turned=abs(dot(normalize(vNormal),normalize(vViewPosition))),line=smoothstep(.55,.95,abs(vSide)+.35*vAlongLock*vAlongLock)*smoothstep(.12,.4,vAlongLock);outgoingLight=mix(outgoingLight,outgoingLight*uInk/vec3(.62,.62,.62),line*mix(.75,.22,smoothstep(.15,.6,turned)));}\n#include <opaque_fragment>');};
- material.customProgramCacheKey=()=>'fur-coat';
+ material.customProgramCacheKey=()=>'fur-coat-2';
  const front=p=>p.z-middle.z>.14&&p.y-middle.y<.175,worn=[];
  const add=(name,part,options)=>{const m=new T.SkinnedMesh(locks(part.geometry,options),material);m.name='Fur_'+name;m.frustumCulled=false;m.visible=false;m.raycast=()=>{};m.receiveShadow=true;model.add(m);m.bind(skeleton,new T.Matrix4());if(part.morphTargetInfluences)m.morphTargetInfluences=part.morphTargetInfluences;worn.push(m);};
  // on her head it falls from the crown, forward over the brow, and leaves her face alone

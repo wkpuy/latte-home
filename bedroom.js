@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look38';
+import {pictureOf} from './picture.js?v=look39';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // The bedroom as a doll's house would have it: wood with grain, cloth with a weave, no edge sharp enough to cut.

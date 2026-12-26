@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {contactShade} from './bedroom.js?v=look38';
-import {OBSTACLES,walkable,findPath,roomOf} from './house-layout.js?v=look38';
-import {createDog} from './dog-model.js?v=look38';
-import {createMotion} from './dog-motion.js?v=look38';
-import {good,bowls,feeder,pad,ball,collar,scarf,memorial,BED_R} from './pet-things.js?v=look38';
-import {pets,grownOf,oldOf,longCoat,hungry,eats,relieved,missChance,failing} from './pet-state.js?v=look38';
-import {spill} from './mess-state.js?v=look38';
+import {contactShade} from './bedroom.js?v=look39';
+import {OBSTACLES,walkable,findPath,roomOf} from './house-layout.js?v=look39';
+import {createDog} from './dog-model.js?v=look39';
+import {createMotion} from './dog-motion.js?v=look39';
+import {good,bowls,feeder,pad,ball,collar,scarf,memorial,BED_R} from './pet-things.js?v=look39';
+import {pets,grownOf,oldOf,longCoat,hungry,eats,relieved,missChance,failing} from './pet-state.js?v=look39';
+import {spill} from './mess-state.js?v=look39';
 // Her dogs about the house: where their things stand, and what each of them does when nobody asks anything of it.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),{clamp,smoothstep:ease}=T.MathUtils;
 // Places to choose from, in order; the first that no furniture stands on is taken.

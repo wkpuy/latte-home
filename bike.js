@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look38';
-import {add,pipe,lathe,enamel,steel,leg} from './furniture.js?v=look38';
-import {surface} from './surfaces.js?v=look38';
-import {plantFoot,reachHand} from './character-contact.js?v=look38';
-import {remember} from './living-state.js?v=look38';
-import {practised} from './growth-state.js?v=look38';
-import {BIKE_STAND} from './grounds.js?v=look38';
-import {TRIPS,MOUNT,OFF,planRide,rideAt,beside,atHome,rideBlock,wantsRide} from './bike-state.js?v=look38';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look39';
+import {add,pipe,lathe,enamel,steel,leg} from './furniture.js?v=look39';
+import {surface} from './surfaces.js?v=look39';
+import {plantFoot,reachHand} from './character-contact.js?v=look39';
+import {remember} from './living-state.js?v=look39';
+import {practised} from './growth-state.js?v=look39';
+import {BIKE_STAND} from './grounds.js?v=look39';
+import {TRIPS,MOUNT,OFF,planRide,rideAt,beside,atHome,rideBlock,wantsRide} from './bike-state.js?v=look39';
 // Her bicycle: made to her size, with a basket in front. It stands by the bench, and where she gets off it, there it stays.
 const V=(x,y,z)=>new T.Vector3(x,y,z),R=.19,WHEELS=[-.40,.40],SEAT=.445,CRANK=V(0,.235,.015),GRIP=V(.27,.665,.20),REACH=.058;
 export function makeBike(house){const {world}=house;
@@ -39,12 +39,16 @@ export function setupBike(s,d,house,actor,{start,say,ring=()=>{}}){
  const park=()=>{g.position.set(at.x,-.045,at.z);g.rotation.set(0,at.yaw,0);lean.rotation.z=-.10;fork.rotation.y=.32;stand.rotation.x=0;};park();
  function ride(kind,manual=true,reason=''){const blocked=rideBlock(s);if(blocked){if(manual)say(blocked);return false;}
   if(kind!=='home'&&!atHome(at)&&!manual)kind='home';const by=beside(at),plan=by&&planRide(at,kind);if(!plan){if(manual)say('ตรงนี้ปั่นออกไปไม่ได้ ลองใหม่อีกทีนะ');return false;}const {x,z}=at,first=practised(s,'bike')<1;
-  return start({id:'bike',trip:kind,plan,name:'จักรยาน',action:TRIPS[kind].name,anchor:by,look:{x:at.x,z:at.z},mode:'Idle',emotion:'Happy',duration:plan.seconds+MOUNT+OFF,reason,validate:()=>Math.hypot(at.x-x,at.z-z)<.1,effects:{joy:kind==='home'?4:14,energy:-7,food:-3},
+  return start({id:'bike',byHand:manual,trip:kind,plan,name:'จักรยาน',action:TRIPS[kind].name,anchor:by,look:{x:at.x,z:at.z},mode:'Idle',emotion:'Happy',duration:plan.seconds+MOUNT+OFF,reason,validate:()=>Math.hypot(at.x-x,at.z-z)<.1,effects:{joy:kind==='home'?4:14,energy:-7,food:-3},
    message:first?'ปั่นได้แล้ว! ตอนแรกส่ายไปส่ายมาเลย':kind==='town'?'ปั่นรอบเมืองมาแล้ว ลมเย็นดีจัง ♡':kind==='around'?'ปั่นรอบบ้านครบรอบแล้ว ♡':'เอาจักรยานกลับมาจอดแล้ว',complete(){remember(s,'bike',kind==='town'?'ปั่นจักรยานเข้าเมือง':kind==='around'?'ปั่นจักรยานรอบบ้าน':'ปั่นจักรยานกลับบ้าน','bike');return true;}},manual);}
  function reset(){if(task)park();task=null;}
+ // A touch on her while she rides: she rings the bell and treads harder for a while.
+ function hand(kind,ray){if(kind!=='tap'||!task)return false;const p=actor.position.clone();p.y+=.55;if(ray.distanceToPoint(p)>.75)return false;const t=task.duration-task.remaining;if(t<MOUNT+.5||task.remaining<OFF+2)return true;ring();task.bellAt=t;task.sprint=2.6;return true;}
  function pose(now,dt){
   if(now?.id!=='bike'||now.phase!=='doing'){if(task&&now?.phase!=='exiting')reset();else if(task&&now.phase==='exiting')park();return;}
   const t=now.duration-now.remaining,left=now.remaining,E=(a,c)=>T.MathUtils.smoothstep(t,a,c);
+  if(now.byHand&&!now.told&&t>MOUNT+1){now.told=true;say('แตะหนูได้นะ เดี๋ยวกดกริ่งแล้วเร่งให้!');}
+  if(now.sprint>0){now.sprint-=dt;if(left>OFF+1)now.remaining-=dt*.75*T.MathUtils.smoothstep(now.sprint,0,.8);}
   if(task!==now){task=now;rung=0;from.copy(actor.position);yaw0=actor.rotation.y;byke0=at.yaw;d.samplePose('Idle',.2);stood=Object.values(b).map(o=>[o,o.position.clone(),o.quaternion.clone()]);d.samplePose('Sit_Test',.65);sat=stood.map(([o])=>[o,o.position.clone(),o.quaternion.clone()]);}
   const p=rideAt(now.plan,t-MOUNT),on=E(.15,1.0),go=E(MOUNT-.2,MOUNT+.6)*T.MathUtils.smoothstep(left,0,.5),new_=Math.exp(-practised(s,'bike')/2.5),shaky=new_*go*Math.min(1,p.v),wob=shaky*(.12*Math.sin(t*4.3)+.07*Math.sin(t*7.1));
   // the bicycle: turned the way it is to go while she gets on, then along the lane, leaning into every bend
@@ -63,5 +67,5 @@ export function setupBike(s,d,house,actor,{start,say,ring=()=>{}}){
   now.detail=t<MOUNT?'ขึ้นจักรยาน':new_>.4?'ทรงตัวให้ดี ค่อย ๆ ปั่น':now.trip==='town'?'ปั่นชมเมือง กริ๊ง ๆ':'ปั่นรับลม';
   s.position={x:p.x,z:p.z};if(!(trailer=beside(at)))trailer={x:p.x,z:p.z};now.anchor=trailer;
  }
- return {ride,pose,reset,at,auto(){if(!atHome(at)&&!rideBlock(s)&&s.energy>30)return ride('home',false,'ลืมจักรยานไว้ ไปเอากลับบ้านดีกว่า');const kind=wantsRide(s);return !!kind&&ride(kind,false,kind==='town'?'อากาศดี ปั่นจักรยานเข้าเมืองดีกว่า':'อากาศดี ปั่นจักรยานเล่นรอบบ้านดีกว่า');}};
+ return {ride,hand,pose,reset,at,auto(){if(!atHome(at)&&!rideBlock(s)&&s.energy>30)return ride('home',false,'ลืมจักรยานไว้ ไปเอากลับบ้านดีกว่า');const kind=wantsRide(s);return !!kind&&ride(kind,false,kind==='town'?'อากาศดี ปั่นจักรยานเข้าเมืองดีกว่า':'อากาศดี ปั่นจักรยานเล่นรอบบ้านดีกว่า');}};
 }

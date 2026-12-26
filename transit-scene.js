@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look38';
-import {coastAt} from './sea-data.js?v=look38';
-import {slab,contactShade} from './bedroom.js?v=look38';
-import {add,cushion,pipe,leg,steel} from './furniture.js?v=look38';
-import {surface,draw} from './surfaces.js?v=look38';
-import {bakeColours} from './rooms.js?v=look38';
-import {hire,stretch} from './staff.js?v=look38';
-import {signBoard,picture,FONT} from './eatery-scene.js?v=look38';
-import {middled} from './picture.js?v=look38';
+import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look39';
+import {farRoadAt} from './far-places.js?v=look39';
+import {slab,contactShade} from './bedroom.js?v=look39';
+import {add,cushion,pipe,leg,steel} from './furniture.js?v=look39';
+import {surface,draw} from './surfaces.js?v=look39';
+import {bakeColours} from './rooms.js?v=look39';
+import {hire,stretch} from './staff.js?v=look39';
+import {signBoard,picture,FONT} from './eatery-scene.js?v=look39';
+import {middled} from './picture.js?v=look39';
 // The road round the neighbourhood, the four places where one waits, and what drives there: a bus and two taxis, made
 // small and round like everything else, with a roof of glass, so that one sees who is sitting inside.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -29,7 +29,7 @@ export function createTransit(house){
  lay(strips([strip(half+.07,.15,ROAD.y+.012),strip(-half-.07,.15,ROAD.y+.012)]),mat('#d9d2c2',.9));
  lay(strips(Array.from({length:Math.floor(ROUND/2.4)},(_,i)=>strip(0,.07,ROAD.y+.006,i*2.4,i*2.4+1.1))),mat('#f4efe2',.85));
  // ---- where one waits
- for(const [x0,x1,z0,z1]of [[-8.9,-6.05,22.6,24.2]]){const o=add(all,new T.BoxGeometry(x1-x0,.05,z1-z0),surface('stone','#cdc2b0'),(x0+x1)/2,-.047,(z0+z1)/2);o.castShadow=false;floors.push(o);garden.bare.push((x,z)=>x>x0-.05&&x<x1+.05&&z>z0-.05&&z<z1+.05);}
+ for(const [x0,x1,z0,z1]of [[-7.5,-6.05,22.6,24.2]]){const o=add(all,new T.BoxGeometry(x1-x0,.05,z1-z0),surface('stone','#cdc2b0'),(x0+x1)/2,-.047,(z0+z1)/2);o.castShadow=false;floors.push(o);garden.bare.push((x,z)=>x>x0-.05&&x<x1+.05&&z>z0-.05&&z<z1+.05);}
  const post=mat('#3f6a78',.5),posts=new T.Group();all.add(posts);
  for(const p of STOPS){const g=new T.Group();g.position.set(p.sign.x,-.03,p.sign.z);g.userData.homeAction='stop-'+p.id;all.add(g);const s=new T.Group();s.position.copy(g.position);posts.add(s);add(s,new T.CylinderGeometry(.13,.15,.05,20),post,0,.025,0);add(s,leg(1.72,.028,.032),post,0,.88,0);add(s,new T.SphereGeometry(.045,14,10),mat('#e8b04a',.4),0,1.76,0);
   // the round board faces those who come from the house or the town, front and back alike
@@ -82,7 +82,7 @@ export function createTransit(house){
  const fleet={bus:vehicle('bus'),pink:vehicle('pink'),green:vehicle('green')};
  const at=(id,p)=>{const q=fleet[id].g;return q.localToWorld(V(...p));};
  function update(cars,dt,time,night){
-  for(const c of cars){const by=c.coast,ringAt=by?(u,left)=>coastAt(by.far+u-c.u,left):ring,o=fleet[c.id],g=o.g,p=ringAt(c.u,c.side),n=ringAt(c.u+.9,c.side),a=ringAt(c.u-.9,c.side);g.position.set(p.x,ROAD.y+.005+.006*Math.sin(time*11+c.u)*Math.min(1,c.v),p.z);g.rotation.y=Math.atan2(n.x-a.x,n.z-a.z)+c.yaw;for(const w of o.wheels)w.rotation.x=c.went/o.R;
+  for(const c of cars){const by=c.coast,ringAt=by?(u,left)=>farRoadAt(by.place,by.far+u-c.u,left):ring,o=fleet[c.id],g=o.g,p=ringAt(c.u,c.side),n=ringAt(c.u+.9,c.side),a=ringAt(c.u-.9,c.side);g.position.set(p.x,ROAD.y+.005+.006*Math.sin(time*11+c.u)*Math.min(1,c.v),p.z);g.rotation.y=Math.atan2(n.x-a.x,n.z-a.z)+c.yaw;for(const w of o.wheels)w.rotation.x=c.went/o.R;
    o.swing(o.open);if(o.vacant)o.vacant.visible=!c.aboard&&!c.hail;const bend=T.MathUtils.clamp(Math.atan2(Math.sin(ringAt(c.u+2.4).yaw-p.yaw),Math.cos(ringAt(c.u+2.4).yaw-p.yaw)),-.8,.8);o.v.head.rotation.set(.02*Math.sin(time*1.1+c.u),bend*.6+(o.look??0),.02*Math.sin(time*.9));o.v.torso.scale.y=1+.012*Math.sin(time*1.8);o.v.blink((time+o.R*9)%3.7<.12);g.updateMatrixWorld(true);if(!o.waves)for(const i of [0,1])stretch(o.v,i,g.localToWorld(o.grip[i?0:1].clone().add(V(0,.05*Math.sin(bend*2)*(i?1:-1),0))));else{o.v.otherArm.scale.set(1,1,1);o.v.otherArm.rotation.set(-.4,0,2.3+.3*Math.sin(time*8));}}
   light.emissiveIntensity=night*2.2;red.emissiveIntensity=.1+night*.9;beam.opacity=night*.42;for(const o of Object.values(fleet))if(o.g.userData.name)o.g.userData.name.emissiveIntensity=.12+night*.8;for(const m of lamplit.values())m.emissiveIntensity=night*.32;}
  return {g:all,vehicles:road,fleet,at,update};

@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {FIXTURES,walkable,findPath} from './house-layout.js?v=look38';
-import {reachHand,before} from './character-contact.js?v=look38';
-import {slab} from './bedroom.js?v=look38';
-import {enamel,steel,pipe,lathe,add} from './furniture.js?v=look38';
-import {surface} from './surfaces.js?v=look38';
-import {createPuffs} from './puffs.js?v=look38';
-import {remember} from './living-state.js?v=look38';
-import {catchesFire,burnt} from './repair-state.js?v=look38';
+import {FIXTURES,walkable,findPath} from './house-layout.js?v=look39';
+import {reachHand,before} from './character-contact.js?v=look39';
+import {slab} from './bedroom.js?v=look39';
+import {enamel,steel,pipe,lathe,add} from './furniture.js?v=look39';
+import {surface} from './surfaces.js?v=look39';
+import {createPuffs} from './puffs.js?v=look39';
+import {remember} from './living-state.js?v=look39';
+import {catchesFire,burnt} from './repair-state.js?v=look39';
 // A pan goes up in flames. She jumps, runs for the extinguisher, puts it out, hangs it back and wipes up. It never spreads and always goes out.
 export const HANGS={x:1.5,z:-.30,anchor:{x:1.5,z:.12},look:{x:1.5,z:-.6}};
 const V=(x,y,z)=>new T.Vector3(x,y,z),PAN=[.3,.97,.27],SPRAY=6.6,ease=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);

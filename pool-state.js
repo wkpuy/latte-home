@@ -1,5 +1,5 @@
-import {POOL} from './house-layout.js?v=look38';
-import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look38';
+import {POOL} from './house-layout.js?v=look39';
+import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look39';
 // One swim, from the edge and back to it: where the middle of her is, how far she leans and which way she faces, at any moment of it.
 export const WATER=-.14,FLOOR=-1.02,MIDDLE=.55,STAND=-.72,SWIM=54;
 export const STAGES=[['in',0,3.6],['swim',3.6,26.5],['climb',26.5,29],['float',29,41.5],['back',41.5,46],['out',46,49],['turn',49,49.8],['shake',49.8,SWIM]];

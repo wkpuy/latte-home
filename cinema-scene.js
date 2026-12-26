@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {CINEMA} from './house-layout.js?v=look38';
-import {slab,contactShade} from './bedroom.js?v=look38';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look38';
-import {surface,draw,roll} from './surfaces.js?v=look38';
-import {bakeColours} from './rooms.js?v=look38';
-import {hire} from './staff.js?v=look38';
-import {picture,signBoard,FONT} from './eatery-scene.js?v=look38';
-import {middled} from './picture.js?v=look38';
-import {createReel} from './film-pictures.js?v=look38';
-import {playing,showing,SHOW,feelAt} from './cinema-state.js?v=look38';
-import {sunPhase} from './weather-state.js?v=look38';
+import {CINEMA} from './house-layout.js?v=look39';
+import {slab,contactShade} from './bedroom.js?v=look39';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look39';
+import {surface,draw,roll} from './surfaces.js?v=look39';
+import {bakeColours} from './rooms.js?v=look39';
+import {hire} from './staff.js?v=look39';
+import {picture,signBoard,FONT} from './eatery-scene.js?v=look39';
+import {middled} from './picture.js?v=look39';
+import {createReel} from './film-pictures.js?v=look39';
+import {playing,showing,SHOW,feelAt} from './cinema-state.js?v=look39';
+import {sunPhase} from './weather-state.js?v=look39';
 // The picture house: on the left the hall, its screen turned a little towards whoever looks in from the street; on the
 // right the foyer, with tickets, popcorn and what is on today.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),TALL=2.45;

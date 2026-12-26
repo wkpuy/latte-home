@@ -1,11 +1,12 @@
-import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look38';
-import {COAST,SEA_STOP} from './sea-data.js?v=look38';
-import {weatherFor,sunPhase} from './weather-state.js?v=look38';
+import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look39';
+import {COAST} from './sea-data.js?v=look39';
+import {FAR,isFar} from './far-places.js?v=look39';
+import {weatherFor,sunPhase} from './weather-state.js?v=look39';
 // What drives round the ring: a bus that calls at every stop, and two taxis that stop for whoever waves.
 export const FLEET=[{id:'bus',kind:'bus',length:4.4,pace:4.6,u:.06},{id:'pink',kind:'taxi',length:2.6,pace:5.4,u:.42},{id:'green',kind:'taxi',length:2.6,pace:5.2,u:.78}];
-// Where one can be taken from here: only a taxi goes as far as the sea.
+// Where one can be taken from here: only a taxi goes as far as the sea, or the fair.
 export const ROUNDTRIP='round';
-export const ridesFrom=(kind,from)=>[...(kind==='taxi'&&from!=='sea'?[SEA_STOP]:[]),...STOPS.filter(p=>p.id!==from)].map(p=>({id:p.id,label:`${p.icon} ${p.go}`})).concat(from==='sea'?[]:[{id:ROUNDTRIP,label:'🌿 ชมวิวรอบหมู่บ้าน'}]);
+export const ridesFrom=(kind,from)=>[...(kind==='taxi'?Object.values(FAR).filter(p=>p.id!==from&&!p.closed).map(p=>p.stop):[]),...STOPS.filter(p=>p.id!==from)].map(p=>({id:p.id,label:`${p.icon} ${p.go}`})).concat(isFar(from)?[]:[{id:ROUNDTRIP,label:'🌿 ชมวิวรอบหมู่บ้าน'}]);
 export const BUS_WAIT=4.5,GAP=1.5;
 const ahead=(from,to)=>((to-from)%ROUND+ROUND)%ROUND;
 export function createTraffic(){
@@ -14,14 +15,14 @@ export function createTraffic(){
  const after=id=>{const at=stopOf(id).u;return STOPS.filter(s=>s.id!==id).reduce((a,b)=>ahead(at,b.u)<ahead(at,a.u)?b:a).id;};
  // where it has to halt next, if anywhere
  const goal=c=>c.kind==='bus'?c.next:c.aboard?c.to:c.hail;
- // One that drives to the sea leaves the ring, and is on a road where it meets nobody. `far` is how far along that it is.
+ // One that drives far off leaves the ring, and is on a road where it meets nobody: whose road, and `far` along it.
  function along(c,dt,rain){const q=c.coast;if(c.wait>0||c.held){c.wait=Math.max(0,c.wait-dt);c.v=0;if(c.wait>0||c.held)return;c.at='';q.stop=null;}
-  let top=c.pace*(1-.25*rain)*1.15;if(q.stop!==null){const l=q.stop-q.far;if(l<.06){q.far=q.stop;c.v=0;c.at='sea';c.wait=.8;return;}top=Math.min(top,Math.sqrt(2*2.2*l)+.06);}
+  let top=c.pace*(1-.25*rain)*1.15;if(q.stop!==null){const l=q.stop-q.far;if(l<.06){q.far=q.stop;c.v=0;c.at=q.place;c.wait=.8;return;}top=Math.min(top,Math.sqrt(2*2.2*l)+.06);}
   c.v=top>c.v?Math.min(top,c.v+2.2*dt):Math.max(top,c.v-7*dt);const d=q.stop===null?c.v*dt:Math.min(c.v*dt,q.stop-q.far);q.far+=d;c.went+=d;if(q.far>COAST.to&&!c.aboard)back(c);}
  const room=(c,u)=>cars.every(o=>o===c||o.coast||Math.min(ahead(o.u,u),ahead(u,o.u))>(o.length+c.length)/2+3);
  // Onto the ring again, as near to `u` as there is room for it.
  function back(c,u=ROUND*.4){for(let k=0;k<ROUND;k+=1.5)if(room(c,(u-k+ROUND)%ROUND)){u=(u-k+ROUND)%ROUND;break;}Object.assign(c,{coast:null,u,side:ROAD.near,yaw:0,pass:false});}
- function out(c,far,stop=null){c.coast={far,stop};c.at='';c.pass=false;c.yaw=0;c.side=ROAD.near;}
+ function out(c,place,far,stop=null){c.coast={place,far,stop};c.at='';c.pass=false;c.yaw=0;c.side=ROAD.near;}
  function step(dt,{rain=0}={}){
   for(const c of cars){
    if(c.coast){along(c,dt,rain);continue;}
@@ -41,7 +42,7 @@ export function createTraffic(){
  const eta=(c,stop)=>ahead(c.u,stopOf(stop).u)/(c.kind==='bus'?c.pace*.8:c.pace*1.6);
  return {cars,byId,step,eta,at:(c,stop)=>c.at===stop&&c.v===0,
   // The empty taxi that is soonest there.
-  hail(stop,id=''){if(stop==='sea'){const c=cars.filter(c=>c.kind==='taxi'&&!c.aboard&&(!id||c.id===id)).sort((a,b)=>!!b.coast-!!a.coast)[0]??cars.find(c=>c.kind==='taxi'&&!c.aboard);if(!c)return null;c.hail='sea';if(!c.coast||c.coast.far>COAST.stop-.5)out(c,COAST.stop-24,COAST.stop);else c.coast.stop=COAST.stop;c.v=c.pace;return c;}
+  hail(stop,id=''){if(isFar(stop)){const here=c=>c.coast?.place===stop,c=cars.filter(c=>c.kind==='taxi'&&!c.aboard&&(!id||c.id===id)).sort((a,b)=>here(b)-here(a))[0]??cars.find(c=>c.kind==='taxi'&&!c.aboard);if(!c)return null;c.hail=stop;if(!here(c)||c.coast.far>COAST.stop-.5)out(c,stop,COAST.stop-24,COAST.stop);else c.coast.stop=COAST.stop;c.v=c.pace;return c;}
    const free=cars.filter(c=>c.kind==='taxi'&&!c.aboard&&!c.coast&&(!id||c.id===id)),c=free.sort((a,b)=>eta(a,stop)-eta(b,stop))[0];if(!c)return null;c.hail=stop;return c;},
   bus:()=>byId('bus'),out,back,
   hold(c,on){c.held=on;},
@@ -50,7 +51,7 @@ export function createTraffic(){
   soonest(c){return STOPS.reduce((a,b)=>ahead(c.u+3,b.u)<ahead(c.u+3,a.u)?b:a).id;},
   leave(c){c.aboard=false;c.to='';c.hail='';c.held=false;c.wait=.6;if(c.coast)c.coast.stop=null;}};
 }
-export function rideRefusal(s,from=''){return from==='sea'?'':s.energy<8?'ง่วงมากแล้ว ขอพักก่อนนะ':s.minute<330||s.minute>1410?'ดึกแล้ว รถหมดแล้วล่ะ':'';}
+export function rideRefusal(s,from=''){return isFar(from)?'':s.energy<8?'ง่วงมากแล้ว ขอพักก่อนนะ':s.minute<330||s.minute>1410?'ดึกแล้ว รถหมดแล้วล่ะ':'';}
 export const inTheDark=s=>1-sunPhase(s.minute,s.day).daylight;
 // Some days she takes the bus just to look out of the window.
 export function wantsRide(s,random=Math.random){if(rideRefusal(s)||s.minute<540||s.minute>1200||s.energy<35||s.food<35||s.home.health?.ill)return '';if(s.living.memories.some(e=>e.ref==='ride'&&s.day-e.day<2)||random()>(weatherFor(s.day).rain?.25:.12))return '';return random()<.5?'taxi':'bus';}

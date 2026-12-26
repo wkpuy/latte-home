@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {pictureOf} from './picture.js?v=look38';
-import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look38';
-import {shell} from './clothing.js?v=look38';
+import {pictureOf} from './picture.js?v=look39';
+import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look39';
+import {shell} from './clothing.js?v=look39';
 // From the shop with shoes, hats and glasses. Shoes are cut from the shape of her own feet, so they go where her feet go;
 // she is not lifted by the soles, they stand round her.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);

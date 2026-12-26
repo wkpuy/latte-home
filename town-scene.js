@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look38';
+import {pictureOf,middled} from './picture.js?v=look39';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {flagstone} from './furniture.js?v=look38';
-import {createNeighbor} from './neighbor-models.js?v=look38';
-import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look38';
-import {sunPhase} from './weather-state.js?v=look38';
-import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look38';
-import {npcRoutine} from './npc-state.js?v=look38';
-import {surface,water as waterSurface} from './surfaces.js?v=look38';
-import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look38';
+import {flagstone} from './furniture.js?v=look39';
+import {createNeighbor} from './neighbor-models.js?v=look39';
+import {TOWN_PLACES,TOWN_HOUSES,TOWER,FOUNTAIN,WISHES,LAMPS,BENCHES,TREES,STALLS,NEIGHBORS} from './town-data.js?v=look39';
+import {sunPhase} from './weather-state.js?v=look39';
+import {findPath,walkable,STREET,FOOD,SHOPS} from './house-layout.js?v=look39';
+import {npcRoutine} from './npc-state.js?v=look39';
+import {surface,water as waterSurface} from './surfaces.js?v=look39';
+import {TOWNSFOLK,folkRoutine,folkOut,CART,cartAt} from './town-life-state.js?v=look39';
 export function createTown(house){
  const world=new T.Group();house.world.add(world);const targets=[],floors=[],neighbors=[];
  // What a colour in this file is made of. Anything not named is painted board, or somebody's coat.
@@ -39,9 +39,11 @@ export function createTown(house){
  floors.push(paved(box(23.6,.03,2.3,'#cfc0a8',-19.4,-.045,8.75),'cobble','#a89c8b'));                     // the street
  floors.push(paved(box(20.6,.05,1.15,'#efe5d3',-19.9,-.035,6.62),'stone','#c8bfb0'));                    // the pavement along the shops
  floors.push(paved(box(1.15,.05,8.2,'#efe5d3',-27.85,-.035,11.3),'stone','#c8bfb0'));
- floors.push(paved(box(11.2,.03,4.4,'#e3d6bf',-20.6,-.045,12),'stone','#b3a794'));                       // the square
+ floors.push(paved(box(11.2,.03,4.3,'#e3d6bf',-20.6,-.045,12.05),'stone','#b3a794'));                       // the square
  // the shopping street, and the ways to it
- floors.push(house.unseen(box(25.6,.22,15.4,'#b9c69e',-20,-.17,24.8)));{const L=STREET.lane;floors.push(paved(box(L.x1-L.x0,.05,L.z1-L.z0,'#cfc0a8',(L.x0+L.x1)/2,-.047,(L.z0+L.z1)/2),'cobble','#a89c8b'),paved(box(FOOD.x1-FOOD.x0+.3,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x0+FOOD.x1)/2,-.045,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'),paved(box(FOOD.x1*-1-7.4,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x1-7.4)/2,-.046,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'));for(const w of STREET.ways)floors.push(paved(box(w.x1-w.x0,.05,w.z1-w.z0,'#cfc0a8',(w.x0+w.x1)/2,-.049,(w.z0+w.z1)/2),'cobble','#b1a593'));
+ floors.push(house.unseen(box(25.6,.22,15.4,'#b9c69e',-20,-.17,24.8)));{const L=STREET.lane;floors.push(paved(box(L.x1-L.x0,.05,L.z1-L.z0,'#cfc0a8',(L.x0+L.x1)/2,-.047,(L.z0+L.z1)/2),'cobble','#a89c8b'),paved(box(FOOD.x1-FOOD.x0+.3,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x0+FOOD.x1)/2,-.045,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'),paved(box(FOOD.x1*-1-7.4,.05,FOOD.front-FOOD.z1,'#efe5d3',(FOOD.x1-7.4)/2,-.046,(FOOD.front+FOOD.z1)/2),'stone','#cdc2b0'));// A way ends where the lane or the paving before the eateries begins: two stones in one place flicker, whichever is a hair higher.
+  const across=[[L.x0,L.x1,L.z0,L.z1],[FOOD.x0,-7.4,FOOD.z1,FOOD.front]],clear=(w,list)=>across.reduce((l,[x0,x1,z0,z1])=>l.flatMap(([a,b])=>w.x0>=x1||w.x1<=x0||a>=z1||b<=z0?[[a,b]]:[[a,z0],[z1,b]].filter(([p,q])=>q-p>.02)),list);
+  for(const w of STREET.ways)for(const [a,b]of clear(w,[[w.z0,w.z1]]))floors.push(paved(box(w.x1-w.x0,.05,b-a,'#cfc0a8',(w.x0+w.x1)/2,-.049,(a+b)/2),'cobble','#b1a593'));
   garden.bare.push((x,z)=>x>L.x0-.1&&x<L.x1+.1&&z>L.z0-.1&&z<L.z1+.1,(x,z)=>x>FOOD.x0-.2&&x<-7.3&&z>FOOD.z1-.2&&z<FOOD.front+.1,(x,z)=>STREET.ways.some(w=>x>w.x0-.05&&x<w.x1+.05&&z>w.z0&&z<w.z1));}
  {const tile=new T.InstancedMesh(new T.BoxGeometry(1,.012,1),surface('stone','#ffffff',{scale:1.4,bump:1.2}),420),m=new T.Matrix4(),c=new T.Color();let n=0;
   const lay=(x,z,w,d,tone)=>{if(n<420){m.makeScale(w,1,d).setPosition(x,-.017,z);tile.setMatrixAt(n,m);tile.setColorAt(n++,c.set(tone));}};

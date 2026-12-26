@@ -1,15 +1,15 @@
-import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look38';
-import {FISHING_POND,pondEdge} from './pond-layout.js?v=look38';
+import {propExit,plantFoot,reachHand,before} from './character-contact.js?v=look39';
+import {FISHING_POND,BITE,pondEdge} from './pond-layout.js?v=look39';
 import * as T from 'three';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look38';
-import {surface as made,water as waterSurface,roll} from './surfaces.js?v=look38';
-import {blades,swaying} from './scenery.js?v=look38';
-import {leg,glaze,cushion} from './furniture.js?v=look38';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look39';
+import {surface as made,water as waterSurface,roll} from './surfaces.js?v=look39';
+import {blades,swaying} from './scenery.js?v=look39';
+import {leg,glaze,cushion} from './furniture.js?v=look39';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {feeling,MEALS} from './daily-life-state.js?v=look38';
-import {dish,usedPlate,makeSteam} from './food.js?v=look38';
+import {feeling,MEALS} from './daily-life-state.js?v=look39';
+import {dish,usedPlate,makeSteam} from './food.js?v=look39';
 export const DINING={x:1.25,z:.85},SEAT={y:.45,z:.77,plate:-.20},POND=FISHING_POND.anchor;
-export function createDailyScene(d,house,actor){
+export function createDailyScene(d,house,actor,say=()=>{}){
  const world=house.world,targets=[];const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.8});
  const wood=woodMat('#b08259'),cream=glaze('#f4eee0'),water=mat('#82bfcb'),pink=mat('#e4a4b6');
  function mesh(g,m,parent,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -129,9 +129,9 @@ export function createDailyScene(d,house,actor){
  }
  if(task.id==='fishing'){
  d.samplePose('Idle',.2);
- rod.visible=line.visible=float.visible=true;const target=before(d,actor,-.12,.68,.34);reach('R',target);d.model.updateMatrixWorld(true);rod.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));rod.quaternion.copy(actor.quaternion);rod.rotation.x+=.45+Math.sin(t)*.035;rod.updateMatrixWorld(true);const tip=rod.localToWorld(new T.Vector3(.243,1.176,.05)),end=float.getWorldPosition(new T.Vector3());line.geometry.attributes.position.setXYZ(0,...tip);line.geometry.attributes.position.setXYZ(1,...end);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();float.position.y=.025+Math.sin(t*(t>task.duration-3?15:2))*.025;ripples.forEach((o,i)=>{o.visible=true;o.scale.setScalar(1+((t+i*.7)%2)*2);});task.detail=t<2?'เหวี่ยงเบ็ดลงน้ำ':task.remaining<3?'ทุ่นขยับแล้ว… ค่อย ๆ ดึงเบ็ด':'ถือคันเบ็ด รอปลามากินเหยื่อ';}
+ rod.visible=line.visible=float.visible=true;const target=before(d,actor,-.12,.68,.34);reach('R',target);d.model.updateMatrixWorld(true);rod.position.copy(d.bones.Hand_R.getWorldPosition(new T.Vector3()));rod.quaternion.copy(actor.quaternion);rod.rotation.x+=.45+Math.sin(t)*.035;rod.updateMatrixWorld(true);const tip=rod.localToWorld(new T.Vector3(.243,1.176,.05)),end=float.getWorldPosition(new T.Vector3());line.geometry.attributes.position.setXYZ(0,...tip);line.geometry.attributes.position.setXYZ(1,...end);line.geometry.attributes.position.needsUpdate=true;line.geometry.computeBoundingSphere();if(task.byHand&&!task.told&&t>1.2){task.told=true;say('พอทุ่นจมปุ๊บ แตะที่น้ำเลยนะ!');}const biting=task.remaining<BITE;float.position.y=biting?-.045+Math.sin(t*15)*.045:.025+Math.sin(t*2)*.025;if(task.struck)rod.rotation.x-=.55*T.MathUtils.smoothstep(1-task.remaining,0,.4);d.setExpression(task.struck?'Laugh':biting?'Wide':t%9<5?'Happy':'Perk');ripples.forEach((o,i)=>{o.visible=true;o.scale.setScalar(1+((t+i*.7)%2)*2);});task.detail=t<2?'เหวี่ยงเบ็ดลงน้ำ':task.struck?'ติดแล้ว! ดึงขึ้นมา':task.remaining<BITE?'ทุ่นขยับแล้ว… ค่อย ๆ ดึงเบ็ด':'ถือคันเบ็ด รอปลามากินเหยื่อ';}
  }
- return {targets,update,express,reset,leave:(a,finished=false)=>{
+ return {targets,update,express,reset,get busy(){return active;},leave:(a,finished=false)=>{
   line.visible=false;
   if(carried.visible||leaveFrom){
    if(!leaveFrom)leaveFrom=carried.position.clone();

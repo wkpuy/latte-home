@@ -1,21 +1,25 @@
-import {favorite} from './home-life-state.js?v=look38';
-import {recentCount,pickFresh} from './living-state.js?v=look38';
-import {slips} from './growth-state.js?v=look38';
-import {FISHING_POND} from './pond-layout.js?v=look38';
-import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look38';
-import {FIXTURES} from './house-layout.js?v=look38';
-import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look38';
+import {favorite} from './home-life-state.js?v=look39';
+import {recentCount,pickFresh} from './living-state.js?v=look39';
+import {slips} from './growth-state.js?v=look39';
+import {FISHING_POND,BITE} from './pond-layout.js?v=look39';
+import {meets} from './touch-spot.js?v=look39';
+import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look39';
+import {FIXTURES} from './house-layout.js?v=look39';
+import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look39';
 // Something out of her own garden or pond, when there is any.
 const HOMEGROWN=.45;
 export function setupDailyLife(s,d,house,actor,{start,say,restock,mishaps}){
- const scene=createDailyScene(d,house,actor);
+ const scene=createDailyScene(d,house,actor,say);
  function dine(id,manual=true,carrying=false){id=id??MEALS.find(m=>s.daily.dishes[m.id]>0)?.id;if(!id||!s.daily.dishes[id]){say('ยังไม่มีอาหารที่ทำไว้ ลองทำอาหารก่อนนะ');return false;}const m=MEALS.find(m=>m.id===id);if(!carrying){const f=FIXTURES.find(f=>f.id==='counter');return start({...f,action:'หยิบ'+m.name,meal:id,pickupOnly:true,effects:null,duration:4,validate:()=>s.daily.dishes[id]>0,next:()=>dine(id,manual,true)},manual);}if(mishaps.drop(id,manual))return true;return start({id:'dining',name:'โต๊ะกินข้าว',action:'กิน'+m.name,anchor:DINING,look:{x:1.25,z:1.65},mode:'Idle',carry:'meal',meal:id,validate:()=>s.daily.dishes[id]>0,duration:12,complete:()=>eatMeal(s,id),message:'อิ่มแล้ว เอาจานไปล้างกัน ♡',next:()=>{const f=FIXTURES.find(f=>f.id==='sink');start({...f,action:'ล้างจาน',carry:'plate',duration:8,complete:()=>cleanDishes(s),message:'ล้างจานเรียบร้อยแล้ว ✨',next:()=>mishaps.plate()},manual);}},manual);}
  function cook(id=menuFor(s).id,manual=true,reason=''){if(!manual&&!reason&&Math.random()<HOMEGROWN){const own=pickFresh(s,MEALS.filter(m=>(m.needs||m.fish)&&fits(s,m)&&canCook(s,m.id)));if(own){id=own.id;reason=own.fish?'มีปลาที่ตกมาได้ เอามาทำกับข้าวดีกว่า':'ผักในสวนกำลังดีเลย เอามาทำกับข้าวดีกว่า';}}
   if(!manual&&!reason){const preferred=favorite(s,'meal'),last=s.living.memories.filter(e=>e.kind==='meal').at(-1)?.ref;if(preferred&&preferred!==last&&fits(s,MEALS.find(m=>m.id===preferred))&&canCook(s,preferred)&&Math.random()<.45/(1+recentCount(s,preferred)))id=preferred;
   // Two of the same dish in two days and she wants something else, even if it is the dish of the day.
   else if(recentCount(s,id,2)>=2){const stale=MEALS.find(m=>m.id===id)?.name,fresh=pickFresh(s,MEALS.filter(m=>m.id!==id&&m.id!==last&&fits(s,m)&&canCook(s,m.id)));if(fresh){id=fresh.id;reason=reason||`กิน${stale}มาหลายมื้อแล้ว วันนี้อยากเปลี่ยนเป็น${fresh.name}`;}}}if(!canCook(s,id)){return restock(manual);}const m=MEALS.find(m=>m.id===id),f=FIXTURES.find(f=>f.id==='counter'),slip=slips(s,'cook')?'cook':'',flare=slip||m.fish?null:mishaps.flares?.(),spill=slip||flare?null:mishaps.boils();return start({...f,reason,spill,action:'ทำ'+m.name,meal:id,effects:null,duration:Math.max(10,19-level(s.daily.cookingXP)),slip,complete:()=>cookMeal(s,id),next:()=>dine(id,manual,true),message:'ทำ'+m.name+'เสร็จแล้ว ไปนั่งกินที่โต๊ะกัน',...flare},manual);}
  function snack(manual=true){if(s.home.provisions<1)return restock(manual);const f=FIXTURES.find(f=>f.id==='fridge'),m=snackFor(s);return start({...f,action:'หยิบ'+m.name,effects:null,duration:5,meal:m.id,complete:()=>{if(s.home.provisions<1)return false;s.home.provisions--;s.daily.dishes[m.id]++;return true;},next:()=>dine(m.id,manual,true),message:'หยิบ'+m.name+'แล้ว ไปนั่งกินที่โต๊ะ'},manual);}
- function fish(manual=true){let caught;return start({id:'fishing',name:'บ่อตกปลาริมเมือง',action:'ตกปลา',anchor:POND,look:{x:FISHING_POND.x,z:FISHING_POND.z},mode:'Idle',emotion:'Happy',duration:Math.max(12,24-level(s.daily.fishingXP)),complete:()=>{const f=caught=catchFish(s);say(f?`ตกได้${f.name}! 🎣`:'ปลาหลุดไป… แต่ได้ฝึกฝีมือแล้ว ลองใหม่ได้นะ');return true;},effects:{joy:5,energy:-3},next:()=>{if(caught)start({id:'catch-celebrate',name:'ปลาที่ตกได้',action:'โชว์'+caught.name,anchor:POND,look:{x:POND.x,z:POND.z+1},fish:caught,mode:'Idle',emotion:'Laugh',duration:5.5,message:'เก็บ'+caught.name+'เข้ากระเป๋าแล้ว ♡'},manual);}},manual);}
+ function fish(manual=true){let caught;return start({id:'fishing',byHand:manual,name:'บ่อตกปลาริมเมือง',action:'ตกปลา',anchor:POND,look:{x:FISHING_POND.x,z:FISHING_POND.z},mode:'Idle',emotion:'Happy',duration:Math.max(12,24-level(s.daily.fishingXP)),complete(){let first=this.struck;const f=caught=catchFish(s,()=>first?(first=false,0):Math.random());say(f?`ตกได้${f.name}! 🎣`:'ปลาหลุดไป… แต่ได้ฝึกฝีมือแล้ว ลองใหม่ได้นะ');return true;},effects:{joy:5,energy:-3},next:()=>{if(caught)start({id:'catch-celebrate',name:'ปลาที่ตกได้',action:'โชว์'+caught.name,anchor:POND,look:{x:POND.x,z:POND.z+1},fish:caught,mode:'Idle',emotion:'Laugh',duration:5.5,message:'เก็บ'+caught.name+'เข้ากระเป๋าแล้ว ♡'},manual);}},manual);}
  function auto(){if((mealTime(s)||s.food<55)&&s.food<95&&s.daily.lastMeal!==mealKey(s)){const had=s.living.memories.filter(e=>e.kind==='meal').at(-1)?.ref,ready=MEALS.find(m=>s.daily.dishes[m.id]>0&&(m.id!==had||!canCook(s,menuFor(s).id)));return ready?dine(ready.id,false):cook(menuFor(s).id,false);}return false;}
- return {...scene,cook,dine,snack,fish,clean:()=>cleanDishes(s),auto};
+ // A touch on the water the moment the float goes under, and the fish is on the hook for certain. Too soon only makes her smile.
+ function hand(kind,ray){const task=scene.busy;if(kind!=='tap'||task?.id!=='fishing')return false;const p=meets(ray,.02);if(!p||Math.hypot(p.x-FISHING_POND.x,p.z-FISHING_POND.z)>4.2)return false;if(task.struck||task.remaining<.5)return true;
+  if(task.remaining<BITE){task.struck=true;task.remaining=Math.min(task.remaining,1.0);say('ติดแล้ว! ดึงเลย!');}else if(task.duration-task.remaining>2&&(task.early=(task.early??0)+1)<3)say('ยังก่อน รอทุ่นจมก่อนนะ');return true;}
+ return {...scene,hand,cook,dine,snack,fish,clean:()=>cleanDishes(s),auto};
 }

@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {slab,contactShade} from './bedroom.js?v=look38';
-import {add,cushion,lathe,leg,pipe,steel,brass} from './furniture.js?v=look38';
-import {draw,surface} from './surfaces.js?v=look38';
-import {bakeColours} from './rooms.js?v=look38';
+import {slab,contactShade} from './bedroom.js?v=look39';
+import {add,cushion,lathe,leg,pipe,steel,brass} from './furniture.js?v=look39';
+import {draw,surface} from './surfaces.js?v=look39';
+import {bakeColours} from './rooms.js?v=look39';
 // The instruments, each a little smaller than for grown people. A guitar and a violin lie along +x, strings towards +z.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),turned=(o,x=0,y=0,z=0)=>{o.rotation.set(x,y,z);return o;};
 const paint=(g,color,{rough=.22,wood='#7a4a2c'}={})=>[mat(color,rough),mat(wood,.45)];

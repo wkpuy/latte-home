@@ -1,6 +1,6 @@
-import {nowOf} from './fur-state.js?v=look38';
-import {weatherFor} from './weather-state.js?v=look38';
-import {GARDEN_SPOTS,FLOWER_BEDS,SHRUBS} from './grounds.js?v=look38';
+import {nowOf} from './fur-state.js?v=look39';
+import {weatherFor} from './weather-state.js?v=look39';
+import {GARDEN_SPOTS,FLOWER_BEDS,SHRUBS} from './grounds.js?v=look39';
 // The grass grows, the flowers get thirsty and weeds come up between them, whether anybody looks after it or not.
 // Kept in days, like her coat: when each was last seen to.
 const KEPT=['front','back','water','weed'];

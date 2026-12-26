@@ -1,30 +1,31 @@
 import * as T from 'three';
-import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look38';
-import {SEA_STOP,COAST,atSea} from './sea-data.js?v=look38';
-import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look38';
-import {createTransit} from './transit-scene.js?v=look38';
-import {before,reachHand} from './character-contact.js?v=look38';
-import {remember} from './living-state.js?v=look38';
-import {skyMood} from './weather-state.js?v=look38';
+import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look39';
+import {COAST} from './sea-data.js?v=look39';
+import {FAR,farAt,isFar} from './far-places.js?v=look39';
+import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look39';
+import {createTransit} from './transit-scene.js?v=look39';
+import {before,reachHand} from './character-contact.js?v=look39';
+import {remember} from './living-state.js?v=look39';
+import {skyMood} from './weather-state.js?v=look39';
 // Out by bus or by taxi. She waits at the stop, waves for the taxi, gets in, looks out of the window, and gets off where she
 // wanted to go. Nothing is paid. Whoever calls her away on the road lets her off at the next stop first.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),STEP=1.7,KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
-const stopOf=id=>id===SEA_STOP.id?SEA_STOP:ringStop(id),nearestStop=p=>atSea(p)?SEA_STOP:nearestOnRing(p);
-// To the sea is far: a little way along the road the picture goes dark, and she is nearly there. Seconds, and metres.
+const stopOf=id=>FAR[id]?.stop??ringStop(id),nearestStop=p=>FAR[farAt(p)]?.stop??nearestOnRing(p);
+// To the sea or the fair is far: a little way along the road the picture goes dark, and she is nearly there. Seconds, and metres.
 const VEIL=.55,BEFORE=17,AWAY=20,SHORT=26;
 const ON_ROAD=['ลมเย็นดีจัง','บ้านเพื่อนบ้านอยู่ตรงนั้นไง','ต้นไม้ข้างทางสวยจัง','นั่งรถแบบนี้เพลินดีจัง'];
 export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=>{},followTrip,sound=()=>{},veil=()=>{},carry=()=>{},arrived=()=>{}}){
  const traffic=createTraffic(),scene=createTransit(house),b=d.bones;let ride=null,checked=-1,stood=[],sat=[];
  // ---- where to, and with what
  function go(kind,to,{from='',car='',manual=true,reason='',then=null}={}){
-  if(atSea(actor.position)){from='sea';kind='taxi';if(to===ROUNDTRIP||to==='sea')to='home';}else if(from==='sea')from='';if(to==='sea')kind='taxi';
+  const off=farAt(actor.position);if(off){from=off;kind='taxi';if(to===ROUNDTRIP||to===off)to='home';}else if(isFar(from))from='';if(isFar(to))kind='taxi';const far=FAR[to]?.words;
   const refused=rideRefusal(s,from);if(refused){if(manual)say(refused);return false;}
   const here=stopOf(from)??nearestStop(actor.position),back=to===ROUNDTRIP||to===here.id,there=back?here:stopOf(to);
   const ok=start({id:'ride',ride:kind,car,from:here.id,to:there.id,round:back,name:back?'รอบหมู่บ้าน':there.name,action:back?`นั่ง${KIND[kind]}ชมวิว`:`นั่ง${KIND[kind]}${there.go}`,anchor:{...here.at},look:{x:here.at.x,z:here.at.z+.01},mode:'Idle',emotion:'',duration:60,reason,effects:{joy:back?8:4,energy:2},validate:()=>!rideRefusal(s,here.id),next:then?()=>start(then,true):undefined,
-   hold(callback){return leaveAt(this,callback);},complete(){if(to==='sea'){remember(s,'trip','นั่งแท็กซี่ไปเที่ยวทะเล','trip-sea');arrived();return true;}remember(s,'trip',here===SEA_STOP?`นั่งแท็กซี่กลับจากทะเล`:back?`นั่ง${KIND[kind]}ชมวิวรอบหมู่บ้าน`:`นั่ง${KIND[kind]}ไป${there.name}`,'ride');return true;},message:back?'ชมวิวรอบหมู่บ้านครบแล้ว เพลินมาก ♡':to==='sea'?'ถึงทะเลแล้ว! ได้ยินเสียงคลื่นด้วย ♡':`ถึง${there.name}แล้ว ขอบคุณนะคนขับ`},manual);
+   hold(callback){return leaveAt(this,callback);},complete(){if(far){remember(s,'trip',far.came,'trip-'+to);arrived(to);return true;}remember(s,'trip',off?FAR[off].words.home:back?`นั่ง${KIND[kind]}ชมวิวรอบหมู่บ้าน`:`นั่ง${KIND[kind]}ไป${there.name}`,'ride');return true;},message:back?'ชมวิวรอบหมู่บ้านครบแล้ว เพลินมาก ♡':far?far.there:`ถึง${there.name}แล้ว ขอบคุณนะคนขับ`},manual);
   if(ok&&manual)followTrip();return ok;}
  const where=(kind,from,car='')=>{const refused=rideRefusal(s,from);if(refused){say(refused);return;}menu(`นั่ง${KIND[kind]}ไปไหนดี`,ridesFrom(kind,from).map(p=>({label:p.label,run:()=>go(kind,p.id,{from,car})})));};
- function tapped(a){if(a.startsWith('stop-')){const p=stopOf(a.slice(5));if(p===SEA_STOP||atSea(actor.position)){where('taxi',atSea(actor.position)?'sea':nearestStop(actor.position).id);return true;}menu('ป้าย'+p.name,[{label:'🚕 โบกแท็กซี่',run:()=>where('taxi',p.id)},{label:'🚌 รอรถเมล์',run:()=>where('bus',p.id)}]);return true;}
+ function tapped(a){if(a.startsWith('stop-')){const p=stopOf(a.slice(5));if(isFar(p.id)||farAt(actor.position)){where('taxi',nearestStop(actor.position).id);return true;}menu('ป้าย'+p.name,[{label:'🚕 โบกแท็กซี่',run:()=>where('taxi',p.id)},{label:'🚌 รอรถเมล์',run:()=>where('bus',p.id)}]);return true;}
   if(a.startsWith('ride-')){if(ride){if(ride.phase==='on')say('กำลังนั่งเพลินเลย');return true;}const id=a.slice(5),from=nearestStop(actor.position).id;where(id==='bus'?'bus':'taxi',from,id==='bus'?'':id);return true;}return false;}
  function auto(){if(!s.autoLife)return false;const now=Math.floor((s.day*1440+s.minute)/50);if(now===checked)return false;checked=now;const kind=wantsRide(s);if(!kind)return false;const wet=skyMood(s.minute,s.day).rain>.2;return go(kind,ROUNDTRIP,{manual:false,reason:wet?'ฝนตกแบบนี้ นั่งรถดูฝนดีกว่า':kind==='bus'?'อยากนั่งรถเมล์ดูวิวจัง':'นั่งแท็กซี่เล่นรอบหมู่บ้านดีกว่า'});}
  // Called to something else in the middle of the road.
@@ -49,7 +50,7 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
    return;}
   const seat=scene.at(car.id,o.cabin.seat),step=scene.at(car.id,o.cabin.door),heading=o.g.rotation.y;pan(facing===null?0:turned(facing,heading));facing=heading;
   if(ride.phase==='in'){const k=ease(ride.t,.35,STEP),a=ease(k,0,.5),c=ease(k,.45,1);o.open=ease(ride.t,0,.4)*(1-ease(ride.t,STEP,STEP+.45));o.waves=ride.t<1;blend(c);actor.position.lerpVectors(ride.from,step,a).lerp(seat,c);actor.position.y+=.14*Math.sin(Math.PI*k);actor.rotation.set(0,ride.yaw+turned(ride.yaw,k<.45?heading-Math.PI/2:heading)*ease(k,0,.9),0);d.model.updateWorldMatrix(true,true);lap(c);d.setExpression('Happy');at.detail='ขึ้นรถแล้ว';
-   if(ride.t>STEP+.5){o.open=0;ride.phase='on';ride.t=0;ride.gone=car.went;ride.far=at.round?ROUND*.6:0;const first=at.round?far(car):at.to;traffic.board(car,first==='sea'?'':first);if(car.coast)car.coast.stop=null;if(at.round&&!at.after)ride.to=at.to;if(at.after)ride.to=car.to=car.kind==='bus'?car.next:traffic.soonest(car);sound('horn');}
+   if(ride.t>STEP+.5){o.open=0;ride.phase='on';ride.t=0;ride.gone=car.went;ride.far=at.round?ROUND*.6:0;const first=at.round?far(car):at.to;traffic.board(car,isFar(first)?'':first);if(car.coast)car.coast.stop=null;if(at.round&&!at.after)ride.to=at.to;if(at.after)ride.to=car.to=car.kind==='bus'?car.next:traffic.soonest(car);sound('horn');}
    return;}
   if(ride.phase==='on'){
    blend(1);actor.position.copy(seat);actor.position.y+=.008*Math.sin(time*9)*Math.min(1,car.v);actor.rotation.set(0,heading,0);const went=car.went-ride.gone,look=Math.sin(time*.42);
@@ -58,11 +59,11 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
    if(look>.75&&went>14){const w=Math.sin(time*8);reachHand(d,actor,'L',b.Hand_L.getWorldPosition(V()).lerp(actor.localToWorld(V(.36+.05*w,.78,.24)),ease(look,.75,.92)));}
    d.setExpression(look>.75?'Laugh':time%11<4?'Fascinated':'Happy');
    if(at.round&&went>ride.far&&car.kind==='taxi'&&car.to!==ride.to)car.to=ride.to;
-   if(at.after&&!car.coast&&!ride.veil&&ride.to==='sea')ride.to=car.to=traffic.soonest(car);
-   const between=ride.to==='sea'?!car.coast:!!car.coast;if(between&&far_(ride,car))away(time);
-   const left=between||car.coast?99:(stopOf(ride.to).u-car.u+ROUND)%ROUND;at.detail=between&&ride.to!=='sea'?'นั่งรถกลับจากทะเล':ride.to==='sea'?(between?'นั่งรถไปทะเล':'เห็นทะเลแล้ว!'):at.after?'ลงป้ายหน้านะ':at.round?'นั่งชมวิวรอบหมู่บ้าน':left<16?`ใกล้ถึง${stopOf(ride.to).name}แล้ว`:`นั่ง${KIND[at.ride]}ไป${stopOf(ride.to).name}`;
-   if(car.coast&&ride.to==='sea'&&!between&&ride.said<2){ride.said=2;say('เห็นทะเลแล้ว! น้ำสีฟ้าเลย');}
-   if(went>22&&!car.coast&&ride.to!=='sea'&&ride.t>9&&ride.said<1&&!at.after){ride.said=1;say(night>.6?'ไฟตามทางสวยจังเลย':ON_ROAD[(s.day+Math.floor(s.minute))%ON_ROAD.length]);}
+   if(at.after&&!car.coast&&!ride.veil&&isFar(ride.to))ride.to=car.to=traffic.soonest(car);
+   const to=FAR[ride.to],off=car.coast?.place,between=to?off!==ride.to:!!off;if(between&&far_(ride,car))away(time);
+   const left=between||car.coast?99:(stopOf(ride.to).u-car.u+ROUND)%ROUND;at.detail=to?(between?to.words.going:to.words.near):between?FAR[off].words.back:at.after?'ลงป้ายหน้านะ':at.round?'นั่งชมวิวรอบหมู่บ้าน':left<16?`ใกล้ถึง${stopOf(ride.to).name}แล้ว`:`นั่ง${KIND[at.ride]}ไป${stopOf(ride.to).name}`;
+   if(to&&!between&&ride.said<2){ride.said=2;say(to.sight);}
+   if(went>22&&!car.coast&&!to&&ride.t>9&&ride.said<1&&!at.after){ride.said=1;say(night>.6?'ไฟตามทางสวยจังเลย':ON_ROAD[(s.day+Math.floor(s.minute))%ON_ROAD.length]);}
    if(traffic.at(car,ride.to)&&went>(at.round&&!at.after?ride.far:2)){traffic.hold(car,true);ride.phase='off';ride.t=0;sound('door');}
    return;}
   if(ride.phase==='off'){const there=stopOf(ride.to).at,to=V(there.x,0,there.z),k=ease(ride.t,.35,STEP),a=ease(k,0,.55),c=ease(k,.5,1);o.open=ease(ride.t,0,.4)*(1-ease(ride.t,STEP,STEP+.45));blend(1-a);actor.position.lerpVectors(seat,step,a).lerp(to,c);actor.position.y+=.12*Math.sin(Math.PI*k);const out=heading+Math.PI/2;actor.rotation.set(0,heading+turned(heading,out)*ease(k,.1,.7),0);d.model.updateWorldMatrix(true,true);lap(1-a);at.detail='ถึงแล้ว';d.setExpression('Happy');
@@ -71,14 +72,14 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
   }
  }
  // How far along she has to be before the picture goes dark, which is also where the two roads would meet.
- const far_=(ride,car)=>ride.to==='sea'?car.went-ride.gone>BEFORE:car.coast.far>COAST.stop+AWAY;
+ const far_=(ride,car)=>car.coast?car.coast.far>COAST.stop+AWAY:car.went-ride.gone>BEFORE;
  function away(time){
   if(!ride.veil){ride.veil=time;veil(true);return;}if(time-ride.veil<VEIL)return;const {car}=ride,o=scene.fleet[car.id],was=o.g.position.clone();
-  if(ride.to==='sea')traffic.out(car,COAST.stop-SHORT,COAST.stop);else{traffic.back(car,(stopOf(ride.to).u-SHORT+ROUND)%ROUND);car.to=ride.to;}
+  if(isFar(ride.to))traffic.out(car,ride.to,COAST.stop-SHORT,COAST.stop);else{traffic.back(car,(stopOf(ride.to).u-SHORT+ROUND)%ROUND);car.to=ride.to;}
   car.v=car.pace*.9;scene.update(traffic.cars,0,time,inTheDark(s));actor.position.copy(scene.at(car.id,o.cabin.seat));actor.rotation.y=o.g.rotation.y;facing=null;carry(o.g.position.clone().sub(was));watch(car.id);ride.gone=car.went-3;ride.veil=0;veil(false);
  }
  // The stop farthest round, so that a taxi has somewhere to head for before it turns for home.
  const far=car=>STOPS.filter(p=>p.id!==ride.task.from).reduce((a,p)=>((p.u-car.u+ROUND)%ROUND)>((a.u-car.u+ROUND)%ROUND)?p:a).id;
- const nearRoad=stop=>stop.id==='home'||stop.id==='sea'?0:stop.id==='park'?-Math.PI/2:stop.id==='cinema'?0:Math.PI/2;
+ const nearRoad=stop=>stop.id==='home'||isFar(stop.id)?0:stop.id==='park'?-Math.PI/2:stop.id==='cinema'?0:Math.PI/2;
  return {scene,traffic,go,where,tapped,auto,update,reset:letGo,watch(){if(ride)watch(ride.car.id);},get riding(){return ride?.phase==='on';}};
 }

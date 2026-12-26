@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look38';
-import {add,pipe,lathe,flagstone,picket,leafBlade,brass} from './furniture.js?v=look38';
-import {surface,roll,water} from './surfaces.js?v=look38';
-import {PADDIES} from './farm-state.js?v=look38';
-import {PLOTS,BACK_DOOR,BACK_FENCE,SCARECROW,FLOWER_BEDS,GARDEN_SPOTS,LANE,LANE_WIDTH,fromLane,inBed} from './grounds.js?v=look38';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look39';
+import {add,pipe,lathe,flagstone,picket,leafBlade,brass} from './furniture.js?v=look39';
+import {surface,roll,water} from './surfaces.js?v=look39';
+import {PADDIES} from './farm-state.js?v=look39';
+import {PLOTS,BACK_DOOR,BACK_FENCE,SCARECROW,FLOWER_BEDS,GARDEN_SPOTS,LANE,LANE_WIDTH,fromLane,inBed} from './grounds.js?v=look39';
 // The flower garden before the house, the kitchen garden behind it, the way out to that, and the lane round both.
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const flat=g=>{g.deleteAttribute('uv');return g.index?g.toNonIndexed():g;};

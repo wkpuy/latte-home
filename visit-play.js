@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {lathe,enamel} from './furniture.js?v=look38';
-import {reachHand} from './character-contact.js?v=look38';
-import {visitPlan,mayVisit,visitChance,SAID,DOOR,SOFA} from './visit-state.js?v=look38';
-import {HOMES,homeOf} from './hood-data.js?v=look38';
-import {asleep,visited} from './hood-state.js?v=look38';
-import {FRIEND_PREFS,recordBond,metAgain,shareFriend,remember} from './living-state.js?v=look38';
+import {lathe,enamel} from './furniture.js?v=look39';
+import {reachHand} from './character-contact.js?v=look39';
+import {visitPlan,mayVisit,visitChance,SAID,DOOR,SOFA} from './visit-state.js?v=look39';
+import {HOMES,homeOf} from './hood-data.js?v=look39';
+import {asleep,visited} from './hood-state.js?v=look39';
+import {FRIEND_PREFS,recordBond,metAgain,shareFriend,remember} from './living-state.js?v=look39';
 // The two from town and the five from across the lane, all alike here.
 const nameOf=id=>FRIEND_PREFS[id]?.name??homeOf(id).name,CALLERS=[...Object.keys(FRIEND_PREFS),...HOMES.map(h=>h.id)];
 // The friend walks over by themself, is met at the door, and the two of them spend a while in the house.

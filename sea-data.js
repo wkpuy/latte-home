@@ -1,4 +1,4 @@
-import {createWalk} from './walk-map.js?v=look38';
+import {createWalk} from './walk-map.js?v=look39';
 // The seaside: a long way from the village, with a road of its own. Numbers only. Everything is given from the middle of the
 // beach, in metres: x to the right, z from the sea (minus) back to the road (plus); `SEA.x` is where that middle is in the world.
 export const SEA={x:300,z:0,name:'หาดทรายนุ่ม'};

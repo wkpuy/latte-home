@@ -1,13 +1,14 @@
 import * as T from 'three';
-import {COURTS,PITCH,TRACK,BENCH_SPOTS,PARK,PARK_SIGN,PARK_SPOTS,trackAt,lap} from './park-data.js?v=look38';
-import {GAMES,LAPS,RUN_PACE,TEAMS,PARK_LINES,createRally,createFootball,parkBlock,awake,skillFor,wantsPark} from './park-state.js?v=look38';
-import {createPark,bib} from './park-scene.js?v=look38';
-import {HOMES,homeOf} from './hood-data.js?v=look38';
-import {walkable} from './house-layout.js?v=look38';
-import {plantFoot,reachHand,propExit} from './character-contact.js?v=look38';
-import {handOf} from './staff.js?v=look38';
-import {remember} from './living-state.js?v=look38';
-import {sunPhase} from './weather-state.js?v=look38';
+import {COURTS,PITCH,TRACK,BENCH_SPOTS,PARK,PARK_SIGN,PARK_SPOTS,trackAt,lap} from './park-data.js?v=look39';
+import {GAMES,LAPS,RUN_PACE,TEAMS,PARK_LINES,createRally,createFootball,parkBlock,awake,skillFor,wantsPark} from './park-state.js?v=look39';
+import {createPark,bib} from './park-scene.js?v=look39';
+import {HOMES,homeOf} from './hood-data.js?v=look39';
+import {walkable} from './house-layout.js?v=look39';
+import {createSpot,meets} from './touch-spot.js?v=look39';
+import {plantFoot,reachHand,propExit} from './character-contact.js?v=look39';
+import {handOf} from './staff.js?v=look39';
+import {remember} from './living-state.js?v=look39';
+import {sunPhase} from './weather-state.js?v=look39';
 // Out in the park: she asks a neighbour to the court, or all five of them to the pitch, runs her rounds, or sits and looks on.
 // What happens in a game is worked out in park-state.js; here everybody is put where it says, with their arms and legs.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),UP=V(0,1,0),PATIENCE=75,CLOSING=6.5;
@@ -22,7 +23,7 @@ export function setupPark(s,d,house,actor,{start,say,menu,followTrip,hood,sound=
   const g=GAMES[kind],blocked=parkBlock(s);if(blocked){if(manual)say(blocked);return false;}const who=homeOf(friend),ids=kind==='football'?TEAMS.flat().filter(id=>id!=='latte'):friend?[friend]:[];
   if(ids.some(id=>!free(id)||!awake(s).some(h=>h.id===id))){if(manual)say(kind==='football'?'เพื่อนบ้านยังไม่ครบทีม ไว้ค่อยมาเตะกันนะ':`${who.name}ไม่ว่าง ชวนคนอื่นก่อนนะ`);return false;}
   const spot=PARK_SPOTS[kind],far=lap(0)*LAPS,look=kind==='running'?{x:spot.x+3,z:spot.z}:kind==='football'?{x:PITCH.x+3,z:PITCH.z}:{x:COURTS[kind].x,z:COURTS[kind].z};
-  const ok=start({id:'park-'+kind,park:kind,mates:ids,name:PARK.name,action:g.action+(who?'กับ'+who.name:''),anchor:{...spot},look,mode:'Idle',emotion:'',duration:g.seconds||far/RUN_PACE+3,reason,effects:{joy:g.joy,energy:g.energy,food:g.food,social:ids.length?14:2},validate:()=>!parkBlock(s),
+  const ok=start({id:'park-'+kind,byHand:manual,park:kind,mates:ids,name:PARK.name,action:g.action+(who?'กับ'+who.name:''),anchor:{...spot},look,mode:'Idle',emotion:'',duration:g.seconds||far/RUN_PACE+3,reason,effects:{joy:g.joy,energy:g.energy,food:g.food,social:ids.length?14:2},validate:()=>!parkBlock(s),
    complete(){if(this.failed)return false;remember(s,'park',kind==='running'?`วิ่งรอบสนามที่สวน ${LAPS} รอบ`:kind==='football'?`เตะบอลกับเพื่อนบ้าน ${this.score.join(' ต่อ ')}`:`${g.action}กับ${who.name} ${this.score.join(' ต่อ ')}`,kind);return true;},message:kind==='running'?`วิ่งครบ ${LAPS} รอบแล้ว แฮ่ก ๆ`:''},manual);
   if(ok&&ids.length&&manual&&kind!=='football')say(`${who.name}: ${PARK_LINES[friend].come}`);return ok;}
  const go=(kind,friend='')=>{if(play(kind,{friend}))followTrip();};
@@ -31,11 +32,20 @@ export function setupPark(s,d,house,actor,{start,say,menu,followTrip,hood,sound=
  function tapped(a){if(!a.startsWith('park-'))return false;const id=a.slice(5);if(id==='sign')menu(PARK.name,Object.entries(GAMES).map(([k,g])=>({label:g.name,run:()=>ask(k)})));else if(id.startsWith('bench')){if(sit(Number(id.slice(5))))followTrip();}else ask(id);return true;}
  function auto(){if(!s.autoLife)return false;const now=Math.floor((s.day*1440+s.minute)/40);if(now===checked)return false;checked=now;const kind=wantsPark(s);if(!kind)return false;const list=around(),h=list[Math.floor(Math.random()*list.length)];if(!['running','football'].includes(kind)&&!h)return false;const friend=['running','football'].includes(kind)?'':h.id;
   return play(kind,{friend,manual:false,reason:kind==='running'?'อากาศดี ไปวิ่งรอบสนามดีกว่า':kind==='football'?'ชวนเพื่อนบ้านไปเตะบอลกันดีกว่า':`ชวน${h.name}ไป${GAMES[kind].action}ดีกว่า`});}
+ // ---- playing along: a touch over the net says where the next one goes, a finger on the pitch leads her
+ const spot=createSpot(house.world),TIP={tennis:'แตะฝั่งโน้น บอกหนูได้เลยว่าจะตีไปตรงไหน!',badminton:'แตะฝั่งโน้นบอกหนูว่าจะตีไปไหน แตะตอนลูกมาถึงหนูจะตบเลย!',football:'ลากนิ้วพาหนูวิ่งได้ แตะประตูแล้วหนูจะยิง!'};
+ function touched(kind,ray){
+  if(!active)return false;if(active.park==='running'){if(kind!=='tap'||ray.distanceToPoint(V(actor.position.x,.6,actor.position.z))>.8)return false;active.sprint=3.5;return true;}
+  if(!game?.started||game.sim.over)return false;const sim=game.sim,ball=game.kind==='football';
+  if(!ball){if(kind!=='tap')return false;const c=COURTS[game.kind],p=meets(ray,.02);if(!p||Math.abs(p.x-c.x)>c.half+.8||Math.abs(p.z-c.z)>c.wide+.8)return false;const did=sim.touch(p.x-c.x,p.z-c.z),q=did==='aim'?sim.aim:did==='stand'?sim.stand:null;if(q)spot.show(c.x+q.x,.03,c.z+q.z);game.mark=q?did:'';return true;}
+  if(kind==='tap')return false;if(kind==='up'){sim.letGo();return true;}
+  const goal=PITCH.x+PITCH.half,far=ray.direction.x>1e-3||ray.direction.x<-1e-3?(goal-ray.origin.x)/ray.direction.x:-1,at=far>0?ray.origin.clone().addScaledVector(ray.direction,far):null,shot=kind==='down'&&at&&at.y>0&&at.y<PITCH.goal.high+.15&&Math.abs(at.z-PITCH.z)<PITCH.goal.half+.2;
+  const p=shot?at:meets(ray,.02);if(!p||kind==='down'&&!shot&&(Math.abs(p.x-PITCH.x)>PITCH.half+.4||Math.abs(p.z-PITCH.z)>PITCH.wide+.4))return false;sim.touch(p.x-PITCH.x,p.z-PITCH.z,kind==='down');return true;}
  // ---- everybody to their places
  function gather(task){release();const kind=task.park,seed=Math.floor(s.day*1440+s.minute);const g=game={task,kind,mates:new Map(),wait:0,started:false,cheered:0,sim:null,at:{x:0,z:0}};
   if(kind==='football'){g.sim=createFootball(seed);g.at=PITCH;}else if(COURTS[kind]){g.sim=createRally(kind,seed,skillFor(s,kind));g.at=COURTS[kind];}
   for(const id of task.mates){const p=kind==='football'?g.sim.players.find(p=>p.id===id):g.sim.players[1],f=hood.byId(id);g.mates.set(id,{f,p,here:false,spot:{x:g.at.x+p.x,z:g.at.z+p.z}});f.host=mate;f.up=0;f.to=null;f.w.stop();hood.rise(f);f.v.sit(0);}}
- function release(){if(!game)return;for(const {f}of game.mates.values()){f.host=null;f.what='';f.up=0;bibs[f.h.id].visible=false;for(const a of [f.v.arm,f.v.otherArm])a.scale.set(1,1,1);}for(const o of [...Object.values(scene.balls),...Object.values(scene.rackets).flat()])o.visible=false;stow.reset();game=null;active=null;}
+ function release(){spot.hide();if(!game)return;for(const {f}of game.mates.values()){f.host=null;f.what='';f.up=0;bibs[f.h.id].visible=false;for(const a of [f.v.arm,f.v.otherArm])a.scale.set(1,1,1);}for(const o of [...Object.values(scene.balls),...Object.values(scene.rackets).flat()])o.visible=false;stow.reset();game=null;active=null;}
  const world=p=>({x:game.at.x+p.x,z:game.at.z+p.z});
  // Where the hand is and which way the racket points, for whoever holds it
  function stroke(p,kind,ball){const k=STROKE[kind],side=p.hand<0?-1:1,mix=(a,c,t)=>a.map((n,i)=>n+(c[i]-n)*t),flip=v=>side<0?[-v[0]*.55,v[1],v[2]+.06]:v,turn=v=>side<0?[-v[0],v[1],v[2]]:v;
@@ -83,19 +93,19 @@ export function setupPark(s,d,house,actor,{start,say,menu,followTrip,hood,sound=
   if(active!==at){active=at;from.copy(actor.position);yaw0=actor.rotation.y;pace=far=0;if(at.id==='park-bench'){d.samplePose('Idle',.2);stood=bones.map(o=>[o,o.position.clone(),o.quaternion.clone()]);d.samplePose('Sit_Test',.65);sat=bones.map(o=>[o.position.clone(),o.quaternion.clone()]);}}
   const t=at.duration-at.remaining,left=at.remaining;
   if(at.id==='park-bench'){const k=ease(t,.1,1.1)*ease(left,.1,1),p=BENCH_SPOTS[at.bench];stood.forEach(([o,a,q],i)=>{o.position.lerpVectors(a,sat[i][0],k);o.quaternion.slerpQuaternions(q,sat[i][1],k);});actor.position.set(T.MathUtils.lerp(from.x,p.x+.28,k),.295*k+.07*Math.sin(Math.PI*k),T.MathUtils.lerp(from.z,p.z-.02,k));actor.rotation.set(0,yaw0*(1-k),0);b.Head.rotation.y+=.4*Math.sin(t*.45)*k;d.model.updateWorldMatrix(true,true);d.setExpression(t%8<5?'Happy':'Perk');at.detail='นั่งดูคนเล่นกีฬา';return;}
-  if(at.park==='running'){pace+=((left<1.6?0:RUN_PACE)-pace)*Math.min(1,dt*2.2);far+=pace*dt;const p=trackAt(far,0),run=pace/RUN_PACE;actor.position.set(p.x,0,p.z);actor.rotation.set(0,actor.rotation.y+turned(actor.rotation.y,p.yaw)*(1-Math.exp(-dt*10)),0);const w=legs(run,dt);swing(w,run);
+  if(at.park==='running'){if((at.sprint=(at.sprint??0)-dt)>0&&!at.fast){at.fast=true;say('เร่งเครื่องแล้วนะ!');}else if(at.sprint<=0)at.fast=false;if(far>=lap(0)*LAPS-1.2)at.remaining=Math.min(left,1.6);pace+=((left<1.6?0:RUN_PACE*(at.sprint>0?1.5:1))-pace)*Math.min(1,dt*2.2);far+=pace*dt;const p=trackAt(far,0),run=pace/RUN_PACE;actor.position.set(p.x,0,p.z);actor.rotation.set(0,actor.rotation.y+turned(actor.rotation.y,p.yaw)*(1-Math.exp(-dt*10)),0);const w=legs(run,dt);swing(w,run);
    const round=Math.min(LAPS,Math.floor(far/lap(0))+1);at.detail=left<1.6?'ถึงแล้ว ฟู่ว':`วิ่งรอบที่ ${round} จาก ${LAPS}`;d.setExpression(left<1.6?'Cheer':t%8<5?'Happy':'Laugh');keep(at);return;}
   if(!game)return;const sim=game.sim,her0=game.kind==='football'?sim.players.find(p=>p.id==='latte'):sim.players[0];
   if(!game.started){const c=game.at;if(!game.ready){game.ready=true;her0.x=actor.position.x-c.x;her0.z=actor.position.z-c.z;}
-   if([...game.mates.values()].every(m=>m.here)&&t>.8){game.started=true;if(game.kind!=='football')game.mates.forEach(m=>{m.p.x=m.f.v.g.position.x-c.x;m.p.z=m.f.v.g.position.z-c.z;});say(game.kind==='football'?'ปรี๊ด! เริ่มได้เลย':'พร้อมนะ เริ่มเลย!');}
+   if([...game.mates.values()].every(m=>m.here)&&t>.8){game.started=true;if(game.kind!=='football')game.mates.forEach(m=>{m.p.x=m.f.v.g.position.x-c.x;m.p.z=m.f.v.g.position.z-c.z;});say(at.byHand?TIP[game.kind]:game.kind==='football'?'ปรี๊ด! เริ่มได้เลย':'พร้อมนะ เริ่มเลย!');}
    else{at.remaining=Math.min(at.duration,at.remaining+dt*(t>.8?1:0));if((game.wait+=dt)>PATIENCE){at.failed=true;at.remaining=.01;say('รอนานแล้ว ไว้วันหลังค่อยเล่นกันนะ');}at.detail='รอเพื่อนมาก่อนนะ';}
    her(at,her0,0,time,ease(t,0,.6));return;}
   if(left<CLOSING&&!sim.over){sim.end();const [a,c]=at.score=[...sim.score];game.cheer=a>=c;const friend=game.kind==='football'?'keng':at.mates[0];at.message=a>c?'ชนะแล้ว! สนุกที่สุดเลย ♡':a===c?'เสมอกัน เก่งทั้งคู่เลย ♡':'แพ้ก็ไม่เป็นไร สนุกมากเลย ♡';say(`${homeOf(friend).name}: ${PARK_LINES[friend].end}`);}
-  sim.step(Math.min(dt,.1));for(const e of sim.events.splice(0)){sound(e.kind==='hit'?game.kind:e.kind);
+  sim.step(Math.min(dt,.1));if(game.kind==='football'){if(sim.lead)spot.show(PITCH.x+sim.lead.x,.03,PITCH.z+sim.lead.z);else spot.hide();}else if(game.mark==='aim'&&!sim.aim||game.mark==='stand'&&Math.hypot(her0.x-sim.stand.x,her0.z-sim.stand.z)<.3){game.mark='';spot.hide();}spot.update(time);for(const e of sim.events.splice(0)){sound(e.kind==='hit'?game.kind:e.kind);
    if(e.kind==='goal'){const o=scene.goals[sim.scorer.team?0:1];o.shake=1;say(e.who==='latte'?'เข้าแล้ว! หนูยิงเข้าแล้ว!':`${homeOf(e.who).name}: ${PARK_LINES[e.who].win}`);}
    else if(e.kind==='save'&&Math.random()<.4)say(`${homeOf(e.who).name}: รับไว้ได้!`);else if(e.kind==='point'&&!sim.over&&(sim.score[0]+sim.score[1])%2)say(`${homeOf(at.mates[0]).name}: ${PARK_LINES[at.mates[0]][e.who?'win':'lose']}`);}
   const ball=scene.balls[game.kind],q=sim.ball;ball.visible=q.seen!==false;const was=ball.position.clone();ball.position.set(game.at.x+q.x,q.y,game.at.z+q.z);if(game.kind==='football')ball.rotation.set(q.roll,0,q.roll*.3);else if(game.kind==='badminton'&&ball.position.distanceTo(was)>.002&&ball.position.distanceTo(was)<1)ball.quaternion.setFromUnitVectors(UP,was.sub(ball.position).normalize());
   at.detail=`${game.kind==='football'?'ทีมลาเต้':'ลาเต้'} ${sim.score[0]} : ${sim.score[1]} ${game.kind==='football'?'ทีมลุงดอน':homeOf(at.mates[0]).name}`;her(at,her0,dt,time,1);
  }
- return {scene,play,ask,sit,tapped,auto,update,reset:release,leave(a){if(game&&COURTS[game.kind])stow.leave(a);},get near(){return near;},get playing(){return !!game?.started;},get sim(){return game?.sim;}};
+ return {scene,hand:touched,play,ask,sit,tapped,auto,update,reset:release,leave(a){if(game&&COURTS[game.kind])stow.leave(a);},get near(){return near;},get playing(){return !!game?.started;},get sim(){return game?.sim;}};
 }

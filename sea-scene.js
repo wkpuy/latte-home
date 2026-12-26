@@ -1,18 +1,17 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SEA,COAST,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look38';
-import {ROAD} from './road-data.js?v=look38';
-import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look38';
-import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look38';
-import {slab,contactShade} from './bedroom.js?v=look38';
-import {bakeColours} from './rooms.js?v=look38';
-import {limb,swaying} from './scenery.js?v=look38';
-import {deckChair} from './lying.js?v=look38';
-import {hire} from './staff.js?v=look38';
-import {plainAnimal} from './shop-life.js?v=look38';
-import {signBoard,picture,FONT} from './eatery-scene.js?v=look38';
-import {middled} from './picture.js?v=look38';
-import {createSpray} from './spray.js?v=look38';
+import {SEA,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look39';
+import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look39';
+import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look39';
+import {slab,contactShade} from './bedroom.js?v=look39';
+import {bakeColours} from './rooms.js?v=look39';
+import {limb,swaying} from './scenery.js?v=look39';
+import {deckChair} from './lying.js?v=look39';
+import {hire} from './staff.js?v=look39';
+import {plainAnimal} from './shop-life.js?v=look39';
+import {signBoard} from './eatery-scene.js?v=look39';
+import {createSpray} from './spray.js?v=look39';
+import {createRoadside} from './roadside.js?v=look39';
 // The seaside, with nothing round it but sky: sand that runs down under the water, waves that come in over it, coconut palms,
 // a place to change, a kitchen under a thatched roof, a long-tailed boat, and islands of rock far out.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;
@@ -95,15 +94,7 @@ export function createSea(house){
  const sheet=new T.Mesh(field(wx,wz,()=>0),seaWater(level,clock));sheet.name='SeaWater';sheet.frustumCulled=false;sheet.renderOrder=2;sheet.userData.homeAction='sea-swim';g.add(sheet);targets.push(sheet);
  const land=new T.Mesh(field(span(-90,90,12),[12.7,20,30,45,70],()=>-.05),surface('grass','#8aa655',{ground:true,share:false}));land.receiveShadow=true;g.add(land);
  islands(g);hills(g);palms(g);
- // ---- the road, and the pavement along it
- const road=(w,x,z,l,m,y)=>{const o=new T.Mesh(new T.PlaneGeometry(l,w).rotateX(-Math.PI/2),m);o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o;};
- floors.push(road(ROAD.wide,0,COAST.z,170,surface('stone','#77777c',{scale:2.2,bump:.35}),ROAD.y));for(const s of [-1,1])road(.15,0,COAST.z+s*(ROAD.wide/2+.07),170,mat('#d9d2c2',.9),ROAD.y+.012);
- {const n=60,o=new T.InstancedMesh(new T.PlaneGeometry(1.1,.07).rotateX(-Math.PI/2),mat('#f4efe2',.85),n),m=new T.Matrix4();for(let i=0;i<n;i++)o.setMatrixAt(i,m.makeTranslation(-71+i*2.4,ROAD.y+.006,COAST.z));o.frustumCulled=false;o.raycast=()=>{};g.add(o);}
- {const o=add(g,new T.BoxGeometry(160,.12,1.28),surface('tile','#e3d3b8',{scale:.7}),0,-.062,9.13);o.castShadow=false;floors.push(o);const lip=add(g,new T.BoxGeometry(160,.14,.12),surface('stone','#cbb99b',{axis:'x'}),0,-.06,8.5);lip.castShadow=false;}
- // ---- the stop
- {const post=mat('#3f6a78',.5),[x,z]=[SEA_STOP.sign.x-SEA.x,SEA_STOP.sign.z-SEA.z],s=new T.Group();s.position.set(x,0,z);s.userData.homeAction='stop-sea';g.add(s);const p=new T.Group();s.add(p);add(p,new T.CylinderGeometry(.13,.15,.05,20),post,0,.025,0);add(p,leg(1.72,.028,.032),post,0,.88,0);add(p,new T.SphereGeometry(.045,14,10),mat('#e8b04a',.4),0,1.76,0);bakeColours(p);
-  const board=picture(192,192,(k,w,h)=>{k.fillStyle='#fffaf0';k.fillRect(0,0,w,h);k.font='104px "Apple Color Emoji","Noto Color Emoji",sans-serif';k.fillStyle='#000';middled(k,'🚕',w/2,h/2+6);}),plate=picture(320,96,(k,w,h)=>{k.fillStyle='#3f6a78';k.fillRect(0,0,w,h);k.fillStyle='#fff6e2';k.font='600 42px '+FONT;middled(k,SEA_STOP.name,w/2,h/2+4);});
-  const face=add(s,new T.CylinderGeometry(.22,.22,.035,32),[post,board,board],0,1.5,.03);face.rotation.set(Math.PI/2,Math.PI/2,0);add(s,new T.BoxGeometry(.72,.21,.03),[post,post,post,post,plate,plate],0,1.13,.03);const b=unseen(new T.Mesh(new T.BoxGeometry(.8,1.8,.6)));b.position.y=.9;s.add(b);targets.push(s);contactShade(g,.6,.6,x,z,.4,.004);}
+ createRoadside(g,house,{id:'sea',middle:SEA,stop:SEA_STOP});
  // ---- two chairs under one parasol
  CHAIRS.forEach((c,i)=>{const q=new T.Group();q.position.set(c.x,0,c.z);q.rotation.y=Math.PI;g.add(q);deckChair(q,i);bakeColours(q);q.userData.homeAction='sea-chair'+i;targets.push(q);});
  {const q=new T.Group();q.position.set(-3.9,0,1.75);still.add(q);add(q,leg(2.15,.024,.024),mat('#b98b62'),0,1.05,0);for(let i=0;i<8;i++){const o=add(q,new T.ConeGeometry(1.35,.42,3,1,true,i*Math.PI/4,Math.PI/4),mat(i%2?'#fff8ea':'#e2675a',.92,{side:T.DoubleSide}),0,2.05,0);o.castShadow=true;}add(q,new T.SphereGeometry(.035,12,10),mat('#b98b62'),0,2.28,0);

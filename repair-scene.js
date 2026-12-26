@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {FIXTURES,SPOTS,findPath} from './house-layout.js?v=look38';
-import {reachHand,before} from './character-contact.js?v=look38';
-import {createNeighbor} from './neighbor-models.js?v=look38';
-import {hire,stretch,handOf} from './staff.js?v=look38';
-import {slab} from './bedroom.js?v=look38';
-import {steel,enamel,pipe,add} from './furniture.js?v=look38';
-import {createSpray} from './spray.js?v=look38';
-import {createPuffs} from './puffs.js?v=look38';
-import {BREAKS} from './repair-state.js?v=look38';
+import {FIXTURES,SPOTS,findPath} from './house-layout.js?v=look39';
+import {reachHand,before} from './character-contact.js?v=look39';
+import {createNeighbor} from './neighbor-models.js?v=look39';
+import {hire,stretch,handOf} from './staff.js?v=look39';
+import {slab} from './bedroom.js?v=look39';
+import {steel,enamel,pipe,add} from './furniture.js?v=look39';
+import {createSpray} from './spray.js?v=look39';
+import {createPuffs} from './puffs.js?v=look39';
+import {BREAKS} from './repair-state.js?v=look39';
 // What shows that something is broken, the telephone, and the one who comes to mend it.
 const V=(x,y,z)=>new T.Vector3(x,y,z),FLOOR=.08;
 export const GATE={x:-10.6,z:8.8};   // where the lane from town comes up to her garden

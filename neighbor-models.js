@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look38';
-import {surface} from './surfaces.js?v=look38';
-import {bow} from './tailor.js?v=look38';
+import {lathe} from './furniture.js?v=look39';
+import {surface} from './surfaces.js?v=look39';
+import {bow} from './tailor.js?v=look39';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -33,6 +33,22 @@ const LOOKS={
  taohu:{kind:'cat',fur:'#8f8176',pale:'#fbf3e8',inner:'#e6a99b',cloth:'#f3c95e',trim:'#3f7f7a',apron:'#3f7f7a',cap:'#3f7f7a'},
  fern:{kind:'bunny',fur:'#d3c3ae',pale:'#fffdf8',inner:'#edb7ac',cloth:'#8fbf9a',trim:'#5f9a74',coat:'#fbfaf6'},
  foam:{kind:'poodle',fur:'#efe2d6',pale:'#fffdf8',inner:'#d9a79a',cloth:'#b9d3e4',trim:'#7fa3c0',apron:'#7fa3c0'},
+ // the night market: those who cook and sell in the lane, those who keep the games, and those who start the rides
+ chin:{kind:'bear',fur:'#a06d48',pale:'#f0d5b2',inner:'#cc936d',cloth:'#fff1d6',trim:'#d8513f',apron:'#d8513f',band:'#fff4e2'},
+ fu:{kind:'poodle',fur:'#f3cfd6',pale:'#fff7f6',inner:'#d99aa8',cloth:'#fff6f8',trim:'#d9789a',apron:'#ee9cba'},
+ pang:{kind:'bunny',fur:'#e8e0d6',pale:'#ffffff',inner:'#f0b9b4',cloth:'#9cc48c',trim:'#fbf8e6',apron:'#fbf3d9',band:'#6f9f61'},
+ nuat:{kind:'cat',fur:'#77695f',pale:'#f3e8da',inner:'#dd9f90',cloth:'#ef9a4c',trim:'#fff3e0',apron:'#3d4650',cap:'#ef9a4c'},
+ yen:{kind:'cat',fur:'#f0e6da',pale:'#fffdf8',inner:'#eda695',cloth:'#59b3bd',trim:'#f4fdfb',apron:'#f4fdfb',band:'#f08a8a'},
+ sen:{kind:'bear',fur:'#c99a68',pale:'#f8e6c8',inner:'#b9805a',cloth:'#fdf8ec',trim:'#a63f31',apron:'#a63f31',cap:'#fdf8ec'},
+ pao:{kind:'corgi',fur:'#c77d3d',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#d6486a',trim:'#ffd766',cap:'#3a3f58'},
+ maen:{kind:'corgi',fur:'#8d6a4f',pale:'#f8ead4',inner:'#dba28c',cloth:'#4d62b5',trim:'#ffd766',apron:'#ffd766'},
+ ped:{kind:'bunny',fur:'#fbe3a8',pale:'#fffdf4',inner:'#f3b98a',cloth:'#5fb0d0',trim:'#fff6d8',apron:'#fff6d8'},
+ mun:{kind:'bear',fur:'#8b6b9a',pale:'#eadff0',inner:'#b48cc4',cloth:'#f2c14e',trim:'#fff6df',cap:'#d8513f'},
+ yok:{kind:'poodle',fur:'#e6c6a0',pale:'#fff6ea',inner:'#b98a66',cloth:'#7fc3b4',trim:'#fff6df'},
+ bam:{kind:'cat',fur:'#e0a35c',pale:'#fff3df',inner:'#eda695',cloth:'#3f5577',trim:'#ffd766',cap:'#ffd766'},
+ // and three who have come for the evening
+ nim:{kind:'bunny',fur:'#f1d9d0',pale:'#fffdfb',inner:'#f3aeb4',cloth:'#f2b84a',trim:'#fff6df'},
+ ton:{kind:'corgi',fur:'#b9793f',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#6fae8d',trim:'#fdf3d8'},
  // and those who drive
  busdriver:{kind:'bear',fur:'#a87a54',pale:'#f1dcbd',inner:'#cf9a78',cloth:'#4f7f8f',trim:'#fbf2df',cap:'#2f5563'},
  taxipink:{kind:'bunny',fur:'#e9ddd0',pale:'#ffffff',inner:'#f0b6bf',cloth:'#7a86b8',trim:'#fff3e0'},

@@ -1,13 +1,13 @@
-import {PADDIES} from './farm-state.js?v=look38';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look38';
-import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look38';
-import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look38';
-import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look38';
-import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look38';
-import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look38';
-import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look38';
-import {createWalk} from './walk-map.js?v=look38';
-import {SEA,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look38';
+import {PADDIES} from './farm-state.js?v=look39';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look39';
+import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look39';
+import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look39';
+import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look39';
+import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look39';
+import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look39';
+import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look39';
+import {createWalk} from './walk-map.js?v=look39';
+import {FAR,farAt} from './far-places.js?v=look39';
 export {PLOTS,MUSIC,KARAOKE,PUPPIES,PETSHOP,VET,PET_ROW};
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
@@ -99,11 +99,11 @@ const R=.23;
 // Her house and garden, the green in front, the pond, the lane, and the town: [x0,x1,z0,z1]
 const GROUNDS=[...PET_GROUND,...MUSIC_GROUND,...NEW_GROUND,...HOOD_GROUND,...PARK_GROUND,...ROAD_GROUND,[CINEMA.x0,CINEMA.x1,CINEMA.z0+R,CINEMA.front],[CINEMA.x1-1,STREET.ways[2].x1,CINEMA.z1-.4,CINEMA.front],[-5,5,-4+R,7.5],[-8.5,8.5,-4+R,3-R],[7.6,12.1,-4+R,-.43],[7.6,10.4,1.12,2.43],[POOL.deck.x0,POOL.deck.x1,POOL.deck.z0+R,POOL.deck.z1-R],[-8,8,7.5,18-R],[-8,15.4,12.5,18-R],[TOWN.x1-1.5,-6,7.6,10],[STREET.lane.x0,STREET.lane.x1,CARE.z1-.4,STREET.lane.z1],[CARE.x0,CARE.x1,CARE.z0+R,STREET.lane.z1],[BISTRO.x0+R,BISTRO.x1-R,BISTRO.z0+R,STREET.lane.z1],...STREET.ways.map(w=>[w.x0,w.x1,w.z0,w.z1]),[FOOD.x0,-7.5,FOOD.z1-.4,FOOD.front],[FOOD.x0,FOOD.x1,FOOD.z0+R,FOOD.front],...WEAR.rooms.map(r=>[r.x0,r.x1,r.z0+R,r.z1+.6]),[TOWN.x0,TOWN.x1,TOWN.z0+R,TOWN.z1-R]];
 const land=createWalk({grounds:GROUNDS,things:OBSTACLES,r:R,x0:-32.5,z0:-19,nx:205,nz:278}),{mapOut}=land;
-// The seaside is a map of its own: from the village one gets there by car.
-export const walkable=p=>p&&atSea(p)?seaWalkable(p):land.walkable(p);
-export const clearLine=(a,b)=>atSea(a)!==atSea(b)?false:atSea(a)?seaLine(a,b):land.clearLine(a,b);
-export const findPath=(from,to)=>!from||!to||atSea(from)!==atSea(to)?null:atSea(from)?seaPath(from,to):land.findPath(from,to);
-export function roomAt(p){if(atSea(p))return SEA.name;const near=homeAt(p)??plotAt(p);if(near)return 'บ้าน'+near.name;if(inPark(p))return PARK.name;if(onStreet(p))return shopAt(p)?.name??(p.z>42.9?'หน้าร้านสัตว์เลี้ยง':p.z>33?p.x>-15.4?'หน้าห้องดนตรี':'หน้าโรงหนัง':p.z>25?FOOD.name:'ถนนร้านค้า');if(inTown(p))return 'เมืองเวอร์ซาลาเต้';if(p.z<-4.1)return 'สวนครัวหลังบ้าน';if(p.x>8.7&&p.z>-.43&&p.z<7.6)return 'สระว่ายน้ำ';if(p.z>7.3)return p.x>7&&p.z>11?'บ่อตกปลา':'ลานหน้าบ้าน';if(p.z>3)return 'สวนหน้าบ้าน';return roomOf(p)?.name??'อยู่บ้าน';}
+// The seaside and the night market are maps of their own: from the village one gets there by car.
+export const walkable=p=>p&&farAt(p)?FAR[farAt(p)].walkable(p):land.walkable(p);
+export const clearLine=(a,b)=>farAt(a)!==farAt(b)?false:farAt(a)?FAR[farAt(a)].line(a,b):land.clearLine(a,b);
+export const findPath=(from,to)=>!from||!to||farAt(from)!==farAt(to)?null:farAt(from)?FAR[farAt(from)].path(from,to):land.findPath(from,to);
+export function roomAt(p){if(farAt(p))return FAR[farAt(p)].name;const near=homeAt(p)??plotAt(p);if(near)return 'บ้าน'+near.name;if(inPark(p))return PARK.name;if(onStreet(p))return shopAt(p)?.name??(p.z>42.9?'หน้าร้านสัตว์เลี้ยง':p.z>33?p.x>-15.4?'หน้าห้องดนตรี':'หน้าโรงหนัง':p.z>25?FOOD.name:'ถนนร้านค้า');if(inTown(p))return 'เมืองเวอร์ซาลาเต้';if(p.z<-4.1)return 'สวนครัวหลังบ้าน';if(p.x>8.7&&p.z>-.43&&p.z<7.6)return 'สระว่ายน้ำ';if(p.z>7.3)return p.x>7&&p.z>11?'บ่อตกปลา':'ลานหน้าบ้าน';if(p.z>3)return 'สวนหน้าบ้าน';return roomOf(p)?.name??'อยู่บ้าน';}
 // Which of the rooms a place is in, garden and town left out.
 export const roomOf=p=>p.z>3||p.z<-4.1?undefined:ROOMS.find(r=>Math.abs(p.x-r.x)<=r.w/2&&(r.z<-.5)===(p.z<-.5));
 
