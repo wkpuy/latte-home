@@ -1,5 +1,5 @@
-import {nameOf} from './barbecue-state.js?v=look42';
-import {findPath} from './house-layout.js?v=look42';
+import {nameOf} from './barbecue-state.js?v=look43';
+import {findPath} from './house-layout.js?v=look43';
 // Several friends at once, each of them walking over on their own feet: the two from town and those who live behind her.
 // Whoever holds the party says where each is to stand, where to sit, and what their hands do.
 export function createParty(town,hood,{free}={}){

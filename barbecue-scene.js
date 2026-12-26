@@ -1,17 +1,17 @@
 import * as T from 'three';
-import {LAWN,GRILL,TABLE,OTHER,COOLER} from './quarter-data.js?v=look42';
-import {SKEWERS,MARSH,toneAt,lawnOpen,lawnWet} from './barbecue-state.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,cushion,lathe,pipe,leg,steel,pottedPlant} from './furniture.js?v=look42';
-import {surface,draw,roll} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {signBoard} from './eatery-scene.js?v=look42';
-import {halo} from './krathong-scene.js?v=look42';
-import {createPuffs} from './puffs.js?v=look42';
-import {createSpray} from './spray.js?v=look42';
-import {stretch,handOf} from './staff.js?v=look42';
-import {plainAnimal} from './shop-life.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
+import {LAWN,GRILL,TABLE,OTHER,COOLER} from './quarter-data.js?v=look43';
+import {SKEWERS,MARSH,toneAt,lawnOpen,lawnWet} from './barbecue-state.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,cushion,lathe,pipe,leg,steel,pottedPlant} from './furniture.js?v=look43';
+import {surface,draw,roll} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {signBoard} from './eatery-scene.js?v=look43';
+import {halo} from './krathong-scene.js?v=look43';
+import {createPuffs} from './puffs.js?v=look43';
+import {createSpray} from './spray.js?v=look43';
+import {stretch,handOf} from './staff.js?v=look43';
+import {plainAnimal} from './shop-life.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
 // The green where anybody may light a fire: two grills of brick, a long table, lamps on a line, and Lung Than who keeps the coals.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.7,more)=>{if(more)return new T.MeshStandardMaterial({color,roughness,...more});const k=color+roughness;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness}));return mats.get(k);},ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;
 // ---- one thing on a stick. It lies along z, the bare end towards -z; what the fire changes has a colour of its own.

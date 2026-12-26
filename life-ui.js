@@ -1,13 +1,13 @@
-import {NEEDS} from './room-state.js?v=look42';
-import {coatSays} from './fur-state.js?v=look42';
-import {feeling,MEALS} from './daily-life-state.js?v=look42';
-import {HOBBIES} from './living-state.js?v=look42';
-import {favorite} from './home-life-state.js?v=look42';
-import {NEIGHBORS} from './town-data.js?v=look42';
-import {friendshipTier} from './npc-state.js?v=look42';
-import {HOMES} from './hood-data.js?v=look42';
-import {timesSeen} from './hood-state.js?v=look42';
-import {skills,STAGES} from './growth-state.js?v=look42';
+import {NEEDS} from './room-state.js?v=look43';
+import {coatSays} from './fur-state.js?v=look43';
+import {feeling,MEALS} from './daily-life-state.js?v=look43';
+import {HOBBIES} from './living-state.js?v=look43';
+import {favorite} from './home-life-state.js?v=look43';
+import {NEIGHBORS} from './town-data.js?v=look43';
+import {friendshipTier} from './npc-state.js?v=look43';
+import {HOMES} from './hood-data.js?v=look43';
+import {timesSeen} from './hood-state.js?v=look43';
+import {skills,STAGES} from './growth-state.js?v=look43';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};

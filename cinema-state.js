@@ -1,4 +1,4 @@
-import {remember} from './living-state.js?v=look42';
+import {remember} from './living-state.js?v=look43';
 // The picture house in town: another film every day, and what each of them does to her face. None of these films exists.
 export const HOURS=[660,1350],FILMS=[
  {id:'duck',name:'เป็ดน้อยยอดเชฟ',kind:'ตลก',emoji:'🦆',ink:'#ffe08a',feel:[[0,'Happy','ไฟดับแล้ว หนังจะเริ่มแล้ว'],[7,'Laugh','เป็ดทำแป้งหกใส่หัวตัวเอง'],[15,'Perk','เอ๊ะ ในหม้อนั่นอะไร'],[21,'Laugh','หม้อเดินได้! ขำจนป๊อปคอร์นหก'],[32,'Cheer','เป็ดทำสำเร็จแล้ว เย้!']],after:['laugh','หนังเป็ดยอดเชฟตลกมาก ขำจนปวดท้อง']},

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look42';
-import {surface} from './surfaces.js?v=look42';
-import {bow} from './tailor.js?v=look42';
+import {lathe} from './furniture.js?v=look43';
+import {surface} from './surfaces.js?v=look43';
+import {bow} from './tailor.js?v=look43';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={

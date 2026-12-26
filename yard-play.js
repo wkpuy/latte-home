@@ -1,10 +1,10 @@
-import {remember} from './living-state.js?v=look42';
-import {weatherFor,sunPhase} from './weather-state.js?v=look42';
-import {practised} from './growth-state.js?v=look42';
-import {GARDEN_SPOTS,SCARECROW} from './grounds.js?v=look42';
-import {findPath} from './house-layout.js?v=look42';
-import {tall,thirst,weeds,tended,rained,letGo,yardWish,comesToday,PLANTS,freeSpot,setPlant,plantAt,growth,BEDS,PLANT_SPOTS} from './yard-state.js?v=look42';
-import {createYardScene,PACE} from './yard-scene.js?v=look42';
+import {remember} from './living-state.js?v=look43';
+import {weatherFor,sunPhase} from './weather-state.js?v=look43';
+import {practised} from './growth-state.js?v=look43';
+import {GARDEN_SPOTS,SCARECROW} from './grounds.js?v=look43';
+import {findPath} from './house-layout.js?v=look43';
+import {tall,thirst,weeds,tended,rained,letGo,yardWish,comesToday,PLANTS,freeSpot,setPlant,plantAt,growth,BEDS,PLANT_SPOTS} from './yard-state.js?v=look43';
+import {createYardScene,PACE} from './yard-scene.js?v=look43';
 // Looking after the garden: with her own hands, or by ringing for the gardener. Left alone it runs wild.
 const NAME='ช่างต้นกล้า';
 export function setupYard(s,d,house,actor,{start,say,menu,getTask}){

@@ -1,4 +1,4 @@
-import {createWalk} from './walk-map.js?v=look42';
+import {createWalk} from './walk-map.js?v=look43';
 // The farm in the country, reached by taxi like the sea, for a day: fruit trees on the left, a waterfall behind them, a house on
 // stilts in the middle with somebody cooking under it, and the animals on the right. Numbers only, given in metres from the
 // middle of it: x to the right, z from the hills (minus) to the road (plus).

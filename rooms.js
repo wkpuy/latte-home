@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {furnishMachines} from './gym-machines.js?v=look42';
+import {furnishMachines} from './gym-machines.js?v=look43';
+import {joined,remembered,weld} from './slim.js?v=look43';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look42';
-import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look42';
-import {draw,roll,surface,water} from './surfaces.js?v=look42';
-import {WALLS} from './house-layout.js?v=look42';
+import {slab,woodMat,weave,contactShade,boardFloor,makeLamp} from './bedroom.js?v=look43';
+import {add,cushion,lathe,pipe,leg,glaze,enamel,steel,brass,pottedPlant,roundRug,picket} from './furniture.js?v=look43';
+import {draw,roll,surface,water} from './surfaces.js?v=look43';
+import {WALLS} from './house-layout.js?v=look43';
 // What stands in the two wings: her dressing room and study on the left, the exercise room and the washing yard on the right.
 const kept=new Map(),keep=(key,make)=>{if(!kept.has(key))kept.set(key,make());return kept.get(key);};
 const wood=c=>keep('wood'+c,()=>woodMat(c)),paint=c=>keep('paint'+c,()=>enamel(c)),china=c=>keep('china'+c,()=>glaze(c)),metal=()=>keep('steel',steel),gold=()=>keep('brass',brass);
@@ -16,17 +17,19 @@ const mirror=()=>keep('mirror',()=>new T.MeshStandardMaterial({color:'#e9f0f0',r
 export function bake(group){
  group.updateMatrixWorld(true);const inverse=group.matrixWorld.clone().invert(),sets=new Map(),gone=[];
  group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.userData.moves||o.userData.decorKey)return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;const key=o.material.uuid+o.castShadow+o.receiveShadow;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);});
- for(const list of sets.values()){if(list.length<2)continue;const parts=list.map(o=>{const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inverse.clone().multiply(o.matrixWorld));for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k)&&!(k==='color'&&o.material.vertexColors))g.deleteAttribute(k);g.morphAttributes={};return g;}),g=mergeGeometries(parts);if(!g)continue;
+ for(const list of sets.values()){if(list.length<2)continue;const names=['position','normal',...(list[0].geometry.attributes.uv?['uv']:[]),...(list[0].material.vertexColors&&list[0].geometry.attributes.color?['color']:[])];if(list.some(o=>!!o.geometry.attributes.uv!==names.includes('uv')))continue;const g=joined(list.map(o=>({g:o.geometry,m:inverse.clone().multiply(o.matrixWorld)})),names);if(!g)continue;
   const m=new T.Mesh(g,list[0].material);m.castShadow=list[0].castShadow;m.receiveShadow=list[0].receiveShadow;gone.push(...list);group.add(m);}
  for(const o of gone)o.removeFromParent();return group;
 }
 // Small things of many colours but no pattern are drawn together too: the colour goes into the shape, and one paint does for all.
 const paints=new Map(),plainPaint=m=>m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial&&!m.map&&!m.bumpMap&&!m.normalMap&&!m.roughnessMap&&!m.alphaMap&&!m.transparent&&!m.vertexColors&&!m.emissive.getHex()&&m.onBeforeCompile===T.Material.prototype.onBeforeCompile;
+// (a plain paint has no pattern, so the places of a pattern are left out before the corners are counted)
+const plainOnce=remembered(g=>{if(!g.attributes.uv)return weld(g);const p=new T.BufferGeometry();for(const k of ['position','normal'])if(g.attributes[k])p.setAttribute(k,g.attributes[k]);if(g.index)p.setIndex(g.index);return weld(p);});
 export function bakeColours(group){
  const colour=new T.Color();group.updateMatrixWorld(true);
  group.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.moves||o.userData.decorKey||Array.isArray(o.material)||!plainPaint(o.material))return;for(let q=o;q&&q!==group;q=q.parent)if(q.userData.moves||q.userData.targets)return;
   const m=o.material,rough=Math.round(m.roughness*5)/5,metal=Math.round(m.metalness*4)/4,key=[rough,metal,m.side].join();if(!paints.has(key))paints.set(key,new T.MeshStandardMaterial({vertexColors:true,roughness:rough,metalness:metal,side:m.side}));
-  const g=o.geometry.clone(),n=g.attributes.position.count,c=new Float32Array(n*3);colour.copy(m.color);for(let i=0;i<n;i++)colour.toArray(c,i*3);g.setAttribute('color',new T.BufferAttribute(c,3));if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));o.geometry=g;o.material=paints.get(key);});
+  const g=plainOnce(o.geometry).clone(),n=g.attributes.position.count,c=new Float32Array(n*3);colour.copy(m.color);for(let i=0;i<n;i++)colour.toArray(c,i*3);g.setAttribute('color',new T.BufferAttribute(c,3));g.deleteAttribute('uv');o.geometry=g;o.material=paints.get(key);});
  return bake(group);
 }
 const at=(parent,x,z,turn=0)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=turn;parent.add(g);return g;};

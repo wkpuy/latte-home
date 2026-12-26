@@ -1,7 +1,7 @@
-import {BREEDS,BREED_IDS,KINDS,kindOf,kindName} from './dog-breeds.js?v=look42';
-import {el} from './dressing.js?v=look42';
-import {pets,MOST,GOODS,GOOD_KIND,SERVICES,hasGood,takeGood,cleanName,freeName,ageText,stageOf,needsVet,hungry,longCoat,failing,ILLS} from './pet-state.js?v=look42';
-import {PUPPIES,PETSHOP} from './pet-data.js?v=look42';
+import {BREEDS,BREED_IDS,KINDS,kindOf,kindName} from './dog-breeds.js?v=look43';
+import {el} from './dressing.js?v=look43';
+import {pets,MOST,GOODS,GOOD_KIND,SERVICES,hasGood,takeGood,cleanName,freeName,ageText,stageOf,needsVet,hungry,longCoat,failing,ILLS} from './pet-state.js?v=look43';
+import {PUPPIES,PETSHOP} from './pet-data.js?v=look43';
 // The three pages about dogs: choosing a puppy, choosing things for it, and the dog itself.
 export const PET_SHEET={cols:8,keys:[...KINDS,...GOODS.map(g=>g.id)]};
 function picture(key){const i=PET_SHEET.keys.indexOf(key),o=el('i','pet'),rows=Math.ceil(PET_SHEET.keys.length/PET_SHEET.cols);o.style.backgroundSize=`${PET_SHEET.cols*100}% ${rows*100}%`;o.style.backgroundPosition=`${i%PET_SHEET.cols/(PET_SHEET.cols-1)*100}% ${Math.floor(i/PET_SHEET.cols)/(rows-1)*100}%`;return o;}

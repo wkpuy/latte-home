@@ -1,7 +1,7 @@
-import {skyMood,weatherFor} from './weather-state.js?v=look42';
-import {asleep} from './hood-state.js?v=look42';
-import {HOMES} from './hood-data.js?v=look42';
-import {FRIEND_PREFS} from './living-state.js?v=look42';
+import {skyMood,weatherFor} from './weather-state.js?v=look43';
+import {asleep} from './hood-state.js?v=look43';
+import {HOMES} from './hood-data.js?v=look43';
+import {FRIEND_PREFS} from './living-state.js?v=look43';
 // Supper out of doors: what lies on the grill, who is asked to come, and when she feels like it. No picture in here.
 export const SKEWERS=[
  {id:'pork',name:'หมูไม้พริกหวาน',raw:'#e79a92',done:'#9c552c'},{id:'chicken',name:'ไก่หมักขมิ้น',raw:'#f3c39a',done:'#c98032'},{id:'sausage',name:'ไส้กรอกย่าง',raw:'#e08a76',done:'#a8442c'},

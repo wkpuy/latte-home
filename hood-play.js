@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {lathe,enamel} from './furniture.js?v=look42';
-import {reachHand,before} from './character-contact.js?v=look42';
-import {remember} from './living-state.js?v=look42';
-import {first} from './growth-state.js?v=look42';
-import {createHood} from './hood-scene.js?v=look42';
-import {HOMES,HOOD,PLACES,SEATS,homeOf,homeAt,inHome} from './hood-data.js?v=look42';
-import {callPlan,DOING,LINES,asleep,visited,timesSeen,wantsCall} from './hood-state.js?v=look42';
+import {lathe,enamel} from './furniture.js?v=look43';
+import {reachHand,before} from './character-contact.js?v=look43';
+import {remember} from './living-state.js?v=look43';
+import {first} from './growth-state.js?v=look43';
+import {createHood} from './hood-scene.js?v=look43';
+import {HOMES,HOOD,PLACES,SEATS,homeOf,homeAt,inHome} from './hood-data.js?v=look43';
+import {callPlan,DOING,LINES,asleep,visited,timesSeen,wantsCall} from './hood-state.js?v=look43';
 // Going to see a neighbour: a knock, a hello, a look round, a seat and something hot, the thing they like best, goodbye.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function setupHood(s,d,house,actor,{start,say,menu,getTask,followTrip,invite,stay=()=>false}){

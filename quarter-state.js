@@ -1,5 +1,5 @@
-import {weatherFor} from './weather-state.js?v=look42';
-import {BAKING_STOCK} from './home-life-state.js?v=look42';
+import {weatherFor} from './weather-state.js?v=look43';
+import {BAKING_STOCK} from './home-life-state.js?v=look43';
 // The shop that never closes, and the house of wellness beside it: what is to be had, when, and when she feels like it.
 // ---- the shop
 export const MART_FOOD=[

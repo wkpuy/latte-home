@@ -1,4 +1,4 @@
-import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look42';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look43';
 // A day at the farm: she picks what is ripe, sits by the waterfall, looks after the animals, and has milk and ice cream made there.
 // What she picked goes home with her. No picture in here.
 export const FRUIT={orange:{name:'ส้ม',icon:'🍊',food:9},mango:{name:'มะม่วง',icon:'🥭',food:12},rambutan:{name:'เงาะ',icon:'🔴',food:8},durian:{name:'ทุเรียน',icon:'🍈',food:16}};

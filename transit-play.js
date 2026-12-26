@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {STOPS,ROAD,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look42';
-import {COAST} from './sea-data.js?v=look42';
-import {FAR,farAt,isFar} from './far-places.js?v=look42';
-import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide,besideCar,FARBAY} from './transit-state.js?v=look42';
-import {createTransit} from './transit-scene.js?v=look42';
-import {COLOURS} from './my-car.js?v=look42';
-import {before,reachHand} from './character-contact.js?v=look42';
-import {remember} from './living-state.js?v=look42';
-import {skyMood} from './weather-state.js?v=look42';
+import {STOPS,ROAD,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look43';
+import {COAST} from './sea-data.js?v=look43';
+import {FAR,farAt,isFar} from './far-places.js?v=look43';
+import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide,besideCar,FARBAY} from './transit-state.js?v=look43';
+import {createTransit} from './transit-scene.js?v=look43';
+import {COLOURS} from './my-car.js?v=look43';
+import {before,reachHand} from './character-contact.js?v=look43';
+import {remember} from './living-state.js?v=look43';
+import {skyMood} from './weather-state.js?v=look43';
 // Out by bus or by taxi. She waits at the stop, waves for the taxi, gets in, looks out of the window, and gets off where she
 // wanted to go. Nothing is paid. Whoever calls her away on the road lets her off at the next stop first.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),KIND={taxi:'แท็กซี่',bus:'รถเมล์',car:'รถของหนู'};

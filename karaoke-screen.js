@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {middled,upright} from './picture.js?v=look42';
-import {roll} from './surfaces.js?v=look42';
-import {SONGS,sungAt,cheer} from './music-state.js?v=look42';
+import {middled,upright} from './picture.js?v=look43';
+import {roll} from './surfaces.js?v=look43';
+import {SONGS,sungAt,cheer} from './music-state.js?v=look43';
 // The big screen behind the singer: the words, filled in as they are sung, over a moving picture for each song.
 const W=512,H=288,TAU=Math.PI*2,FONT='Thonburi, "Noto Sans Thai", sans-serif',EMOJI='"Apple Color Emoji","Noto Color Emoji",sans-serif';
 const oval=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill();};

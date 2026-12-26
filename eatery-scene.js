@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look42';
-import {FOOD} from './house-layout.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look42';
-import {surface,draw} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {reachHand,before} from './character-contact.js?v=look42';
-import {dish,makeSteam} from './food.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
-import {EATERIES,servingAt} from './eatery-state.js?v=look42';
-import {hire,stretch,handOf} from './staff.js?v=look42';
+import {pictureOnce,middled} from './picture.js?v=look43';
+import {FOOD} from './house-layout.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look43';
+import {surface,draw} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {reachHand,before} from './character-contact.js?v=look43';
+import {dish,makeSteam} from './food.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
+import {EATERIES,servingAt} from './eatery-state.js?v=look43';
+import {hire,stretch,handOf} from './staff.js?v=look43';
 // Four small places in a row. In the numbers of each one: the table is in the middle, two sit side by side behind it and
 // look out, the counter is at the back on the right and whoever cooks comes round it with the food.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -19,7 +19,7 @@ const STYLE={
  burger:{wall:'#fff3d6',skirt:'#cf4030',floor:['#fffaf0','#cf4a3a'],wood:'#f4ead6',seat:'#d2453a',ink:'#c0392b',paper:'#ffe9a8',who:'tub',emoji:'🍔'},
  grill:{wall:'#5a4237',skirt:'#3a2b25',floor:['#7a5b48','#6b4e3d'],wood:'#8b5f41',seat:'#34414c',ink:'#fbe9cf',paper:'#a83a28',who:'lungmee',emoji:'🥩'},
  shabu:{wall:'#efe3cc',skirt:'#3f5577',floor:['#d9c7a6','#cdb88f'],wood:'#b98b62',seat:'#3f5577',ink:'#fbf4e2',paper:'#3f5577',who:'som',emoji:'🍲'}};
-export const picture=(w,h,paint)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});paint(x,w,h);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return mat('#ffffff',.7,{map:t});};
+export const picture=(w,h,paint)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});paint(x,w,h);const t=pictureOnce(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return mat('#ffffff',.7,{map:t});};
 export const FONT='Thonburi, "Noto Sans Thai", sans-serif';
 export function signBoard(text,emoji,ink,paper){return picture(1024,220,(x,w,h)=>{x.fillStyle=paper;x.fillRect(0,0,w,h);x.strokeStyle=ink;x.lineWidth=9;x.strokeRect(15,15,w-30,h-30);x.fillStyle=ink;x.textBaseline='middle';x.font='600 104px '+FONT;const t=x.measureText(text).width,k=Math.min(1,(w-250)/t);x.save();x.translate(180+(w-230-t*k)/2,h/2+4);x.scale(k,1);x.fillText(text,0,0);x.restore();x.font='110px "Apple Color Emoji","Noto Color Emoji",sans-serif';middled(x,emoji,112,h/2+10);});}
 export function createEateries(d,house,actor){

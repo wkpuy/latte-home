@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {MART,COUNTER,FRIDGE,SHELF,BAR,MART_SPOTS} from './quarter-data.js?v=look42';
-import {MART_FOOD,CLERKS,clerkNow,ORDER_SECONDS,MART_EAT,BASKET_SECONDS,fillLarder,wantsMart} from './quarter-state.js?v=look42';
-import {createMart,snack} from './mart-scene.js?v=look42';
-import {V,ease,mix,bodyKit} from './body-kit.js?v=look42';
-import {add,lathe,pipe} from './furniture.js?v=look42';
-import {slab} from './bedroom.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {atEase,stretch} from './staff.js?v=look42';
-import {remember} from './living-state.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
+import {MART,COUNTER,FRIDGE,SHELF,BAR,MART_SPOTS} from './quarter-data.js?v=look43';
+import {MART_FOOD,CLERKS,clerkNow,ORDER_SECONDS,MART_EAT,BASKET_SECONDS,fillLarder,wantsMart} from './quarter-state.js?v=look43';
+import {createMart,snack} from './mart-scene.js?v=look43';
+import {V,ease,mix,bodyKit} from './body-kit.js?v=look43';
+import {add,lathe,pipe} from './furniture.js?v=look43';
+import {slab} from './bedroom.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {atEase,stretch} from './staff.js?v=look43';
+import {remember} from './living-state.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
 // In she goes, whatever the hour: something warm from the counter and a seat at the window, or a basket filled for the kitchen.
 const SIZE={dimsum:1.75,toastie:1.30,roll:1.25,noodles:1.5,tea:1.45,ice:1.45};
 export function setupMart(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{},followTrip=()=>{}}){

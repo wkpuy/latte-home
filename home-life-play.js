@@ -1,10 +1,10 @@
-import {needsToilet,HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer} from './home-life-state.js?v=look42';
-import {furLook,lazyEvening,neatMorning,ruffled} from './fur-state.js?v=look42';
-import {FIXTURES,SPOTS,roomOf} from './house-layout.js?v=look42';
-import {TOWN_PLACES} from './town-data.js?v=look42';
+import {needsToilet,HOME_ACTIONS,THEMES,homeBlock,doHome,favorite,prefer} from './home-life-state.js?v=look43';
+import {furLook,lazyEvening,neatMorning,ruffled} from './fur-state.js?v=look43';
+import {FIXTURES,SPOTS,roomOf} from './house-layout.js?v=look43';
+import {TOWN_PLACES} from './town-data.js?v=look43';
 const market=TOWN_PLACES.find(p=>p.id==='market');
-import {remember,HOBBIES} from './living-state.js?v=look42';
-import {createHomeLifeScene} from './home-life-scene.js?v=look42';
+import {remember,HOBBIES} from './living-state.js?v=look43';
+import {createHomeLifeScene} from './home-life-scene.js?v=look43';
 export function setupHomeLife(s,d,house,actor,{start,say,save,bathe,relieve}){
  const scene=createHomeLifeScene(d,house,actor),$=id=>document.getElementById(id);
  $('decor-page').innerHTML='<label>ธีม <select id="home-theme"></select></label><label>รูปภาพ <select id="home-art-style"><option value="flower">ดอกไม้</option><option value="sun">ดวงอาทิตย์</option><option value="mountains">ภูเขา</option></select></label><div id="decor-colors"></div>';

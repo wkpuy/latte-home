@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {basketOf,eatFruit,FRUIT} from './orchard-state.js?v=look42';
-import {fullBasket,pieceModel} from './fruits.js?v=look42';
-import {before,reachHand} from './character-contact.js?v=look42';
-import {remember} from './living-state.js?v=look42';
+import {basketOf,eatFruit,FRUIT} from './orchard-state.js?v=look43';
+import {fullBasket,pieceModel} from './fruits.js?v=look43';
+import {before,reachHand} from './character-contact.js?v=look43';
+import {remember} from './living-state.js?v=look43';
 // What she picked at the farm stands on the dining table until it is eaten, one at a time.
 export const FRUIT_SPOT={anchor:{x:2.12,z:1.35},look:{x:1.55,z:2.6},on:{x:.33,z:.05}};
 const FOOD={orange:9,rambutan:7,mango:14,durian:18},SECONDS=17;

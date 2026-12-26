@@ -1,16 +1,17 @@
 import * as T from 'three';
+import {weld} from './slim.js?v=look43';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {WHEEL,ROUNDABOUT,ARENA} from './fair-data.js?v=look42';
-import {cabinAt,seatAt,CAR} from './fair-state.js?v=look42';
-import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {signBoard} from './eatery-scene.js?v=look42';
+import {WHEEL,ROUNDABOUT,ARENA} from './fair-data.js?v=look43';
+import {cabinAt,seatAt,CAR} from './fair-state.js?v=look43';
+import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {signBoard} from './eatery-scene.js?v=look43';
 // The three big rides of the night market. Each is built round its own middle and only does as it is told: how far round, how
 // high, who sits where is worked out in fair-state.js.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),TAU=Math.PI*2;
 // Several pieces as one, each with its own colour in the vertices.
-export function painted(parts){const c=new T.Color();return mergeGeometries(parts.map(([g,colour,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1])=>{g=g.index?g.toNonIndexed():g.clone();for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);const k=Array.isArray(s)?V(...s):V(s,s,s);g.applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),k));c.set(colour);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(a,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g;}));}
+export function painted(parts){const c=new T.Color();return weld(mergeGeometries(parts.map(([g,colour,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1])=>{g=g.index?g.toNonIndexed():g.clone();for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);const k=Array.isArray(s)?V(...s):V(s,s,s);g.applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),k));c.set(colour);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(a,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g;})));}
 const many=(parent,g,m,n)=>{const o=new T.InstancedMesh(g,m,n);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};parent.add(o);return o;},M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),ONE=V(1,1,1),P=V();
 const place=(o,i,x,y,z,rx=0,ry=0,rz=0)=>o.setMatrixAt(i,M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),ONE));
 const spoke=(a,b,r)=>{const l=a.distanceTo(b),g=new T.CylinderGeometry(r,r,l,8);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize()));const m=a.clone().lerp(b,.5);return g.translate(m.x,m.y,m.z);};

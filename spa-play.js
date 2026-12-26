@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {SPA,MATS,REFORMER,MATTRESS,HOT,TUB,CUBICLE,SPA_SPOTS,inQuarter} from './quarter-data.js?v=look42';
-import {SERVICES,service,spaBlock,wantsSpa,COUNT} from './quarter-state.js?v=look42';
-import {createSpa} from './spa-scene.js?v=look42';
-import {V,ease,mix,turned,bodyKit,between} from './body-kit.js?v=look42';
-import {add,cushion,lathe} from './furniture.js?v=look42';
-import {draw} from './surfaces.js?v=look42';
-import {atEase,stretch} from './staff.js?v=look42';
-import {asanaAt} from './moves-state.js?v=look42';
-import {SPORT,SWIM,swimwear,wearing} from './dress-sense.js?v=look42';
-import {remember} from './living-state.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
+import {SPA,MATS,REFORMER,MATTRESS,HOT,TUB,CUBICLE,SPA_SPOTS,inQuarter} from './quarter-data.js?v=look43';
+import {SERVICES,service,spaBlock,wantsSpa,COUNT} from './quarter-state.js?v=look43';
+import {createSpa} from './spa-scene.js?v=look43';
+import {V,ease,mix,turned,bodyKit,between} from './body-kit.js?v=look43';
+import {add,cushion,lathe} from './furniture.js?v=look43';
+import {draw} from './surfaces.js?v=look43';
+import {atEase,stretch} from './staff.js?v=look43';
+import {asanaAt} from './moves-state.js?v=look43';
+import {SPORT,SWIM,swimwear,wearing} from './dress-sense.js?v=look43';
+import {remember} from './living-state.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
 // Being looked after: she changes behind the curtain, and is stretched, kneaded, warmed through or made very cold indeed.
 const CHANGE=5.2,ID={pilates:'spa-yoga',massage:'spa-massage',sauna:'spa-sauna',ice:'spa-ice'};
 export function setupSpa(s,d,house,actor,{start,say,menu,play,equip,view=()=>{},sound=()=>{},followTrip=()=>{}}){

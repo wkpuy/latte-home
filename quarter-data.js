@@ -1,4 +1,4 @@
-import {nearestU} from './road-data.js?v=look42';
+import {nearestU} from './road-data.js?v=look43';
 // Across the road from the shops: a lane with a shop that never closes and a house to feel well in, and before it a green where
 // anybody may light a fire and ask friends to supper. Numbers only, in metres.
 export const QUARTER={x0:-3,x1:17.8,z0:24,z1:41,name:'ย่านสบายใจ',centre:{x:7.2,z:31.4}};

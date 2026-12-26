@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look42';
+import {pictureOnce} from './picture.js?v=look43';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // The bedroom as a doll's house would have it: wood with grain, cloth with a weave, no edge sharp enough to cut.
@@ -9,7 +9,7 @@ const cache=new Map();
 function drawn(key,w,h,paint,{colour=true,repeat=[1,1]}={}){
  if(cache.has(key))return cache.get(key);
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;paint(canvas.getContext('2d',{willReadFrequently:true}),w,h);
- const t=pictureOf(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...repeat);t.anisotropy=8;if(colour)t.colorSpace=T.SRGBColorSpace;cache.set(key,t);return t;
+ const t=pictureOnce(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...repeat);t.anisotropy=8;if(colour)t.colorSpace=T.SRGBColorSpace;cache.set(key,t);return t;
 }
 // Grain runs down the canvas: long wandering strokes, and now and then a knot.
 function grain(c,x,y,w,h,random,strength=1){

@@ -1,8 +1,8 @@
-import {SEA,SEA_STOP,COAST,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look42';
-import {CAMP,CAMP_STOP,atCamp,campWalkable,campPath,campLine} from './camp-data.js?v=look42';
-import {SKI,SKI_STOP,atSki,skiWalkable,skiPath,skiLine} from './ski-data.js?v=look42';
-import {ORCHARD,ORCHARD_STOP,atOrchard,orchardWalkable,orchardPath,orchardLine} from './orchard-data.js?v=look42';
-import {FAIR,FAIR_STOP,atFair,fairWalkable,fairPath,fairLine} from './fair-data.js?v=look42';
+import {SEA,SEA_STOP,COAST,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look43';
+import {CAMP,CAMP_STOP,atCamp,campWalkable,campPath,campLine} from './camp-data.js?v=look43';
+import {SKI,SKI_STOP,atSki,skiWalkable,skiPath,skiLine} from './ski-data.js?v=look43';
+import {ORCHARD,ORCHARD_STOP,atOrchard,orchardWalkable,orchardPath,orchardLine} from './orchard-data.js?v=look43';
+import {FAIR,FAIR_STOP,atFair,fairWalkable,fairPath,fairLine} from './fair-data.js?v=look43';
 // The places too far off to walk to. Each is a map of its own, with a road of its own along its near side, and only a taxi goes there.
 export const FAR={
  sea:{id:'sea',middle:SEA,stop:SEA_STOP,name:SEA.name,walkable:seaWalkable,path:seaPath,line:seaLine,sight:'เห็นทะเลแล้ว! น้ำสีฟ้าเลย',words:{off:'ไปทะเลกัน!',going:'นั่งรถไปทะเล',near:'เห็นทะเลแล้ว!',back:'นั่งรถกลับจากทะเล',came:'นั่งแท็กซี่ไปเที่ยวทะเล',home:'นั่งแท็กซี่กลับจากทะเล',there:'ถึงทะเลแล้ว! ได้ยินเสียงคลื่นด้วย ♡'}},

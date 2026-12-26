@@ -1,14 +1,14 @@
-import {PADDIES} from './farm-state.js?v=look42';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look42';
-import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look42';
-import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look42';
-import {PARK,PARK_GROUND,PARK_PATHS,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look42';
-import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look42';
-import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look42';
-import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look42';
-import {MART,SPA,LAWN_SPOTS,MART_SPOTS,SPA_SPOTS,QUARTER_GROUND,QUARTER_PAVING,QUARTER_THINGS,quarterRoom} from './quarter-data.js?v=look42';
-import {createWalk} from './walk-map.js?v=look42';
-import {FAR,farAt} from './far-places.js?v=look42';
+import {PADDIES} from './farm-state.js?v=look43';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look43';
+import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look43';
+import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look43';
+import {PARK,PARK_GROUND,PARK_PATHS,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look43';
+import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look43';
+import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look43';
+import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look43';
+import {MART,SPA,LAWN_SPOTS,MART_SPOTS,SPA_SPOTS,QUARTER_GROUND,QUARTER_PAVING,QUARTER_THINGS,quarterRoom} from './quarter-data.js?v=look43';
+import {createWalk} from './walk-map.js?v=look43';
+import {FAR,farAt} from './far-places.js?v=look43';
 export {MART,SPA,PLOTS,MUSIC,KARAOKE,PUPPIES,PETSHOP,VET,PET_ROW};
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
@@ -106,7 +106,7 @@ export const PAVING=[[-31.2,-7.0,7.6,9.9],[-30.2,-9.6,6.05,7.6],[-28.42,-27.28,7
 const townward=p=>p.x<-6.2&&p.z>1.5,within=(x,z,r)=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1+.25;
 function toll(from,to){
  if(!townward(from)&&!townward(to)||Math.hypot(from.x-to.x,from.z-to.z)<2.6)return null;const mine=SHOPS.filter(r=>within(from.x,from.z,r)||within(to.x,to.z,r));
- return (x,z)=>{if(x>-6.2||z<1.5)return 1;const shop=SHOPS.find(r=>within(x,z,r));if(shop)return mine.includes(shop)?1.3:6;let best=2.4;for(const [a,b,c,d]of PAVING)if(x>=a&&x<=b&&z>=c&&z<=d){const edge=Math.min(x-a,b-x,z-c,d-z);best=Math.min(best,edge<.34?1.22:1);if(best===1)break;}return best;};}
+ return (x,z)=>{if(x>-6.2||z<1.5)return 1;for(let i=0;i<SHOPS.length;i++)if(within(x,z,SHOPS[i]))return mine.includes(SHOPS[i])?1.3:6;let best=2.4;for(let i=0;i<PAVING.length;i++){const p=PAVING[i];if(x>=p[0]&&x<=p[1]&&z>=p[2]&&z<=p[3]){if(Math.min(x-p[0],p[1]-x,z-p[2],p[3]-z)>=.34)return 1;best=1.22;}}return best;};}
 const land=createWalk({grounds:GROUNDS,things:OBSTACLES,r:R,x0:-32.5,z0:-19,nx:205,nz:278,toll}),{mapOut}=land;
 // The seaside and the night market are maps of their own: from the village one gets there by car.
 export const walkable=p=>p&&farAt(p)?FAR[farAt(p)].walkable(p):land.walkable(p);

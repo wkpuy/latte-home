@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {inQuarter,GRILL,TABLE,COOLER,LAWN,LAWN_SPOTS,ROUND_FIRE,STEPS} from './quarter-data.js?v=look42';
-import {nameOf as TALK_NAME,SKEWERS,COOK_SECONDS,EAT_SECONDS,TURNS,PARTIES,TALK,fireBlock,comers,partyFor,wantsBarbecue,doneness} from './barbecue-state.js?v=look42';
-import {createBarbecue,skewer} from './barbecue-scene.js?v=look42';
-import {createParty} from './party.js?v=look42';
-import {before,reachHand} from './character-contact.js?v=look42';
-import {add,lathe} from './furniture.js?v=look42';
-import {stretch} from './staff.js?v=look42';
-import {remember} from './living-state.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
+import {inQuarter,GRILL,TABLE,COOLER,LAWN,LAWN_SPOTS,ROUND_FIRE,STEPS} from './quarter-data.js?v=look43';
+import {nameOf as TALK_NAME,SKEWERS,COOK_SECONDS,EAT_SECONDS,TURNS,PARTIES,TALK,fireBlock,comers,partyFor,wantsBarbecue,doneness} from './barbecue-state.js?v=look43';
+import {createBarbecue,skewer} from './barbecue-scene.js?v=look43';
+import {createParty} from './party.js?v=look43';
+import {before,reachHand} from './character-contact.js?v=look43';
+import {add,lathe} from './furniture.js?v=look43';
+import {stretch} from './staff.js?v=look43';
+import {remember} from './living-state.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
 // An evening round the fire: she fans the coals, lays out the skewers, turns them until they are done, and carries them to the
 // table where everybody sits down in a row. Each skewer can be turned with a finger.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));

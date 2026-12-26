@@ -1,5 +1,5 @@
-import {FRIEND_PREFS,remember,recordBond,metAgain} from './living-state.js?v=look42';
-import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look42';
+import {FRIEND_PREFS,remember,recordBond,metAgain} from './living-state.js?v=look43';
+import {INGREDIENTS,RECIPES,NEIGHBORS,wishesFor} from './town-data.js?v=look43';
 const cap=1000000;
 export function canBake(s,id){const r=RECIPES.find(r=>r.id===id);return !!r&&s.pastries[id]<=cap-r.yield&&Object.entries(r.ingredients).every(([k,n])=>s.ingredients[k]>=n)&&Object.entries(r.produce).every(([k,n])=>s.produce[k]>=n);}
 export function bake(s,id){if(!canBake(s,id))return false;const r=RECIPES.find(r=>r.id===id);for(const [k,n] of Object.entries(r.ingredients))s.ingredients[k]-=n;for(const [k,n] of Object.entries(r.produce))s.produce[k]-=n;s.pastries[id]+=r.yield;s.bakedTotal=Math.min(cap,s.bakedTotal+r.yield);s.joy=Math.min(100,s.joy+6);s.energy=Math.max(0,s.energy-4);return true;}

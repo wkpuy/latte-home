@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look42';
+import {pictureOnce} from './picture.js?v=look43';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // What a dressmaker needs: her measure, cloth to cut, skirts that flare, and ribbon to tie.
@@ -11,7 +11,7 @@ export const roll=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294
 export const WIDE=1.2,FOOT=.05,TALL=.8;const DOTS=1600;
 export function cloth(paint,{bump,rough=.92,shine=0,cut=false,side=T.DoubleSide,name}={}){
  const c=document.createElement('canvas');c.width=WIDE*DOTS;c.height=TALL*DOTS;const x=c.getContext('2d',{willReadFrequently:true});x.scale(DOTS,-DOTS);x.translate(WIDE/2,-FOOT-TALL);paint(x);
- const map=pictureOf(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.anisotropy=8;
+ const map=pictureOnce(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.anisotropy=8;
  const m=new T.MeshStandardMaterial({map,roughness:rough,metalness:shine,side,...(cut?{alphaTest:.5}:{})});if(bump){m.bumpMap=weave(bump);m.bumpScale=bump==='twill'||bump==='plain'?.5:1.6;}return m;}
 const weaves={};
 // The way it is woven, felt rather than seen.
@@ -19,7 +19,7 @@ function weave(kind){if(weaves[kind])return weaves[kind];const n=128,c=document.
  const high={plain:(u,v)=>.5+.25*Math.sin(u*TAU*16)*Math.sin(v*TAU*16),twill:(u,v)=>.5+.3*Math.sin((u+v)*TAU*16),rib:(u,v)=>.5+.5*Math.cos(u*TAU*8)*(.85+.15*Math.cos(v*TAU*16)),
   knit:(u,v)=>{const a=(u*8)%1,s=a<.5?1:-1,w=Math.abs((a*2)%1-.5)*2,t=(v*10+s*(a*2%1)*.7+10)%1;return (1-w*w)*(.55+.45*Math.sin(t*Math.PI));}}[kind];
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=255*high(i/n,j/n);d.data.set([h,h,h,255],(j*n+i)*4);}x.putImageData(d,0,0);
- const t=pictureOf(c);t.wrapS=t.wrapT=T.RepeatWrapping;const size={plain:.05,twill:.04,rib:.09,knit:.1}[kind];t.repeat.set(WIDE/size,TALL/size);return weaves[kind]=t;}
+ const t=pictureOnce(c);t.wrapS=t.wrapT=T.RepeatWrapping;const size={plain:.05,twill:.04,rib:.09,knit:.1}[kind];t.repeat.set(WIDE/size,TALL/size);return weaves[kind]=t;}
 // ---------------------------------------------------------------- ways to print it
 export const print={
  all:(x,color)=>{x.fillStyle=color;x.fillRect(-WIDE,-1,WIDE*2,3);},

@@ -1,8 +1,8 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look42';
-import {weatherFor} from './weather-state.js?v=look42';
-import {practised} from './growth-state.js?v=look42';
-import {UNHAPPY} from './face-state.js?v=look42';
-import {FILMS} from './cinema-state.js?v=look42';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look43';
+import {weatherFor} from './weather-state.js?v=look43';
+import {practised} from './growth-state.js?v=look43';
+import {UNHAPPY} from './face-state.js?v=look43';
+import {FILMS} from './cinema-state.js?v=look43';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.

@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {add,lathe,leg} from './furniture.js?v=look42';
-import {slab,clothMat,contactShade} from './bedroom.js?v=look42';
-import {surface,draw} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {hire,handOf} from './staff.js?v=look42';
-import {createWalker} from './walker.js?v=look42';
-import {createPuffs} from './puffs.js?v=look42';
-import {reachHand} from './character-contact.js?v=look42';
-import {PARTY,GUESTS_AT,TIMES,TUNE,candlesFor} from './party-state.js?v=look42';
+import {add,lathe,leg} from './furniture.js?v=look43';
+import {slab,clothMat,contactShade} from './bedroom.js?v=look43';
+import {surface,draw} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {hire,handOf} from './staff.js?v=look43';
+import {createWalker} from './walker.js?v=look43';
+import {createPuffs} from './puffs.js?v=look43';
+import {reachHand} from './character-contact.js?v=look43';
+import {PARTY,GUESTS_AT,TIMES,TUNE,candlesFor} from './party-state.js?v=look43';
 // Her birthday on the green before the house: a low table, a cake with a candle for each year, and everybody she knows around it.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,TAU=Math.PI*2,COLOURS=['#f28ba0','#ffd35a','#7fc3d8','#9ccf8f','#c3a4e0'];
 const glow=()=>draw('soft-glow',64,64,(c,w)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,w);});

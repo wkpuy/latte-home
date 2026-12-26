@@ -1,6 +1,6 @@
-import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look42';
-import {hillAt,kickAt,KICK,TOP} from './ski-data.js?v=look42';
-import {campNight} from './camp-state.js?v=look42';
+import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look43';
+import {hillAt,kickAt,KICK,TOP} from './ski-data.js?v=look43';
+import {campNight} from './camp-state.js?v=look43';
 // A day and a night at the ski resort: she dresses warmly, goes up in the gondola and comes down again on whatever slides,
 // and sleeps in the lodge. No picture in here.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));

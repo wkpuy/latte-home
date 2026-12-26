@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,lathe,pipe,leg,glaze,enamel,steel,brass} from './furniture.js?v=look42';
-import {surface,draw,roll} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {middled} from './picture.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,lathe,pipe,leg,glaze,enamel,steel,brass} from './furniture.js?v=look43';
+import {surface,draw,roll} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {middled} from './picture.js?v=look43';
 // What a dog has of its own: something to lie on, something to eat out of, something to chew, something round its neck.
 // Everything stands on y=0 with its front towards +z, the same in the shop, at home and in the pictures on the page.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),TAU=Math.PI*2;

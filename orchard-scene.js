@@ -1,20 +1,20 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {ORCHARD,ORCHARD_STOP,TREES,SIZE,HANGS,BY,BASKET,NET,POOL,ROCK,CLIFF,HOUSE,TABLE,COOK,DAIRY,BENCH,BARN,MEADOW,MILKER,PEN,TROUGH,RUN,COOP,SIGN} from './orchard-data.js?v=look42';
-import {COAST} from './sea-data.js?v=look42';
-import {createRoadside} from './roadside.js?v=look42';
-import {surface,draw,roll,noise,noiseAt,water} from './surfaces.js?v=look42';
-import {add,cushion,leg,lathe,pipe,steel,leafBlade} from './furniture.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {bakeColours,bake} from './rooms.js?v=look42';
-import {atEase,hire} from './staff.js?v=look42';
-import {signBoard} from './eatery-scene.js?v=look42';
-import {createPuffs} from './puffs.js?v=look42';
-import {createSpray} from './spray.js?v=look42';
-import {halo} from './krathong-scene.js?v=look42';
-import {Cards,LEAF,growTree,blades,swaying,limb} from './scenery.js?v=look42';
-import {cowModel,pigModel,henModel,chickModel,blob,step} from './farm-animals.js?v=look42';
-import {fruitModel,fruitGeometry,fruitSkin,basketModel,lieIn,FAT} from './fruits.js?v=look42';
+import {ORCHARD,ORCHARD_STOP,TREES,SIZE,HANGS,BY,BASKET,NET,POOL,ROCK,CLIFF,HOUSE,TABLE,COOK,DAIRY,BENCH,BARN,MEADOW,MILKER,PEN,TROUGH,RUN,COOP,SIGN} from './orchard-data.js?v=look43';
+import {COAST} from './sea-data.js?v=look43';
+import {createRoadside} from './roadside.js?v=look43';
+import {surface,draw,roll,noise,noiseAt,water} from './surfaces.js?v=look43';
+import {add,cushion,leg,lathe,pipe,steel,leafBlade} from './furniture.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {bakeColours,bake} from './rooms.js?v=look43';
+import {atEase,hire} from './staff.js?v=look43';
+import {signBoard} from './eatery-scene.js?v=look43';
+import {createPuffs} from './puffs.js?v=look43';
+import {createSpray} from './spray.js?v=look43';
+import {halo} from './krathong-scene.js?v=look43';
+import {Cards,LEAF,growTree,blades,swaying,limb} from './scenery.js?v=look43';
+import {cowModel,pigModel,henModel,chickModel,blob,step} from './farm-animals.js?v=look43';
+import {fruitModel,fruitGeometry,fruitSkin,basketModel,lieIn,FAT} from './fruits.js?v=look43';
 // The farm: green hills behind, a waterfall coming down between the rocks, rows of trees with their fruit on them, an old
 // teak house on stilts, and the animals about their business.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.7,more)=>{const k=color+roughness+JSON.stringify(more??0);if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness,...more}));return mats.get(k);},ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,TAU=Math.PI*2,span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));

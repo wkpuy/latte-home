@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {add,lathe,pipe} from './furniture.js?v=look42';
-import {noiseAt} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
+import {add,lathe,pipe} from './furniture.js?v=look43';
+import {noiseAt} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
 // Those who live on the farm: a cow, a pig, a hen and a chick, as round and soft as everybody else here. Each looks along +z,
 // and stands on the ground with its feet at 0. What moves is a joint of its own.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.85)=>{const k=color+roughness;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness}));return mats.get(k);};

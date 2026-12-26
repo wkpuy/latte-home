@@ -1,6 +1,6 @@
-import {FRIEND_PREFS} from './living-state.js?v=look42';
-import {findPath} from './house-layout.js?v=look42';
-import {TABLE_TALK} from './eatery-state.js?v=look42';
+import {FRIEND_PREFS} from './living-state.js?v=look43';
+import {findPath} from './house-layout.js?v=look43';
+import {TABLE_TALK} from './eatery-state.js?v=look43';
 // Going out to eat with somebody. The friend sets out when she does, sits down beside her, and gets up again when she does.
 // A task says so with `company`: {id, spot: where they walk to, at: where they sit, talk: which place it is}.
 const PATIENCE=45,SPEED=1.7;

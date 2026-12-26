@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {add,leg,lathe,pipe} from './furniture.js?v=look42';
-import {draw,roll} from './surfaces.js?v=look42';
-import {blob} from './farm-animals.js?v=look42';
+import {add,leg,lathe,pipe} from './furniture.js?v=look43';
+import {draw,roll} from './surfaces.js?v=look43';
+import {blob} from './farm-animals.js?v=look43';
 // The fruit of the farm, each in one piece with its colours in it, so that a hundred of them on a tree cost no more than one.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 const tinted=(g,color,by=null)=>{const c=new T.Color(),k=new T.Color(),p=g.attributes.position,l=[];c.set(color);for(let i=0;i<p.count;i++){k.copy(c);by?.(k,p.getX(i),p.getY(i),p.getZ(i));l.push(k.r,k.g,k.b);}const q=g.index?g.toNonIndexed():g;if(q!==g){const n=q.attributes.position.count,m=[];for(let i=0;i<g.index.count;i++){const j=g.index.getX(i);m.push(l[j*3],l[j*3+1],l[j*3+2]);}void n;q.setAttribute('color',new T.Float32BufferAttribute(m,3));}else q.setAttribute('color',new T.Float32BufferAttribute(l,3));for(const a of Object.keys(q.attributes))if(!['position','normal','color'].includes(a))q.deleteAttribute(a);return q;};

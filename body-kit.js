@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {before,reachHand} from './character-contact.js?v=look42';
+import {before,reachHand} from './character-contact.js?v=look43';
 // What every place needs to pose her with: standing and sitting, a hand laid on a point, and her own way from one spot to the next.
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function bodyKit(d,actor){

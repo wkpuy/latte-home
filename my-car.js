@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,cushion,pipe,steel} from './furniture.js?v=look42';
-import {bake,bakeColours} from './rooms.js?v=look42';
-import {BAYS} from './road-data.js?v=look42';
-import {picture,FONT} from './eatery-scene.js?v=look42';
-import {middled} from './picture.js?v=look42';
-import {surface} from './surfaces.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,cushion,pipe,steel} from './furniture.js?v=look43';
+import {bake,bakeColours} from './rooms.js?v=look43';
+import {BAYS} from './road-data.js?v=look43';
+import {picture,FONT} from './eatery-scene.js?v=look43';
+import {middled} from './picture.js?v=look43';
+import {surface} from './surfaces.js?v=look43';
 // Her own little car: round, open to the sky, with two seats and room for a suitcase behind. It is made like the taxis,
 // so it can drive where they drive, but nobody else sits at the wheel. `paint` is what it is called in `COLOURS`.
 export const COLOURS=[['mint','เขียวมินต์','#8fcdc2','🟢'],['butter','เหลืองเนย','#f3d480','🟡'],['rose','ชมพูกุหลาบ','#eca3b4','🌸'],['sky','ฟ้าใส','#92bfe4','🔵'],['cherry','แดงเชอร์รี','#d2574f','🔴'],['cream','ครีมนม','#f3e6cb','🤍']];

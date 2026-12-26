@@ -1,5 +1,5 @@
-import {OUTFITS,SLOTS,PICTURES,SHEET} from './outfits.js?v=look42';
-import {ownsIt,wornAt,putOn} from './shop-goods.js?v=look42';
+import {OUTFITS,SLOTS,PICTURES,SHEET} from './outfits.js?v=look43';
+import {ownsIt,wornAt,putOn} from './shop-goods.js?v=look43';
 // The page where she is dressed: a picture of every thing, one touch puts it on, another takes it off.
 // It is seen on her at once; she stands in her dressing room while it is open.
 const TABS=[['clothes','👗','ชุด'],...Object.entries(SLOTS).map(([id,slot])=>[id,slot.icon,slot.name])];

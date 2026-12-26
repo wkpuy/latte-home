@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look42';
-import {surface,draw,roll} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {hire} from './staff.js?v=look42';
-import {picture,signBoard,FONT} from './eatery-scene.js?v=look42';
-import {middled} from './picture.js?v=look42';
-import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look42';
-import {createKaraokeScreen} from './karaoke-screen.js?v=look42';
-import {SONGS,openAt,songTime} from './music-state.js?v=look42';
-import {sunPhase} from './weather-state.js?v=look42';
+import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look43';
+import {surface,draw,roll} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {hire} from './staff.js?v=look43';
+import {picture,signBoard,FONT} from './eatery-scene.js?v=look43';
+import {middled} from './picture.js?v=look43';
+import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look43';
+import {createKaraokeScreen} from './karaoke-screen.js?v=look43';
+import {SONGS,openAt,songTime} from './music-state.js?v=look43';
+import {sunPhase} from './weather-state.js?v=look43';
 // The practice room and the karaoke, side by side beyond the picture house.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),turned=(o,x=0,y=0,z=0)=>{o.rotation.set(x,y,z);return o;};
 export function shell(house,C,name,{tall=2.45,inside,side,trim,floor,rough=.6}){

@@ -1,5 +1,5 @@
-import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look42';
-import {WHEEL,ROUNDABOUT,ARENA,STALLS} from './fair-data.js?v=look42';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look43';
+import {WHEEL,ROUNDABOUT,ARENA,STALLS} from './fair-data.js?v=look43';
 
 // An evening at the night market: what there is to eat, to ride and to win, and what she takes home. No picture in here, and no money.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};

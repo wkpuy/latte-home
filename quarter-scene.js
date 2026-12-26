@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {CROSS,LANE,QUARTER} from './quarter-data.js?v=look42';
-import {ROAD} from './road-data.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {add,leg,pottedPlant} from './furniture.js?v=look42';
-import {surface} from './surfaces.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {picture,FONT} from './eatery-scene.js?v=look42';
-import {middled} from './picture.js?v=look42';
+import {CROSS,LANE,QUARTER} from './quarter-data.js?v=look43';
+import {ROAD} from './road-data.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {add,leg,pottedPlant} from './furniture.js?v=look43';
+import {surface} from './surfaces.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {picture,FONT} from './eatery-scene.js?v=look43';
+import {middled} from './picture.js?v=look43';
 // The way over the road to the new quarter: white bars on the tar, a sign to each side of them, and the lane beyond.
 const mat=(color,roughness=.8)=>new T.MeshStandardMaterial({color,roughness});
 export function createQuarter(house){

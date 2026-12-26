@@ -1,5 +1,5 @@
-import {WIDE,TAU,cloth,print as P,hoop,mat,gold,part,box,bow,button,starry,roll} from './tailor.js?v=look42';
-import {scatter,star5} from './boutique-clothes.js?v=look42';
+import {WIDE,TAU,cloth,print as P,hoop,mat,gold,part,box,bow,button,starry,roll} from './tailor.js?v=look43';
+import {scatter,star5} from './boutique-clothes.js?v=look43';
 import * as T from 'three';
 // The clothes she wears in the other world she lives in, the one on the little screen, cut again to her measure here.
 // They have been hers all along. Their names: at home, cool, for the cold, a sun dress, for a concert, for New Year, for

@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {pictureOf} from './picture.js?v=look42';
-import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look42';
-import {shell} from './clothing.js?v=look42';
+import {pictureOnce} from './picture.js?v=look43';
+import {TAU,mix,worn,asHerSkin,sheet,mat,gold,part,cord,box,bow,daisy,starry} from './tailor.js?v=look43';
+import {shell} from './clothing.js?v=look43';
 // From the shop with shoes, hats and glasses. Shoes are cut from the shape of her own feet, so they go where her feet go;
 // she is not lifted by the soles, they stand round her.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-const spread=(w,h,draw,repeat)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);const t=pictureOf(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;if(repeat)t.repeat.set(...repeat);return t;};
+const spread=(w,h,draw,repeat)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',{willReadFrequently:true}),w,h);const t=pictureOnce(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;if(repeat)t.repeat.set(...repeat);return t;};
 export function shoemaker(body,cloth){
  const p=body.geometry.attributes.position,index=body.geometry.index,BINS=48,kept={},SIDES=[1,-1];
  // How far one leg reaches at height y, by the angle from its own front.

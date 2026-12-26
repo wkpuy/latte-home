@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {SKI,SKI_STOP,LIFT,LANES,LANE_TOP,BELT,KICK,SHOP,LODGE,HUT,TABLE,SIGN,SNOWMAN,ANGEL,RACK,SLEDS,PARK,BED,HEARTH,SHOP_ROOM,cabinAt,floorAt,hillAt,kickAt,lapAt,pitchAt} from './ski-data.js?v=look42';
-import {FLAGS} from './ski-state.js?v=look42';
-import {COAST} from './sea-data.js?v=look42';
-import {createRoadside} from './roadside.js?v=look42';
-import {surface,draw,roll,noiseAt} from './surfaces.js?v=look42';
-import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look42';
-import {slab,contactShade} from './bedroom.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {atEase,hire} from './staff.js?v=look42';
-import {signBoard} from './eatery-scene.js?v=look42';
-import {createPuffs} from './puffs.js?v=look42';
-import {halo} from './krathong-scene.js?v=look42';
+import {SKI,SKI_STOP,LIFT,LANES,LANE_TOP,BELT,KICK,SHOP,LODGE,HUT,TABLE,SIGN,SNOWMAN,ANGEL,RACK,SLEDS,PARK,BED,HEARTH,SHOP_ROOM,cabinAt,floorAt,hillAt,kickAt,lapAt,pitchAt} from './ski-data.js?v=look43';
+import {FLAGS} from './ski-state.js?v=look43';
+import {COAST} from './sea-data.js?v=look43';
+import {createRoadside} from './roadside.js?v=look43';
+import {surface,draw,roll,noiseAt} from './surfaces.js?v=look43';
+import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look43';
+import {slab,contactShade} from './bedroom.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {atEase,hire} from './staff.js?v=look43';
+import {signBoard} from './eatery-scene.js?v=look43';
+import {createPuffs} from './puffs.js?v=look43';
+import {halo} from './krathong-scene.js?v=look43';
 // The ski resort: a white slope that comes down towards the road, a gondola over it, lanes for whatever slides, and at the
 // foot a shop with warm things, a lodge with a fire, and a hut with something hot to drink.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.7,more)=>{const k=color+roughness+JSON.stringify(more??0);if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness,...more}));return mats.get(k);},ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,TAU=Math.PI*2,span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),SNOW='#dfe7f1';

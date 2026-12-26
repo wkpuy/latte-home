@@ -1,8 +1,8 @@
-import {ROAD,ROUND,STOPS,BAY,BAYS,stopOf} from './road-data.js?v=look42';
-import {CROSS} from './quarter-data.js?v=look42';
-import {COAST} from './sea-data.js?v=look42';
-import {FAR,isFar,farRoadAt} from './far-places.js?v=look42';
-import {weatherFor,sunPhase} from './weather-state.js?v=look42';
+import {ROAD,ROUND,STOPS,BAY,BAYS,stopOf} from './road-data.js?v=look43';
+import {CROSS} from './quarter-data.js?v=look43';
+import {COAST} from './sea-data.js?v=look43';
+import {FAR,isFar,farRoadAt} from './far-places.js?v=look43';
+import {weatherFor,sunPhase} from './weather-state.js?v=look43';
 // What drives round the ring: a bus that calls at every stop, and two taxis that stop for whoever waves.
 export const FLEET=[{id:'bus',kind:'bus',length:4.4,pace:4.6,u:.06},{id:'pink',kind:'taxi',length:2.6,pace:5.4,u:.42},{id:'green',kind:'taxi',length:2.6,pace:5.2,u:.78},{id:'mine',kind:'own',length:2.5,pace:5.6,u:.10}];
 // Her own car, where it was left: at a stop, or at a place far off, always beside the road.

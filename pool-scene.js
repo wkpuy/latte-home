@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {POOL} from './house-layout.js?v=look42';
-import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look42';
-import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look42';
-import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look42';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look42';
-import {bakeColours} from './rooms.js?v=look42';
-import {createLying,deckChair} from './lying.js?v=look42';
-import {createSpray} from './spray.js?v=look42';
-import {reachHand} from './character-contact.js?v=look42';
+import {POOL} from './house-layout.js?v=look43';
+import {WATER,FLOOR,MIDDLE,RING,SWIM,swimAt} from './pool-state.js?v=look43';
+import {surface,water,air,noise,roll,draw} from './surfaces.js?v=look43';
+import {add,pipe,cushion,flagstone,steel} from './furniture.js?v=look43';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look43';
+import {bakeColours} from './rooms.js?v=look43';
+import {createLying,deckChair} from './lying.js?v=look43';
+import {createSpray} from './spray.js?v=look43';
+import {reachHand} from './character-contact.js?v=look43';
 
 export function createPool(d,house,actor){
  const {x0,x1,z0,z1,deck,loungers}=POOL,W=x1-x0,L=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,pool=new T.Group();pool.name='Pool';house.world.add(pool);

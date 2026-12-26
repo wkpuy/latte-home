@@ -1,6 +1,6 @@
-import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,cord,bow,button,starry,heart,roll} from './tailor.js?v=look42';
-import {ruffle,scatter,star5} from './boutique-clothes.js?v=look42';
-import {scallops,straps} from './world-clothes.js?v=look42';
+import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,cord,bow,button,starry,heart,roll} from './tailor.js?v=look43';
+import {ruffle,scatter,star5} from './boutique-clothes.js?v=look43';
+import {scallops,straps} from './world-clothes.js?v=look43';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as T from 'three';
 // The finest things on the rails in town: a ball gown of roses, tweed, lavender, cherries, a mermaid's scales, a yukata

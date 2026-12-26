@@ -1,19 +1,19 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look42';
-import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look42';
-import {homeAt} from './hood-data.js?v=look42';
-import {CROPS} from './room-state.js?v=look42';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look42';
-import {skiMood} from './ski-state.js?v=look42';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look42';
-import {surface} from './surfaces.js?v=look42';
-import {createScenery,swaying} from './scenery.js?v=look42';
-import {createGardens} from './gardens.js?v=look42';
-import {atSea} from './sea-data.js?v=look42';
-import {farAt} from './far-places.js?v=look42';
-import {furnishWings} from './rooms.js?v=look42';
-import {raiseShell} from './house-shell.js?v=look42';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look42';
+import {pictureOnce,middled} from './picture.js?v=look43';
+import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look43';
+import {homeAt} from './hood-data.js?v=look43';
+import {CROPS} from './room-state.js?v=look43';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look43';
+import {skiMood} from './ski-state.js?v=look43';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look43';
+import {surface} from './surfaces.js?v=look43';
+import {createScenery,swaying} from './scenery.js?v=look43';
+import {createGardens} from './gardens.js?v=look43';
+import {atSea} from './sea-data.js?v=look43';
+import {farAt} from './far-places.js?v=look43';
+import {furnishWings} from './rooms.js?v=look43';
+import {raiseShell} from './house-shell.js?v=look43';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look43';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.
@@ -25,7 +25,7 @@ export function createHouse(d){
  function round(w,h,depth,color,x,y,z,parent=world){const m=new T.Mesh(new T.SphereGeometry(1,20,12),material(color));m.scale.set(w/2,h/2,depth/2);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
  function label(text,x,y,z,size=.38,color='#655746'){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const c=canvas.getContext('2d',{willReadFrequently:true});c.fillStyle=color;c.font='500 40px Thonburi, sans-serif';c.textBaseline='middle';middled(c,text,256,48);
-  const tex=pictureOf(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
+  const tex=pictureOnce(canvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false,depthTest:true,transparent:true}));sprite.position.set(x,y,z);sprite.scale.set(size*5.3,size,1);sprite.userData.overviewLabel=true;world.add(sprite);return sprite;
  }
  // What is planted round the place. The town and the pond add their own before anything is grown.
  const garden={trees:[[-7.4,-8.2,1.12],[8.4,-8.4,1.15],[13.9,-5.0,1.08]].map(([x,z,size],i)=>({x,z,size,seed:i+1})),bushes:[],flowers:[],bare:[(x,z)=>Math.abs(x+.15)<.5&&z>3&&z<7.6]};let scenery=null;

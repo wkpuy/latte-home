@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {roll,draw,surface,air} from './surfaces.js?v=look42';
-import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look42';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look42';
-import {bake,bakeColours} from './rooms.js?v=look42';
-import {bow,starry,daisy} from './tailor.js?v=look42';
-import {CORNER} from './house-layout.js?v=look42';
-import {createSpray} from './spray.js?v=look42';
-import {reachHand} from './character-contact.js?v=look42';
-import {krathongModel} from './krathong-scene.js?v=look42';
-import {createParty} from './party-scene.js?v=look42';
+import {roll,draw,surface,air} from './surfaces.js?v=look43';
+import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look43';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look43';
+import {bake,bakeColours} from './rooms.js?v=look43';
+import {bow,starry,daisy} from './tailor.js?v=look43';
+import {CORNER} from './house-layout.js?v=look43';
+import {createSpray} from './spray.js?v=look43';
+import {reachHand} from './character-contact.js?v=look43';
+import {krathongModel} from './krathong-scene.js?v=look43';
+import {createParty} from './party-scene.js?v=look43';
 
 // A sprig of fir, drawn once: everything green at Christmas is made of these.
 const SPRIG=()=>draw('fir-sprig',256,256,(c,w,h)=>{const r=roll(73);c.clearRect(0,0,w,h);c.lineCap='round';
@@ -28,7 +28,7 @@ export function createFestival(d,house,actor,{note=()=>{},away=()=>{}}={}){
  // Little lamps: one mesh for all of them, each with its own colour and its own time to twinkle.
  function lamps(points,size=.017,colours=BULBS){const o=new T.InstancedMesh(new T.SphereGeometry(size,10,8),new T.MeshBasicMaterial({toneMapped:false}),points.length),M=new T.Matrix4(),c=new T.Color();o.frustumCulled=false;o.castShadow=false;o.raycast=()=>{};points.forEach((p,i)=>{o.setMatrixAt(i,M.makeTranslation(p.x,p.y,p.z));o.setColorAt(i,c.set(colours[i%colours.length]));});
   const halo=new T.BufferGeometry();halo.setAttribute('position',new T.Float32BufferAttribute(points.flatMap(p=>[p.x,p.y,p.z]),3));const tint=new Float32Array(points.length*3);halo.setAttribute('color',new T.BufferAttribute(tint,3));const soft=new T.Points(halo,new T.PointsMaterial({size:.26,map:glowMap(),vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));soft.frustumCulled=false;soft.raycast=()=>{};
-  return {o,soft,twinkle(time,night){soft.visible=night>.05;soft.material.opacity=.55*night;points.forEach((_,i)=>{const k=.42+.58*Math.pow(.5+.5*Math.sin(time*(1.1+(i%5)*.23)+i*2.4),1.4);c.set(colours[i%colours.length]).multiplyScalar((.55+.75*night)*k+.15);o.setColorAt(i,c);tint.set([c.r,c.g,c.b],i*3);});o.instanceColor.needsUpdate=true;halo.attributes.color.needsUpdate=true;}};}
+  return {o,soft,twinkle(time,night){soft.visible=night>.05;soft.material.opacity=.55*night;points.forEach((_,i)=>{const k=.42+.58*Math.pow(.5+.5*Math.sin(time*(1.1+(i%5)*.23)+i*2.4),1.4);c.set(colours[i%colours.length]).multiplyScalar((.55+.75*night)*k+.15);o.setColorAt(i,c);c.toArray(tint,i*3);});o.instanceColor.needsUpdate=true;halo.attributes.color.needsUpdate=true;}};}
  function wire(points,colour='#4c6b45'){return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length*3,.0045,5,false),new T.MeshStandardMaterial({color:colour,roughness:.8}));}
  const swag=(x0,x1,y,z,n,drop)=>Array.from({length:n+1},(_,i)=>{const k=i/n;return V(x0+(x1-x0)*k,y-drop*(1-Math.pow(2*((k*Math.max(1,Math.round(Math.abs(x1-x0)/1.4)))%1)-1,2)),z);});
  function gift(g,w,h,l,paper,ribbon,x,z,turn,y=.02){const b=new T.Group();b.position.set(x,y,z);b.rotation.y=turn;g.add(b);const p=new T.MeshStandardMaterial({color:paper,roughness:.55}),r=new T.MeshStandardMaterial({color:ribbon,roughness:.4});add(b,slab(w,h,l,.008),p,0,h/2,0);add(b,slab(w+.004,h+.004,.035,.003),r,0,h/2,0);add(b,slab(.035,h+.004,l+.004,.003),r,0,h/2,0);const k=bow(Math.min(w,l)*.8,r,{tails:0});k.position.y=h+.02;k.rotation.x=-Math.PI/2+.5;b.add(k);return b;}
