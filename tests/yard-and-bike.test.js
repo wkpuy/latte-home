@@ -18,6 +18,9 @@ test('the mower can be pushed along every row, and to where it starts',()=>{
  for(const [part,rows]of Object.entries(ROWS)){assert.ok(findPath(START,{x:rows[0][0],z:rows[0][1]}),part);for(const [x,z]of rows)assert.ok(walkable({x,z}),`${part} ${x},${z}`);const way=planWay(rows.map(([x,z])=>({x,z})),.9);// a corner may be cut by a few millimetres, no more
   assert.ok(way);for(const p of way.samples)assert.ok([[0,0],[.01,0],[-.01,0],[0,.01],[0,-.01]].some(([x,z])=>walkable({x:p.x+x,z:p.z+z})),`${part} ${p.x},${p.z}`);}
 });
+test('there is a mower behind the house as well, and each lawn can be asked for by itself',async()=>{
+ const {readFile}=await import('node:fs/promises'),read=f=>readFile(new URL('../'+f,import.meta.url),'utf8'),play=await read('yard-play.js'),scene=await read('yard-scene.js');for(const part of ['front','back'])assert.ok(play.includes(`mow(true,'','${part}')`),part);assert.ok(/homeAction='garden-tools-back'/.test(scene)&&/'garden-tools-back'\)mow\(/.test(play));
+});
 test('what she plants has room, can be reached, and is a tree in the end',()=>{
  const s=garden();for(const kind of Object.keys(PLANTS)){const p=setPlant(s,kind);if(!p)continue;assert.ok(isYoung(s,p));assert.equal(growth(s,p),0);const at=plantAt(p);assert.ok(Number.isFinite(at.x+at.z));}
  const n=s.home.yard.plants.length;assert.ok(n>0);const first=s.home.yard.plants[0];s.day+=GROWN;assert.equal(growth(s,first),1);assert.equal(isYoung(s,first),false);

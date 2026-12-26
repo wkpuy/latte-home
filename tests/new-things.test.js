@@ -39,7 +39,7 @@ test('what she does for a feast happens once a day, at its hour, and not in the 
 test('the outfit chosen for her stays hers all day, and comes back after what needed another',()=>{
  const s=day({day:dry,clothes:'sailor'});for(const id of ['hobby-read','cook','bed','move-clap'])assert([undefined,'sailor'].includes(outfitFor(s,{id,...inside})),id);
  assert.equal(outfitFor(s,{id:'swim',...garden}),'swim');s.wearing='swim';assert.equal(wearing(s),'swim');assert.equal(outfitFor(s,{id:'hobby-read',...inside}),'sailor');s.wearing='';
- assert(NIGHT.includes(outfitFor(s,{id:'bed',...inside},true)));assert.equal(outfitFor(Object.assign(s,{day:wet}),{id:'garden',...garden}),'raincoat');
+ assert(NIGHT.includes(outfitFor(s,{id:'bed',...inside},true)));assert.equal(outfitFor(Object.assign(s,{day:wet}),{id:'garden',...garden}),wet%2?'pinkrain':'raincoat');assert.equal(outfitFor(Object.assign(day({clothes:'pinkrain'}),{day:wet+1-wet%2}),{id:'swim',...garden}),'coral');assert.equal(outfitFor(day({clothes:'coral'}),{id:'swim',...garden}),'coral','what was chosen will do');assert.equal(outfitFor(day({clothes:'sport'}),{id:'move-run',...garden}),'sport');
  assert.equal(outfitFor(day({clothes:'none'}),{id:'swim',...garden}),undefined,'ไม่ใส่ก็คือไม่ใส่');assert.equal(freshOutfit(day({clothes:'none',minute:1200})),'');assert.equal(freshOutfit(day({clothes:'sailor'})),'');
  const dressed=day({clothes:'sailor',hat:'straw'});dressed.wear={ears:'pink',neck:'scarf',face:'round',bag:'satchel'};assert.deepEqual(extrasFor(dressed,{bathing:true}),{});assert.equal(extrasFor(dressed,{seated:true}).bag,'none');assert.equal(extrasFor(dressed,{asleep:true}).hat,'none');assert.equal(extrasFor(dressed,{asleep:true}).ears,'pink');
 });

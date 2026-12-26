@@ -1,8 +1,8 @@
-import {WEAR,SPOTS} from './house-layout.js?v=look41';
-import {SHOP_ROOM} from './ski-data.js?v=look41';
-import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look41';
-import {createWearShops} from './wear-scene.js?v=look41';
-import {el,picture} from './dressing.js?v=look41';
+import {WEAR,SPOTS} from './house-layout.js?v=look42';
+import {SHOP_ROOM} from './ski-data.js?v=look42';
+import {GOODS,HOURS,owns,takeHome,nameOf,shopOf,shopOpen,wantsNew,wornAt,putOn} from './shop-goods.js?v=look42';
+import {createWearShops} from './wear-scene.js?v=look42';
+import {el,picture} from './dressing.js?v=look42';
 // Tap a clothes shop: she walks there, and a page opens with everything it has. One touch puts a thing on her, the one
 // button takes it. What was taken is kept on and carried home; what was only tried on stays in the shop.
 const KIND={clothes:'ชุด',feet:'รองเท้า',hat:'หมวก',face:'แว่นตา',hands:'ถุงมือ'};
@@ -22,7 +22,7 @@ export function setupWearShops(s,d,house,actor,{root,start,say,followTrip,open,e
  function go(id){if(!shopOpen(s))return shut(id);const ok=start({...spec(id),duration:1e6,onBegin(){queueMicrotask(()=>open(id));}});if(ok)followTrip();return ok;}
  // She goes by herself: looks, tries it on, and takes it home in a bag. What was chosen for her today stays on her.
  function auto(){if(!shopOpen(s))return false;const key=wantsNew(s);if(!key)return false;const id=shopOf(key),[slot,what]=slotOf(key);let was=null;const off=()=>{if(was!==null){putOn(s,slot,was);was=null;equip();}};
-  return start({...spec(id),duration:24,reason:`อยากได้${KIND[slot]}ใหม่จัง ไปเดินดูร้านกันดีกว่า`,tries(left){if(left<16&&left>3&&was===null&&!owns(s,key)){was=wornAt(s,slot);const kept=s.wearing;putOn(s,slot,what);s.wearing=slot==='clothes'?'':kept;equip();}else if(left<=3)off();},undo:off,keeps:()=>was===null?{}:slot==='clothes'?{clothes:was}:slot==='hat'?{hat:was}:{wear:{...s.wear,[slot]:was}},complete(){off();takeHome(s,key);s.lastShopped=s.day;return true;},message:`เลือกได้${nameOf(key)} ♡`,next:()=>putAway([key])},false);}
+  return start({...spec(id),duration:24,reason:`อยากได้${KIND[slot]}ใหม่จัง ไปเดินดูร้านกันดีกว่า`,tries(left){if(left<16&&left>3&&was===null&&!owns(s,key)){was=wornAt(s,slot);const kept=s.wearing;putOn(s,slot,what);s.wearing=slot==='clothes'?'':kept;equip();}else if(left<=3)off();},undo:off,keeps:()=>was===null?{}:slot==='clothes'?{clothes:was}:slot==='hat'?{hat:was}:{wear:{...s.wear,[slot]:was}},complete(){off();takeHome(s,key);s.lastShopped=s.day;return true;},message:`เลือกได้${nameOf(key)} ♡`,next:Object.assign(()=>putAway([key]),{home:true})},false);}
  return {...scene,go,auto,name:id=>room(id)?.name??'',
   begin(id){shop=id;held='';got=[];before=snapshot();draw();},
   // what goes into a save while she is still trying things on

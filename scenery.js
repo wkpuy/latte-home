@@ -1,12 +1,13 @@
 import * as T from 'three';
-import {offRoad} from './road-data.js?v=look41';
-import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look41';
+import {offRoad} from './road-data.js?v=look42';
+import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look42';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look41';
-import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look41';
-import {HOOD,HOMES} from './hood-data.js?v=look41';
-import {CAMP_ROOFS} from './camp-data.js?v=look41';
-import {SKI_ROOFS} from './ski-data.js?v=look41';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look42';
+import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look42';
+import {HOOD,HOMES} from './hood-data.js?v=look42';
+import {CAMP_ROOFS} from './camp-data.js?v=look42';
+import {ORCHARD_ROOFS} from './orchard-data.js?v=look42';
+import {SKI_ROOFS} from './ski-data.js?v=look42';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
 /* the shops in town keep the rain out too */
@@ -63,7 +64,7 @@ function createSky(scene){
 // ---------------------------------------------------------------- rain
 // Drops live in a box that follows where one is looking, but each keeps its own place in the world, so walking through it is walking through it.
 const roofed=(r,z1)=>`+step(${(r.x0-.1).toFixed(2)},p.x)*step(p.x,${(r.x1+.1).toFixed(2)})*step(${(r.z0-.1).toFixed(2)},p.y)*step(p.y,${z1.toFixed(2)})`;
-const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(GYM_WING,GYM_WING.z1)}${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${[CINEMA,MUSIC,KARAOKE,...PET_ROW].map(r=>roofed(r,r.z1)).join('')}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')}${[...CAMP_ROOFS,...SKI_ROOFS].map(r=>roofed(r,r.z1)).join('')}+step(${(HOOD.z-HOOD.deep-.1).toFixed(2)},p.y)*step(p.y,${(HOOD.z+HOOD.deep).toFixed(2)})*step(${(HOMES[0].x-HOOD.half).toFixed(2)},p.x)*step(p.x,${(HOMES[4].x+HOOD.half).toFixed(2)})*step(mod(p.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)}),${(HOOD.half*2).toFixed(2)});}`;
+const HOUSE_GLSL=`float indoors(vec2 p){return step(abs(p.x),${HOUSE.x+.1})*step(${HOUSE.z0-.1},p.y)*step(p.y,${HOUSE.z1+.05})${roofed(GYM_WING,GYM_WING.z1)}${roofed(CARE,CARE.z1)}${roofed(BISTRO,BISTRO.z1)}${roofed(FOOD,FOOD.z1)}${[CINEMA,MUSIC,KARAOKE,...PET_ROW].map(r=>roofed(r,r.z1)).join('')}${WEAR.rooms.map(r=>roofed(r,r.z1)).join('')}${[...CAMP_ROOFS,...SKI_ROOFS,...ORCHARD_ROOFS].map(r=>roofed(r,r.z1)).join('')}+step(${(HOOD.z-HOOD.deep-.1).toFixed(2)},p.y)*step(p.y,${(HOOD.z+HOOD.deep).toFixed(2)})*step(${(HOMES[0].x-HOOD.half).toFixed(2)},p.x)*step(p.x,${(HOMES[4].x+HOOD.half).toFixed(2)})*step(mod(p.x-(${(HOMES[0].x-HOOD.half).toFixed(2)}),${HOOD.gap.toFixed(2)}),${(HOOD.half*2).toFixed(2)});}`;
 function createRain(scene){
  const u={uFocus:{value:new T.Vector3()},uTime:{value:0},uRain:{value:0},uSnow:{value:0},uTone:{value:new T.Color()},uSize:{value:24}};
  const seeds=(count,s)=>{const r=roll(s),a=new Float32Array(count*4);for(let i=0;i<a.length;i++)a[i]=r();return new T.InstancedBufferAttribute(a,4);};
@@ -160,7 +161,7 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
  const land=new T.Shape().absarc(0,0,420,0,Math.PI*2),dug=new T.Path();[[POOL.x0,-POOL.z0],[POOL.x1,-POOL.z0],[POOL.x1,-POOL.z1],[POOL.x0,-POOL.z1]].forEach(([x,y],i)=>dug[i?'lineTo':'moveTo'](x,y));dug.closePath();land.holes.push(dug);
  const ground=new T.Mesh(new T.ShapeGeometry(land,24),surface('grass','#7c9d48',{ground:true,share:false}));ground.name='Ground';ground.rotation.x=-Math.PI/2;ground.position.y=-.056;ground.receiveShadow=true;root.add(ground);floors.push(ground);
  // Real trees far enough out that no way of looking at the house puts one in front of it.
- const far=[],r=roll(97);for(let i=0;far.length<34&&i<400;i++){const a=r()*6.283,d=1+r()*.55,x=-8+Math.cos(a)*50*d,z=6+Math.sin(a)*42*d;if(offRoad(x,z)<4.2||x>-37&&x<1&&z>40&&z<68||far.some(t=>Math.hypot(t.x-x,t.z-z)<6))continue;far.push({x,z,size:3.3+r()*2.2,seed:200+i,cards:199,leafSize:.44});}
+ const far=[],r=roll(97);for(let i=0;far.length<34&&i<400;i++){const a=r()*6.283,d=1+r()*.55,x=-8+Math.cos(a)*50*d,z=6+Math.sin(a)*42*d;if(offRoad(x,z)<4.2||x>-6&&x<24&&z>20&&z<50||x>-37&&x<1&&z>40&&z<68||far.some(t=>Math.hypot(t.x-x,t.z-z)<6))continue;far.push({x,z,size:3.3+r()*2.2,seed:200+i,cards:199,leafSize:.44});}
  const wood=[],core=[],leaves=new Cards(),blossom=new Cards();
  for(const t of trees){const c=growTree({cards:430,leafSize:.36,...t},wood,leaves,blossom);const proxy=new T.Mesh(new T.SphereGeometry(c.radius,10,8),new T.MeshBasicMaterial({visible:false}));proxy.position.set(c.x,c.y,c.z);proxy.name='Crown';root.add(proxy);}
  for(const t of far)growTree(t,wood,leaves,null);bushes.forEach((b,i)=>bush({seed:i+1,...b},leaves,core));
@@ -186,7 +187,7 @@ export function createScenery(scene,world,{trees=[],bushes=[],flowers=[],bare=()
  {const s=roll(171),a=leaves.at;for(let i=a.length-1;i>0;i--){const j=Math.floor(s()*(i+1));[a[i],a[j]]=[a[j],a[i]];}const o=crown.geometry.attributes.aOut;a.forEach((v,i)=>{crown.setMatrixAt(i,v.m);o.setXYZ(i,v.out.x,v.out.y,v.out.z);});}
  return {ground,season,update(v){const dull=sky.update(v);rain({focus:v.focus,time:v.time,night:v.night,rain:v.mood.rain,snow:v.mood.snow});line.material.color.copy(lineTone).multiplyScalar(.62*(1-.86*v.night)).lerp(scene.fog.color,.50+.25*v.mood.rain);return dull;}};
 }
-export {blades,swaying,limb};
+export {blades,swaying,limb,growTree,Cards,LEAF};
 // One thing she planted herself, as big as it has grown: low and round before the house, a tree behind it.
 const KIND={rose:{leaf:'#4f7a3c',warm:'#7ea04c',bloom:['#e2566a','#f58fa6'],low:true},jasmine:{leaf:'#5f8f4a',warm:'#8fb45e',bloom:['#ffffff','#fdf6e4'],low:true},mango:{leaf:'#3f6f34',warm:'#7f9c3e',fruit:'#e9b23c'},trumpet:{leaf:'#6f9a50',warm:'#9ab765',bloom:['#f29bbf','#fbd0df']}};
 export function lonePlant(kind,{x,z,grown=1,index=0,seed=1}){

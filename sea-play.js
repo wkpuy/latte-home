@@ -1,11 +1,12 @@
 import * as T from 'three';
-import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look41';
-import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look41';
-import {createSea,foodModel,shellModel} from './sea-scene.js?v=look41';
-import {createLying} from './lying.js?v=look41';
-import {before,reachHand} from './character-contact.js?v=look41';
-import {stretch} from './staff.js?v=look41';
-import {remember} from './living-state.js?v=look41';
+import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look42';
+import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look42';
+import {createSea,foodModel,shellModel} from './sea-scene.js?v=look42';
+import {createLying} from './lying.js?v=look42';
+import {before,reachHand} from './character-contact.js?v=look42';
+import {stretch} from './staff.js?v=look42';
+import {SWIM,swimwear} from './dress-sense.js?v=look42';
+import {remember} from './living-state.js?v=look42';
 // What she does by the sea, and how it looks. She goes there by taxi; whatever is asked of her there she does on the spot, and
 // left to herself she fills her own day and goes home when it is over.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),HUTTING=5.6,SHELL_WAY=[[-7.2,0],[-5.6,.05],[-3.7,-.05],[-1.7,.04]];
@@ -35,15 +36,15 @@ export function setupSea(s,d,house,actor,{start,say,menu,view=()=>{},sound=()=>{
  const DO={swim:(m,r)=>act('swim',{manual:m,reason:r}),castle,shell,kite:(m,r)=>act('kite',{manual:m,reason:r}),lie:(m,r)=>lie(Math.floor(Math.random()*2),m,r),eat:(m,r)=>eat('',m,r),sit:sitting,crab:(m,r)=>crab(Math.floor(Math.random()*3),m,r),hello:(m,r)=>hello(Math.floor(Math.random()*3),m,r)};
  function tapped(a){if(!a.startsWith('sea-'))return false;const id=a.slice(4);
   if(id==='stall')menu(ACTS.eat.name,FOODS.map(f=>({label:`${f.icon} ${f.name}`,run:()=>eat(f.id)})));
-  else if(id==='hut'){const on=s.wearing==='swim';change(on?'':'swim',true);}
+  else if(id==='hut'){change(SWIM.includes(s.wearing)?'':swimwear(s),true);}
   else if(id.startsWith('chair')){const c=Number(id.slice(5));menu('เก้าอี้ชายหาด',[{label:seaDark(s)?'⭐ นอนดูดาว':'⛱️ นอนเล่นใต้ร่ม',run:()=>lie(c)},{label:goldenHour(s)?'🌅 นั่งดูพระอาทิตย์ตก':'🌊 นั่งดูทะเล',run:()=>sitting()}]);}
   else if(id.startsWith('crab'))crab(Number(id.slice(4)));else if(id.startsWith('guest'))hello(Number(id.slice(5)));
   else if(id==='boat')act('boat',{anchor:seaPoint(9.25,-.55),look:seaPoint(10.6,-1.0)});else if(id==='ball')act('ball',{anchor:seaPoint(ballHome.x-.55,ballHome.z+.1),look:seaPoint(ballHome.x-.3,ballHome.z+4)});
   else if(id==='swim')menu('ทะเล',[{label:'🏊 เล่นน้ำทะเล',run:()=>DO.swim(true)},{label:'🐚 เก็บเปลือกหอย',run:()=>shell()}]);else DO[id]?.(true);return true;}
  // ---- changing in the hut: `next` is what she changes for
- function change(to,manual,next){return start({id:'sea-change',name:'ห้องเปลี่ยนชุด',action:to==='swim'?'เปลี่ยนเป็นชุดว่ายน้ำ':'เปลี่ยนเป็นชุดของวันนี้',anchor:{...SEA_SPOTS.hut.anchor},look:{...SEA_SPOTS.hut.look},mode:'Idle',emotion:'',duration:HUTTING,changed:true,dressed(){s.wearing=to;},complete(){s.wearing=to;return true;},next},manual);}
+ function change(to,manual,next){return start({id:'sea-change',name:'ห้องเปลี่ยนชุด',action:SWIM.includes(to)?'เปลี่ยนเป็นชุดว่ายน้ำ':'เปลี่ยนเป็นชุดของวันนี้',anchor:{...SEA_SPOTS.hut.anchor},look:{...SEA_SPOTS.hut.look},mode:'Idle',emotion:'',duration:HUTTING,changed:true,dressed(){s.wearing=to;},complete(){s.wearing=to;return true;},next},manual);}
  // Before the taxi comes she is in her own things again, and before the water in her swimming things.
- function changeFirst(spec,manual){if(spec.changed)return false;const wear=s.wearing||s.clothes,to=spec.id==='sea-swim'?'swim':spec.id==='ride'&&s.wearing==='swim'?s.clothes:'';if(!to||to===wear)return false;return change(to===s.clothes?'':to,manual,()=>start({...spec,reason:'',changed:true},manual));}
+ function changeFirst(spec,manual){if(spec.changed)return false;const wear=s.wearing||s.clothes,to=spec.id==='sea-swim'?swimwear(s):spec.id==='ride'&&SWIM.includes(s.wearing)?s.clothes:'';if(!to||to===wear)return false;return change(to===s.clothes?'':to,manual,()=>start({...spec,reason:'',changed:true},manual));}
  const REASON={swim:'น้ำใสจัง ลงเล่นน้ำดีกว่า',castle:'มาก่อปราสาททรายกัน',shell:'ไปดูเปลือกหอยริมน้ำหน่อย',kite:'ลมดีจัง เล่นว่าวดีกว่า',lie:'ขอนอนฟังเสียงคลื่นหน่อย',eat:'กลิ่นหอมมาจากร้านป้าคลื่น หิวเลย',crab:'เอ๊ะ ปูตัวนั้นวิ่งเร็วจัง',hello:'มีเพื่อนมาเที่ยวด้วยแหละ'};
  function auto(){
   if(!s.autoLife)return false;

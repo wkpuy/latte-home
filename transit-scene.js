@@ -1,13 +1,14 @@
 import * as T from 'three';
-import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look41';
-import {farRoadAt} from './far-places.js?v=look41';
-import {slab,contactShade} from './bedroom.js?v=look41';
-import {add,cushion,pipe,leg,steel} from './furniture.js?v=look41';
-import {surface,draw} from './surfaces.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {hire,stretch} from './staff.js?v=look41';
-import {signBoard,picture,FONT} from './eatery-scene.js?v=look41';
-import {middled} from './picture.js?v=look41';
+import {ROAD,RING,ROUND,STOPS,ringAt as ring,offRoad} from './road-data.js?v=look42';
+import {farRoadAt} from './far-places.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look42';
+import {add,cushion,pipe,leg,steel} from './furniture.js?v=look42';
+import {surface,draw} from './surfaces.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {hire,stretch} from './staff.js?v=look42';
+import {signBoard,picture,FONT} from './eatery-scene.js?v=look42';
+import {middled} from './picture.js?v=look42';
+import {createMyCar} from './my-car.js?v=look42';
 // The road round the neighbourhood, the four places where one waits, and what drives there: a bus and two taxis, made
 // small and round like everything else, with a roof of glass, so that one sees who is sitting inside.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -79,11 +80,11 @@ export function createTransit(house){
   lit(g);{const tap=house.unseen(new T.Mesh(new T.BoxGeometry(W+.1,TOP,L)));tap.position.y=TOP/2;g.add(tap);}targets.push(g);
   return {id,bus,g,v,leaf,wheels,vacant,R,open:0,cabin:CABIN[bus?'bus':'taxi'],grip:[1,-1].map(e=>V(-.27+e*.11,ds+.23,dz+.33)),swing(k){if(bus)leaf.position.z=-.60*k;else leaf.rotation.y=-1.15*k;leaf.position.x=x-.03+(bus?.05*Math.min(1,k*4):0);}};
  }
- const fleet={bus:vehicle('bus'),pink:vehicle('pink'),green:vehicle('green')};
+ const fleet={bus:vehicle('bus'),pink:vehicle('pink'),green:vehicle('green'),mine:createMyCar(house,road,{light,red,beam,lit})};
  const at=(id,p)=>{const q=fleet[id].g;return q.localToWorld(V(...p));};
  function update(cars,dt,time,night){
   for(const c of cars){const by=c.coast,ringAt=by?(u,left)=>farRoadAt(by.place,by.far+u-c.u,left):ring,o=fleet[c.id],g=o.g,p=ringAt(c.u,c.side),n=ringAt(c.u+.9,c.side),a=ringAt(c.u-.9,c.side);g.position.set(p.x,ROAD.y+.005+.006*Math.sin(time*11+c.u)*Math.min(1,c.v),p.z);g.rotation.y=Math.atan2(n.x-a.x,n.z-a.z)+c.yaw;for(const w of o.wheels)w.rotation.x=c.went/o.R;
-   o.swing(o.open);if(o.vacant)o.vacant.visible=!c.aboard&&!c.hail;const bend=T.MathUtils.clamp(Math.atan2(Math.sin(ringAt(c.u+2.4).yaw-p.yaw),Math.cos(ringAt(c.u+2.4).yaw-p.yaw)),-.8,.8);o.v.head.rotation.set(.02*Math.sin(time*1.1+c.u),bend*.6+(o.look??0),.02*Math.sin(time*.9));o.v.torso.scale.y=1+.012*Math.sin(time*1.8);o.v.blink((time+o.R*9)%3.7<.12);g.updateMatrixWorld(true);if(!o.waves)for(const i of [0,1])stretch(o.v,i,g.localToWorld(o.grip[i?0:1].clone().add(V(0,.05*Math.sin(bend*2)*(i?1:-1),0))));else{o.v.otherArm.scale.set(1,1,1);o.v.otherArm.rotation.set(-.4,0,2.3+.3*Math.sin(time*8));}}
+   o.swing(o.open);if(o.vacant)o.vacant.visible=!c.aboard&&!c.hail;const bend=T.MathUtils.clamp(Math.atan2(Math.sin(ringAt(c.u+2.4).yaw-p.yaw),Math.cos(ringAt(c.u+2.4).yaw-p.yaw)),-.8,.8);if(!o.v){o.bend=(o.bend??0)+(bend+(c.yaw??0)*1.6-(o.bend??0))*Math.min(1,dt*5);o.steer(o.bend);g.updateMatrixWorld(true);continue;}o.v.head.rotation.set(.02*Math.sin(time*1.1+c.u),bend*.6+(o.look??0),.02*Math.sin(time*.9));o.v.torso.scale.y=1+.012*Math.sin(time*1.8);o.v.blink((time+o.R*9)%3.7<.12);g.updateMatrixWorld(true);if(!o.waves)for(const i of [0,1])stretch(o.v,i,g.localToWorld(o.grip[i?0:1].clone().add(V(0,.05*Math.sin(bend*2)*(i?1:-1),0))));else{o.v.otherArm.scale.set(1,1,1);o.v.otherArm.rotation.set(-.4,0,2.3+.3*Math.sin(time*8));}}
   light.emissiveIntensity=night*2.2;red.emissiveIntensity=.1+night*.9;beam.opacity=night*.42;for(const o of Object.values(fleet))if(o.g.userData.name)o.g.userData.name.emissiveIntensity=.12+night*.8;for(const m of lamplit.values())m.emissiveIntensity=night*.32;}
  return {g:all,vehicles:road,fleet,at,update};
 }

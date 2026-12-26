@@ -1,8 +1,8 @@
-import {createWalk} from './walk-map.js?v=look41';
+import {createWalk} from './walk-map.js?v=look42';
 // The night market: a temple fair on a field of its own, reached by taxi like the sea. Numbers only, given from the middle
 // of the field in metres: x to the right, z from the wheel at the back (minus) to the road (plus). `FAIR.x` is where that is.
 export const FAIR={x:-300,z:0,name:'ตลาดนัดดาวพราว'};
-export const atFair=p=>p.x<FAIR.x+120;
+export const atFair=p=>p.x<FAIR.x+120&&p.x>FAIR.x-150;
 export const fairPoint=(x,z)=>({x:FAIR.x+x,z:FAIR.z+z});
 export const FAIR_STOP={id:'fair',name:'ตลาดนัดดาวพราว',go:'ไปตลาดนัดกลางคืน',icon:'🎡',at:fairPoint(.1,9.1),sign:fairPoint(-.9,9.42)};
 // ---- what stands there. The stalls look towards the road, with a lane before them; the rides are behind.

@@ -1,17 +1,17 @@
 import * as T from 'three';
-import {CAMP,CAMP_STOP,EDGE,TENT,FIRE,LOG,SIDE,MAT,SCOPE,DECK,SIGN,HAMMOCK,KITCHEN,TABLE,FLOWERS} from './camp-data.js?v=look41';
-import {COAST} from './sea-data.js?v=look41';
-import {createRoadside} from './roadside.js?v=look41';
-import {surface,draw,roll,noise,noiseAt} from './surfaces.js?v=look41';
-import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look41';
-import {slab,contactShade} from './bedroom.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {atEase,hire} from './staff.js?v=look41';
-import {signBoard} from './eatery-scene.js?v=look41';
-import {createPuffs} from './puffs.js?v=look41';
-import {createSpray} from './spray.js?v=look41';
-import {halo} from './krathong-scene.js?v=look41';
-import {guitar} from './instruments.js?v=look41';
+import {CAMP,CAMP_STOP,EDGE,TENT,FIRE,LOG,SIDE,MAT,SCOPE,DECK,SIGN,HAMMOCK,KITCHEN,TABLE,FLOWERS} from './camp-data.js?v=look42';
+import {COAST} from './sea-data.js?v=look42';
+import {createRoadside} from './roadside.js?v=look42';
+import {surface,draw,roll,noise,noiseAt} from './surfaces.js?v=look42';
+import {add,cushion,leg,lathe,pipe,steel} from './furniture.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {atEase,hire} from './staff.js?v=look42';
+import {signBoard} from './eatery-scene.js?v=look42';
+import {createPuffs} from './puffs.js?v=look42';
+import {createSpray} from './spray.js?v=look42';
+import {halo} from './krathong-scene.js?v=look42';
+import {guitar} from './instruments.js?v=look42';
 // The mountain: a meadow at the edge of a valley, with ridge behind ridge as far as one can see. In the small hours the
 // valley fills with mist, and only the tops of the hills look out of it.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mats=new Map(),mat=(color,roughness=.7,more)=>{const k=color+roughness+JSON.stringify(more??0);if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness,...more}));return mats.get(k);},ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,TAU=Math.PI*2,span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);

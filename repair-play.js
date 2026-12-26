@@ -1,8 +1,8 @@
-import {BREAKS,needs,isBroken,breakDown,wearsOut,ring,comes,waited,mend,RINGS_AFTER,REMINDS_EVERY,OPEN} from './repair-state.js?v=look41';
-import {createRepairScene} from './repair-scene.js?v=look41';
-import {remember} from './living-state.js?v=look41';
-import {splash,standBy} from './mess-state.js?v=look41';
-import {FIXTURES} from './house-layout.js?v=look41';
+import {BREAKS,needs,isBroken,breakDown,wearsOut,ring,comes,waited,mend,RINGS_AFTER,REMINDS_EVERY,OPEN} from './repair-state.js?v=look42';
+import {createRepairScene} from './repair-scene.js?v=look42';
+import {remember} from './living-state.js?v=look42';
+import {splash,standBy} from './mess-state.js?v=look42';
+import {FIXTURES} from './house-layout.js?v=look42';
 // Something in the house gives up. One taps on it and she rings for the repairer, who walks over, mends it and goes home.
 const NAME='ช่างบุญมี';
 export function setupRepairs(s,d,house,actor,{start,say,getTask}){

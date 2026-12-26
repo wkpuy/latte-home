@@ -1,5 +1,5 @@
-import {packSave,openSave,bothAlbums,fileName,when,BEFORE_KEY} from './save-file.js?v=look41';
-import {ALBUM_KEY,restoreAlbum,saveAlbum} from './album-state.js?v=look41';
+import {packSave,openSave,bothAlbums,fileName,when,BEFORE_KEY} from './save-file.js?v=look42';
+import {ALBUM_KEY,restoreAlbum,saveAlbum} from './album-state.js?v=look42';
 // The page where her life is put in a file, and taken out of one again. `current()` is how she is now; `replace(text)` puts
 // another state in its place and opens the game anew.
 export function setupSavePage(root,{current,replace,album}){

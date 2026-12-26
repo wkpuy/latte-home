@@ -10,9 +10,9 @@ import {GOODS,owns,takeHome,wantsNew} from '../shop-goods.js';
 import {KITS,WARM_SLOTS,nextKit,ownedKit} from '../ski-state.js';
 import {remember} from '../living-state.js';
 const at=(more={})=>Object.assign(initial(100),{day:3,minute:860,energy:90,food:90,joy:80},more);
-test('she packs for the sea, the mountain and the snow, and not for the evening market',()=>{
- const s=at();assert.deepEqual(Object.keys(RESTS).sort(),Object.keys(FAR).filter(id=>id!=='fair').sort());for(const id of Object.keys(RESTS)){assert.ok(isTrip(id)&&PACKING[id].length===3);assert.ok(mustPack(s,id));assert.ok(!mustPack(s,id,'fair'),'only at home');}
- for(const id of ['fair','home','town','constructor'])assert.ok(!mustPack(s,id),id);s.home.bag.packed='sea';assert.ok(!mustPack(s,'sea'));});
+test('she packs for the sea, the mountain and the snow, and not for the evening market or a day on the farm',()=>{
+ const s=at();assert.deepEqual(Object.keys(RESTS).sort(),Object.keys(FAR).filter(id=>!['fair','orchard'].includes(id)).sort());for(const id of Object.keys(RESTS)){assert.ok(isTrip(id)&&PACKING[id].length===3);assert.ok(mustPack(s,id));assert.ok(!mustPack(s,id,'fair'),'only at home');}
+ for(const id of ['fair','orchard','home','town','constructor'])assert.ok(!mustPack(s,id),id);s.home.bag.packed='sea';assert.ok(!mustPack(s,'sea'));});
 test('wherever the suitcase stands she can walk up to it, and it stands in nobody\'s way',()=>{
  for(const [id,r]of Object.entries(RESTS)){const f=FAR[id];assert.equal(farAt(r.at),id);assert.ok(f.path(f.stop.at,r.stand),id);const far=Math.hypot(r.at.x-r.stand.x,r.at.z-r.stand.z);assert.ok(far>.5&&far<1.15,`${id} ${far}`);assert.equal(restAt(r.stand),r);}
  assert.equal(restAt({x:0,z:0}),HOME);assert.ok(!walkable({x:HOME.at.x,z:HOME.at.z}));for(const p of Object.values(SPOTS))assert.ok(findPath({x:0,z:1},p.anchor));assert.ok(findPath({x:0,z:1},HOME.stand));});

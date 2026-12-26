@@ -1,12 +1,13 @@
-import {NEEDS} from './room-state.js?v=look41';
-import {feeling,MEALS} from './daily-life-state.js?v=look41';
-import {HOBBIES} from './living-state.js?v=look41';
-import {favorite} from './home-life-state.js?v=look41';
-import {NEIGHBORS} from './town-data.js?v=look41';
-import {friendshipTier} from './npc-state.js?v=look41';
-import {HOMES} from './hood-data.js?v=look41';
-import {timesSeen} from './hood-state.js?v=look41';
-import {skills,STAGES} from './growth-state.js?v=look41';
+import {NEEDS} from './room-state.js?v=look42';
+import {coatSays} from './fur-state.js?v=look42';
+import {feeling,MEALS} from './daily-life-state.js?v=look42';
+import {HOBBIES} from './living-state.js?v=look42';
+import {favorite} from './home-life-state.js?v=look42';
+import {NEIGHBORS} from './town-data.js?v=look42';
+import {friendshipTier} from './npc-state.js?v=look42';
+import {HOMES} from './hood-data.js?v=look42';
+import {timesSeen} from './hood-state.js?v=look42';
+import {skills,STAGES} from './growth-state.js?v=look42';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
@@ -16,6 +17,7 @@ export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,saves,sav
  const $=id=>document.getElementById(id),sheet=$('sheet'),pages=['life','home','album','save','furniture','decor','sound','dress','shop','pet','cook'];let page='',drawn='';
  const TITLE={life:'ลาเต้วันนี้',home:'บ้านของเรา',album:'สมุดภาพของลาเต้',save:'เก็บเซฟ',furniture:'ย้ายของในบ้าน',decor:'เปลี่ยนสีบ้าน',dress:'แต่งตัว',sound:'เสียง',cook:'วันนี้ทำอะไรกินดี'};
  for(const [id,[icon,name]]of Object.entries(NEED)){const row=el('label','need');row.append(el('span','',`${icon} ${name}`));const bar=document.createElement('progress');bar.max=100;bar.id=id+'-bar';row.append(bar);$('needs').append(row);}
+ const coat=el('p','coat');$('needs').append(coat);
  function open(id){
   if(page==='furniture'&&id!=='furniture')furniture.edit(false);
   if(page==='dress'&&id!=='dress')dress(false);if(page==='shop'&&id!=='shop')shop.close();if(page==='pet'&&id!=='pet')pet.close();const dressing=id==='dress'&&page!=='dress';
@@ -35,6 +37,7 @@ export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,saves,sav
  const note=(root,text)=>root.replaceChildren(el('p','note',text));
  function life(mood){
   const sick=ill();$('mood-icon').textContent=sick?.icon??mood.icon;$('mood-name').textContent=sick?.name??mood.name;$('mood-reason').textContent=sick?(s.home.health.treated?'กินยาแล้ว นอนพักเดี๋ยวก็หาย':'ไม่ค่อยสบาย อยากไปหาหมอ'):mood.reason;
+  coat.textContent='🪮 ขน: '+coatSays(s);
   for(const id of NEEDS){const bar=$(id+'-bar');bar.value=s[id];bar.className=s[id]<35?'low':'';}
   const told=new Set(),today=s.living.memories.filter(e=>e.day===s.day).reverse().filter(e=>!told.has(e.text)&&told.add(e.text)).slice(0,7),known=skills(s),firsts=s.living.firsts.slice(-4).reverse();
   const like=[['meal',MEALS],['hobby',HOBBIES]].map(([k,list])=>list.find(x=>x.id===favorite(s,k))?.name).filter(Boolean),place=ROOM[favorite(s,'place')];

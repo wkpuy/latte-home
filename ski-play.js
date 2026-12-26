@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {SKI,SKI_SPOTS,SKI_STOP,LIFT,LANES,LANE_TOP,LANE_END,BELT,RACK,SLEDS,PARK,SIGN,SNOWMAN,ANGEL,TABLE,HUT,BED,HEARTH,SHOP,LAP,TOP,atSki,skiPoint,skiPath,skiWalkable,hillAt,pitchAt,lapAt} from './ski-data.js?v=look41';
-import {ACTS,FOODS,FLAGS,SIDE,createRun,slid,actBlock,closed,nextAct,nextKit,KITS,WARM_SLOTS,skiDark,skiNight,wantsSki} from './ski-state.js?v=look41';
-import {createSki,skisModel,poleModel,boardModel,trayModel,tubeModel} from './ski-scene.js?v=look41';
-import {dishModel,mugModel,spoonModel} from './camp-scene.js?v=look41';
-import {sunPhase} from './weather-state.js?v=look41';
-import {owns,takeHome} from './shop-goods.js?v=look41';
-import {tonight,wearing} from './dress-sense.js?v=look41';
-import {before,plantFoot,reachHand} from './character-contact.js?v=look41';
-import {stretch} from './staff.js?v=look41';
-import {fillBowl} from './pet-state.js?v=look41';
-import {remember} from './living-state.js?v=look41';
+import {SKI,SKI_SPOTS,SKI_STOP,LIFT,LANES,LANE_TOP,LANE_END,BELT,RACK,SLEDS,PARK,SIGN,SNOWMAN,ANGEL,TABLE,HUT,BED,HEARTH,SHOP,LAP,TOP,atSki,skiPoint,skiPath,skiWalkable,hillAt,pitchAt,lapAt} from './ski-data.js?v=look42';
+import {ACTS,FOODS,FLAGS,SIDE,createRun,slid,actBlock,closed,nextAct,nextKit,KITS,WARM_SLOTS,skiDark,skiNight,wantsSki} from './ski-state.js?v=look42';
+import {createSki,skisModel,poleModel,boardModel,trayModel,tubeModel} from './ski-scene.js?v=look42';
+import {dishModel,mugModel,spoonModel} from './camp-scene.js?v=look42';
+import {sunPhase} from './weather-state.js?v=look42';
+import {owns,takeHome} from './shop-goods.js?v=look42';
+import {tonight,wearing} from './dress-sense.js?v=look42';
+import {before,plantFoot,reachHand} from './character-contact.js?v=look42';
+import {stretch} from './staff.js?v=look42';
+import {fillBowl} from './pet-state.js?v=look42';
+import {remember} from './living-state.js?v=look42';
 // What she does at the ski resort, and how it looks. She comes in the morning, is dressed warmly, sleeps in the lodge, and
 // goes home the next afternoon. Up the slope it is always the gondola or the belt that takes her; down again it is she.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,clamp=T.MathUtils.clamp,TAU=Math.PI*2,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),RECLINE=1.30,WAKE=5.5,UP=V(0,1,0),BOARDING=7.6;

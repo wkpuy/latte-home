@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look41';
-import {slab} from './bedroom.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
+import {add,cushion,leg,lathe,pipe} from './furniture.js?v=look42';
+import {slab} from './bedroom.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
 // What one can carry away from the night market: something to eat on the way, a bowl at a table, and the soft toys one wins.
 const mats=new Map(),mat=(color,roughness=.6)=>{const k=color+roughness;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness}));return mats.get(k);};
 const ball=(g,c,x,y,z,sx,sy=sx,sz=sx,r=.6)=>{const l=Math.max(sx,sy,sz),o=add(g,new T.SphereGeometry(1,l<.03?12:24,l<.03?8:16),mat(c,r),x,y,z);o.scale.set(sx,sy,sz);return o;};

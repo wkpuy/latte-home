@@ -1,23 +1,24 @@
 import * as T from 'three';
-import {PLOTS,GARDEN_SPOTS,FLOWER_BEDS,TOOL_CORNER,inBed} from './grounds.js?v=look41';
-import {PADDIES} from './farm-state.js?v=look41';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look41';
-import {add,pipe,lathe,enamel,steel,wateringCan} from './furniture.js?v=look41';
-import {surface,roll} from './surfaces.js?v=look41';
-import {blades,swaying,lonePlant} from './scenery.js?v=look41';
-import {createSpray} from './spray.js?v=look41';
-import {hire,handOf} from './staff.js?v=look41';
-import {createWalker} from './walker.js?v=look41';
-import {reachHand,plantFoot,before} from './character-contact.js?v=look41';
-import {seasonIndex} from './weather-state.js?v=look41';
-import {tall,thirst,weeds,growth,plantAt,PLANTS,ROWS,BEDS} from './yard-state.js?v=look41';
-import {planWay,rideAt} from './bike-state.js?v=look41';
+import {PLOTS,GARDEN_SPOTS,FLOWER_BEDS,TOOL_CORNER,inBed} from './grounds.js?v=look42';
+import {PADDIES} from './farm-state.js?v=look42';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look42';
+import {add,pipe,lathe,enamel,steel,wateringCan} from './furniture.js?v=look42';
+import {surface,roll} from './surfaces.js?v=look42';
+import {blades,swaying,lonePlant} from './scenery.js?v=look42';
+import {createSpray} from './spray.js?v=look42';
+import {hire,handOf} from './staff.js?v=look42';
+import {createWalker} from './walker.js?v=look42';
+import {reachHand,plantFoot,before} from './character-contact.js?v=look42';
+import {seasonIndex} from './weather-state.js?v=look42';
+import {tall,thirst,weeds,growth,plantAt,PLANTS,ROWS,BEDS} from './yard-state.js?v=look42';
+import {planWay,rideAt} from './bike-state.js?v=look42';
 // Grass that has grown long, the weeds between the flowers, what is kept to see to it, what has been planted, and the gardener.
 const V=(x,y,z)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep;
 export const GATE={x:-10.4,z:8.9};
 const AREAS={front:{at:[-8.3,8.45,3.3,7.0],n:820},back:{at:[-6.0,6.0,-10.4,-4.85],n:620}};
 const GRIP={x:.13,y:.60,back:.42};
 export const PACE=1.25;
+const BEHIND={x:-1.42,z:-4.98,yaw:-.35};
 export function createYardScene(s,d,house,actor){
  const {world}=house,r=roll(977),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),Y=V(0,1,0);
  const covered=(x,z)=>inBed(x,z,.12)||Math.abs(x+.15)<.42&&z>3||Math.abs(x+.55)<.4&&z<0||PLOTS.some(p=>Math.abs(x-p.x)<.55&&Math.abs(z-p.z)<.55)||PADDIES.some(p=>Math.abs(x-p.x)<1.1&&Math.abs(z-p.z)<.75)||Math.hypot(x-3.35,z-5.75)<.6||x>TOOL_CORNER.x-.9&&x<TOOL_CORNER.x+.9&&z<4;
@@ -45,7 +46,9 @@ export function createYardScene(s,d,house,actor){
   reel=new T.Group();reel.position.set(0,.097,0);mower.add(reel);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,p=[];for(let k=0;k<=8;k++){const x=-.14+.28*k/8,b=a+k*.16;p.push([x,.056*Math.cos(b),.056*Math.sin(b)]);}add(reel,pipe(p,.0055),grey);}
   add(mower,slab(.32,.045,.06,.014),red,0,.175,.0);const bag=add(mower,slab(.30,.17,.24,.05),surface('cloth','#8aa06c',{scale:6}),0,.115,-.18);bag.name='Bag';for(const x of [-.12,.12])add(mower,pipe([[x*1.1,.12,-.02],[x,.36,-.20],[x,GRIP.y,-GRIP.back]],.011),grey);add(mower,pipe([[-GRIP.x-.05,GRIP.y,-GRIP.back],[0,GRIP.y+.006,-GRIP.back],[GRIP.x+.05,GRIP.y,-GRIP.back]],.012),grey);for(const x of [-1,1]){const g=add(mower,new T.CapsuleGeometry(.018,.08,6,12),oak,x*GRIP.x,GRIP.y,-GRIP.back);g.rotation.z=Math.PI/2;}contactShade(mower,.5,.6,0,-.08,.42,.012);
   const cover=house.unseen(new T.Mesh(new T.BoxGeometry(.5,.66,.7)));cover.position.set(0,.33,-.16);mower.add(cover);}
- const parkMower=()=>{mower.position.set(HOME.x,-.045,HOME.z);mower.rotation.set(0,HOME.yaw,0);};parkMower();
+ const parkMower=()=>{mower.position.set(HOME.x,-.045,HOME.z);mower.rotation.set(0,HOME.yaw,0);spare.visible=true;};
+ // another one behind the house, by the back door, so that the grass there is mown from there
+ const spare=mower.clone();spare.name='MowerBehind';spare.userData.homeAction='garden-tools-back';spare.position.set(BEHIND.x,-.045,BEHIND.z);spare.rotation.set(0,BEHIND.yaw,0);world.add(spare);house.targets.push(spare);parkMower();
  const clip=createSpray(world,{count:50,size:.013,color:'#9cc25a',gravity:6,life:.8});let gap=0;
  function pushMower(p,yaw,went,dt,go,ahead=.34){mower.position.set(p.x+Math.sin(yaw)*(GRIP.back+ahead),-.045,p.z+Math.cos(yaw)*(GRIP.back+ahead));mower.rotation.set(0,yaw,0);reel.rotation.x=went/.05;gap-=dt;if(go>.5&&gap<0){gap=.05;clip.one(V(mower.position.x-Math.sin(yaw)*.08+(Math.random()-.5)*.24,.08,mower.position.z-Math.cos(yaw)*.08),V((Math.random()-.5)*.5-Math.sin(yaw)*.5,.8+Math.random()*.6,(Math.random()-.5)*.5-Math.cos(yaw)*.5),{low:-.05});}}
  const grips=()=>{mower.updateMatrixWorld(true);return [-1,1].map(x=>mower.localToWorld(V(x*GRIP.x,GRIP.y+.02,-GRIP.back)));};
@@ -61,7 +64,7 @@ export function createYardScene(s,d,house,actor){
  function mine(now,dt,time){
   if(!now?.id?.startsWith('yard-')||now.phase!=='doing'){if(task){if(now?.phase!=='exiting'||task.id==='yard-mow')parkMower();if(now?.phase!=='exiting')task=null;}return;}
   if(task!==now)enter(now);const t=now.duration-now.remaining,left=now.remaining,on=ease(t,.1,.8)*ease(left,.05,.7);
-  if(now.id==='yard-mow'){const L=long[now.part],p=rideAt(L.plan,Math.max(0,t-.9)),go=ease(t,.6,1.1)*ease(left,0,.4),k=ease(t,0,.8);actor.position.set(T.MathUtils.lerp(from.x,p.x,k),0,T.MathUtils.lerp(from.z,p.z,k));actor.rotation.set(0,yaw0+turned(yaw0,p.yaw)*k,0);d.clips.Walk_Test?.setEffectiveTimeScale(.35+.6*go*p.v/PACE);
+  if(now.id==='yard-mow'){spare.visible=now.part!=='back';const L=long[now.part],p=rideAt(L.plan,Math.max(0,t-.9)),go=ease(t,.6,1.1)*ease(left,0,.4),k=ease(t,0,.8);actor.position.set(T.MathUtils.lerp(from.x,p.x,k),0,T.MathUtils.lerp(from.z,p.z,k));actor.rotation.set(0,yaw0+turned(yaw0,p.yaw)*k,0);d.clips.Walk_Test?.setEffectiveTimeScale(.35+.6*go*p.v/PACE);
    pushMower(actor.position,actor.rotation.y,p.went,dt,go,.40);d.model.updateWorldMatrix(true,true);const [a,b]=grips();d.bones.Head.rotation.x+=.06;reachHand(d,actor,'R',a);reachHand(d,actor,'L',b);L.done=(t-.9)/(now.duration-1.2);L.lay(L.done);d.setExpression(t%9<5?'Happy':t%9<7?'Wide':'Laugh');s.position={x:p.x,z:p.z};now.anchor={x:p.x,z:p.z};now.detail='เข็นเครื่องตัดหญ้าไปทีละแถว';}
   else if(now.id==='yard-bench'){const B=GARDEN_SPOTS.bench;blend(on);actor.position.lerpVectors(from,V(B.x-.12,.285,B.z+.06),on);actor.position.y+=.08*Math.sin(Math.PI*on);actor.rotation.set(0,yaw0+turned(yaw0,0)*on,0);d.model.updateWorldMatrix(true,true);if(on>.5)for(const [side,x]of [['L',1],['R',-1]])hand(side,x*.13,.30,.30,(on-.5)*2);d.bones.Head.rotation.y+=.28*Math.sin(t*.45)*on;d.bones.Head.rotation.x-=.05*on;d.setExpression(t%13<8?'Happy':'Love');now.detail='นั่งรับลมดูดอกไม้';}
   else if(now.id==='yard-smell'){const low=on*(.5+.5*ease(Math.sin(t*1.1-1),-.2,.7));d.root.rotation.x=.20*low;for(const [side,x]of [['L',1],['R',-1]])hand(side,x*.11,.42,.34,on);d.bones.Head.rotation.x+=.14*low;d.setExpression(low>.75?'Love':'Fascinated');now.detail='ก้มดมดอกไม้';}
@@ -82,7 +85,7 @@ export function createYardScene(s,d,house,actor){
   if(who.phase==='coming'){if(!w.step(dt,time)){who.phase='hello';who.t=0;return 'here';}}
   else if(who.phase==='hello'){w.face(actor.position.x,actor.position.z,dt);w.wave(time);w.talk(time);if(who.t>2.6)next();}
   else if(who.phase==='to-mow'){if(!w.step(dt,time)&&task?.id!=='yard-mow'){who.phase='mow';who.t=0;}}
-  else if(who.phase==='mow'){const L=long[who.part],p=rideAt(L.plan,who.t*1.25),go=who.t*1.25<L.plan.seconds;g.position.x=p.x;g.position.z=p.z;g.rotation.y=p.yaw;w.legs(time,.8);pushMower(p,p.yaw,p.went,dt,1);const [a,b]=grips();v.torso.rotation.x=.10;g.updateMatrixWorld(true);w.reach(0,a);w.reach(1,b);L.done=who.t*1.25/L.plan.seconds;L.lay(L.done);if(!go){event=who.part;parkMower();next();}}
+  else if(who.phase==='mow'){spare.visible=who.part!=='back';const L=long[who.part],p=rideAt(L.plan,who.t*1.25),go=who.t*1.25<L.plan.seconds;g.position.x=p.x;g.position.z=p.z;g.rotation.y=p.yaw;w.legs(time,.8);pushMower(p,p.yaw,p.went,dt,1);const [a,b]=grips();v.torso.rotation.x=.10;g.updateMatrixWorld(true);w.reach(0,a);w.reach(1,b);L.done=who.t*1.25/L.plan.seconds;L.lay(L.done);if(!go){event=who.part;parkMower();next();}}
   else if(who.phase==='to-bed'){can.visible=true;if(!w.step(dt,time)){who.phase='bed';who.t=0;}g.updateMatrixWorld(true);can.position.copy(handOf(v,0)).add(V(0,-.2,0));can.rotation.set(0,g.rotation.y,0);}
   else if(who.phase==='bed'){const b=BEDS[who.bed],k=ease(who.t,.2,.8)*(1-ease(who.t,5.2,5.8)),first=who.t<2.8;w.face(b.x,b.z,dt);v.torso.rotation.x=.24*k;g.updateMatrixWorld(true);const to=g.localToWorld(V(-.10,first?.26+.10*Math.abs(Math.sin(who.t*4)):.46,.42));w.reach(0,to,k);if(first){w.reach(1,g.localToWorld(V(.16,.28+.10*Math.abs(Math.cos(who.t*4)),.40)),k);if(who.t>1.4&&!pulled[b.id]){pulled[b.id]=true;weeded=-1;}}
    can.visible=!first;if(!first){can.position.copy(handOf(v,0)).add(V(0,-.17,0));can.rotation.set(.75,g.rotation.y,0,'YXZ');if(Math.random()<dt*36)clear.one(can.localToWorld(V((Math.random()-.5)*.03,.15,.21)),V(Math.sin(g.rotation.y)*.5+(Math.random()-.5)*.2,.1,Math.cos(g.rotation.y)*.5+(Math.random()-.5)*.2),{low:0});}

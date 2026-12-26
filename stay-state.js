@@ -1,7 +1,7 @@
-import {weatherFor,sunPhase} from './weather-state.js?v=look41';
-import {FRIEND_PREFS} from './living-state.js?v=look41';
-import {timesSeen} from './hood-state.js?v=look41';
-import {HOMES} from './hood-data.js?v=look41';
+import {weatherFor,sunPhase} from './weather-state.js?v=look42';
+import {FRIEND_PREFS} from './living-state.js?v=look42';
+import {timesSeen} from './hood-state.js?v=look42';
+import {HOMES} from './hood-data.js?v=look42';
 // A friend who stays the night: what the evening is made of and how much of it is behind them. Kept from one opening of the
 // game to the next, so that nobody is gone in the middle of the night.
 export const GUESTS=[...Object.keys(FRIEND_PREFS),...HOMES.map(h=>h.id)];

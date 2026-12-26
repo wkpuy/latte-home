@@ -22,4 +22,6 @@ test('every tune is whole: each bar has a bass and chords, no two tunes alike, a
 test('sound may begin with any kind of touch, again and again',async()=>{const a=await read('living-audio.js');assert(!/once:true/.test(a));for(const k of ['pointerup','touchend','click'])assert(a.includes("'"+k+"'"));});
 test('what a scene adds to a bone does not stay for the next frame',async()=>{const m=await read('main.js');assert(/backToClip\(\);mixer\.update\(dt\*speed\);keepClip\(\);/.test(m));});
 test('time runs faster by a button, in small steps, and a new visit begins at the usual pace',async()=>{const g=await read('home-game.js'),m=await read('main.js'),p=await read('index.html');assert(p.includes('id="time-pace"'));assert(/PACES=\[1,3,10,20\]/.test(g));assert(/let pace=1/.test(g)&&!/s\.pace/.test(g));assert(/Math\.ceil\(all\/STEP/.test(m));});
+test('she walks without a sound',async()=>{const a=await read('living-audio.js');assert(!/walking|lastStep/.test(a));});
+test('a pose taken by hand is known to the clips, so that no hips of somebody sitting come along on a walk',async()=>{const m=await read('main.js');assert(/samplePose=[^\n]*mixer\.update\(0\);keepClip\(\);/.test(m));});
 test('the find button always finds her',async()=>{const g=await read('home-game.js');assert(/\$\('camera-home'\)\.onclick=\(\)=>findHer\(\);/.test(g));});

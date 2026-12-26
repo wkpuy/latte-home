@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look41';
-import {pastime,strollTo} from './hood-state.js?v=look41';
-import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look41';
-import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look41';
-import {surface,draw,roll} from './surfaces.js?v=look41';
-import {bakeColours,bake} from './rooms.js?v=look41';
-import {signBoard} from './eatery-scene.js?v=look41';
-import {hire} from './staff.js?v=look41';
-import {createWalker} from './walker.js?v=look41';
-import {trackAt,lap} from './park-data.js?v=look41';
-import {bow} from './tailor.js?v=look41';
-import {sunPhase} from './weather-state.js?v=look41';
+import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look42';
+import {pastime,strollTo} from './hood-state.js?v=look42';
+import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look42';
+import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look42';
+import {surface,draw,roll} from './surfaces.js?v=look42';
+import {bakeColours,bake} from './rooms.js?v=look42';
+import {signBoard} from './eatery-scene.js?v=look42';
+import {hire} from './staff.js?v=look42';
+import {createWalker} from './walker.js?v=look42';
+import {trackAt,lap} from './park-data.js?v=look42';
+import {bow} from './tailor.js?v=look42';
+import {sunPhase} from './weather-state.js?v=look42';
 // Five small houses across the lane, open at the front, and the five who live in them.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.75,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={
@@ -114,9 +114,9 @@ export function createHood(house){
   else to.forEach((p,e)=>{p[1]=.12+.10*Math.sin(t*7+e*3);});
   to.forEach(([x,y],e)=>f.w.reach(e,g.localToWorld(P.set(x,.66+y,.42)),k));f.v.torso.rotation.x=.10*k;f.v.head.rotation.x=.10*k+.03*Math.sin(t*1.4);}
  // ---- as a guest in her house, the way the two from town are: see visit-play.js
- function guestPose(f,how,dt,time){const {v,w}=f,g=v.g,k=how.k,spot=f.to;if(k<=0){f.cup.visible=false;if(how.cup)how.cup.visible=false;return;}let yaw=g.rotation.y;
+ function guestPose(f,how,dt,time){const {v,w}=f,g=v.g,k=how.k,spot=f.to;how.then?.(v,false);if(k<=0){f.cup.visible=false;if(how.cup)how.cup.visible=false;return;}let yaw=g.rotation.y;
   if(how.at){g.position.set(T.MathUtils.lerp(spot.x,how.at.x,k),.02+how.at.y*k,T.MathUtils.lerp(spot.z,how.at.z,k));yaw=how.at.yaw;}else if(how.face)yaw=Math.atan2(how.face.x-spot.x,how.face.z-spot.z);
-  g.rotation.y+=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y))*k;v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)w.wave(time,how.wave);w.talk(time,!!how.talk);
+  g.rotation.y+=Math.atan2(Math.sin(yaw-g.rotation.y),Math.cos(yaw-g.rotation.y))*k;v.sit(how.sit);v.head.rotation.y=(how.turn??0)*k;if(how.wave)w.wave(time,how.wave);w.talk(time,!!how.talk);how.then?.(v,true);
   if(how.cup){const on=how.cupOn;how.cup.visible=on>.05;how.cup.scale.setScalar(Math.max(.05,on));if(on>.05){g.updateMatrixWorld(true);how.cup.position.copy(g.localToWorld(P.set(0,.55+.10*how.sip,.32)));how.cup.rotation.set(-.5*how.sip,g.rotation.y,0,'YXZ');for(const e of [0,1])w.reach(e,g.localToWorld(P.set(e?.055:-.055,.60+.10*how.sip,.31)),on);}}}
  let clock=0,lit=0,gone=false;
  function update(s,dt,time){clock=time;if(dt<=0)return;

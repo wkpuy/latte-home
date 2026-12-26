@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {pictureOf} from './picture.js?v=look41';
+import {pictureOf} from './picture.js?v=look42';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {roll} from './surfaces.js?v=look41';
+import {roll} from './surfaces.js?v=look42';
 // What she eats, as it would come out of a kitchen. A dish is a plate or a bowl and the pieces that lie on it,
 // joined into two drawings however many pieces there are: one dull, one wet. It is eaten from the top down, a
 // piece at a time, by drawing fewer of them.

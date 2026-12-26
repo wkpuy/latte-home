@@ -1,15 +1,15 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look41';
-import {FOOD} from './house-layout.js?v=look41';
-import {slab,contactShade} from './bedroom.js?v=look41';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look41';
-import {surface,draw} from './surfaces.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {reachHand,before} from './character-contact.js?v=look41';
-import {dish,makeSteam} from './food.js?v=look41';
-import {sunPhase} from './weather-state.js?v=look41';
-import {EATERIES,servingAt} from './eatery-state.js?v=look41';
-import {hire,stretch,handOf} from './staff.js?v=look41';
+import {pictureOf,middled} from './picture.js?v=look42';
+import {FOOD} from './house-layout.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look42';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look42';
+import {surface,draw} from './surfaces.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {reachHand,before} from './character-contact.js?v=look42';
+import {dish,makeSteam} from './food.js?v=look42';
+import {sunPhase} from './weather-state.js?v=look42';
+import {EATERIES,servingAt} from './eatery-state.js?v=look42';
+import {hire,stretch,handOf} from './staff.js?v=look42';
 // Four small places in a row. In the numbers of each one: the table is in the middle, two sit side by side behind it and
 // look out, the counter is at the back on the right and whoever cooks comes round it with the food.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more});

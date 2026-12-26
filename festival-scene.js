@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {roll,draw,surface,air} from './surfaces.js?v=look41';
-import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look41';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look41';
-import {bake,bakeColours} from './rooms.js?v=look41';
-import {bow,starry,daisy} from './tailor.js?v=look41';
-import {CORNER} from './house-layout.js?v=look41';
-import {createSpray} from './spray.js?v=look41';
-import {reachHand} from './character-contact.js?v=look41';
-import {krathongModel} from './krathong-scene.js?v=look41';
-import {createParty} from './party-scene.js?v=look41';
+import {roll,draw,surface,air} from './surfaces.js?v=look42';
+import {add,pipe,lathe,enamel,brass,cushion} from './furniture.js?v=look42';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look42';
+import {bake,bakeColours} from './rooms.js?v=look42';
+import {bow,starry,daisy} from './tailor.js?v=look42';
+import {CORNER} from './house-layout.js?v=look42';
+import {createSpray} from './spray.js?v=look42';
+import {reachHand} from './character-contact.js?v=look42';
+import {krathongModel} from './krathong-scene.js?v=look42';
+import {createParty} from './party-scene.js?v=look42';
 
 // A sprig of fir, drawn once: everything green at Christmas is made of these.
 const SPRIG=()=>draw('fir-sprig',256,256,(c,w,h)=>{const r=roll(73);c.clearRect(0,0,w,h);c.lineCap='round';

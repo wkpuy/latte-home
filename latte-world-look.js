@@ -1,8 +1,8 @@
 // Latte as she looks in Latte's World, worn by the skeleton this game already moves. Clips, reaching
 // and sitting stay as they were; only what is drawn on the bones is new.
 import * as T from 'three';
-import {createFurCoat} from './fur-coat.js?v=look41';
-import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look41';
+import {createFurCoat} from './fur-coat.js?v=look42';
+import {figure,loadImage,canvasOf,texture,inkShell,inkLight,grown,clothInk} from './latte-world-shape.js?v=look42';
 
 const M=.0019;                          // drawn pixel -> metre: as tall as the model she replaces
 const INK_LINE=5*M,HEAD_BACK=.05;
@@ -202,7 +202,7 @@ export async function wearHerOwnLook({model,bones,clips,folder='./assets/latte-w
  function dye(id){if(!DYES[id])return brown;return dyedCloth[id]??=her.overalls.dye(DYES[id]);}
  let hooded=false;   // her ears stay down under a hood; her coat shows round it as it is, brushed or not
  function wear(id){
-  hooded=id==='raincoat';
+  hooded=['raincoat','pinkrain'].includes(id);
   const painted=id==='moon';for(const [k,s]of Object.entries(sets))for(const m of Object.values(s))m.visible=k===id;
   for(const n of ['torso','leg_left','leg_right','arm_left','arm_right'])body[n].visible=!painted;
   overalls.visible=id==='wonder'||id in DYES;if(overalls.visible){overalls.material=dye(id);overalls.children[0].material.color.copy(DYES[id]?her.overalls.dye.ink(DYES[id]):her.overalls.ink);}

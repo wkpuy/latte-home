@@ -1,5 +1,5 @@
-import {OUTFITS,SLOTS,PICTURES,SHEET} from './outfits.js?v=look41';
-import {ownsIt,wornAt,putOn} from './shop-goods.js?v=look41';
+import {OUTFITS,SLOTS,PICTURES,SHEET} from './outfits.js?v=look42';
+import {ownsIt,wornAt,putOn} from './shop-goods.js?v=look42';
 // The page where she is dressed: a picture of every thing, one touch puts it on, another takes it off.
 // It is seen on her at once; she stands in her dressing room while it is open.
 const TABS=[['clothes','👗','ชุด'],...Object.entries(SLOTS).map(([id,slot])=>[id,slot.icon,slot.name])];
@@ -14,6 +14,6 @@ export function setupDressing(s,root,{changed}){
   const list=hers(tab);if(!list.length){grid.replaceChildren(el('p','note','ยังไม่มีเลย ไปเลือกที่ร้านในเมืองกัน'));return;}
   grid.replaceChildren(...list.map(([id,name])=>{const b=el('button');b.append(picture(tab==='clothes'?id:tab+':'+id),el('span','',name));b.setAttribute('aria-pressed',String(worn(tab)===id));b.onclick=()=>{put(tab,tab!=='clothes'&&worn(tab)===id?'none':id);changed();const at=grid.scrollTop;draw();grid.scrollTop=at;};return b;}));}
  // What she would put together herself: some days she wears a lot, some days hardly anything.
- any.onclick=()=>{const one=list=>list[Math.floor(Math.random()*list.length)][0];let next;do next=one(hers('clothes').filter(([id])=>!['none','swim'].includes(id)));while(next===s.clothes);put('clothes',next);for(const slot of Object.keys(SLOTS)){const items=hers(slot);put(slot,items.length&&Math.random()<({hat:.35,ears:.5,neck:.45,face:.3,bag:.3,feet:.7,hands:.15}[slot])?one(items):'none');}if(s.hat!=='none'&&s.wear.ears!=='none')s.hat='none';changed();draw();};
+ any.onclick=()=>{const one=list=>list[Math.floor(Math.random()*list.length)][0];let next;do next=one(hers('clothes').filter(([id])=>!['none','swim','coral'].includes(id)));while(next===s.clothes);put('clothes',next);for(const slot of Object.keys(SLOTS)){const items=hers(slot);put(slot,items.length&&Math.random()<({hat:.35,ears:.5,neck:.45,face:.3,bag:.3,feet:.7,hands:.15}[slot])?one(items):'none');}if(s.hat!=='none'&&s.wear.ears!=='none')s.hat='none';changed();draw();};
  return {draw};
 }

@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {createNeighbor} from './neighbor-models.js?v=look41';
-import {slab} from './bedroom.js?v=look41';
-import {add,cushion,lathe,leg,steel} from './furniture.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {atEase,stretch,handOf} from './staff.js?v=look41';
-import {STREET,findPath} from './house-layout.js?v=look41';
+import {createNeighbor} from './neighbor-models.js?v=look42';
+import {slab} from './bedroom.js?v=look42';
+import {add,cushion,lathe,leg,steel} from './furniture.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {atEase,stretch,handOf} from './staff.js?v=look42';
+import {STREET,findPath} from './house-layout.js?v=look42';
 // Nobody stands about in an empty shop. Whoever keeps one goes from one small job to the next all day, and half a dozen
 // customers go from shop to shop, sit down, are seen to, and move on. When Latte comes, she is the customer.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -84,7 +84,7 @@ export function createShopLife(house,shops){
  function choose(p,s){const open=shops.filter(o=>o.way&&o.open(s)&&!busy(o)&&!taken(o)&&o.id!==p.last);return open.length?open[Math.floor(Math.random()*open.length)]:null;}
  function head(p,to){p.path=findPath({x:p.v.g.position.x,z:p.v.g.position.z},to)??[];if(!p.path.length)p.v.g.position.set(to.x,0,to.z);}
  function next(p,s){const o=Math.random()<.22?null:choose(p,s);p.t=0;if(o){p.shop=o;p.last=o.id;p.phase='walk';head(p,o.way);return;}
-  p.shop=null;if(shops.some(o=>o.way&&o.tend!=='doctor'&&o.open(s))){p.spot=STROLL[Math.floor(Math.random()*STROLL.length)];p.phase='stroll';head(p,p.spot);}else{p.phase='home';head(p,GATE);}}
+  p.shop=null;if(shops.some(o=>o.way&&!o.late&&o.tend!=='doctor'&&o.open(s))){p.spot=STROLL[Math.floor(Math.random()*STROLL.length)];p.phase='stroll';head(p,p.spot);}else{p.phase='home';head(p,GATE);}}
  const SEATED=1.3;
  function live(p,s,dt,time){
   const {v}=p,g=v.g;

@@ -1,6 +1,6 @@
-import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look41';
-import {hillAt,kickAt,KICK,TOP} from './ski-data.js?v=look41';
-import {campNight} from './camp-state.js?v=look41';
+import {weatherFor,sunPhase,seasonIndex} from './weather-state.js?v=look42';
+import {hillAt,kickAt,KICK,TOP} from './ski-data.js?v=look42';
+import {campNight} from './camp-state.js?v=look42';
 // A day and a night at the ski resort: she dresses warmly, goes up in the gondola and comes down again on whatever slides,
 // and sleeps in the lodge. No picture in here.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -49,7 +49,7 @@ export function nextAct(s,random=Math.random){
 // A morning now and then, and more gladly in the cold week, when there is snow at home as well.
 export function wantsSki(s,random=Math.random){
  if(s.minute<540||s.minute>780||weatherFor(s.day).rain||s.energy<60||s.food<50||s.home.health?.ill)return false;
- if(s.living.memories.some(e=>e.ref==='trip-ski'&&s.day-e.day<6||/^trip-(sea|fair|camp)$/.test(e.ref)&&s.day-e.day<2))return false;
+ if(s.living.memories.some(e=>e.ref==='trip-ski'&&s.day-e.day<6||/^trip-(sea|fair|camp|orchard)$/.test(e.ref)&&s.day-e.day<2))return false;
  return random()<(seasonIndex(s.day)===3?.14:.03);}
 // The set she has not got yet, or, when she has them all, the one whose turn it is.
 export const nextKit=(s,owns)=>({...(KITS.find(k=>!owns(s,'clothes:'+k.clothes))??KITS[s.day%KITS.length])});

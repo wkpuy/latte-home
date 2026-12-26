@@ -1,18 +1,18 @@
 import * as T from 'three';
-import {createPetShops,petShopOpen} from './pet-shops.js?v=look41';
-import {createPetHome,nearTo,atHome} from './pet-home.js?v=look41';
-import {held} from './pet-things.js?v=look41';
-import {setupPetPage} from './pet-page.js?v=look41';
-import {advancePets,pets,dogOf,adopt,takeGood,fillBowl,fillHopper,newPad,stroked,played,combed,walked,served,goodbye,needsVet,vetOpen,wantsPet,failing,nowOf,SERVICES,KINDS,kindName,GOODS,MOST,ILLS} from './pet-state.js?v=look41';
-import {PUPPIES,PETSHOP,VET,TABLES} from './pet-data.js?v=look41';
-import {LANE} from './grounds.js?v=look41';
-import {walkable,findPath} from './house-layout.js?v=look41';
-import {weatherFor} from './weather-state.js?v=look41';
-import {remember} from './living-state.js?v=look41';
-import {first} from './growth-state.js?v=look41';
-import {before,reachHand} from './character-contact.js?v=look41';
-import {stretch,atEase,handOf} from './staff.js?v=look41';
-import {createSpray} from './spray.js?v=look41';
+import {createPetShops,petShopOpen} from './pet-shops.js?v=look42';
+import {createPetHome,nearTo,atHome} from './pet-home.js?v=look42';
+import {held} from './pet-things.js?v=look42';
+import {setupPetPage} from './pet-page.js?v=look42';
+import {advancePets,pets,dogOf,adopt,takeGood,fillBowl,fillHopper,newPad,stroked,played,combed,walked,served,goodbye,needsVet,vetOpen,wantsPet,failing,nowOf,SERVICES,KINDS,kindName,GOODS,MOST,ILLS} from './pet-state.js?v=look42';
+import {PUPPIES,PETSHOP,VET,TABLES} from './pet-data.js?v=look42';
+import {LANE} from './grounds.js?v=look42';
+import {walkable,findPath} from './house-layout.js?v=look42';
+import {weatherFor} from './weather-state.js?v=look42';
+import {remember} from './living-state.js?v=look42';
+import {first} from './growth-state.js?v=look42';
+import {before,reachHand} from './character-contact.js?v=look42';
+import {stretch,atEase,handOf} from './staff.js?v=look42';
+import {createSpray} from './spray.js?v=look42';
 // Choosing a puppy, and everything she does with it from then on.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{smoothstep:ease,lerp:mix,clamp}=T.MathUtils,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),UP=V(0,1,0),turn=(p,a)=>p.applyAxisAngle(UP,a);
 const LAWN={x:-4.3,z:10.3},GATE={x:-.05,z:7.8},HALL={x:-1.15,z:1.35};
@@ -54,7 +54,7 @@ export function setupPets(s,d,house,actor,{root,start,say,menu,followTrip,view=(
  function outside(o,manual){if(poorly(o,manual))return false;if(rain()){if(manual)say('ฝนตกอยู่ ไว้ฝนหยุดค่อยออกไปนะ');return false;}return true;}
  function play(id,manual=true){const o=D(id);if(!o||!outside(o,manual))return false;return start(spec('pet-ball',{dogId:id,calls:true,name:'สนามหญ้า',action:`โยนบอลกับ${o.name}`,anchor:{...LAWN},look:{x:LAWN.x+4,z:LAWN.z+.9},duration:30,effects:{joy:16,energy:-6,social:6},validate:()=>!!D(id),complete:()=>{played(o);remember(s,'pet',`โยนบอลให้${o.name}วิ่งไปคาบ`,'pet-ball');return true;}}),manual);}
  function stroll(id,manual=true){const o=D(id);if(!o||!outside(o,manual))return false;return start(spec('pet-walk',{dogId:id,lead:true,name:'รอบบ้าน',action:`พา${o.name}เดินเล่น`,anchor:{...GATE},look:{x:GATE.x-2,z:GATE.z+.5},duration:WALK/PACE+STOPS.reduce((n,q)=>n+q.t,0)+1.5,emotion:'Happy',reason:manual?'':'ได้เวลาพาไปเดินเล่นแล้ว',effects:{joy:12,energy:-7},validate:()=>!!D(id),complete:()=>{walked(s,o);remember(s,'pet',`พา${o.name}เดินเล่นรอบบ้าน เก็บฉี่เก็บอึเรียบร้อย`,'pet-walk');return true;},message:`${o.name}เดินเก่งมาก`}),manual);}
- const back=(id,manual)=>()=>{const o=D(id);return o&&start(spec('pet-back',{dogId:id,lead:true,name:'บ้าน',action:`พา${o.name}กลับบ้าน`,anchor:{...HALL},look:{x:HALL.x,z:6},duration:1.2}),manual);};
+ const back=(id,manual)=>Object.assign(()=>{const o=D(id);return o&&start(spec('pet-back',{dogId:id,lead:true,name:'บ้าน',action:`พา${o.name}กลับบ้าน`,anchor:{...HALL},look:{x:HALL.x,z:6},duration:1.2}),manual);},{home:true,dogId:id});
  function vet(id,what,manual=true){const o=D(id),q=TABLES[what],v=SERVICES[what];if(!o||!v)return false;if(!vetOpen(s)){if(manual)say(`${VET.name} เปิดแปดโมงเช้าถึงสามทุ่มนะ`);return false;}
   const ill=o.ill;return start(spec('pet-vet',{dogId:id,lead:true,service:what,name:VET.name,action:`${{check:'พาไปหาหมอ',bath:'พาไปอาบน้ำ',trim:'พาไปตัดขน',nails:'พาไปตัดเล็บ'}[what]}: ${o.name}`,anchor:{...q.her},look:{...q.look},duration:v.seconds,reason:manual?'':what==='check'?`${o.name}${ILLS[ill]?.say??'ดูไม่ค่อยสบาย'} ไปหาหมอกันนะ`:`${o.name}${{bath:'ตัวเริ่มมีกลิ่นแล้ว ไปอาบน้ำกัน',trim:'ขนยาวจนปิดตาแล้ว ไปตัดขนกัน',nails:'เล็บยาวแล้ว ไปตัดเล็บกัน'}[what]}`,effects:{joy:5,energy:-3},validate:()=>!!D(id)&&s.minute<1290,
    complete:()=>{served(s,o,what);remember(s,'pet',{check:ill?`พา${o.name}ไปหาหมอใบเฟิร์นเพราะ${ILLS[ill].name} ได้ยามาแล้ว`:`พา${o.name}ไปตรวจสุขภาพ แข็งแรงดี`,bath:`พา${o.name}ไปอาบน้ำ ตัวหอมฟุ้ง`,trim:`พา${o.name}ไปตัดขนทรงใหม่`,nails:`พา${o.name}ไปตัดเล็บ`}[what],'pet-vet');return true;},message:{check:ill?`หมอบอกว่า${o.name}จะหายดีแล้ว`:`หมอบอกว่า${o.name}แข็งแรงดี`,bath:`${o.name}หอมฟุ้งเลย`,trim:`${o.name}หล่อสวยขึ้นเยอะเลย`,nails:`${o.name}เก่งมาก ไม่ดิ้นเลย`}[what],next:back(id,false)}),manual);}
@@ -63,7 +63,7 @@ export function setupPets(s,d,house,actor,{root,start,say,menu,followTrip,view=(
  function shop(id,manual=true){const r=id==='puppies'?PUPPIES:PETSHOP;if(!petShopOpen(s))return manual&&shut(r);const ok=start(spec('pets-'+id,{page:id,name:r.name,action:id==='puppies'?'เลือกน้องหมา':'เลือกของให้น้องหมา',anchor:{...r.anchor},look:{...r.look},emotion:'Happy',duration:1e6,onBegin(){queueMicrotask(()=>{page.open(id);openPage('pet');if(id==='puppies')view(V(r.x-.25,.52,r.z0+2.75),V(r.x+1.1,1.75,r.z0+6.4));else view(V(r.x-.2,.8,r.z0+1.5),V(r.x+.6,2.1,r.z0+6.2));});}}),manual);if(ok&&manual)followTrip();return ok;}
  const homeWith=(id,manual=false)=>()=>{const o=D(id);return o&&start(spec('pet-home',{dogId:id,arms:true,name:'บ้าน',action:`อุ้ม${o.name}กลับบ้าน`,anchor:{...HALL},look:{x:HALL.x,z:6},duration:10,emotion:'Happy',effects:{joy:25,social:15},complete(){first(s,'pet-first',`มีน้องหมาตัวแรกชื่อ${o.name}`);remember(s,'pet',`รับ${o.name} (${kindName(o.kind)}) มาอยู่ด้วยกัน`,'pet-home');return true;},message:`ยินดีต้อนรับกลับบ้านนะ ${o.name} ♡`}),manual);};
  function bring(kind,name){const o=adopt(s,kind,name);if(!o)return null;const q=scene.showAt(),p=home.add(o,{x:q.x,z:q.z});p.yaw=.4;scene.show('');changed();sound('bark');return o;}
- const carryBag=got=>()=>start(spec('pet-goods',{bagged:true,name:'บ้าน',action:'เอาของกลับไปให้น้องหมา',anchor:{...HALL},look:{x:HALL.x,z:6},duration:3,emotion:'Happy',effects:{joy:8},complete(){remember(s,'pet','ได้'+got.map(id=>GOODS.find(g=>g.id===id).name).join(' กับ ')+'มาให้น้องหมา','pet-goods');return true;},message:got.length>1?`ของใหม่ ${got.length} อย่าง น้องหมาต้องชอบแน่ ๆ`:`${GOODS.find(g=>g.id===got[0]).name}อันใหม่ ♡`}),false);
+ const carryBag=got=>Object.assign(()=>start(spec('pet-goods',{bagged:true,name:'บ้าน',action:'เอาของกลับไปให้น้องหมา',anchor:{...HALL},look:{x:HALL.x,z:6},duration:3,emotion:'Happy',effects:{joy:8},complete(){remember(s,'pet','ได้'+got.map(id=>GOODS.find(g=>g.id===id).name).join(' กับ ')+'มาให้น้องหมา','pet-goods');return true;},message:got.length>1?`ของใหม่ ${got.length} อย่าง น้องหมาต้องชอบแน่ ๆ`:`${GOODS.find(g=>g.id===got[0]).name}อันใหม่ ♡`}),false),{home:true});
  let got=[],after=null;
  const page=setupPetPage(s,root,{changed,show:k=>{scene.show(k);sound('bark');},took(kind,name){const o=bring(kind,name);if(!o)return;after=homeWith(o.id,true);openPage('');},taken(id){got.push(id);say(`ได้${GOODS.find(g=>g.id===id).name}แล้ว ♡`);changed();},vet(o,what){openPage('');if(vet(o.id,what)!==false)followTrip();}});
  // the page was shut, by its button or because she was called away

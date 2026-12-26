@@ -1,19 +1,19 @@
 import * as T from 'three';
-import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look41';
-import {slab,contactShade} from './bedroom.js?v=look41';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look41';
-import {surface,draw,roll} from './surfaces.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {hire} from './staff.js?v=look41';
-import {picture,signBoard,FONT} from './eatery-scene.js?v=look41';
-import {middled} from './picture.js?v=look41';
-import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look41';
-import {createKaraokeScreen} from './karaoke-screen.js?v=look41';
-import {SONGS,openAt,songTime} from './music-state.js?v=look41';
-import {sunPhase} from './weather-state.js?v=look41';
+import {MUSIC,KARAOKE,PLACES_TO_PLAY,PIANO,KIT,MIC,STAGE} from './music-data.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look42';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant,roundRug} from './furniture.js?v=look42';
+import {surface,draw,roll} from './surfaces.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {hire} from './staff.js?v=look42';
+import {picture,signBoard,FONT} from './eatery-scene.js?v=look42';
+import {middled} from './picture.js?v=look42';
+import {drumKit,drumstick,babyGrand,guitar,violin,bow,microphone,micStand,tambourine,amp,sheet} from './instruments.js?v=look42';
+import {createKaraokeScreen} from './karaoke-screen.js?v=look42';
+import {SONGS,openAt,songTime} from './music-state.js?v=look42';
+import {sunPhase} from './weather-state.js?v=look42';
 // The practice room and the karaoke, side by side beyond the picture house.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),turned=(o,x=0,y=0,z=0)=>{o.rotation.set(x,y,z);return o;};
-function shell(house,C,name,{tall=2.45,inside,side,trim,floor,rough=.6}){
+export function shell(house,C,name,{tall=2.45,inside,side,trim,floor,rough=.6}){
  const all=new T.Group(),still=new T.Group();all.name=name;all.position.set(C.x,0,C.z0);house.world.add(all);all.add(still);all.userData.homeAction=C.id;house.targets.push(all);const W=C.x1-C.x0,D=C.z1-C.z0,{garden,floors}=house;
  garden.bare.push((x,z)=>x>C.x0-.3&&x<C.x1+.3&&z>C.z0-.25&&z<C.front+.1);
  add(still,slab(W+.3,.2,D+.2,.03),surface('stone','#a99d8c'),0,-.088,D/2);const f=add(all,new T.PlaneGeometry(W,D),mat('#ffffff',rough,{map:floor}),0,.021,D/2);f.rotation.x=-Math.PI/2;f.castShadow=false;floors.push(f);

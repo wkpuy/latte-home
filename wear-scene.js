@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {WEAR} from './house-layout.js?v=look41';
-import {slab,contactShade} from './bedroom.js?v=look41';
-import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look41';
-import {surface,draw} from './surfaces.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {signBoard} from './eatery-scene.js?v=look41';
-import {sunPhase} from './weather-state.js?v=look41';
-import {shopOpen} from './shop-goods.js?v=look41';
-import {hire} from './staff.js?v=look41';
+import {WEAR} from './house-layout.js?v=look42';
+import {slab,contactShade} from './bedroom.js?v=look42';
+import {add,cushion,lathe,pipe,leg,steel,brass,pottedPlant} from './furniture.js?v=look42';
+import {surface,draw} from './surfaces.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {signBoard} from './eatery-scene.js?v=look42';
+import {sunPhase} from './weather-state.js?v=look42';
+import {shopOpen} from './shop-goods.js?v=look42';
+import {hire} from './staff.js?v=look42';
 // Two dress shops beside the bistro, and across the lane the one with shoes, hats and glasses. All that stands on the
 // floor stands along the back wall, so there is room before it for her, for whoever keeps the shop, and one more.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),both=o=>Object.assign(o,{side:T.DoubleSide});
@@ -50,12 +50,12 @@ export function createWearShops(d,house,actor){
   // small lamps over the goods
   for(let i=0,n=Math.round(W/.7);i<n;i++){const x=-h+.4+i*(W-.8)/(n-1);add(still,leg(.10,.004,.004),gold,x,1.93,back+.16);add(still,lathe([[.012,.05],[.02,.045],[.062,0],[.058,0],[.012,.04]],22),gold,x,1.84,back+.16);const b=add(g,new T.SphereGeometry(.026,14,10),bulb,x,1.838,back+.16);b.castShadow=false;}
   if(r.id==='dresses'){
-   rail(still,-.12,back+.34,1.95);[['dress','#a9c8ea','#fdf6e6'],['top','#6f93b8','#e8b262'],['dress','#fffdf4','#a9cbd9'],['top','#37343a','#cfd2d6'],['dress','#d98a63','#8c3f3c'],['top','#f0e4cc','#a8783e'],['dress','#b48fdc','#f49cc0'],['dress','#e59fac','#fffaf0'],['top','#7c9a86','#fffaf0'],['dress','#c25f70','#e9c36b']].forEach(([kind,c,t],i)=>hung(still,-.96+i*.185,1.33,back+.34,kind,c,t,1.12+.12*Math.sin(i*1.8)));contactShade(still,2.1,.5,-.12,back+.34,.35);
-   figure(still,1.30,back+.36,o=>{bodice(o,'#a9c8ea','#fdf6e6');tiers(o,[[.84,.115,.29,.60,'#b8d4f1',13],[.845,.12,.235,.30,'#e2eefb',13]]);});figure(still,-1.42,back+.36,o=>{bodice(o,'#f49cc0','#e8b85c');tiers(o,[[.84,.115,.245,.34,'#b48fdc',18],[.83,.112,.255,.38,'#fbd5e6',20]]);});
+   rail(still,-.12,back+.34,1.95);[['dress','#a9c8ea','#fdf6e6'],['top','#6f93b8','#e8b262'],['dress','#fffdf4','#a9cbd9'],['top','#37343a','#cfd2d6'],['dress','#d98a63','#8c3f3c'],['top','#f0e4cc','#a8783e'],['dress','#cbb8ea','#fffdfb'],['dress','#e59fac','#fffaf0'],['dress','#8fdcd4','#c9b3ec'],['dress','#c8323f','#eebf5e']].forEach(([kind,c,t],i)=>hung(still,-.96+i*.185,1.33,back+.34,kind,c,t,1.12+.12*Math.sin(i*1.8)));contactShade(still,2.1,.5,-.12,back+.34,.35);
+   figure(still,1.30,back+.36,o=>{bodice(o,'#a9c8ea','#fdf6e6');tiers(o,[[.84,.115,.29,.60,'#b8d4f1',13],[.845,.12,.235,.30,'#e2eefb',13]]);});figure(still,-1.42,back+.36,o=>{bodice(o,'#e8a3b0','#c9708a');tiers(o,[[.84,.115,.30,.62,'#efb6bf',14],[.845,.12,.27,.44,'#f6c6ce',18],[.85,.125,.22,.24,'#fbe3e4',16]]);});
    const m=add(still,lathe([[0,0],[.30,0],[.315,.012],[.30,.03],[0,.03]],50),gold,-.12,1.70,back+.012);m.rotation.x=Math.PI/2;m.scale.set(1,1,.42);const mm=add(still,new T.CircleGeometry(.285,48),glass,-.12,1.70,back+.045);mm.scale.y=.42;mm.castShadow=false;
   }
   if(r.id==='cosy'){
-   rail(still,-.42,back+.34,1.30);[['top','#51608f','#fbe7ae'],['trousers','#51608f','#dfe4f4'],['dress','#fbf6f8','#eab4c3'],['top','#fff3ee','#e0605c'],['trousers','#fff3ee','#f0a7a6'],['robe','#f3c0c8','#e59fac'],['top','#d9c4a5','#c5ad8b']].forEach(([kind,c,t],i)=>hung(still,-.94+i*.175,1.33,back+.34,kind,c,t,1.15+.1*Math.sin(i*2.1)));contactShade(still,1.45,.5,-.42,back+.34,.35);
+   rail(still,-.42,back+.34,1.30);[['top','#51608f','#fbe7ae'],['trousers','#51608f','#dfe4f4'],['dress','#fbf6f8','#eab4c3'],['top','#fff3ee','#e0605c'],['trousers','#fff3ee','#f0a7a6'],['robe','#f3c0c8','#e59fac'],['top','#f0d9c4','#c98f86']].forEach(([kind,c,t],i)=>hung(still,-.94+i*.175,1.33,back+.34,kind,c,t,1.15+.1*Math.sin(i*2.1)));contactShade(still,1.45,.5,-.42,back+.34,.35);
    // a cupboard of folded things, and a moon that is lit in the evening
    add(still,slab(1.0,1.25,.42,.02),wood,1.12,.64,back+.24);contactShade(still,1.15,.6,1.12,back+.26,.45);for(let j=0;j<3;j++){const y=.12+j*.385;add(still,slab(.92,.33,.02,.006),mat('#fbf4e8',.8),1.12,y+.17,back+.452).castShadow=false;for(let i=0;i<3;i++)folded(still,.84+i*.28,y+.01,back+.50,[['#d9c4a5','#f3c0c8','#bcd3cf'],['#51608f','#fbe7ae','#dfe4f4'],['#fff3ee','#f0a7a6','#eab4c3']][(i+j)%3],i*5+j);add(still,slab(.96,.022,.20,.006),wood,1.12,y,back+.52);}
    const moon=add(g,new T.SphereGeometry(.17,30,22),mat('#fff4d2',.8,{emissive:'#ffd98a',emissiveIntensity:.15}),.92,1.44,back+.24);rooms.moon=moon.material;pair(still,1.36,1.272,back+.26,'#fffaf4','#f0b4bf',{high:.04,k:1.35,turn:.2});for(const e of [-1,1])for(const s of [-1,1]){const c=add(still,new T.CapsuleGeometry(.011,.04,5,10),mat('#fffaf4',1),1.36+e*.084+s*.022+.015,1.345,back+.32);c.rotation.z=-s*.25;}

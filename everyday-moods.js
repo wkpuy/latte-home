@@ -1,8 +1,8 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look41';
-import {weatherFor} from './weather-state.js?v=look41';
-import {practised} from './growth-state.js?v=look41';
-import {UNHAPPY} from './face-state.js?v=look41';
-import {FILMS} from './cinema-state.js?v=look41';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look42';
+import {weatherFor} from './weather-state.js?v=look42';
+import {practised} from './growth-state.js?v=look42';
+import {UNHAPPY} from './face-state.js?v=look42';
+import {FILMS} from './cinema-state.js?v=look42';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
@@ -44,6 +44,27 @@ const AFTER={
  'ski-eat':[[1],[3,'happy','โกโก้หมีขาวหวานกำลังดีเลย']],
  'ski-sleep':[[1],[2.5,'happy','ตื่นมาเห็นหิมะเต็มหน้าต่างเลย']],
  'ski-kit':[[1],[3,'happy','ชุดนี้อุ่นมาก หนูชอบสุด ๆ']],
+ 'bbq-eat':[[1],[3,'love','ปิ้งกินด้วยกันอร่อยกว่ากินคนเดียวตั้งเยอะ'],[1.5,'laugh','ข้าวโพดติดฟันหนูด้วย']],
+ 'fruit-eat':[[1],[2,'happy','ผลไม้ที่เก็บเองหวานกว่าเสมอ']],
+ 'mart-eat':[[1],[2.5,'happy','ร้านนี้เปิดรอหนูตลอดเลยเนอะ']],
+ 'mart-shop':[[1],[2,'happy','ตะกร้าหนักแต่หนูถือเองได้']],
+ 'spa-pilates':[[1],[2.5,'happy','หนูตัวยาวขึ้นนิดนึงไหม']],
+ 'spa-massage':[[1],[3,'love','ป้าอิ่มมือวิเศษจริง ๆ']],
+ 'spa-sauna':[[1],[2.5,'happy','แก้มหนูแดงเป็นลูกท้อเลย']],
+ 'spa-ice':[[1],[3,'laugh','หนูนับถึงสิบได้ด้วยนะพี่!'],[1.5,'happy','หนาวจนหูสั่น แต่สดชื่นมาก']],
+ 'orchard-orange':[[1],[3,'happy','ส้มที่เก็บเองอร่อยกว่าทุกลูกเลย'],[1.5,'laugh','กิ่งส้มจั๊กจี้หูหนูด้วย']],
+ 'orchard-rambutan':[[1],[3,'happy','เงาะขนปุยเหมือนหนูเลยเนอะ']],
+ 'orchard-mango':[[1],[3,'happy','หนูสอยแม่นขึ้นทุกลูกเลยนะ']],
+ 'orchard-durian':[[1],[3,'love','ทุเรียนลุงชื่นหวานมันที่สุด'],[1.5,'laugh','ตอนหล่นตุ้บ หนูตกใจนิดนึง']],
+ 'orchard-fall':[[1],[3,'happy','เท้าเย็นจนถึงหูเลย'],[2,'fascinated','เสียงน้ำตกฟังแล้วเพลินจัง']],
+ 'orchard-feed':[[1],[2.5,'laugh','ลิ้นแม่วัวสากมาก!']],
+ 'orchard-milk':[[1],[3,'happy','หนูรีดนมเป็นแล้วนะพี่!']],
+ 'orchard-pigs':[[1],[3,'laugh','แม่หมูหลับไปเลยตอนหนูเกาพุง'],[1.5,'love','ลูกหมูจมูกนุ่มมาก']],
+ 'orchard-hens':[[1],[2.5,'laugh','ไก่วิ่งตามหนูเป็นแถวเลย']],
+ 'orchard-eggs':[[1],[2.5,'happy','ไข่ยังอุ่น ๆ อยู่เลย']],
+ 'orchard-treat':[[1],[3,'love','ไอศกรีมนมสดละลายในปากเลย']],
+ 'orchard-eat':[[1],[3,'happy','กับข้าวป้าละมัยอิ่มใจจริง ๆ']],
+ 'orchard-photo':[[1],[2.5,'happy','รูปนี้มีส้มด้วย น่ารัก']],
  'camp-pitch':[[1],[3,'happy','เต็นท์ของหนูไม่เอียงด้วยนะ ดูสิ'],[1.5,'laugh','ตอกสมอบกเกือบโดนนิ้วตัวเอง ฮ่า ๆ']],
  'camp-fire':[[1],[3,'happy','มาร์ชเมลโลว์ยืดเป็นเส้นเลย'],[2,'love','นั่งผิงไฟแบบนี้ อยากให้พี่มานั่งข้าง ๆ']],
  'camp-stars':[[1],[3,'fascinated','ดาวเยอะจนนับไม่ไหวเลย'],[2,'love','หนูขอพรให้พี่ด้วยนะ แต่บอกไม่ได้']],

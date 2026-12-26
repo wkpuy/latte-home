@@ -1,7 +1,7 @@
-import {SEA,CHAIRS} from './sea-data.js?v=look41';
-import {CAMP,TENT} from './camp-data.js?v=look41';
-import {SKI,LODGE} from './ski-data.js?v=look41';
-import {farAt} from './far-places.js?v=look41';
+import {SEA,CHAIRS} from './sea-data.js?v=look42';
+import {CAMP,TENT} from './camp-data.js?v=look42';
+import {SKI,LODGE} from './ski-data.js?v=look42';
+import {farAt} from './far-places.js?v=look42';
 // Her suitcase. It stands in the dressing room; before a journey she packs it, it goes with her in the taxi, stands where she
 // stays, and comes home again. The evening market is no journey: there she goes as she is.
 export const HOME={at:{x:-5.32,z:-2.95,yaw:-1.2},stand:{x:-6.9,z:-2.95}};

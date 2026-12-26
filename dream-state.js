@@ -6,6 +6,7 @@ export const DREAMS=[
  {id:'boat',name:'เรือลำเล็กกลางทะเล',from:e=>/^sea-(swim|shell|sit|lie|boat|castle|crab)|^trip-sea/.test(e.ref)},
  {id:'kite',name:'ว่าวที่ลอยสูงถึงเมฆ',from:e=>e.ref==='sea-kite'},
  {id:'tent',name:'เต็นท์กับกองไฟบนดอย',from:e=>/^camp-|^trip-camp/.test(e.ref)},
+ {id:'farm',name:'ขี่ทุเรียนลอยข้ามสวนส้ม',from:e=>/^orchard-|^trip-orchard/.test(e.ref)},
  {id:'fish',name:'ปลาที่ว่ายอยู่บนฟ้า',from:e=>e.kind==='fish'||['aquarium','feedfish'].includes(e.ref)||e.kind==='aquarium'},
  {id:'dog',name:'วิ่งเล่นกับน้องหมา',from:e=>e.kind==='pet'&&!['pet-remember'].includes(e.ref)},
  {id:'music',name:'กีตาร์ที่เล่นเพลงได้เอง',from:e=>e.kind==='music'||e.kind==='karaoke'||e.ref==='listen'},

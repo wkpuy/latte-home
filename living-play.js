@@ -1,14 +1,14 @@
-import {favorite} from './home-life-state.js?v=look41';
-import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look41';
-import {feeling} from './daily-life-state.js?v=look41';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look41';
-import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look41';
-import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look41';
-import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look41';
-import {FISHING_POND} from './pond-layout.js?v=look41';
-import {createLivingScene} from './living-scene.js?v=look41';
-import {CHORES,wantsChore} from './mess-state.js?v=look41';
-import {createLivingAudio} from './living-audio.js?v=look41';
+import {favorite} from './home-life-state.js?v=look42';
+import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look42';
+import {feeling} from './daily-life-state.js?v=look42';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look42';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look42';
+import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look42';
+import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look42';
+import {FISHING_POND} from './pond-layout.js?v=look42';
+import {createLivingScene} from './living-scene.js?v=look42';
+import {CHORES,wantsChore} from './mess-state.js?v=look42';
+import {createLivingAudio} from './living-audio.js?v=look42';
 
 // Quiet things take a while, the way they do for anyone; chores do not.
 const LINGER={read:48,draw:42,diary:36,listen:38,watchrain:42,stargaze:44,sunbathe:36,toy:26};
@@ -42,6 +42,6 @@ export function setupLiving(s,d,house,actor,town,{chore,start,getTask,useFixture
   if(task.id==='fishing')s.living.rod=RODS.filter(r=>skillLevel(s.daily.fishingXP)>=r.level).at(-1).id;   // she reaches for the best rod she can handle
   if(task.id==='catch-celebrate')keepFish(s,task.fish.id);                                                 // the first of each kind comes home to the tank
   if(task.id==='pet')remember(s,'love','ได้รับการลูบหัวและกำลังใจ');}
- function update(task,dt,time){scene.update(s,task,dt);audio.update(s,task,time,task?.phase==='walking');}
+ function update(task,dt,time){scene.update(s,task,dt);audio.update(s,task,time);}
  return {aquarium:scene.aquarium,update,auto,hobby,stroll,shared,completed,reset:scene.reset,leave:scene.leave,audio};
 }

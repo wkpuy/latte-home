@@ -23,4 +23,8 @@ export const STOPS=[
 export const stopOf=id=>STOPS.find(s=>s.id===id);
 export const nearestStop=p=>STOPS.reduce((a,b)=>Math.hypot(b.at.x-p.x,b.at.z-p.z)<Math.hypot(a.at.x-p.x,a.at.z-p.z)?b:a);
 export const ROAD_GROUND=[[-8.9,-6.05,22.6,24.2]];
-export const ROAD_THINGS=STOPS.map(({sign:{x,z}})=>[x-.05,x+.05,z-.05,z+.05]);
+// Beside each stop a bay for her own car: `side` metres to the left of the middle of the road, off it altogether.
+export const BAY={side:2.25,step:3.24};
+export const BAYS=Object.fromEntries([['home',3.6],['park',3.6],['cinema',3.6],['town',-6]].map(([id,by])=>{const u=((stopOf(id).u+by)%ROUND+ROUND)%ROUND,c=ringAt(u,BAY.side),p=ringAt(u,BAY.step);return [id,{id,u,x:c.x,z:c.z,yaw:c.yaw,at:{x:p.x,z:p.z}}];}));
+const baySpace=({x,z,yaw})=>{const s=Math.abs(Math.sin(yaw)),c=Math.abs(Math.cos(yaw)),w=1.2*s+.46*c,d=1.2*c+.46*s;return [x-w,x+w,z-d,z+d];};
+export const ROAD_THINGS=[...STOPS.map(({sign:{x,z}})=>[x-.05,x+.05,z-.05,z+.05]),...Object.values(BAYS).map(baySpace)];

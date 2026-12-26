@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialHome,restoreHome} from '../home-life-state.js';
-import {initialFur,restoreFur,furLook,brushed,trimmed,wantsTrim,lazyEvening} from '../fur-state.js';
+import {initialFur,restoreFur,furLook,ruffled,coatSays,neatMorning,brushed,trimmed,wantsTrim,lazyEvening} from '../fur-state.js';
 import {ILLS,APART,PASSES,fallIll,treat,recovers,getWell,tasted,catches,restoreHealth,initialHealth,isOpen} from '../care-state.js';
 import {MAINS,SWEETS,tonight,treatDay,fancies,eatOut,serving} from '../bistro-state.js';
 import {START,FIXTURES,CARE,BISTRO,walkable,findPath,roomAt} from '../house-layout.js';
@@ -13,11 +13,12 @@ import {mayVisit} from '../visit-state.js';
 import {DISH_IDS} from '../food.js';
 const her=(o={})=>({day:10,minute:600,food:60,energy:80,joy:60,hygiene:80,social:60,position:{x:0,z:2},home:initialHome(),daily:initialDaily(),living:initialLiving(),...o});
 
-test('her coat tangles after two days and grows long after a week; brushing and cutting put it right',()=>{
+test('her coat tangles in a day or two and faster in bed and at play, and grows long within the week; brushing and cutting put it right',()=>{
  const s=her();assert.deepEqual(furLook(s),{long:0,tangle:0},'an old save starts out freshly cut');
- s.day=12;assert.equal(furLook(s).tangle,0);s.day=13;assert.equal(furLook(s).tangle,.5);s.day=14;assert.equal(furLook(s).tangle,1);assert.equal(furLook(s).long,0);
- brushed(s);assert.equal(furLook(s).tangle,0);s.day=24;assert.equal(furLook(s).long,1);assert.ok(wantsTrim(s));trimmed(s);assert.deepEqual(furLook(s),{long:0,tangle:0});
- assert.ok([1,2,3,4,5,6,7].some(lazyEvening));assert.ok(![1,2,3,4,5,6,7].every(lazyEvening));
+ s.minute+=8*60;assert.ok(furLook(s).tangle<.05);ruffled(s,'bed');assert.ok(furLook(s).tangle>=.45&&/ยุ่ง/.test(coatSays(s)),'she gets up ruffled');brushed(s);assert.equal(furLook(s).tangle,0);assert.ok(/เรียบ/.test(coatSays(s)));assert.equal(ruffled(s,'sofa'),0);s.minute-=8*60;brushed(s);
+ s.day=12;assert.ok(furLook(s).tangle>.6);s.day=13;assert.equal(furLook(s).tangle,1);assert.equal(furLook(s).long,0);s.day=16;assert.ok(furLook(s).long>.4&&!wantsTrim(s));
+ brushed(s);assert.equal(furLook(s).tangle,0);s.day=20;assert.equal(furLook(s).long,1);assert.ok(wantsTrim(s));trimmed(s);assert.deepEqual(furLook(s),{long:0,tangle:0});
+ assert.ok([1,2].some(neatMorning)&&![1,2].every(neatMorning));assert.ok([1,2,3,4,5,6,7].some(lazyEvening));assert.ok(![1,2,3,4,5,6,7].every(lazyEvening));
  assert.deepEqual(restoreFur({brushed:'x',cut:-3}),{...initialFur(),cut:0});assert.deepEqual(restoreFur(null),initialFur());});
 
 test('she is never ill twice within a few days, never at night, and always gets well by herself',()=>{

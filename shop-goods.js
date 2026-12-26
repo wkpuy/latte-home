@@ -1,10 +1,10 @@
-import {OUTFITS,SLOTS} from './outfits.js?v=look41';
+import {OUTFITS,SLOTS} from './outfits.js?v=look42';
 // What the three shops in town have on their rails and shelves. Nothing costs anything: it is chosen, carried home, and
 // from then on it is hers. What is not listed here has been hers all along. A thing is named by where it is worn: 'hat:tiara'.
 const each=(slot,ids)=>ids.map(id=>slot+':'+id);
 export const GOODS={
- dresses:each('clothes',['princess','jacket','leather','blazer','boho','idol','lemon']),
- cosy:each('clothes',['starpj','nightgown','berrypj','robe','knitset','bigtee']),
+ dresses:each('clothes',['princess','jacket','leather','blazer','boho','idol','lemon','rosegown','tweed','lavender','cherry','mermaid','yukata','qipao','pinafore']),
+ cosy:each('clothes',['starpj','nightgown','berrypj','robe','knitset','bigtee','satinpj','bearset','waffle']),
  shoes:[...each('feet',['sneakers','hightops','boots','rainboots','maryjane','bunny','sandals','flats']),...each('hat',['bucket','cowboy','sunhat','tiara']),...each('face',['aviator','cateye','star','amber'])],
  // at the ski resort, far from town
  ski:[...each('clothes',['skisuit','puffer','nordic','duffle']),...each('hat',['pompom','earflap','snowbear']),...each('hands',['redmitts','furmitts','mintmitts']),...each('feet',['snowboots']),...each('face',['goggles'])]

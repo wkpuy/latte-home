@@ -1,4 +1,4 @@
-import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look41';
+import {weatherFor,sunPhase,skyMood} from './weather-state.js?v=look42';
 // A night on the mountain: she pitches her tent, toasts marshmallows, looks at the stars, sleeps there, and in the morning the
 // valley is full of mist. No picture in here.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};
@@ -53,7 +53,7 @@ export function nextAct(s,random=Math.random){
 // An afternoon, now and then, when the sky is clear, the next day is dry, and she is rested.
 export function wantsCamp(s,random=Math.random){
  if(s.minute<800||s.minute>950||weatherFor(s.day).id!=='clear'||weatherFor(s.day+1).rain||wetCamp(s)||s.energy<55||s.food<45||s.home.health?.ill)return false;
- if(s.living.memories.some(e=>e.ref==='trip-camp'&&s.day-e.day<7||/^trip-(sea|fair)$/.test(e.ref)&&s.day-e.day<1))return false;
+ if(s.living.memories.some(e=>e.ref==='trip-camp'&&s.day-e.day<7||/^trip-(sea|fair|orchard)$/.test(e.ref)&&s.day-e.day<1))return false;
  return random()<.10;
 }
 // ---- the marshmallow: raw, golden, burnt, by how long it has been over the fire

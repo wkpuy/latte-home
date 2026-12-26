@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look41';
-import {surface} from './surfaces.js?v=look41';
-import {bow} from './tailor.js?v=look41';
+import {lathe} from './furniture.js?v=look42';
+import {surface} from './surfaces.js?v=look42';
+import {bow} from './tailor.js?v=look42';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -53,12 +53,24 @@ const LOOKS={
  // on the mountain: the one who keeps the camping ground, and two who have come up with a guitar
  doi:{kind:'bear',fur:'#8a6a52',pale:'#ead3b4',inner:'#b98a68',cloth:'#4f6d58',trim:'#e7b04c',apron:'#c9743f',cap:'#4f6d58'},
  son:{kind:'corgi',fur:'#c98a4a',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#b5533f',trim:'#f3dfb4'},
+ // those of the farm: he of the fruit, she of the kitchen, she of the dairy, and he who minds the animals
+ chuen:{kind:'bear',fur:'#9a7353',pale:'#efdcc0',inner:'#c29a78',cloth:'#5b7fa6',trim:'#f3dfb4'},
+ lamai:{kind:'cat',fur:'#e3b98a',pale:'#fff8ec',inner:'#eba99c',cloth:'#c96a8a',trim:'#fff1d8',apron:'#fff3e2',band:'#f2b84a'},
+ nomsod:{kind:'bunny',fur:'#fbf1e4',pale:'#ffffff',inner:'#f3b3b8',cloth:'#7fb3c8',trim:'#fffaf0',apron:'#fffaf0',cap:'#7fb3c8'},
+ thung:{kind:'corgi',fur:'#cf8c48',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#c9503f',trim:'#ffe3a8'},
  // and those at the ski resort
  nuan:{kind:'bunny',fur:'#f3e6dc',pale:'#ffffff',inner:'#f3b3b8',cloth:'#c8504a',trim:'#fff4e0',band:'#fff4e0'},
  popo:{kind:'bear',fur:'#f4f1ea',pale:'#ffffff',inner:'#c9bfb6',cloth:'#6b4331',trim:'#ffd166',apron:'#c8504a',cap:'#6b4331'},
  kitto:{kind:'corgi',fur:'#d58f4c',pale:'#fffaf0',inner:'#f0b9a4',cloth:'#4aa3c9',trim:'#ffd166',cap:'#e2473f'},
  praew:{kind:'cat',fur:'#a7a3ab',pale:'#ffffff',inner:'#eba9a4',cloth:'#f3b04a',trim:'#fff4e0',band:'#e2596b'},
  fa:{kind:'bunny',fur:'#dfe0e6',pale:'#ffffff',inner:'#f0b6bf',cloth:'#5f8fb5',trim:'#fdf3dc'},
+ // the new quarter over the road: he who keeps the coals; by day and by night in the shop that never closes; and in the house of wellness
+ than:{kind:'bear',fur:'#5f5350',pale:'#d9ccc0',inner:'#94827a',cloth:'#d98a4a',trim:'#fff3dc',apron:'#4a5a50',band:'#d98a4a'},
+ waew:{kind:'cat',fur:'#e7b377',pale:'#fff8ec',inner:'#eda695',cloth:'#2f8f7a',trim:'#ffd166',apron:'#f39a3a'},
+ muen:{kind:'bunny',fur:'#a99fae',pale:'#fbf7fb',inner:'#eab4c0',cloth:'#2f8f7a',trim:'#ffd166',cap:'#f39a3a'},
+ lom:{kind:'poodle',fur:'#e9dccb',pale:'#fffaf2',inner:'#c9a088',cloth:'#8fb8a6',trim:'#f7efe0'},
+ im:{kind:'bear',fur:'#b58a66',pale:'#f3dfc6',inner:'#cf9f80',cloth:'#c98a5a',trim:'#f6ead2',band:'#8fae90'},
+ nao:{kind:'corgi',fur:'#c7cdd6',pale:'#ffffff',inner:'#e9b3b3',cloth:'#4a90b8',trim:'#f2fafc'},
  // and those who drive
  busdriver:{kind:'bear',fur:'#a87a54',pale:'#f1dcbd',inner:'#cf9a78',cloth:'#4f7f8f',trim:'#fbf2df',cap:'#2f5563'},
  taxipink:{kind:'bunny',fur:'#e9ddd0',pale:'#ffffff',inner:'#f0b6bf',cloth:'#7a86b8',trim:'#fff3e0'},

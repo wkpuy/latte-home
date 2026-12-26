@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {POND2 as P,JETTY,LEAF_STALL,fairPoint} from './fair-data.js?v=look41';
-import {add,leg,lathe,pipe} from './furniture.js?v=look41';
-import {slab} from './bedroom.js?v=look41';
-import {surface,draw,roll,noiseAt,water} from './surfaces.js?v=look41';
-import {bakeColours} from './rooms.js?v=look41';
-import {signBoard} from './eatery-scene.js?v=look41';
+import {POND2 as P,JETTY,LEAF_STALL,fairPoint} from './fair-data.js?v=look42';
+import {add,leg,lathe,pipe} from './furniture.js?v=look42';
+import {slab} from './bedroom.js?v=look42';
+import {surface,draw,roll,noiseAt,water} from './surfaces.js?v=look42';
+import {bakeColours} from './rooms.js?v=look42';
+import {signBoard} from './eatery-scene.js?v=look42';
 // The lotus pond beside the night market. All year there are lilies on it and fish in it; on the night of the full moon in the
 // twelfth month people come to set their krathongs on the water: small floats of folded banana leaf with flowers, a candle and incense.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=Math.PI*2,mats=new Map(),mat=(color,roughness=.65)=>{const k=color+roughness;if(!mats.has(k))mats.set(k,new T.MeshStandardMaterial({color,roughness}));return mats.get(k);};

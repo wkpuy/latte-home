@@ -1,5 +1,5 @@
-import {weatherFor,seasonIndex} from './weather-state.js?v=look41';
-import {nowOf} from './fur-state.js?v=look41';
+import {weatherFor,seasonIndex} from './weather-state.js?v=look42';
+import {nowOf} from './fur-state.js?v=look42';
 // Now and then she is not well. It is never dangerous, never often, and it always passes: sooner with a visit to the clinic in town.
 export const ILLS={
  cold:{name:'เป็นหวัด',icon:'🤧',to:'doctor',say:'ฮัดชิ้ว! น้ำมูกไหลแล้ว',rest:.8,face:'Ill'},

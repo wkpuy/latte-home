@@ -1,11 +1,11 @@
-import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look41';
+import {WIDE,TAU,cloth,print as P,hoop,mat,gold,pearl,part,box,bow,button,daisy,starry,heart,roll,mix} from './tailor.js?v=look42';
 import * as T from 'three';
 // What hangs in the two clothes shops in town. Cut the same way as the clothes she came with (see sewn-clothes.js,
 // which hands over its collars, hems and pockets), and hers only once she has been there to choose them.
 const WAIST=.445;
-const ruffle=(x,y,color,gap=.03,deep=.016)=>{x.fillStyle=color;for(let i=0;i*gap<WIDE+gap;i++){x.beginPath();x.arc(-WIDE/2+i*gap,y,deep,0,TAU);x.fill();}};
-const scatter=(x,{gap,seed=3,wild=.3},one)=>{const r=roll(seed),n=Math.round(WIDE/gap);for(let j=0;j*gap<.95;j++)for(let i=0;i<n;i++){x.save();x.translate(-WIDE/2+(i+(j%2)/2+wild*(r()-.5))*WIDE/n,.05+(j+wild*(r()-.5))*gap);one(x,r,i+j);x.restore();}};
-const star5=(x,r,color)=>{x.fillStyle=color;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.48:r;x[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q);}x.closePath();x.fill();};
+export const ruffle=(x,y,color,gap=.03,deep=.016)=>{x.fillStyle=color;for(let i=0;i*gap<WIDE+gap;i++){x.beginPath();x.arc(-WIDE/2+i*gap,y,deep,0,TAU);x.fill();}};
+export const scatter=(x,{gap,seed=3,wild=.3},one)=>{const r=roll(seed),n=Math.round(WIDE/gap);for(let j=0;j*gap<.95;j++)for(let i=0;i<n;i++){x.save();x.translate(-WIDE/2+(i+(j%2)/2+wild*(r()-.5))*WIDE/n,.05+(j+wild*(r()-.5))*gap);one(x,r,i+j);x.restore();}};
+export const star5=(x,r,color)=>{x.fillStyle=color;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.48:r;x[i?'lineTo':'moveTo'](Math.sin(a)*q,Math.cos(a)*q);}x.closePath();x.fill();};
 const berry=(x,k)=>{x.fillStyle='#e0605c';x.beginPath();x.moveTo(0,-k*1.15);x.bezierCurveTo(-k*1.2,-k*.2,-k*.95,k*.75,0,k*.6);x.bezierCurveTo(k*.95,k*.75,k*1.2,-k*.2,0,-k*1.15);x.fill();x.fillStyle='#ffe7b0';for(const [a,b]of [[-.35,.1],[.35,.1],[0,-.25],[-.2,-.6],[.2,-.6]]){x.beginPath();x.ellipse(a*k,b*k,k*.07,k*.13,0,0,TAU);x.fill();}x.fillStyle='#6f9a57';for(let i=-2;i<=2;i++){x.beginPath();x.ellipse(i*k*.24,k*.68,k*.12,k*.30,-i*.45,0,TAU);x.fill();}};
 const lemon=(x,k,turn)=>{x.rotate(turn);x.fillStyle='#f4cf4c';x.beginPath();x.ellipse(0,0,k,k*.72,0,0,TAU);x.fill();x.beginPath();x.ellipse(k*.95,0,k*.24,k*.2,0,0,TAU);x.fill();x.fillStyle='rgba(255,250,215,.75)';x.beginPath();x.ellipse(-k*.25,k*.22,k*.4,k*.14,.4,0,TAU);x.fill();x.fillStyle='#7ea35c';x.beginPath();x.ellipse(-k*1.25,k*.35,k*.55,k*.22,.6,0,TAU);x.fill();};
 export const boutique=({collar,hem,placket,pocket})=>{
