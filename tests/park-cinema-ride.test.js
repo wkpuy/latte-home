@@ -4,7 +4,7 @@ import {PARK,COURTS,PITCH,PARK_SPOTS,BENCH_SPOTS,trackAt,lap,courtAt} from '../p
 import {GAMES,TEAMS,createRally,createFootball,parkBlock,wantsPark} from '../park-state.js';
 import {FILMS,HOURS,SHOW,playing,showing,feelAt,seenFilm,wantsCinema} from '../cinema-state.js';
 import {ROUND,ROAD,STOPS,RING,ringAt,offRoad,nearestStop} from '../road-data.js';
-import {createTraffic,rideRefusal,wantsRide} from '../transit-state.js';
+import {createTraffic,rideRefusal,ridesFrom,wantsRide} from '../transit-state.js';
 import {CINEMA,START,SHOPS,findPath,walkable} from '../house-layout.js';
 import {TABLE_TALK} from '../eatery-state.js';
 import {initial} from '../room-state.js';
@@ -58,4 +58,9 @@ test('the bus calls at every stop, nothing runs into anything, and a taxi that i
 
 test('late at night there is no bus, and she does not ride every day',()=>{
  assert.ok(rideRefusal(fresh(1425)));assert.equal(rideRefusal(fresh(600)),'');const s=fresh(700);assert.ok(wantsRide(s,()=>0));s.living.memories.push({day:s.day,minute:600,kind:'trip',text:'',ref:'ride'});assert.equal(wantsRide(s,()=>0),'');
+});
+test('every place she can be driven to has its name on the button, and the sea is one of them',()=>{
+ for(const kind of ['taxi','bus'])for(const from of ['home','town','park','cinema','sea']){const all=ridesFrom(kind,from);assert.ok(all.length>=3);
+  for(const r of all){assert.ok(r.id,`${kind} from ${from} has a ride that goes nowhere`);assert.match(r.label??'',/[ก-๙]{3}/);}assert.ok(!all.some(r=>r.id===from));
+  assert.equal(all.some(r=>r.id==='sea'),kind==='taxi'&&from!=='sea');}
 });

@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {COURTS,PITCH,TRACK,BENCH_SPOTS,PARK,PARK_SIGN,PARK_SPOTS,trackAt,lap} from './park-data.js?v=look36';
-import {GAMES,LAPS,RUN_PACE,TEAMS,PARK_LINES,createRally,createFootball,parkBlock,awake,skillFor,wantsPark} from './park-state.js?v=look36';
-import {createPark,bib} from './park-scene.js?v=look36';
-import {HOMES,homeOf} from './hood-data.js?v=look36';
-import {walkable} from './house-layout.js?v=look36';
-import {plantFoot,reachHand,propExit} from './character-contact.js?v=look36';
-import {handOf} from './staff.js?v=look36';
-import {remember} from './living-state.js?v=look36';
-import {sunPhase} from './weather-state.js?v=look36';
+import {COURTS,PITCH,TRACK,BENCH_SPOTS,PARK,PARK_SIGN,PARK_SPOTS,trackAt,lap} from './park-data.js?v=look37';
+import {GAMES,LAPS,RUN_PACE,TEAMS,PARK_LINES,createRally,createFootball,parkBlock,awake,skillFor,wantsPark} from './park-state.js?v=look37';
+import {createPark,bib} from './park-scene.js?v=look37';
+import {HOMES,homeOf} from './hood-data.js?v=look37';
+import {walkable} from './house-layout.js?v=look37';
+import {plantFoot,reachHand,propExit} from './character-contact.js?v=look37';
+import {handOf} from './staff.js?v=look37';
+import {remember} from './living-state.js?v=look37';
+import {sunPhase} from './weather-state.js?v=look37';
 // Out in the park: she asks a neighbour to the court, or all five of them to the pitch, runs her rounds, or sits and looks on.
 // What happens in a game is worked out in park-state.js; here everybody is put where it says, with their arms and legs.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),UP=V(0,1,0),PATIENCE=75,CLOSING=6.5;

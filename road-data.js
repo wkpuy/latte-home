@@ -1,6 +1,6 @@
 // The road: one ring round the whole neighbourhood, past the green before her house, the park, the cinema and the town.
 // Traffic keeps to the left, so it goes round the way that puts every stop on its left hand. Numbers only, in metres.
-const TURNS=[[-4.6,19.6,2.6],[22,19.6,3.4],[22,-22.3,3.4],[-34.9,-22.3,3.4],[-34.9,43.4,3.4],[-4.6,43.4,3.4]];
+const TURNS=[[-4.6,19.6,2.6],[22,19.6,3.4],[22,-22.3,3.4],[-34.9,-22.3,3.4],[-34.9,52.3,3.4],[-4.6,52.3,3.4]];
 export const ROAD={wide:2.7,near:.62,y:-.034};
 export const RING=(()=>{const n=TURNS.length,out=[],unit=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l];};
  TURNS.forEach((p,i)=>{const a=TURNS[(i+n-1)%n],b=TURNS[(i+1)%n],r=p[2],u=unit(p,a),v=unit(p,b);for(let k=0;k<=16;k++){const t=k/16*Math.PI/2,s=1-Math.sin(t),c=1-Math.cos(t);out.push({x:p[0]+u[0]*r*s+v[0]*r*c,z:p[1]+u[1]*r*s+v[1]*r*c});}});return out;})();
@@ -18,7 +18,7 @@ export function offRoad(x,z){let best=1e9;for(let i=0;i<RING.length;i++){const p
 export const STOPS=[
  {id:'home',name:'หน้าบ้าน',go:'กลับบ้าน',icon:'🏡',at:{x:1.6,z:17.5},sign:{x:.7,z:17.85}},
  {id:'park',name:'สวนสาธารณะ',go:'ไปสวน',icon:'🌳',at:{x:-32.4,z:-7.6},sign:{x:-32.95,z:-6.8}},
- {id:'cinema',name:'โรงหนัง',go:'ไปโรงหนัง',icon:'🎬',at:{x:-17.4,z:41.2},sign:{x:-18.4,z:41.65}},
+ {id:'cinema',name:'โรงหนังกับร้านสัตว์เลี้ยง',go:'ไปโรงหนัง',icon:'🎬',at:{x:-16.05,z:50.05},sign:{x:-17.05,z:50.5}},
  {id:'town',name:'ถนนร้านค้า',go:'ไปเดินดูร้าน',icon:'🛍️',at:{x:-6.65,z:23.3},sign:{x:-6.35,z:24.35}}].map(s=>({...s,u:nearestU(s.at)}));
 export const stopOf=id=>STOPS.find(s=>s.id===id);
 export const nearestStop=p=>STOPS.reduce((a,b)=>Math.hypot(b.at.x-p.x,b.at.z-p.z)<Math.hypot(a.at.x-p.x,a.at.z-p.z)?b:a);

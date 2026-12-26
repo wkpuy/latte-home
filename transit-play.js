@@ -1,14 +1,14 @@
 import * as T from 'three';
-import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look36';
-import {SEA_STOP,COAST,atSea} from './sea-data.js?v=look36';
-import {createTraffic,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look36';
-import {createTransit} from './transit-scene.js?v=look36';
-import {before,reachHand} from './character-contact.js?v=look36';
-import {remember} from './living-state.js?v=look36';
-import {skyMood} from './weather-state.js?v=look36';
+import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look37';
+import {SEA_STOP,COAST,atSea} from './sea-data.js?v=look37';
+import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look37';
+import {createTransit} from './transit-scene.js?v=look37';
+import {before,reachHand} from './character-contact.js?v=look37';
+import {remember} from './living-state.js?v=look37';
+import {skyMood} from './weather-state.js?v=look37';
 // Out by bus or by taxi. She waits at the stop, waves for the taxi, gets in, looks out of the window, and gets off where she
 // wanted to go. Nothing is paid. Whoever calls her away on the road lets her off at the next stop first.
-const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),STEP=1.7,ROUNDTRIP='round',KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),STEP=1.7,KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
 const stopOf=id=>id===SEA_STOP.id?SEA_STOP:ringStop(id),nearestStop=p=>atSea(p)?SEA_STOP:nearestOnRing(p);
 // To the sea is far: a little way along the road the picture goes dark, and she is nearly there. Seconds, and metres.
 const VEIL=.55,BEFORE=17,AWAY=20,SHORT=26;
@@ -23,7 +23,7 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
   const ok=start({id:'ride',ride:kind,car,from:here.id,to:there.id,round:back,name:back?'รอบหมู่บ้าน':there.name,action:back?`นั่ง${KIND[kind]}ชมวิว`:`นั่ง${KIND[kind]}${there.go}`,anchor:{...here.at},look:{x:here.at.x,z:here.at.z+.01},mode:'Idle',emotion:'',duration:60,reason,effects:{joy:back?8:4,energy:2},validate:()=>!rideRefusal(s,here.id),next:then?()=>start(then,true):undefined,
    hold(callback){return leaveAt(this,callback);},complete(){if(to==='sea'){remember(s,'trip','นั่งแท็กซี่ไปเที่ยวทะเล','trip-sea');arrived();return true;}remember(s,'trip',here===SEA_STOP?`นั่งแท็กซี่กลับจากทะเล`:back?`นั่ง${KIND[kind]}ชมวิวรอบหมู่บ้าน`:`นั่ง${KIND[kind]}ไป${there.name}`,'ride');return true;},message:back?'ชมวิวรอบหมู่บ้านครบแล้ว เพลินมาก ♡':to==='sea'?'ถึงทะเลแล้ว! ได้ยินเสียงคลื่นด้วย ♡':`ถึง${there.name}แล้ว ขอบคุณนะคนขับ`},manual);
   if(ok&&manual)followTrip();return ok;}
- const where=(kind,from,car='')=>{const refused=rideRefusal(s,from);if(refused){say(refused);return;}menu(`นั่ง${KIND[kind]}ไปไหนดี`,[...(kind==='taxi'&&from!=='sea'?[SEA_STOP]:[]),...STOPS.filter(p=>p.id!==from).map(p=>({label:`${p.icon} ${p.go}`,run:()=>go(kind,p.id,{from,car})})),...(from==='sea'?[]:[{label:'🌿 ชมวิวรอบหมู่บ้าน',run:()=>go(kind,ROUNDTRIP,{from,car})}])]);};
+ const where=(kind,from,car='')=>{const refused=rideRefusal(s,from);if(refused){say(refused);return;}menu(`นั่ง${KIND[kind]}ไปไหนดี`,ridesFrom(kind,from).map(p=>({label:p.label,run:()=>go(kind,p.id,{from,car})})));};
  function tapped(a){if(a.startsWith('stop-')){const p=stopOf(a.slice(5));if(p===SEA_STOP||atSea(actor.position)){where('taxi',atSea(actor.position)?'sea':nearestStop(actor.position).id);return true;}menu('ป้าย'+p.name,[{label:'🚕 โบกแท็กซี่',run:()=>where('taxi',p.id)},{label:'🚌 รอรถเมล์',run:()=>where('bus',p.id)}]);return true;}
   if(a.startsWith('ride-')){if(ride){if(ride.phase==='on')say('กำลังนั่งเพลินเลย');return true;}const id=a.slice(5),from=nearestStop(actor.position).id;where(id==='bus'?'bus':'taxi',from,id==='bus'?'':id);return true;}return false;}
  function auto(){if(!s.autoLife)return false;const now=Math.floor((s.day*1440+s.minute)/50);if(now===checked)return false;checked=now;const kind=wantsRide(s);if(!kind)return false;const wet=skyMood(s.minute,s.day).rain>.2;return go(kind,ROUNDTRIP,{manual:false,reason:wet?'ฝนตกแบบนี้ นั่งรถดูฝนดีกว่า':kind==='bus'?'อยากนั่งรถเมล์ดูวิวจัง':'นั่งแท็กซี่เล่นรอบหมู่บ้านดีกว่า'});}

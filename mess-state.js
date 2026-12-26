@@ -1,4 +1,4 @@
-import {ROOMS,OBSTACLES,walkable,clearLine,findPath,roomOf} from './house-layout.js?v=look36';
+import {ROOMS,OBSTACLES,walkable,clearLine,findPath,roomOf} from './house-layout.js?v=look37';
 // Things get dirty by being lived in: she drops a dish, a pot boils over, she comes in from the garden with muddy feet.
 // One of each kind at a time, so a clumsy day is a job to do and not a ruin.
 export const MESSES={
@@ -6,6 +6,7 @@ export const MESSES={
  water:{name:'น้ำเจิ่งพื้นห้องน้ำ',tool:'mop',action:'เช็ดน้ำบนพื้น',done:'พื้นห้องน้ำแห้งแล้ว เดินไม่ลื่นแล้วนะ'},
  food:{name:'อาหารที่หก',tool:'mop',action:'ถูพื้นที่อาหารหก',done:'ถูจนพื้นเงาวับแล้ว'},
  crumbs:{name:'เศษอาหารใต้โต๊ะ',tool:'vacuum',action:'ดูดเศษอาหาร',done:'ดูดเศษอาหารหมดแล้ว'},
+ pee:{name:'ฉี่น้องหมา',tool:'mop',action:'เช็ดฉี่น้องหมา',done:'เช็ดฉี่เรียบร้อย คราวหน้าไปที่แผ่นรองนะ'},
  paws:{name:'รอยเท้าเปื้อนดิน',tool:'mop',action:'ถูรอยเท้า',done:'รอยเท้าหายหมดแล้ว คราวหน้าจะเช็ดเท้าก่อน'}};
 export const CHORES={
  vacuum:{name:'ดูดฝุ่น',tool:'vacuum',rooms:['living','bedroom','dressing','study']},
@@ -17,7 +18,7 @@ export const PACE=.42,PRINTS=16,PRINT_STEP=.17;   // metres a second behind a mo
 const inside=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<=8.6&&p.z>=-4.1&&p.z<=3.1;
 const COLOUR=/^#[0-9a-f]{6}$/i,round=n=>Math.round(n*1000)/1000;
 export function restoreMess(v){const m={};if(!v||typeof v!=='object')return m;
- for(const k of ['shards','food','crumbs'])if(inside(v[k]))m[k]={x:v[k].x,z:v[k].z,...(COLOUR.test(v[k].color)?{color:v[k].color}:{})};
+ for(const k of ['shards','food','crumbs','pee'])if(inside(v[k]))m[k]={x:v[k].x,z:v[k].z,...(COLOUR.test(v[k].color)?{color:v[k].color}:{})};
  for(const k of ['paws','water']){const p=Array.isArray(v[k]?.points)?v[k].points.filter(q=>Array.isArray(q)&&q.length===3&&q.every(Number.isFinite)&&inside({x:q[0],z:q[1]})).slice(0,PRINTS):[];if(p.length)m[k]={points:p.map(q=>[...q])};}
  return m;}
 export const messes=s=>Object.keys(MESSES).filter(k=>s.home?.mess?.[k]);

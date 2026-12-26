@@ -1,13 +1,17 @@
-import {feel,feeling,LASTS} from './daily-life-state.js?v=look36';
-import {weatherFor} from './weather-state.js?v=look36';
-import {practised} from './growth-state.js?v=look36';
-import {UNHAPPY} from './face-state.js?v=look36';
-import {FILMS} from './cinema-state.js?v=look36';
+import {feel,feeling,LASTS} from './daily-life-state.js?v=look37';
+import {weatherFor} from './weather-state.js?v=look37';
+import {practised} from './growth-state.js?v=look37';
+import {UNHAPPY} from './face-state.js?v=look37';
+import {FILMS} from './cinema-state.js?v=look37';
 // Where her feelings come from: what she has just done, how it went, and what kind of day it is.
 // Nobody picks one for her. Each line: how often (against the others), the feeling, and why.
 // A line without a feeling is an ordinary time, and those are the most common.
 const PLENTY=8,STEADY=90;
 const AFTER={
+ 'pet-love':[[3],[3,'love','กอดน้องหมาแล้วหายเหนื่อยเลย'],[2,'laugh','น้องหมาเลียหน้า จั๊กจี้!']],
+ 'pet-ball':[[3],[3,'happy','น้องหมาวิ่งเก่งขึ้นทุกวัน'],[2,'laugh','น้องหมาวิ่งเลยลูกบอลไปไกล']],
+ 'pet-home':[[1,'love','มีเพื่อนตัวเล็กมาอยู่ด้วยแล้ว']],
+ 'pet-bye':[[1,'crying','คิดถึงจัง ขอบคุณที่เป็นเพื่อนกันนะ']],
  'hobby-read':[[4],[2,'fascinated','เรื่องในหนังสือกำลังสนุก วางไม่ลงเลย'],[2,'laugh','อ่านเจอตอนตลก ขำจนท้องแข็ง'],[1,'sad','ตอนจบเศร้ากว่าที่คิดไว้'],[.4,'crying','ตัวเอกในเรื่องต้องบอกลากัน น้ำตาไหลเลย']],
  'hobby-draw':[[4],[2,'happy','รูปที่วาดวันนี้ออกมาสวย'],[1.5,'regret','วาดหูเบี้ยวไปข้างหนึ่ง',s=>practised(s,'draw')<PLENTY],[1,'laugh','วาดไมโลออกมาเหมือนมันฝรั่ง']],
  'hobby-listen':[[4],[2,'happy','เพลงนี้ฟังแล้วอารมณ์ดี'],[1,'sad','เพลงนี้ทำให้คิดถึงเพื่อน',s=>s.social<65]],
@@ -44,6 +48,7 @@ const AFTER={
  'mishap-drop':[[3,'regret','ทำอาหารหล่นหมดเลย เสียดายจัง'],[1.5,'crying','จานใบโปรดแตกไปแล้ว'],[1,'angry','ซุ่มซ่ามอีกแล้วเรา']],
  'mishap-plate':[[3,'regret','จานลื่นหลุดมือ แตกไปหนึ่งใบ'],[1,'laugh','มือลื่นเป็นปลาเลย ขำตัวเอง']],
  'clean-shards':[[2],[2,'happy','เก็บเศษจานหมดแล้ว โล่งใจ']],
+ 'clean-pee':[[2],[1,'happy','เช็ดเรียบร้อย ไม่โกรธน้องหมาหรอก']],
  'clean-food':[[2],[2,'happy','พื้นเงาเหมือนเดิมแล้ว']],
  'clean-paws':[[2],[2,'laugh','เท้าตัวเองทั้งนั้นเลย ขำ']],
  'clean-water':[[2],[2,'happy','พื้นแห้งแล้ว ไม่ลื่นแล้ว']],

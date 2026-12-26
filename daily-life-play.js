@@ -1,10 +1,10 @@
-import {favorite} from './home-life-state.js?v=look36';
-import {recentCount,pickFresh} from './living-state.js?v=look36';
-import {slips} from './growth-state.js?v=look36';
-import {FISHING_POND} from './pond-layout.js?v=look36';
-import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look36';
-import {FIXTURES} from './house-layout.js?v=look36';
-import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look36';
+import {favorite} from './home-life-state.js?v=look37';
+import {recentCount,pickFresh} from './living-state.js?v=look37';
+import {slips} from './growth-state.js?v=look37';
+import {FISHING_POND} from './pond-layout.js?v=look37';
+import {MEALS,level,menuFor,snackFor,fits,mealKey,mealTime,canCook,cookMeal,eatMeal,catchFish,cleanDishes} from './daily-life-state.js?v=look37';
+import {FIXTURES} from './house-layout.js?v=look37';
+import {createDailyScene,DINING,POND} from './daily-life-scene.js?v=look37';
 // Something out of her own garden or pond, when there is any.
 const HOMEGROWN=.45;
 export function setupDailyLife(s,d,house,actor,{start,say,restock,mishaps}){

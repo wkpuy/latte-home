@@ -34,7 +34,7 @@ test('a mess lies there until it is cleaned, broken pieces first, and survives c
  const s=fresh();s.living.tidiness=80;spill(s,'food',{x:1,z:1,color:'#c98f48'});spill(s,'shards',{x:1,z:1});assert(!spill(s,'food',{x:2,z:2}));assert.equal(messes(s)[0],'shards');assert(s.living.tidiness<80);
  for(let i=0;i<PRINTS+5;i++)footprint(s,{x:-.2-i*.05,z:2.4},0);assert.equal(s.home.mess.paws.points.length,PRINTS);
  assert.deepEqual(restore(JSON.stringify(s),s.last).home.mess,s.home.mess);
- for(const kind of messes(s)){assert(cleaned(s,kind));assert(!cleaned(s,kind));}assert.deepEqual(messes(s),[]);assert.equal(Object.keys(MESSES).length,5);
+ for(const kind of messes(s)){assert(cleaned(s,kind));assert(!cleaned(s,kind));}assert.deepEqual(messes(s),[]);assert.equal(Object.keys(MESSES).length,6);
 });
 test('a damaged save cannot leave a mess where nobody can clean it',()=>{
  const s=fresh();s.home.mess={shards:{x:99,z:0},food:{x:'1',z:1},crumbs:{x:1,z:1,color:'red;'},paws:{points:[[0,2],[NaN,1,1],[0,2.4,1]]},junk:{x:1,z:1}};

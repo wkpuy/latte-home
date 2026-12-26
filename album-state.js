@@ -4,6 +4,10 @@ const HEAD='data:image/jpeg;base64,',LARGEST=140000,DATE=/^\d{4}-\d\d-\d\d$/;
 // [what she is doing, seconds into it, what is written under it, where from (x is to her left, z is before her), where to, fixed directions?]
 // `world` pictures are taken from the same side of the house whichever way she happens to face.
 export const MOMENTS=[
+ {id:'pet-home',after:8,text:'รับน้องหมามาอยู่ด้วยกัน',from:[1.5,.95,2.3],to:[0,.38,.35]},
+ {id:'pet-love',after:9.5,text:'เกาพุงน้องหมา',from:[1.7,1.0,2.1],to:[0,.36,.4]},
+ {id:'pet-ball',after:4,text:'โยนบอลให้น้องหมา',from:[1.2,1.2,3.4],to:[.1,.45,.6]},
+ {id:'pet-walk',after:12,text:'พาน้องหมาเดินเล่น',from:[-1.6,1.1,3.0],to:[.1,.42,.4]},
  {id:'company-sofa',after:20,text:'นั่งดื่มโกโก้กับ{friend}',from:[.75,1.45,3.7],to:[.43,.76,0],world:true},
  {id:'company-corner',after:7,text:'{friend}มาดูบ้านเรา',from:[2.5,1.6,2.9],to:[.15,.66,.2],world:true},
  {id:'festive-tree',after:5,text:'ต้นคริสต์มาสของเรา',from:[2.3,1.5,3.1],to:[.35,.72,-.1],world:true},

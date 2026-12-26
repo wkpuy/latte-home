@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {createNeighbor} from './neighbor-models.js?v=look36';
-import {slab} from './bedroom.js?v=look36';
-import {add,cushion,lathe,leg,steel} from './furniture.js?v=look36';
-import {bakeColours} from './rooms.js?v=look36';
-import {atEase,stretch,handOf} from './staff.js?v=look36';
-import {STREET,findPath} from './house-layout.js?v=look36';
+import {createNeighbor} from './neighbor-models.js?v=look37';
+import {slab} from './bedroom.js?v=look37';
+import {add,cushion,lathe,leg,steel} from './furniture.js?v=look37';
+import {bakeColours} from './rooms.js?v=look37';
+import {atEase,stretch,handOf} from './staff.js?v=look37';
+import {STREET,findPath} from './house-layout.js?v=look37';
 // Nobody stands about in an empty shop. Whoever keeps one goes from one small job to the next all day, and half a dozen
 // customers go from shop to shop, sit down, are seen to, and move on. When Latte comes, she is the customer.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
@@ -75,7 +75,7 @@ export function createShopLife(house,shops){
   k.t+=dt;const j=o.jobs[k.i];v.g.position.set(k.x,.02,k.z);v.legs.forEach(l=>l.rotation.x=0);v.g.rotation.y=j.turn??v.home[2];v.g.updateMatrixWorld(true);
   if(near&&k.t%9<3.2)DO.greet(k,j,time);else DO[j.kind](k,j,time);
  }
- function walkTo(k,path,dt,time){let go=dt*.62,moved=false;while(path.length&&go>0){const [x,z]=path[0],dx=x-k.x,dz=z-k.z,l=Math.hypot(dx,dz);if(l<.02){path.shift();continue;}moved=true;const u=Math.min(1,go/l);k.x+=dx*u;k.z+=dz*u;go-=l*u;k.v.g.rotation.y=Math.atan2(dx,dz);if(u===1)path.shift();}
+ function walkTo(k,path,dt,time){let go=dt*.62,moved=false;while(path.length&&go>1e-6){const [x,z]=path[0],dx=x-k.x,dz=z-k.z,l=Math.hypot(dx,dz);if(l<.02){path.shift();continue;}moved=true;const u=Math.min(1,go/l);k.x+=dx*u;k.z+=dz*u;go-=l*u;k.v.g.rotation.y=Math.atan2(dx,dz);if(u===1)path.shift();}
   if(!moved)return false;const v=k.v;v.g.position.set(k.x,.02+.016*Math.abs(Math.sin(time*7)),k.z);v.legs.forEach((l,i)=>l.rotation.x=.5*Math.sin(time*7+(i?Math.PI:0)));for(const [i,a]of [v.arm,v.otherArm].entries()){a.scale.set(1,1,1);a.rotation.copy(v.rests[i]);a.rotation.x+=.4*Math.sin(time*7+(i?0:Math.PI));}return true;}
  // ---- the customers
  const people=CUSTOMERS.map((id,i)=>{const v=plainAnimal(id);v.g.name='customer-'+id;v.g.visible=false;world.add(v.g);return {id,v,phase:'away',t:0,k:0,path:[],shop:null,last:'',seed:i*2.3,wait:i*.4};});

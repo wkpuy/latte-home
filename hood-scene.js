@@ -1,16 +1,16 @@
 import * as T from 'three';
-import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look36';
-import {pastime,strollTo} from './hood-state.js?v=look36';
-import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look36';
-import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look36';
-import {surface,draw,roll} from './surfaces.js?v=look36';
-import {bakeColours,bake} from './rooms.js?v=look36';
-import {signBoard} from './eatery-scene.js?v=look36';
-import {hire} from './staff.js?v=look36';
-import {createWalker} from './walker.js?v=look36';
-import {trackAt,lap} from './park-data.js?v=look36';
-import {bow} from './tailor.js?v=look36';
-import {sunPhase} from './weather-state.js?v=look36';
+import {HOOD,HOMES,PLACES,HAUNTS,SEATS,inHome} from './hood-data.js?v=look37';
+import {pastime,strollTo} from './hood-state.js?v=look37';
+import {slab as rounded,woodMat,contactShade} from './bedroom.js?v=look37';
+import {add,cushion as pillow,lathe,pipe,leg,steel,brass,pottedPlant,picket,flagstone} from './furniture.js?v=look37';
+import {surface,draw,roll} from './surfaces.js?v=look37';
+import {bakeColours,bake} from './rooms.js?v=look37';
+import {signBoard} from './eatery-scene.js?v=look37';
+import {hire} from './staff.js?v=look37';
+import {createWalker} from './walker.js?v=look37';
+import {trackAt,lap} from './park-data.js?v=look37';
+import {bow} from './tailor.js?v=look37';
+import {sunPhase} from './weather-state.js?v=look37';
 // Five small houses across the lane, open at the front, and the five who live in them.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mat=(color,roughness=.75,more={})=>new T.MeshStandardMaterial({color,roughness,...more});
 const LOOK={

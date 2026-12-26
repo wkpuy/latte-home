@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {lathe} from './furniture.js?v=look36';
-import {surface} from './surfaces.js?v=look36';
-import {bow} from './tailor.js?v=look36';
+import {lathe} from './furniture.js?v=look37';
+import {surface} from './surfaces.js?v=look37';
+import {bow} from './tailor.js?v=look37';
 // The two who live nearby, soft enough to be looked at from across a sofa. Every joint sits where a joint would:
 // arms turn at the shoulder, legs at the hip, the head at the neck.
 const LOOKS={
@@ -28,6 +28,11 @@ const LOOKS={
  pleng:{kind:'cat',fur:'#6b5f6c',pale:'#f6ecf1',inner:'#e3a0b8',cloth:'#e0568a',trim:'#ffe07a'},
  // by the sea: she cooks, and he takes the boat out
  kluen:{kind:'cat',fur:'#f1ddc0',pale:'#fffdf8',inner:'#eda695',cloth:'#4fa3a8',trim:'#fff3dc',apron:'#f6c25a',band:'#e2675a'},
+ // the fourth row: she who finds puppies a home, he who sells what they need, the vet, and the one with the tub and the scissors
+ pie:{kind:'bunny',fur:'#f3e2cb',pale:'#fffdf6',inner:'#f1b3a4',cloth:'#fbeede',trim:'#e9886c',apron:'#e9886c'},
+ taohu:{kind:'cat',fur:'#8f8176',pale:'#fbf3e8',inner:'#e6a99b',cloth:'#f3c95e',trim:'#3f7f7a',apron:'#3f7f7a',cap:'#3f7f7a'},
+ fern:{kind:'bunny',fur:'#d3c3ae',pale:'#fffdf8',inner:'#edb7ac',cloth:'#8fbf9a',trim:'#5f9a74',coat:'#fbfaf6'},
+ foam:{kind:'poodle',fur:'#efe2d6',pale:'#fffdf8',inner:'#d9a79a',cloth:'#b9d3e4',trim:'#7fa3c0',apron:'#7fa3c0'},
  // and those who drive
  busdriver:{kind:'bear',fur:'#a87a54',pale:'#f1dcbd',inner:'#cf9a78',cloth:'#4f7f8f',trim:'#fbf2df',cap:'#2f5563'},
  taxipink:{kind:'bunny',fur:'#e9ddd0',pale:'#ffffff',inner:'#f0b6bf',cloth:'#7a86b8',trim:'#fff3e0'},

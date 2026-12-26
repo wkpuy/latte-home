@@ -1,12 +1,12 @@
-import {OUTFITS} from './outfits.js?v=look36';
-import {createWardrobe} from './clothing.js?v=look36';
-import {createAccessories} from './accessories.js?v=look36';
+import {OUTFITS} from './outfits.js?v=look37';
+import {createWardrobe} from './clothing.js?v=look37';
+import {createAccessories} from './accessories.js?v=look37';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look36';
-import {reachHand} from './character-contact.js?v=look36';
-import {createGovernor,stepsFrom} from './quality.js?v=look36';
-import {wearHerOwnLook} from './latte-world-look.js?v=look36';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look37';
+import {reachHand} from './character-contact.js?v=look37';
+import {createGovernor,stepsFrom} from './quality.js?v=look37';
+import {wearHerOwnLook} from './latte-world-look.js?v=look37';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.

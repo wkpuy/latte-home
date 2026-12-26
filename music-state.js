@@ -1,5 +1,5 @@
-import {remember} from './living-state.js?v=look36';
-import {practised,stageFor} from './growth-state.js?v=look36';
+import {remember} from './living-state.js?v=look37';
+import {practised,stageFor} from './growth-state.js?v=look37';
 // What is played and sung. Every tune and every word here was made for her; none of them is a song that exists.
 // A tune is written in half-tones above C, each with how many beats it lasts: `4:2` is an E for two beats, `.` a rest.
 export function tune(text){let at=0;return text.trim().split(/\s+/).map(w=>{const [n,l='1']=w.split(':'),o={at,len:+l,n:n==='.'?null:+n};at+=+l;return o;});}

@@ -1,8 +1,11 @@
-import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look36';
-import {COAST} from './sea-data.js?v=look36';
-import {weatherFor,sunPhase} from './weather-state.js?v=look36';
+import {ROAD,ROUND,STOPS,stopOf} from './road-data.js?v=look37';
+import {COAST,SEA_STOP} from './sea-data.js?v=look37';
+import {weatherFor,sunPhase} from './weather-state.js?v=look37';
 // What drives round the ring: a bus that calls at every stop, and two taxis that stop for whoever waves.
 export const FLEET=[{id:'bus',kind:'bus',length:4.4,pace:4.6,u:.06},{id:'pink',kind:'taxi',length:2.6,pace:5.4,u:.42},{id:'green',kind:'taxi',length:2.6,pace:5.2,u:.78}];
+// Where one can be taken from here: only a taxi goes as far as the sea.
+export const ROUNDTRIP='round';
+export const ridesFrom=(kind,from)=>[...(kind==='taxi'&&from!=='sea'?[SEA_STOP]:[]),...STOPS.filter(p=>p.id!==from)].map(p=>({id:p.id,label:`${p.icon} ${p.go}`})).concat(from==='sea'?[]:[{id:ROUNDTRIP,label:'🌿 ชมวิวรอบหมู่บ้าน'}]);
 export const BUS_WAIT=4.5,GAP=1.5;
 const ahead=(from,to)=>((to-from)%ROUND+ROUND)%ROUND;
 export function createTraffic(){

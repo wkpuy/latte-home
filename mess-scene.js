@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {add,lathe,pipe,makeBroom,makeMop} from './furniture.js?v=look36';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look36';
-import {bakeColours,bake} from './rooms.js?v=look36';
-import {roll} from './surfaces.js?v=look36';
-import {createSpray} from './spray.js?v=look36';
-import {dish} from './food.js?v=look36';
-import {reachHand,before} from './character-contact.js?v=look36';
-import {PACE,PRINTS,floorAt,along,wayLength} from './mess-state.js?v=look36';
+import {add,lathe,pipe,makeBroom,makeMop} from './furniture.js?v=look37';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look37';
+import {bakeColours,bake} from './rooms.js?v=look37';
+import {roll} from './surfaces.js?v=look37';
+import {createSpray} from './spray.js?v=look37';
+import {dish} from './food.js?v=look37';
+import {reachHand,before} from './character-contact.js?v=look37';
+import {PACE,PRINTS,floorAt,along,wayLength} from './mess-state.js?v=look37';
 const mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep;
 const FLOOR=.027,CHINA='#f6f2e8';
 // The rugs lie a little higher than the boards.
@@ -34,7 +34,7 @@ export function createMessScene(s,d,house,actor){
  const park=t=>{t.g.scale.setScalar(1);t.g.position.set(stand.position.x+t.x,FLOOR,stand.position.z-.02);t.g.rotation.set(-.13,0,0);if(t.head)t.head.rotation.set(.13,0,0);};Object.values(tools).forEach(park);
  const pan=new T.Group();all.add(pan);makePan(pan);pan.visible=false;
  // ---- the messes themselves
- const puddle=touch(new T.Mesh(blob(12),mat('#ecddbc',.28,{transparent:true,opacity:.95})),'food');puddle.receiveShadow=true;all.add(puddle);const bits=many(new T.SphereGeometry(1,9,7),mat('#ffffff',.6),20);
+ const puddle=touch(new T.Mesh(blob(12),mat('#ecddbc',.28,{transparent:true,opacity:.95})),'food');puddle.receiveShadow=true;all.add(puddle);const wee=touch(new T.Mesh(blob(31),mat('#e3c65a',.08,{transparent:true,opacity:.62,depthWrite:false})),'pee');wee.renderOrder=2;all.add(wee);const weeTap=touch(new T.Mesh(new T.CircleGeometry(.3,20).rotateX(-Math.PI/2),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})),'pee');all.add(weeTap);let weeing=0;const bits=many(new T.SphereGeometry(1,9,7),mat('#ffffff',.6),20);
  const bitAt=(()=>{const r=roll(77);return Array.from({length:20},()=>{const a=r()*6.283,l=Math.sqrt(r())*.27;return {x:Math.cos(a)*l,z:Math.sin(a)*l,s:.009+r()*.012,far:l};});})();
  // The plate is cut the way china breaks: five uneven pieces and a handful of chips.
  const plateLine=[[0,.0],[.07,0],[.075,.006],[.13,.012],[.185,.034],[.187,.04],[.18,.042],[.128,.021],[.072,.014],[0,.013]],china=mat(CHINA,.2,{side:T.DoubleSide}),pieces=new T.Group();all.add(pieces);touch(pieces,'shards');
@@ -70,6 +70,7 @@ export function createMessScene(s,d,house,actor){
  let burst=1,tint=new T.Color();
  function draw(cleaning,p,at,foot,dt){
   const m=s.home.mess;china.color.set(m.shards?.color??CHINA);crockery(burst,cleaning==='shards'?p:0,at);
+  wee.visible=weeTap.visible=!!m.pee;weeing=m.pee?Math.min(1,weeing+dt*.7):0;if(m.pee){const k=(cleaning==='pee'?1-p:1)*ease(weeing,0,1);wee.position.set(m.pee.x,FLOOR+.001,m.pee.z);weeTap.position.set(m.pee.x,FLOOR+.004,m.pee.z);wee.scale.set(.15*k+.001,.005,.12*k+.001);wee.rotation.y=(1-k)*1.2;}
   puddle.visible=bits.visible=!!m.food;if(m.food){const k=cleaning==='food'?1-p:1,grow=ease(burst,0,1),c=m.food.color??'#ecddbc';puddle.material.color.set(c);puddle.position.set(m.food.x,FLOOR,m.food.z);puddle.scale.set(.25*k*grow+.001,.012*k+.0005,.21*k*grow+.001);puddle.rotation.y=(1-k)*1.4;
    bitAt.forEach((q,i)=>{const on=i/20<k*1.05;bits.setMatrixAt(i,on?M.compose(P.set(m.food.x+q.x*grow,FLOOR+q.s*.5,m.food.z+q.z*grow),Q.identity(),S.set(q.s*1.2,q.s*.8,q.s)):NONE);bits.setColorAt(i,tint.set(c).offsetHSL(0,0,[-.16,.08,-.05][i%3]));});bits.instanceColor.needsUpdate=true;}else for(let i=0;i<20;i++)bits.setMatrixAt(i,NONE);bits.instanceMatrix.needsUpdate=true;
   crumbs.visible=crumbTap.visible=!!m.crumbs;if(m.crumbs){crumbTap.position.set(m.crumbs.x,FLOOR+.004,m.crumbs.z);crumbAt.forEach((q,i)=>{const x=m.crumbs.x+q.x,z=m.crumbs.z+q.z;if(cleaning!=='crumbs')q.gone=0;else if(!q.gone&&(foot&&Math.hypot(foot.x-x,foot.z-z)<.15||p>.93))q.gone=.01;if(q.gone)q.gone=Math.min(1,q.gone+dt*6);const g=q.gone??0;crumbs.setMatrixAt(i,g===1?NONE:M.compose(P.set(T.MathUtils.lerp(x,foot?.x??x,g),FLOOR+q.s*.6,T.MathUtils.lerp(z,foot?.z??z,g)),Q.identity(),S.setScalar(q.s*(1-g*.6))));});crumbs.instanceMatrix.needsUpdate=true;}
