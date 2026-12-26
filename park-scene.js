@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {PARK,TRACK,PITCH,COURTS,BENCH_SPOTS,PARK_SIGN,PARK_LAMPS,PARK_TREES,PARK_PATHS,courtAt} from './park-data.js?v=look37';
-import {slab,contactShade} from './bedroom.js?v=look37';
-import {add,pipe,leg,steel} from './furniture.js?v=look37';
-import {surface,draw,roll} from './surfaces.js?v=look37';
-import {bakeColours} from './rooms.js?v=look37';
-import {signBoard} from './eatery-scene.js?v=look37';
+import {PARK,TRACK,PITCH,COURTS,BENCH_SPOTS,PARK_SIGN,PARK_LAMPS,PARK_TREES,PARK_PATHS,courtAt} from './park-data.js?v=look38';
+import {slab,contactShade} from './bedroom.js?v=look38';
+import {add,pipe,leg,steel} from './furniture.js?v=look38';
+import {surface,draw,roll} from './surfaces.js?v=look38';
+import {bakeColours} from './rooms.js?v=look38';
+import {signBoard} from './eatery-scene.js?v=look38';
 // The park: painted courts, a mown pitch with a running track round it, two benches, and what one plays with.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),TOP=-.022;
 // A flat band round the track: between two distances from the line its bends are drawn about.

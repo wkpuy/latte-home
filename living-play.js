@@ -1,14 +1,14 @@
-import {favorite} from './home-life-state.js?v=look37';
-import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look37';
-import {feeling} from './daily-life-state.js?v=look37';
-import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look37';
-import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look37';
-import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look37';
-import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look37';
-import {FISHING_POND} from './pond-layout.js?v=look37';
-import {createLivingScene} from './living-scene.js?v=look37';
-import {CHORES,wantsChore} from './mess-state.js?v=look37';
-import {createLivingAudio} from './living-audio.js?v=look37';
+import {favorite} from './home-life-state.js?v=look38';
+import {HOBBIES,FRIEND_PREFS,RODS,leaveTrace,tidyTrace,recentCount,pickFresh,autonomy,remember,didRecently,favoriteHobby,dialogue,shareFriend,keepFish,skillLevel} from './living-state.js?v=look38';
+import {feeling} from './daily-life-state.js?v=look38';
+import {weatherFor,sunPhase,clockText} from './weather-state.js?v=look38';
+import {snackFor,teahouseOpen,haveSnack} from './town-life-state.js?v=look38';
+import {TOWN_PLACES,FOUNTAIN} from './town-data.js?v=look38';
+import {FIXTURES,PLOTS,SPOTS,findPath,walkable,roomOf} from './house-layout.js?v=look38';
+import {FISHING_POND} from './pond-layout.js?v=look38';
+import {createLivingScene} from './living-scene.js?v=look38';
+import {CHORES,wantsChore} from './mess-state.js?v=look38';
+import {createLivingAudio} from './living-audio.js?v=look38';
 
 // Quiet things take a while, the way they do for anyone; chores do not.
 const LINGER={read:48,draw:42,diary:36,listen:38,watchrain:42,stargaze:44,sunbathe:36,toy:26};

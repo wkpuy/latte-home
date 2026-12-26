@@ -1,4 +1,4 @@
-import {ROOMS,OBSTACLES,walkable,clearLine,findPath,roomOf} from './house-layout.js?v=look37';
+import {ROOMS,OBSTACLES,walkable,clearLine,findPath,roomOf} from './house-layout.js?v=look38';
 // Things get dirty by being lived in: she drops a dish, a pot boils over, she comes in from the garden with muddy feet.
 // One of each kind at a time, so a clumsy day is a job to do and not a ruin.
 export const MESSES={

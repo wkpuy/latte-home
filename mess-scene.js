@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {add,lathe,pipe,makeBroom,makeMop} from './furniture.js?v=look37';
-import {slab,woodMat,contactShade} from './bedroom.js?v=look37';
-import {bakeColours,bake} from './rooms.js?v=look37';
-import {roll} from './surfaces.js?v=look37';
-import {createSpray} from './spray.js?v=look37';
-import {dish} from './food.js?v=look37';
-import {reachHand,before} from './character-contact.js?v=look37';
-import {PACE,PRINTS,floorAt,along,wayLength} from './mess-state.js?v=look37';
+import {add,lathe,pipe,makeBroom,makeMop} from './furniture.js?v=look38';
+import {slab,woodMat,contactShade} from './bedroom.js?v=look38';
+import {bakeColours,bake} from './rooms.js?v=look38';
+import {roll} from './surfaces.js?v=look38';
+import {createSpray} from './spray.js?v=look38';
+import {dish} from './food.js?v=look38';
+import {reachHand,before} from './character-contact.js?v=look38';
+import {PACE,PRINTS,floorAt,along,wayLength} from './mess-state.js?v=look38';
 const mat=(color,roughness=.6,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep;
 const FLOOR=.027,CHINA='#f6f2e8';
 // The rugs lie a little higher than the boards.

@@ -1,5 +1,5 @@
-import {weatherFor,sunPhase,seasonIndex,skyMood} from './weather-state.js?v=look37';
-import {SEA,SEA_SPOTS,sandAt,waterAt} from './sea-data.js?v=look37';
+import {weatherFor,sunPhase,seasonIndex,skyMood} from './weather-state.js?v=look38';
+import {SEA,SEA_SPOTS,sandAt,waterAt} from './sea-data.js?v=look38';
 // A day by the sea: what there is to do, what she keeps from it, and when she wants to go there or home again. No picture in here.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,ease=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};
 export const SHELLS=[{id:'fan',name:'หอยพัด'},{id:'spiral',name:'หอยสังข์จิ๋ว'},{id:'star',name:'ดาวทรายสีส้ม'},{id:'moon',name:'หอยขาวกลม ๆ'},{id:'pink',name:'เปลือกหอยสีชมพู'}];

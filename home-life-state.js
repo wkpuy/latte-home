@@ -1,11 +1,11 @@
-import {initialHealth,restoreHealth} from './care-state.js?v=look37';
-import {initialFur,restoreFur,brushed} from './fur-state.js?v=look37';
-import {initialYard,restoreYard} from './yard-state.js?v=look37';
-import {initialSea,restoreSea} from './sea-state.js?v=look37';
-import {initialHood,restoreHood} from './hood-state.js?v=look37';
-import {initialPets,restorePets} from './pet-state.js?v=look37';
-import {initialRepair,restoreRepair} from './repair-state.js?v=look37';
-import {restoreMess,restoreChores,restoreGrime} from './mess-state.js?v=look37';
+import {initialHealth,restoreHealth} from './care-state.js?v=look38';
+import {initialFur,restoreFur,brushed} from './fur-state.js?v=look38';
+import {initialYard,restoreYard} from './yard-state.js?v=look38';
+import {initialSea,restoreSea} from './sea-state.js?v=look38';
+import {initialHood,restoreHood} from './hood-state.js?v=look38';
+import {initialPets,restorePets} from './pet-state.js?v=look38';
+import {initialRepair,restoreRepair} from './repair-state.js?v=look38';
+import {restoreMess,restoreChores,restoreGrime} from './mess-state.js?v=look38';
 export const THEMES={warm:{name:'อบอุ่น',wall:'#e8d9c1',floor:'#dfc5a3',curtain:'#c5a897',bed:'#bca5ac',rug:'#c5cfb0',art:'#d29f73'},garden:{name:'บ้านสวน',wall:'#d5e3cf',floor:'#cbd6bd',curtain:'#829e83',bed:'#a8bf98',rug:'#89ae9a',art:'#5e9278'},bakery:{name:'ร้านขนม',wall:'#f1d8d0',floor:'#e8cda8',curtain:'#d99ea8',bed:'#edc4cc',rug:'#ddaf94',art:'#bb8e68'}};
 export const HOME_ACTIONS=[
  {id:'blowdry',name:'เป่าขน',icon:'💨',where:'vanity',duration:15,effect:{hygiene:4,joy:5}},

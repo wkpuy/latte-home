@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look37';
-import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look37';
-import {createSea,foodModel,shellModel} from './sea-scene.js?v=look37';
-import {createLying} from './lying.js?v=look37';
-import {before,reachHand} from './character-contact.js?v=look37';
-import {stretch} from './staff.js?v=look37';
-import {remember} from './living-state.js?v=look37';
+import {SEA,SEA_SPOTS,SEA_STOP,CHAIRS,CASTLE,HUT,STALL,atSea,seaPoint,seaPath,seaWalkable,sandAt,shoreAt,waterAt} from './sea-data.js?v=look38';
+import {ACTS,FOODS,CASTLE_STAGES,CHEST,actBlock,buildCastle,castleStage,feetAt,findShells,goldenHour,nextAct,seaDark,seaSwimAt,wantsSea,SHELLS} from './sea-state.js?v=look38';
+import {createSea,foodModel,shellModel} from './sea-scene.js?v=look38';
+import {createLying} from './lying.js?v=look38';
+import {before,reachHand} from './character-contact.js?v=look38';
+import {stretch} from './staff.js?v=look38';
+import {remember} from './living-state.js?v=look38';
 // What she does by the sea, and how it looks. She goes there by taxi; whatever is asked of her there she does on the spot, and
 // left to herself she fills her own day and goes home when it is over.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),HUTTING=5.6,SHELL_WAY=[[-7.2,0],[-5.6,.05],[-3.7,-.05],[-1.7,.04]];

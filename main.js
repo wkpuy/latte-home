@@ -1,12 +1,12 @@
-import {OUTFITS} from './outfits.js?v=look37';
-import {createWardrobe} from './clothing.js?v=look37';
-import {createAccessories} from './accessories.js?v=look37';
+import {OUTFITS} from './outfits.js?v=look38';
+import {createWardrobe} from './clothing.js?v=look38';
+import {createAccessories} from './accessories.js?v=look38';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createExpressiveMouth} from './expressive-mouth.js?v=look37';
-import {reachHand} from './character-contact.js?v=look37';
-import {createGovernor,stepsFrom} from './quality.js?v=look37';
-import {wearHerOwnLook} from './latte-world-look.js?v=look37';
+import {createExpressiveMouth} from './expressive-mouth.js?v=look38';
+import {reachHand} from './character-contact.js?v=look38';
+import {createGovernor,stepsFrom} from './quality.js?v=look38';
+import {wearHerOwnLook} from './latte-world-look.js?v=look38';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 // ?model=r13 still shows the model she had before Latte's World.
@@ -89,12 +89,21 @@ if(window.latteDemo){
 function eatPose(t){const facing=root.getWorldQuaternion(new T.Quaternion());reachHand({bones,model,look:worldLook},{quaternion:facing},'R',root.localToWorld(new T.Vector3(-.12,.86+Math.sin(t*3)*.012,.22)));const snackPosition=hand.getWorldPosition(new T.Vector3()).add(new T.Vector3(.035,.035,.09).applyQuaternion(facing));cookie.position.copy(hand.worldToLocal(snackPosition));cookie.quaternion.copy(hand.getWorldQuaternion(new T.Quaternion()).invert().multiply(facing));}
 document.querySelector('#shading').onchange=e=>{for(const m of meshes)m.material=(e.target.value==='soft'?litMaterials:originalMaterials).get(m)};
 let simulationTime=0,prev=performance.now(),frames=0,measure=0,fps=0;
-function frame(now){requestAnimationFrame(frame);const softer=governor.feed(now);if(softer)renderer.setPixelRatio(softer);const realDt=(now-prev)/1000;const dt=Math.min(realDt,.05)*(window.latteDemo?.worldTimeScale?.()??1);simulationTime+=dt;prev=now;worldFrame?.(dt,simulationTime);const speed=+document.querySelector('#speed').value;elapsed+=dt*speed;if(mixer&&(!worldMode||dt>0)){clearEarMotion();worldLook?.relax();mixer.update(dt*speed);if(mode==='Walk_Test'&&!worldMode){root.position.x=Math.sin(elapsed*.65)*.8;root.rotation.y=Math.cos(elapsed*.65)>=0?Math.PI/2:-Math.PI/2}if(mode==='Eat')eatPose(elapsed);
+// The mixer writes a bone only when the clip has moved it since the last time. What a scene then adds to a bone that the
+// clip leaves alone would stay and be added again on every frame (mowing, her head went round and round between her legs),
+// so each step begins from the pose the clip itself left.
+const clipPose=[];
+function backToClip(){for(const [b,p,q]of clipPose){b.position.copy(p);b.quaternion.copy(q);}}
+function keepClip(){if(!clipPose.length)for(const b of Object.values(bones))clipPose.push([b,b.position.clone(),b.quaternion.clone()]);else for(const [b,p,q]of clipPose){p.copy(b.position);q.copy(b.quaternion);}}
+// Faster time is more steps of the usual size, not bigger ones: nothing she does can jump over its own ending.
+const STEP=.05;
+function frame(now){requestAnimationFrame(frame);const softer=governor.feed(now);if(softer)renderer.setPixelRatio(softer);const realDt=(now-prev)/1000,all=Math.min(realDt,.05)*(window.latteDemo?.worldTimeScale?.()??1),steps=Math.max(1,Math.ceil(all/STEP-1e-6));prev=now;for(let i=1;i<steps;i++)step(all/steps,realDt,false);step(all/steps,realDt,true);}
+function step(dt,realDt,last){simulationTime+=dt;worldFrame?.(dt,simulationTime);const speed=+document.querySelector('#speed').value;elapsed+=dt*speed;if(mixer&&(!worldMode||dt>0)){clearEarMotion();worldLook?.relax();backToClip();mixer.update(dt*speed);keepClip();if(mode==='Walk_Test'&&!worldMode){root.position.x=Math.sin(elapsed*.65)*.8;root.rotation.y=Math.cos(elapsed*.65)>=0?Math.PI/2:-Math.PI/2}if(mode==='Eat')eatPose(elapsed);
 // Blinks and words keep their own clock: posed scenes start `elapsed` again on every frame.
 for(const m of meshes){if(!m.morphTargetDictionary)continue;if(mode==='Sleep'||mode==='Sing')continue;const eye=m.name.startsWith('Eye');const eyeExpression={Talk:'',Laugh:'Happy',Cheer:'Happy',Perk:'',Shy:'Happy',Love:'Happy',Fascinated:'Wide',Greed:'Wide',Regret:'Sad',Cry:'Sad',Furious:'Angry',Sulk:'Angry',Peek:'Angry',Sleepy:'',Bored:'',Ill:'Sad',Fever:'Sad',Ache:'Sad'}[expression]??expression;const blink=Math.pow(Math.max(0,Math.cos(simulationTime*1.4)),40)>.75?1:0;if(eye)morph(m,blink?{Blink:1}:eyeExpression?{[eyeExpression]:expression==='Shy'?.35:.8}:{});else morph(m,mode==='Eat'?{Mouth_Open:(.5+.5*Math.sin(simulationTime*8))*.65}:['Happy','Love','Fascinated'].includes(expression)?{Smile:.8}:expression==='Shy'?{Smile:.35}:['Sad','Regret','Cry','Angry','Furious','Sulk','Peek','Ill','Fever','Ache'].includes(expression)?{Sad:.7}:{})}
 const mouthKind=['Eat','Sing'].includes(mode)?mode:mode==='Sleep'?'':expression;
 const openMouth=expressiveMouth.update(mouthKind,simulationTime);
 for(const m of meshes)if(m.name.startsWith('Face_Mouth'))m.visible=!openMouth;
-frames++;measure+=realDt;if(measure>1){fps=Math.round(frames/measure);frames=0;measure=0}status.textContent=`${labels[mode]} · ${fps} FPS บนเครื่องนี้ · หมุนดูได้ 360°`;}
-poseFrame?.(dt,simulationTime);worldLook?.look(mode==='Sleep'?'':expression,dt,mode!=='Sleep');if(dt>0)moveEars(dt*speed);for(const s of ['L','R'])bones['Ear_'+s]?.updateWorldMatrix(true,true);accessories?.update();wardrobeLayers?.update();controls.update();renderer.render(scene,camera)}
+if(last){frames++;measure+=realDt;}if(measure>1){fps=Math.round(frames/measure);frames=0;measure=0}status.textContent=`${labels[mode]} · ${fps} FPS บนเครื่องนี้ · หมุนดูได้ 360°`;}
+poseFrame?.(dt,simulationTime);worldLook?.look(mode==='Sleep'?'':expression,dt,mode!=='Sleep');if(dt>0)moveEars(dt*speed);for(const s of ['L','R'])bones['Ear_'+s]?.updateWorldMatrix(true,true);if(!last)return;accessories?.update();wardrobeLayers?.update();controls.update();renderer.render(scene,camera)}
 new ResizeObserver(()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}).observe(stage);requestAnimationFrame(frame);

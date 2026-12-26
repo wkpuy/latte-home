@@ -1,10 +1,10 @@
 import * as T from 'three';
-import {offRoad} from './road-data.js?v=look37';
-import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look37';
+import {offRoad} from './road-data.js?v=look38';
+import {CARE,BISTRO,FOOD,WEAR,CINEMA,MUSIC,KARAOKE,PET_ROW} from './house-layout.js?v=look38';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look37';
-import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look37';
-import {HOOD,HOMES} from './hood-data.js?v=look37';
+import {surface,air,noise,noiseAt,draw,roll} from './surfaces.js?v=look38';
+import {HOUSE,GYM_WING,POOL} from './house-layout.js?v=look38';
+import {HOOD,HOMES} from './hood-data.js?v=look38';
 // Everything that grows, and everything that comes down from the sky.
 const mix=T.MathUtils.lerp,ease=T.MathUtils.smoothstep,quiet=o=>{o.raycast=()=>{};return o;};
 /* the shops in town keep the rain out too */

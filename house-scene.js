@@ -1,17 +1,17 @@
 import * as T from 'three';
-import {pictureOf,middled} from './picture.js?v=look37';
-import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look37';
-import {homeAt} from './hood-data.js?v=look37';
-import {CROPS} from './room-state.js?v=look37';
-import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look37';
-import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look37';
-import {surface} from './surfaces.js?v=look37';
-import {createScenery,swaying} from './scenery.js?v=look37';
-import {createGardens} from './gardens.js?v=look37';
-import {atSea} from './sea-data.js?v=look37';
-import {furnishWings} from './rooms.js?v=look37';
-import {raiseShell} from './house-shell.js?v=look37';
-import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look37';
+import {pictureOf,middled} from './picture.js?v=look38';
+import {ROOMS,WALLS,FIXTURES,PLOTS,shopAt,roomOf} from './house-layout.js?v=look38';
+import {homeAt} from './hood-data.js?v=look38';
+import {CROPS} from './room-state.js?v=look38';
+import {weatherFor,sunPhase,seasonLook,seasonIndex,skyMood} from './weather-state.js?v=look38';
+import {slab,makeBed,makeWardrobe,makeLamp,dressBedroom,makeWindow,boardFloor,contactShade} from './bedroom.js?v=look38';
+import {surface} from './surfaces.js?v=look38';
+import {createScenery,swaying} from './scenery.js?v=look38';
+import {createGardens} from './gardens.js?v=look38';
+import {atSea} from './sea-data.js?v=look38';
+import {furnishWings} from './rooms.js?v=look38';
+import {raiseShell} from './house-shell.js?v=look38';
+import {makeSofa,makeCounter,makeVanity,makeShower,roundRug,pottedPlant,raisedBed,cropGeometry,leafMat,flagstone,picket,add,leafBlade} from './furniture.js?v=look38';
 
 export function createHouse(d){
  // Retain the rig, its attached accessories and studio lighting.

@@ -1,12 +1,12 @@
-import {NEEDS} from './room-state.js?v=look37';
-import {feeling,MEALS} from './daily-life-state.js?v=look37';
-import {HOBBIES} from './living-state.js?v=look37';
-import {favorite} from './home-life-state.js?v=look37';
-import {NEIGHBORS} from './town-data.js?v=look37';
-import {friendshipTier} from './npc-state.js?v=look37';
-import {HOMES} from './hood-data.js?v=look37';
-import {timesSeen} from './hood-state.js?v=look37';
-import {skills,STAGES} from './growth-state.js?v=look37';
+import {NEEDS} from './room-state.js?v=look38';
+import {feeling,MEALS} from './daily-life-state.js?v=look38';
+import {HOBBIES} from './living-state.js?v=look38';
+import {favorite} from './home-life-state.js?v=look38';
+import {NEIGHBORS} from './town-data.js?v=look38';
+import {friendshipTier} from './npc-state.js?v=look38';
+import {HOMES} from './hood-data.js?v=look38';
+import {timesSeen} from './hood-state.js?v=look38';
+import {skills,STAGES} from './growth-state.js?v=look38';
 // Four buttons and a card. Everything else is done by tapping her, or the thing itself.
 const NEED={food:['🍚','อิ่มท้อง'],energy:['⚡','มีแรง'],joy:['🎈','สนุก'],hygiene:['🫧','สะอาด'],social:['💞','มีเพื่อน']};
 const ROOM={living:'ห้องนั่งเล่น',bedroom:'ห้องนอน',bathroom:'ห้องน้ำ',kitchen:'ห้องครัว',garden:'สวน',dressing:'ห้องแต่งตัว',study:'ห้องหนังสือ',gym:'ห้องออกกำลังกาย',laundry:'ลานซักล้าง'};
@@ -29,7 +29,7 @@ export function setupLifeUI(s,{ill=()=>null,cook,furniture,audio,album,save,dres
  for(const id of ['album','furniture','decor','sound'])$('go-'+id).onclick=()=>open(id);
  $('go-wardrobe').onclick=()=>open('dress');$('go-pause').onclick=()=>{togglePause();render();};
  $('sound-toggle').onclick=async()=>{await audio.enable();render();save();};
- for(const [id,key]of [['music-volume','music'],['effects-volume','effects']]){$(id).value=s.living.audio[key];$(id).oninput=e=>{s.living.audio[key]=Number(e.target.value);audio.apply();save();};}
+ for(const [id,key]of [['music-volume','music'],['effects-volume','effects']]){$(id).value=s.living.audio[key];$(id).oninput=e=>{s.living.audio[key]=Number(e.target.value);s.living.audio.chosen=true;audio.apply();save();};}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&page)open('');});
  const note=(root,text)=>root.replaceChildren(el('p','note',text));
  function life(mood){

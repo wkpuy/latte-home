@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {sunPhase} from './weather-state.js?v=look37';
-import {shopOpen} from './shop-goods.js?v=look37';
+import {sunPhase} from './weather-state.js?v=look38';
+import {shopOpen} from './shop-goods.js?v=look38';
 // After dark the shops are lit from inside for as long as they are open. A real lamp in each of twelve rooms would be
 // far too much work for a small screen, so their floors, walls and signs give a little of their own colour instead.
 const ROOMS=['CareRooms','Bistro','Eateries','WearShops','Cinema','Music','Karaoke','Pets','Hood'],WARM=new T.Color('#ffe0b4');

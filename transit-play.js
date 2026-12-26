@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look37';
-import {SEA_STOP,COAST,atSea} from './sea-data.js?v=look37';
-import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look37';
-import {createTransit} from './transit-scene.js?v=look37';
-import {before,reachHand} from './character-contact.js?v=look37';
-import {remember} from './living-state.js?v=look37';
-import {skyMood} from './weather-state.js?v=look37';
+import {STOPS,stopOf as ringStop,nearestStop as nearestOnRing,ROUND} from './road-data.js?v=look38';
+import {SEA_STOP,COAST,atSea} from './sea-data.js?v=look38';
+import {createTraffic,ridesFrom,ROUNDTRIP,rideRefusal,inTheDark,wantsRide} from './transit-state.js?v=look38';
+import {createTransit} from './transit-scene.js?v=look38';
+import {before,reachHand} from './character-contact.js?v=look38';
+import {remember} from './living-state.js?v=look38';
+import {skyMood} from './weather-state.js?v=look38';
 // Out by bus or by taxi. She waits at the stop, waves for the taxi, gets in, looks out of the window, and gets off where she
 // wanted to go. Nothing is paid. Whoever calls her away on the road lets her off at the next stop first.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),ease=T.MathUtils.smoothstep,turned=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),STEP=1.7,KIND={taxi:'แท็กซี่',bus:'รถเมล์'};
@@ -80,5 +80,5 @@ export function setupTransit(s,d,house,actor,{start,say,menu,view=()=>{},pan=()=
  // The stop farthest round, so that a taxi has somewhere to head for before it turns for home.
  const far=car=>STOPS.filter(p=>p.id!==ride.task.from).reduce((a,p)=>((p.u-car.u+ROUND)%ROUND)>((a.u-car.u+ROUND)%ROUND)?p:a).id;
  const nearRoad=stop=>stop.id==='home'||stop.id==='sea'?0:stop.id==='park'?-Math.PI/2:stop.id==='cinema'?0:Math.PI/2;
- return {scene,traffic,go,where,tapped,auto,update,reset:letGo,get riding(){return ride?.phase==='on';}};
+ return {scene,traffic,go,where,tapped,auto,update,reset:letGo,watch(){if(ride)watch(ride.car.id);},get riding(){return ride?.phase==='on';}};
 }

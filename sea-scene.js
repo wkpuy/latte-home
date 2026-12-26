@@ -1,18 +1,18 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {SEA,COAST,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look37';
-import {ROAD} from './road-data.js?v=look37';
-import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look37';
-import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look37';
-import {slab,contactShade} from './bedroom.js?v=look37';
-import {bakeColours} from './rooms.js?v=look37';
-import {limb,swaying} from './scenery.js?v=look37';
-import {deckChair} from './lying.js?v=look37';
-import {hire} from './staff.js?v=look37';
-import {plainAnimal} from './shop-life.js?v=look37';
-import {signBoard,picture,FONT} from './eatery-scene.js?v=look37';
-import {middled} from './picture.js?v=look37';
-import {createSpray} from './spray.js?v=look37';
+import {SEA,COAST,SEA_STOP,CHAIRS,HUT,STALL,CASTLE,shoreAt,sandAt,waterAt,levelAt} from './sea-data.js?v=look38';
+import {ROAD} from './road-data.js?v=look38';
+import {surface,water,roll,noiseAt,draw} from './surfaces.js?v=look38';
+import {add,cushion,pipe,leg,lathe,steel} from './furniture.js?v=look38';
+import {slab,contactShade} from './bedroom.js?v=look38';
+import {bakeColours} from './rooms.js?v=look38';
+import {limb,swaying} from './scenery.js?v=look38';
+import {deckChair} from './lying.js?v=look38';
+import {hire} from './staff.js?v=look38';
+import {plainAnimal} from './shop-life.js?v=look38';
+import {signBoard,picture,FONT} from './eatery-scene.js?v=look38';
+import {middled} from './picture.js?v=look38';
+import {createSpray} from './spray.js?v=look38';
 // The seaside, with nothing round it but sky: sand that runs down under the water, waves that come in over it, coconut palms,
 // a place to change, a kitchen under a thatched roof, a long-tailed boat, and islands of rock far out.
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mat=(color,roughness=.7,more={})=>new T.MeshStandardMaterial({color,roughness,...more}),ease=T.MathUtils.smoothstep,mix=T.MathUtils.lerp;

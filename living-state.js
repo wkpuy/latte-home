@@ -1,4 +1,4 @@
-import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look37';
+import {weatherFor,seasonIndex,sunPhase,clockText} from './weather-state.js?v=look38';
 
 export const FRIEND_PREFS={milo:{name:'ไมโล',likes:'cookie',likeName:'คุกกี้เนย',hobby:'read',hobbyName:'อ่านหนังสือ'},poppy:{name:'ป๊อปปี้',likes:'carrotCake',likeName:'มัฟฟินแครอท',hobby:'draw',hobbyName:'วาดรูป'}};
 export const HOBBIES=[
@@ -43,13 +43,14 @@ export function recall(s,id){const b=bond(s,id);if(!b?.moments.length)return '';
  return `จำได้ไหม ${ago<=0?'วันนี้':ago===1?'เมื่อวาน':`${ago} วันก่อน`}${m.text}`;}
 export function metAgain(s,id){const b=bond(s,id);if(!b)return;b.told++;b.seen=s.day;}
 export function daysApart(s,id){const b=bond(s,id);return b?.seen?Math.max(0,s.day-b.seen):0;}
-export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:false,music:.18,effects:.45},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],heard:{},practice:{},firsts:[],bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
+export function initialLiving(){return {memories:[],caught:{},recipes:[],aquarium:{},rod:'bamboo',audio:{enabled:true,chosen:false,music:.5,effects:.6},lastVisitDay:0,sharedDay:{},tidiness:85,traces:[],heard:{},practice:{},firsts:[],bonds:Object.fromEntries(Object.keys(FRIEND_PREFS).map(id=>[id,emptyBond()]))};}
 export function restoreLiving(v){const a=initialLiving();if(!v||typeof v!=='object')return a;
  a.memories=Array.isArray(v.memories)?v.memories.filter(e=>Number.isFinite(e.day)&&Number.isFinite(e.minute)&&typeof e.text==='string'&&typeof e.kind==='string').slice(-DIARY).map(e=>({day:Math.max(1,count(e.day)),minute:Math.min(1439,count(e.minute)),kind:e.kind.slice(0,30),text:e.text.slice(0,160),ref:typeof e.ref==='string'?e.ref.slice(0,40):''})):[];
  for(const id of ['tilapia','carp','catfish','perch']){a.caught[id]=count(v.caught?.[id]);a.aquarium[id]=Math.min(1,count(v.aquarium?.[id]));}
  a.recipes=Array.isArray(v.recipes)?[...new Set(v.recipes.filter(x=>typeof x==='string'&&x.length<50))].slice(0,80):[];
  if(RODS.some(r=>r.id===v.rod))a.rod=v.rod;
- if(v.audio){a.audio.enabled=v.audio.enabled===true;for(const k of ['music','effects'])if(Number.isFinite(v.audio[k]))a.audio[k]=Math.max(0,Math.min(1,v.audio[k]));}
+ // Sound used to be off unless one found the switch; only a choice made since then counts as one.
+ if(v.audio?.chosen===true){a.audio.chosen=true;a.audio.enabled=v.audio.enabled===true;for(const k of ['music','effects'])if(Number.isFinite(v.audio[k]))a.audio[k]=Math.max(0,Math.min(1,v.audio[k]));}
  a.lastVisitDay=count(v.lastVisitDay);for(const id of Object.keys(FRIEND_PREFS))a.sharedDay[id]=count(v.sharedDay?.[id]);a.tidiness=Number.isFinite(v.tidiness)?Math.max(0,Math.min(100,v.tidiness)):85;
  for(const [id,n]of Object.entries(v.practice??{}))if(/^[a-z]{1,20}$/.test(id))a.practice[id]=count(n);
  a.firsts=Array.isArray(v.firsts)?v.firsts.filter(e=>e&&Number.isFinite(e.day)&&typeof e.id==='string'&&typeof e.text==='string').slice(-60).map(e=>({day:Math.max(1,count(e.day)),id:e.id.slice(0,40),text:e.text.slice(0,120)})):[];

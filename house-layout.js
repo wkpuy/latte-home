@@ -1,13 +1,13 @@
-import {PADDIES} from './farm-state.js?v=look37';
-import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look37';
-import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look37';
-import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look37';
-import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look37';
-import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look37';
-import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look37';
-import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look37';
-import {createWalk} from './walk-map.js?v=look37';
-import {SEA,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look37';
+import {PADDIES} from './farm-state.js?v=look38';
+import {TOWN,TOWN_BLOCKS,inTown} from './town-data.js?v=look38';
+import {PLOTS,BACK_DOOR,GROUND_THINGS,NEW_GROUND} from './grounds.js?v=look38';
+import {HOOD_BLOCKS,HOOD_GROUND,homeAt,plotAt} from './hood-data.js?v=look38';
+import {PARK,PARK_GROUND,PARK_THINGS,PARK_SPOTS,BENCH_SPOTS,inPark} from './park-data.js?v=look38';
+import {ROAD_GROUND,ROAD_THINGS,STOPS} from './road-data.js?v=look38';
+import {MUSIC,KARAOKE,MUSIC_GROUND,MUSIC_THINGS,PLACES_TO_PLAY,STAGE} from './music-data.js?v=look38';
+import {PUPPIES,PETSHOP,VET,PET_ROW,PET_GROUND,PET_THINGS} from './pet-data.js?v=look38';
+import {createWalk} from './walk-map.js?v=look38';
+import {SEA,atSea,seaWalkable,seaPath,seaLine} from './sea-data.js?v=look38';
 export {PLOTS,MUSIC,KARAOKE,PUPPIES,PETSHOP,VET,PET_ROW};
 // Shared scene and navigation coordinates, in metres.
 // Four rooms in the middle, and a wing on each side: where she dresses and reads, where she exercises and washes.
