@@ -88,8 +88,9 @@ export function createBumpers(n=5,random=Math.random){
    const o=c.to??cars[c.after],lost=c.shook>.35||c.stop||c.to&&Math.hypot(o.x-c.x,o.z-c.z)<.3,to=Math.atan2(o.x-c.x,o.z-c.z),quick=(c.to?3.6:1.9)*dt;if(!lost)c.yaw+=clamp(angle(c.yaw,to),-quick,quick);
    const push=lost?0:3.4,drag=c.stop?4:1.7;c.vx+=(Math.sin(c.yaw)*push-c.vx*drag)*dt;c.vz+=(Math.cos(c.yaw)*push-c.vz*drag)*dt;c.x+=c.vx*dt;c.z+=c.vz*dt;
    for(const [k,v,m]of [['x','vx',X],['z','vz',Z]])if(Math.abs(c[k])>m){const fast=Math.abs(c[v]);c[k]=Math.sign(c[k])*m;c[v]*=-.7;if(!c.stop)c.yaw+=angle(c.yaw,Math.atan2(-c.x,-c.z))*.35;if(fast>.5){c.shook=Math.max(c.shook,.5);bump(c.i,-1,fast,c.x,c.z);}}}
-  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=cars[i],b=cars[j],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1e-4,over=2*CAR.r-l;if(over<=0)continue;const nx=dx/l,nz=dz/l,wa=a.stop?0:b.stop?1:.5;a.x-=nx*over*wa;a.z-=nz*over*wa;b.x+=nx*over*(1-wa);b.z+=nz*over*(1-wa);
-   const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(v<=0)continue;const kick=v*.85+.55;if(!a.stop){a.vx-=nx*kick;a.vz-=nz*kick;}if(!b.stop){b.vx+=nx*kick;b.vz+=nz*kick;}if(v>.35){a.shook=b.shook=1;bump(i,j,v,(a.x+b.x)/2,(a.z+b.z)/2);a.wait=Math.min(a.wait,.6);}}
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=cars[i],b=cars[j],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1e-4,over=2*CAR.r-l;if(over<=0)continue;const nx=dx/l,nz=dz/l,wa=a.stop?0:b.stop?1:a.to?.2:b.to?.8:.5;   // the car led by a finger makes its way through the others
+   a.x-=nx*over*wa;a.z-=nz*over*wa;b.x+=nx*over*(1-wa);b.z+=nz*over*(1-wa);
+   const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(v<=0)continue;const kick=v*.85+.55;const ka=a.to?.35:1,kb=b.to?.35:1;if(!a.stop){a.vx-=nx*kick*ka;a.vz-=nz*kick*ka;}if(!b.stop){b.vx+=nx*kick*kb;b.vz+=nz*kick*kb;}if(v>.35){a.shook=a.to?.6:1;b.shook=b.to?.6:1;bump(i,j,v,(a.x+b.x)/2,(a.z+b.z)/2);a.wait=Math.min(a.wait,.6);}}
   for(const c of cars){c.x=clamp(c.x,-X,X);c.z=clamp(c.z,-Z,Z);}}
  const bump=(a,b,fast,x,z)=>{if(!hit||fast>hit.fast)hit={a,b,fast,x,z};};
  return {cars,step};
